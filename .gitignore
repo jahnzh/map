@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.vite/
+.output/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Data pipeline scratch / raw GIS sources (keep large raw files out of git)
+pipelines/raw/
+pipelines/tmp/
+*.tif
+*.tiff
+*.geotiff
+*.shp
+*.shx
+*.dbf
+*.prj
+*.gpkg
+*.mbtiles
+*.fgb
+.venv/
+__pycache__/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
