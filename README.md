@@ -15,3 +15,4 @@ Currently in the **architecture & design phase**. Before locking in the renderin
 
 - [Architecture & Stack Brainstorm](docs/architecture.md) — rendering engine comparison, future-proofing for unknown dataset types, data hosting strategy, and open decisions.
 - [Standardized View Specification (Draft)](docs/view-spec.md) — folder convention, two-tier declarative + custom view contract, auto-generated UI controls, and stress-test examples.
+- [Dataset & View Ideas](docs/dataset-ideas.md) — living backlog of open GIS datasets, agent-synthesized views, and indie-budget marketing datasets.

@@ -13,6 +13,9 @@ build/
 .env.local
 .env.*.local
 
+# Local-only / private licensed views (never publish commercial data)
+src/views.local/
+
 # Data pipeline scratch / raw GIS sources (keep large raw files out of git)
 pipelines/raw/
 pipelines/tmp/
