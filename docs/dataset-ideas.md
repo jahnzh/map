@@ -85,12 +85,12 @@ Avoiding $10k+ enterprise brokers by combining a **$0 open backbone** with **sel
 
 ## 4. Specialty Coffee Atlas Rollout Plan
 
-Curated + automated multilingual website-verification pipeline (`pipelines/coffee/curate_region.py`):
+Curated + automated 12-language website-verification pipeline (`pipelines/coffee/curate_region.py`):
 
 - [x] **Phase 1**: Oslo (Norway) & Nuremberg / Fürth / Erlangen / Bamberg Region (Germany)
-- [ ] **Phase 2**: All of Norway (Bergen, Trondheim, Stavanger, Tromsø, Kristiansand, Ålesund, Drammen, Sogndal, etc.)
-- [ ] **Phase 3**: All of Germany (Berlin, Munich, Hamburg, Cologne, Frankfurt, Leipzig, Stuttgart, Freiburg, Dresden, etc.)
-- [ ] **Phase 4**: All of Europe (Nordics, UK/Ireland, Benelux, France, Austria/Switzerland, Czechia, Poland, Spain, Portugal, Italy, etc.)
+- [x] **Phase 2**: All of Norway (137 verified venues across Oslo, Bergen, Trondheim, Stavanger, Tromsø, Ålesund, Kristiansand, Sogndal, etc.)
+- [x] **Phase 3**: All of Germany (474 verified venues across 10 regional zones)
+- [x] **Phase 4**: All of Europe (1,460 total verified venues across Norway, Germany, 26 European coffee capitals & continent-wide roaster sweep; Tier 1 / Tier 2 / toggleable Tier 3 chains)
 
 ## 5. Candidate First 2–3 Seed Views (To Stress-Test the App)
 

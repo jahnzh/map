@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 """
-High-precision regional Specialty Coffee curation pipeline for `map`.
+Scalable multi-tier Specialty Coffee curation pipeline for `map`.
 
-Pipeline stages (designed to scale Oslo & Nuremberg -> Norway -> Germany -> Europe):
-  1. Harvest ALL cafes, coffee shops & roasters from OpenStreetMap (Overpass) per region.
-  2. Filter out chains & non-coffee venues via multilingual denylist.
-  3. Concurrently crawl candidate websites (with disk caching) and score multilingual
-     specialty coffee signals (EN / NO / DE) + known specialty roasters.
-  4. Merge curated/verified specialty venues (matching OSM coordinates first, falling
-     back to cached Nominatim geocoding for shops missing from OSM).
-  5. Deduplicate, emit an audit summary, and write public/data/specialty-coffee.geojson.
+Supports:
+  - Tier 1: Destination Specialty & Micro-Roasters (all branches preserved!)
+  - Tier 2: Independent Cafes Serving Specialty
+  - Tier 3: Regional Quality Chains (Kaffebrenneriet, Åpent Bakeri, Dromedar, etc. — toggleable!)
 
 Usage:
-  python3 pipelines/coffee/curate_region.py              # runs all configured regions
+  python3 pipelines/coffee/curate_region.py --group norway
+  python3 pipelines/coffee/curate_region.py --group norway germany
+  python3 pipelines/coffee/curate_region.py --all
   python3 pipelines/coffee/curate_region.py oslo nuremberg
 """
 
@@ -53,9 +51,18 @@ def load_json(path: Path) -> dict:
 
 def normalize_name(name: str) -> str:
     s = name.lower().strip()
-    s = re.sub(r"[^\w\sæøåäöüß]", " ", s)
+    s = re.sub(r"[^\w\sæøåäöüßéèêëáàâíìîóòôúùûñçčřšžýěůłńśźż]", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
     return s
+
+
+def contains_term(haystack: str, term: str) -> bool:
+    return re.search(
+        r"(?<![a-z0-9æøåäöüßéèêëáàâíìîóòôúùûñçčřšžýěůłńśźż])"
+        + re.escape(term)
+        + r"(?![a-z0-9æøåäöüßéèêëáàâíìîóòôúùûñçčřšžýěůłńśźż])",
+        haystack,
+    ) is not None
 
 
 def haversine_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
@@ -65,6 +72,27 @@ def haversine_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
     dl = math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return 2 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+def query_overpass(ql: str, label: str) -> list[dict]:
+    endpoints = [
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+        "https://overpass-api.de/api/interpreter",
+    ]
+    payload = urllib.parse.urlencode({"data": ql}).encode("utf-8")
+    last_err = None
+    for ep in endpoints:
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(ep, data=payload, headers={"User-Agent": UA})
+                with urllib.request.urlopen(req, timeout=110) as resp:
+                    raw = json.loads(resp.read().decode("utf-8"))
+                    if "elements" in raw:
+                        return raw["elements"]
+            except Exception as exc:
+                last_err = exc
+                time.sleep(3.0 * (attempt + 1))
+    raise RuntimeError(f"Overpass failed for {label}: {last_err}")
 
 
 def fetch_osm_region(region_key: str, bbox: list[float]) -> list[dict]:
@@ -82,27 +110,34 @@ def fetch_osm_region(region_key: str, bbox: list[float]) -> list[dict]:
 );
 out center tags;
 """.strip()
+    elements = query_overpass(ql, region_key)
+    cache_file.write_text(json.dumps(elements, ensure_ascii=False), encoding="utf-8")
+    return elements
 
-    endpoints = [
-        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-        "https://overpass-api.de/api/interpreter",
-    ]
-    payload = urllib.parse.urlencode({"data": ql}).encode("utf-8")
-    raw = None
-    last_err = None
-    for ep in endpoints:
-        try:
-            req = urllib.request.Request(ep, data=payload, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=100) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-                if "elements" in raw:
-                    break
-        except Exception as exc:
-            last_err = exc
-    if not raw or "elements" not in raw:
-        raise RuntimeError(f"Overpass failed for {region_key}: {last_err}")
 
-    elements = raw["elements"]
+def fetch_europe_roasters_sweep() -> list[dict]:
+    """Indexed continent-wide Europe sweep for explicit specialty tags & coffee roasters (catches rural/smaller towns!)."""
+    cache_file = CACHE_DIR / "osm_europe_roasters_sweep.json"
+    if cache_file.exists():
+        return json.loads(cache_file.read_text(encoding="utf-8"))
+
+    ql = """
+[out:json][timeout:110];
+(
+  nwr["craft"="coffee_roaster"](35.0,-11.0,71.2,32.0);
+  nwr["craft"="roaster"](35.0,-11.0,71.2,32.0);
+  nwr["amenity"="cafe"]["coffee"="specialty"](35.0,-11.0,71.2,32.0);
+  nwr["amenity"="cafe"]["specialty_coffee"="yes"](35.0,-11.0,71.2,32.0);
+  nwr["amenity"="cafe"]["coffee:roaster"](35.0,-11.0,71.2,32.0);
+  nwr["amenity"="cafe"]["roastery"="yes"](35.0,-11.0,71.2,32.0);
+  nwr["amenity"="cafe"]["micro_roastery"="yes"](35.0,-11.0,71.2,32.0);
+  nwr["amenity"="cafe"]["coffee:pour_over"="yes"](35.0,-11.0,71.2,32.0);
+  nwr["shop"="coffee"]["roasting"="yes"](35.0,-11.0,71.2,32.0);
+  nwr["shop"="coffee"]["specialty_coffee"="yes"](35.0,-11.0,71.2,32.0);
+);
+out center tags;
+""".strip()
+    elements = query_overpass(ql, "europe_roasters_sweep")
     cache_file.write_text(json.dumps(elements, ensure_ascii=False), encoding="utf-8")
     return elements
 
@@ -120,9 +155,8 @@ def fetch_website_text(url: str) -> str:
     url = normalize_url(url)
     if not url:
         return ""
-    # Skip social media walls that return login pages instead of text
     lower = url.lower()
-    if any(dom in lower for dom in ("facebook.com", "instagram.com", "tiktok.com", "linktr.ee", "google.com/maps")):
+    if any(dom in lower for dom in ("facebook.com", "instagram.com", "tiktok.com", "linktr.ee", "google.com/maps", "tripadvisor.", "yelp.")):
         return ""
 
     h = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
@@ -136,17 +170,16 @@ def fetch_website_text(url: str) -> str:
             url,
             headers={
                 "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36",
-                "Accept-Language": "en,no,nb,de;q=0.8",
+                "Accept-Language": "en,no,nb,de,sv,da,nl,fr,es,pt,it;q=0.8",
             },
         )
-        with urllib.request.urlopen(req, timeout=7, context=SSL_CTX) as resp:
+        with urllib.request.urlopen(req, timeout=5.5, context=SSL_CTX) as resp:
             ct = (resp.headers.get("Content-Type") or "").lower()
             if "html" in ct or "text" in ct or ct == "":
-                raw = resp.read(220_000).decode("utf-8", errors="ignore")
-                # Strip script/style blocks then tags
+                raw = resp.read(180_000).decode("utf-8", errors="ignore")
                 raw = re.sub(r"<(script|style|noscript)[^>]*>.*?</\1>", " ", raw, flags=re.I | re.S)
                 raw = re.sub(r"<[^>]+>", " ", raw)
-                text = re.sub(r"\s+", " ", html.unescape(raw)).strip()[:30_000]
+                text = re.sub(r"\s+", " ", html.unescape(raw)).strip()[:24_000]
     except Exception:
         text = ""
 
@@ -161,7 +194,6 @@ def geocode_nominatim(query: str, country_code: str, bbox: list[float], geo_cach
         return (val[0], val[1]) if val else None
 
     s, w, n, e = bbox
-    # Try exact query first, then without postal code if needed
     attempts = [query]
     no_zip = re.sub(r"\b\d{4,5}\b", "", query).replace("  ", " ").strip()
     if no_zip != query:
@@ -177,12 +209,11 @@ def geocode_nominatim(query: str, country_code: str, bbox: list[float], geo_cach
             "bounded": 1,
         })
         url = f"https://nominatim.openstreetmap.org/search?{params}"
-        time.sleep(1.05)  # Polite Nominatim rate limit
+        time.sleep(1.05)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=15) as resp:
                 results = json.loads(resp.read().decode("utf-8"))
-            # Prefer building/house/road/amenity over generic city/suburb centroid!
             good = [
                 r for r in results
                 if r.get("addresstype") not in ("city", "municipality", "county", "state", "country")
@@ -203,14 +234,34 @@ def geocode_nominatim(query: str, country_code: str, bbox: list[float], geo_cach
     return None
 
 
-def contains_term(haystack: str, term: str) -> bool:
-    return re.search(r"(?<![a-z0-9æøåäöüß])" + re.escape(term) + r"(?![a-z0-9æøåäöüß])", haystack) is not None
+def match_brand_dict(name: str, brand_dict: dict) -> tuple[str, dict] | None:
+    lname = name.lower().strip()
+    for bkey, meta in brand_dict.items():
+        if contains_term(lname, bkey):
+            return bkey, meta
+    return None
+
+
+def is_denied(name: str, tags: dict, cfg: dict, exclude_names: set[str]) -> bool:
+    lname = name.lower().strip()
+    if lname in exclude_names:
+        return True
+    # Never deny explicit verified specialty brands or regional chains!
+    if match_brand_dict(name, cfg.get("specialty_brands", {})):
+        return False
+    if match_brand_dict(name, cfg.get("regional_chains", {})):
+        return False
+    for bad in cfg["denylist"]:
+        if bad in lname:
+            return True
+    if tags.get("craft") not in ("coffee_roaster", "roaster") and tags.get("coffee") != "specialty":
+        for pat in cfg["non_coffee_patterns"]:
+            if re.search(pat, lname, flags=re.I):
+                return True
+    return False
 
 
 def score_candidate(name: str, tags: dict, web_text: str, cfg: dict) -> tuple[int, list[str], list[str], bool]:
-    """
-    Returns (score, matched_signals, matched_roasters, is_roaster).
-    """
     lname = name.lower()
     desc = " ".join([
         name,
@@ -224,7 +275,6 @@ def score_candidate(name: str, tags: dict, web_text: str, cfg: dict) -> tuple[in
     signals: list[str] = []
     roasters: list[str] = []
 
-    # 1. Explicit OSM specialty/roaster tags
     is_roaster_tag = (
         tags.get("craft") in ("coffee_roaster", "roaster")
         or tags.get("roasting") == "yes"
@@ -232,9 +282,8 @@ def score_candidate(name: str, tags: dict, web_text: str, cfg: dict) -> tuple[in
         or tags.get("micro_roastery") == "yes"
     )
     if is_roaster_tag:
-        # Exclude non-coffee roasters (cocoa, nuts)
         prod = (tags.get("product") or "").lower()
-        if not prod or "coffee" in prod or "kaffee" in prod or "kaffe" in prod:
+        if not prod or any(w in prod for w in ("coffee", "kaffee", "kaffe", "café", "cafe", "káva", "kawa")):
             score += 5
             signals.append("OSM roastery tag")
     if tags.get("coffee") == "specialty" or tags.get("specialty_coffee") == "yes":
@@ -248,21 +297,19 @@ def score_candidate(name: str, tags: dict, web_text: str, cfg: dict) -> tuple[in
         signals.append(f"OSM roaster={tags['coffee:roaster']}")
         roasters.append(tags["coffee:roaster"])
 
-    # 2. Known specialty roaster names (word-boundary matched!)
     for r in cfg["known_specialty_roasters"]:
         if contains_term(desc, r):
             score += 5
             roasters.append(r.title())
-            if f"Serves/is {r.title()}" not in signals:
-                signals.append(f"Serves/is {r.title()}")
+            sig = f"Serves/is {r.title()}"
+            if sig not in signals:
+                signals.append(sig)
 
-    # 3. Strong multilingual specialty keywords (word-boundary matched!)
     for kw, pts in cfg["strong_signals"].items():
         if contains_term(desc, kw):
             score += pts
             signals.append(kw)
 
-    # 4. Moderate keywords (capped so generic cafe pages don't false-positive)
     mod_pts = 0
     for kw, pts in cfg["moderate_signals"].items():
         if contains_term(desc, kw):
@@ -271,35 +318,17 @@ def score_candidate(name: str, tags: dict, web_text: str, cfg: dict) -> tuple[in
                 signals.append(kw)
     score += min(mod_pts, 3)
 
-    # 5. Negative signals
     for kw, pts in cfg["negative_signals"].items():
-        if contains_term(lname, kw) or contains_term((tags.get("description") or "").lower(), kw):
+        if contains_term(lname, kw) or contains_term((tags.get("description") or "").lower(), kw) or contains_term(web_text.lower(), kw):
             score += pts
 
     is_roaster = (
         is_roaster_tag
-        or any(w in lname for w in ("roast", "rösterei", "roesterei", "brenneri", "rösttrommel", "bergbrand", "kaffeemanufaktur"))
-        or any(s in signals for s in ("mikrorösterei", "micro-roaster", "mikrobrenneri", "kaffebrenneri", "kaffeerösterei", "trommelröstung", "eigenröstung"))
+        or any(w in lname for w in ("roast", "rösterei", "roesterei", "brenneri", "rösttrommel", "bergbrand", "kaffeemanufaktur", "branderij", "brûlerie", "torréfact", "paahtimo", "pražírna", "palarnia", "rosteri", "risteri"))
+        or any(s in signals for s in ("mikrorösterei", "micro-roaster", "mikrobrenneri", "kaffebrenneri", "kaffeerösterei", "kafferosteri", "kafferisteri", "koffiebranderij", "torréfacteur", "trommelröstung", "eigenröstung"))
     )
 
-    dedup_sig = list(dict.fromkeys(signals))[:6]
-    dedup_roasters = list(dict.fromkeys(roasters))[:4]
-    return score, dedup_sig, dedup_roasters, is_roaster
-
-
-def is_denied(name: str, tags: dict, cfg: dict, exclude_names: set[str]) -> bool:
-    lname = name.lower().strip()
-    if lname in exclude_names:
-        return True
-    for bad in cfg["denylist"]:
-        if bad in lname:
-            return True
-    # Check non-coffee venue patterns unless explicitly tagged as coffee roaster/specialty
-    if tags.get("craft") not in ("coffee_roaster", "roaster") and tags.get("coffee") != "specialty":
-        for pat in cfg["non_coffee_patterns"]:
-            if re.search(pat, lname, flags=re.I):
-                return True
-    return False
+    return score, list(dict.fromkeys(signals))[:6], list(dict.fromkeys(roasters))[:4], is_roaster
 
 
 def format_osm_address(tags: dict) -> str:
@@ -315,253 +344,368 @@ def format_osm_address(tags: dict) -> str:
     return ", ".join(parts)
 
 
-def run_pipeline(region_keys: list[str]):
+def make_branch_label(name: str, tags: dict) -> str:
+    street = tags.get("addr:street", "").strip()
+    if street and street.lower() not in name.lower():
+        return f"{name} ({street})"
+    return name
+
+
+def curate_region_elements(
+    rkey: str,
+    rmeta: dict,
+    elements: list[dict],
+    cfg: dict,
+    overrides: dict,
+    exclude_names: set[str],
+    geo_cache: dict,
+    crawl_websites: bool = True,
+) -> list[dict]:
+    osm_records = []
+    for el in elements:
+        tags = el.get("tags") or {}
+        name = (tags.get("name") or "").strip()
+        if not name:
+            continue
+        if el["type"] == "node":
+            lat, lon = el.get("lat"), el.get("lon")
+        else:
+            c = el.get("center") or {}
+            lat, lon = c.get("lat"), c.get("lon")
+        if lat is None or lon is None:
+            continue
+        web = normalize_url(tags.get("website") or tags.get("contact:website") or "")
+        osm_records.append({
+            "name": name,
+            "norm": normalize_name(name),
+            "lon": float(lon),
+            "lat": float(lat),
+            "tags": tags,
+            "website": web,
+            "address": format_osm_address(tags),
+            "city": (tags.get("addr:city") or rmeta["label"].split(" (")[0]).strip(),
+        })
+
+    candidates = [r for r in osm_records if not is_denied(r["name"], r["tags"], cfg, exclude_names)]
+
+    # Split out known multi-location specialty brands & Tier 3 regional chains right away
+    brand_hits: list[dict] = []
+    to_scan: list[dict] = []
+
+    for rec in candidates:
+        sp = match_brand_dict(rec["name"], cfg.get("specialty_brands", {}))
+        if sp:
+            bkey, bmeta = sp
+            brand_hits.append({
+                "name": make_branch_label(rec["name"], rec["tags"]),
+                "norm": rec["norm"],
+                "brand": bkey.title(),
+                "lon": rec["lon"],
+                "lat": rec["lat"],
+                "region": rkey,
+                "group": rmeta["group"],
+                "country": rmeta["country"],
+                "city": rec["city"],
+                "tier": int(bmeta["tier"]),
+                "kind": bmeta["kind"],
+                "website": rec["website"],
+                "address": rec["address"],
+                "roasters": bmeta.get("roasters", ""),
+                "signals": [f"Verified Specialty Brand ({bkey.title()})"],
+                "score": 80,
+                "note": "",
+                "sources": ["Verified Multi-Location Specialty Brand · OSM"],
+            })
+            continue
+
+        rc = match_brand_dict(rec["name"], cfg.get("regional_chains", {}))
+        if rc:
+            bkey, bmeta = rc
+            brand_hits.append({
+                "name": make_branch_label(rec["name"], rec["tags"]),
+                "norm": rec["norm"],
+                "brand": bkey.title(),
+                "lon": rec["lon"],
+                "lat": rec["lat"],
+                "region": rkey,
+                "group": rmeta["group"],
+                "country": rmeta["country"],
+                "city": rec["city"],
+                "tier": 3,
+                "kind": "Regional Chain",
+                "website": rec["website"],
+                "address": rec["address"],
+                "roasters": bmeta.get("roasters", ""),
+                "signals": [f"Regional Quality Chain ({bkey.title()})"],
+                "score": 30,
+                "note": "",
+                "sources": ["Regional Quality Chain · OSM"],
+            })
+            continue
+
+        to_scan.append(rec)
+
+    web_texts: dict[str, str] = {}
+    if crawl_websites:
+        urls_to_fetch = list({r["website"] for r in to_scan if r["website"]})
+        if urls_to_fetch:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=60) as ex:
+                futs = {ex.submit(fetch_website_text, u): u for u in urls_to_fetch}
+                for fut in concurrent.futures.as_completed(futs):
+                    u = futs[fut]
+                    try:
+                        web_texts[u] = fut.result()
+                    except Exception:
+                        web_texts[u] = ""
+
+    discovered: list[dict] = []
+    for rec in to_scan:
+        wt = web_texts.get(rec["website"], "")
+        score, signals, roasters, is_roaster = score_candidate(rec["name"], rec["tags"], wt, cfg)
+        if score >= 5:
+            tier = 1 if score >= 7 else 2
+            if is_roaster and rec["tags"].get("amenity") == "cafe":
+                kind = "Roaster & Cafe"
+            elif is_roaster:
+                kind = "Micro-Roaster"
+            elif tier == 1:
+                kind = "Specialty Coffee Bar"
+            else:
+                kind = "Serves Specialty"
+            discovered.append({
+                "name": rec["name"],
+                "norm": rec["norm"],
+                "brand": "",
+                "lon": rec["lon"],
+                "lat": rec["lat"],
+                "region": rkey,
+                "group": rmeta["group"],
+                "country": rmeta["country"],
+                "city": rec["city"],
+                "tier": tier,
+                "kind": kind,
+                "website": rec["website"],
+                "address": rec["address"],
+                "roasters": ", ".join(roasters) if roasters else "",
+                "signals": signals,
+                "score": score,
+                "note": "",
+                "sources": ["OSM + Website Verification"],
+            })
+
+    # Merge curated anchors for this region
+    region_curated = [p for p in overrides.get("places", []) if p["region"] == rkey]
+    merged: list[dict] = []
+
+    def find_osm_match(place: dict) -> dict | None:
+        pnorm = normalize_name(place["name"])
+        base_name = normalize_name(re.sub(r"\([^)]*\)", "", place["name"]))
+        p_street_full = normalize_name((place.get("address") or "").split(",")[0])
+        p_street_word = p_street_full.split(" ")[0] if p_street_full else ""
+        p_city = normalize_name(place.get("city", ""))
+
+        name_matches = [
+            rec for rec in osm_records
+            if rec["norm"] == pnorm
+            or rec["norm"] == base_name
+            or (len(base_name) >= 5 and (base_name in rec["norm"] or (len(rec["norm"]) >= 5 and rec["norm"] in base_name)))
+        ]
+        if p_street_word:
+            for rec in name_matches:
+                if rec["address"] and p_street_word in normalize_name(rec["address"]):
+                    return rec
+        if len(name_matches) == 1:
+            rec = name_matches[0]
+            rec_city = normalize_name(rec.get("city", ""))
+            rec_addr = normalize_name(rec.get("address", ""))
+            street_ok = (not p_street_word) or (not rec_addr) or (p_street_word in rec_addr)
+            if street_ok and (not rec_city or not p_city or p_city in rec_city or rec_city in p_city):
+                return rec
+        return None
+
+    for place in region_curated:
+        match = find_osm_match(place)
+        lon = lat = None
+        if place.get("coords"):
+            lon, lat = float(place["coords"][0]), float(place["coords"][1])
+        elif match:
+            lon, lat = match["lon"], match["lat"]
+        else:
+            q = f"{place['address']}" if place.get("address") else f"{place['name']}, {place['city']}"
+            coords = geocode_nominatim(q, rmeta["country_code"], rmeta["bbox"], geo_cache)
+            if not coords:
+                coords = geocode_nominatim(f"{place['name']}, {place['city']}", rmeta["country_code"], rmeta["bbox"], geo_cache)
+            if coords:
+                lon, lat = coords
+        if lon is None or lat is None:
+            print(f"    ! Could not geocode: {place['name']} ({place.get('address')})")
+            continue
+        merged.append({
+            "name": place["name"],
+            "norm": normalize_name(place["name"]),
+            "brand": "",
+            "lon": lon,
+            "lat": lat,
+            "region": rkey,
+            "group": rmeta["group"],
+            "country": place["country"],
+            "city": place["city"],
+            "tier": int(place["tier"]),
+            "kind": place["kind"],
+            "website": normalize_url(place.get("website") or (match["website"] if match else "")),
+            "address": place.get("address") or (match["address"] if match else ""),
+            "roasters": place.get("roasters", ""),
+            "signals": ["Verified Specialty Directory"],
+            "score": 99 if place["tier"] == 1 else 50,
+            "note": place.get("note", ""),
+            "sources": place.get("sources", ["Curated"]),
+        })
+
+    # Tight physical dedup (90m!) so DIFFERENT branches of the same specialty brand ALL survive!
+    for item in sorted(brand_hits + discovered, key=lambda x: (-x["score"], x["tier"])):
+        is_dup = False
+        for m in merged:
+            dist = haversine_m(item["lon"], item["lat"], m["lon"], m["lat"])
+            # Same physical storefront (< 90m) — merge signals instead of duplicating
+            if dist < 90:
+                if item["signals"]:
+                    m["signals"] = list(dict.fromkeys(m["signals"] + item["signals"]))[:5]
+                if not m["address"] and item["address"]:
+                    m["address"] = item["address"]
+                if not m["website"] and item["website"]:
+                    m["website"] = item["website"]
+                is_dup = True
+                break
+        if not is_dup:
+            merged.append(item)
+
+    return merged
+
+
+def run_pipeline(region_keys: list[str], include_europe_sweep: bool = False):
     cfg = load_json(COFFEE_DIR / "config.json")
     overrides = load_json(COFFEE_DIR / "curated_overrides.json")
     exclude_names = {x.lower().strip() for x in overrides.get("exclude_names", [])}
     geo_cache = load_json(GEO_CACHE_FILE) if GEO_CACHE_FILE.exists() else {}
 
-    all_features: list[dict] = []
+    global_items: list[dict] = []
 
     for rkey in region_keys:
         rmeta = cfg["regions"][rkey]
-        print(f"\n=== Curating {rmeta['label']} ({rmeta['country']}) ===")
+        print(f"→ [{rmeta['group'].upper()}] {rmeta['label']} ({rmeta['country']})…")
         elements = fetch_osm_region(rkey, rmeta["bbox"])
-        print(f"  1. Harvested {len(elements):,} raw OSM cafes/roasters")
+        items = curate_region_elements(rkey, rmeta, elements, cfg, overrides, exclude_names, geo_cache)
+        t1 = sum(1 for x in items if x["tier"] == 1)
+        t2 = sum(1 for x in items if x["tier"] == 2)
+        t3 = sum(1 for x in items if x["tier"] == 3)
+        print(f"   {len(elements):,} OSM raw -> {len(items)} verified ({t1} T1, {t2} T2, {t3} T3 chains)")
+        global_items.extend(items)
 
-        # Build clean list of OSM nodes with coordinates
-        osm_records = []
-        for el in elements:
-            tags = el.get("tags") or {}
-            name = (tags.get("name") or "").strip()
-            if not name:
-                continue
-            if el["type"] == "node":
-                lat, lon = el.get("lat"), el.get("lon")
-            else:
-                c = el.get("center") or {}
-                lat, lon = c.get("lat"), c.get("lon")
-            if lat is None or lon is None:
-                continue
-            web = normalize_url(tags.get("website") or tags.get("contact:website") or "")
-            osm_records.append({
-                "name": name,
-                "norm": normalize_name(name),
-                "lon": float(lon),
-                "lat": float(lat),
-                "tags": tags,
-                "website": web,
-                "address": format_osm_address(tags),
-                "city": tags.get("addr:city") or rmeta["label"],
-            })
+    if include_europe_sweep:
+        print("→ [EUROPE] Continent-wide Roasters & Explicit Specialty Tags sweep…")
+        sweep_els = fetch_europe_roasters_sweep()
+        sweep_meta = {
+            "label": "Europe",
+            "country": "Europe",
+            "country_code": "EU",
+            "group": "europe",
+            "bbox": [35.0, -11.0, 71.2, 32.0],
+        }
+        sweep_items = curate_region_elements(
+            "europe_other", sweep_meta, sweep_els, cfg, {"places": []}, exclude_names, geo_cache, crawl_websites=False
+        )
+        print(f"   {len(sweep_els):,} Europe roaster/specialty tags -> {len(sweep_items)} candidates")
+        global_items.extend(sweep_items)
 
-        # Filter out denied chains/non-coffee before crawling websites
-        candidates = [r for r in osm_records if not is_denied(r["name"], r["tags"], cfg, exclude_names)]
-        print(f"  2. {len(candidates):,} candidates after chain/non-coffee denylist")
+    # Global cross-bbox dedup (overlapping regional bboxes, e.g. Oslo inside East Norway, or Europe sweep)
+    # Sort so higher-priority specific regions (oslo, nuremberg) & curated items win!
+    global_items.sort(key=lambda x: (0 if x["region"] in ("oslo", "nuremberg") else (1 if x["region"] != "europe_other" else 2), -x["score"], x["tier"]))
 
-        # Concurrently crawl candidate websites
-        urls_to_fetch = list({r["website"] for r in candidates if r["website"]})
-        print(f"  3. Scanning {len(urls_to_fetch)} candidate websites for specialty signals (cached)…")
-        web_texts: dict[str, str] = {}
-        with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
-            futs = {ex.submit(fetch_website_text, u): u for u in urls_to_fetch}
-            for fut in concurrent.futures.as_completed(futs):
-                u = futs[fut]
-                try:
-                    web_texts[u] = fut.result()
-                except Exception:
-                    web_texts[u] = ""
-
-        # Score OSM candidates
-        discovered: list[dict] = []
-        for rec in candidates:
-            wt = web_texts.get(rec["website"], "")
-            score, signals, roasters, is_roaster = score_candidate(rec["name"], rec["tags"], wt, cfg)
-            # Thresholds tuned for high precision:
-            # Tier 1: score >= 7 (multiple strong specialty signals or roastery + specialty keywords)
-            # Tier 2: score >= 5 (at least one strong specialty/roaster signal + supporting signal)
-            if score >= 5:
-                tier = 1 if score >= 7 else 2
-                if is_roaster and rec["tags"].get("amenity") == "cafe":
-                    kind = "Roaster & Cafe"
-                elif is_roaster:
-                    kind = "Micro-Roaster"
-                elif tier == 1:
-                    kind = "Specialty Coffee Bar"
-                else:
-                    kind = "Serves Specialty"
-                discovered.append({
-                    "name": rec["name"],
-                    "norm": rec["norm"],
-                    "lon": rec["lon"],
-                    "lat": rec["lat"],
-                    "region": rkey,
-                    "region_label": rmeta["label"],
-                    "city": rec["city"],
-                    "country": rmeta["country"],
-                    "tier": tier,
-                    "kind": kind,
-                    "website": rec["website"],
-                    "address": rec["address"],
-                    "roasters": ", ".join(roasters) if roasters else "",
-                    "signals": signals,
-                    "score": score,
-                    "note": "",
-                    "sources": ["OSM + Website Verification"],
-                })
-
-        print(f"  4. Automated website/OSM classifier found {len(discovered)} specialty venues")
-
-        # Merge curated overrides (verified specialty shops — anchors to OSM coords or Nominatim)
-        region_curated = [p for p in overrides["places"] if p["region"] == rkey]
-        merged: list[dict] = []
-
-        # Helper to find matching OSM record for a curated place (address-aware for multi-branch shops!)
-        def find_osm_match(place: dict) -> dict | None:
-            pnorm = normalize_name(place["name"])
-            base_name = normalize_name(re.sub(r"\([^)]*\)", "", place["name"]))
-            p_street_full = normalize_name((place.get("address") or "").split(",")[0])
-            p_street_word = p_street_full.split(" ")[0] if p_street_full else ""
-            p_city = normalize_name(place.get("city", ""))
-
-            # Count how many OSM records share this brand name
-            name_matches = [
-                rec for rec in osm_records
-                if rec["norm"] == pnorm
-                or rec["norm"] == base_name
-                or (len(base_name) >= 5 and (base_name in rec["norm"] or (len(rec["norm"]) >= 5 and rec["norm"] in base_name)))
-            ]
-            # 1. Best case: brand name AND street word both match
-            if p_street_word:
-                for rec in name_matches:
-                    if rec["address"] and p_street_word in normalize_name(rec["address"]):
-                        return rec
-            # 2. If brand appears uniquely in OSM (1 location), accept only if street isn't contradictory
-            if len(name_matches) == 1:
-                rec = name_matches[0]
-                rec_city = normalize_name(rec.get("city", ""))
-                rec_addr = normalize_name(rec.get("address", ""))
-                street_ok = (not p_street_word) or (not rec_addr) or (p_street_word in rec_addr)
-                if street_ok and (not rec_city or not p_city or p_city in rec_city or rec_city in p_city):
-                    return rec
-            # 3. Otherwise fall through to exact Nominatim street-address geocoding!
-            return None
-
-        for place in region_curated:
-            match = find_osm_match(place)
-            lon = lat = None
-            if place.get("coords"):
-                lon, lat = float(place["coords"][0]), float(place["coords"][1])
-            elif match:
-                lon, lat = match["lon"], match["lat"]
-            else:
-                # Geocode exact verified address via Nominatim
-                q = f"{place['address']}" if place.get("address") else f"{place['name']}, {place['city']}"
-                coords = geocode_nominatim(q, rmeta["country_code"], rmeta["bbox"], geo_cache)
-                if not coords:
-                    coords = geocode_nominatim(f"{place['name']}, {place['city']}", rmeta["country_code"], rmeta["bbox"], geo_cache)
-                if coords:
-                    lon, lat = coords
-            if lon is None or lat is None:
-                print(f"    ! Could not geocode curated venue: {place['name']} ({place.get('address')})")
-                continue
-            merged.append({
-                "name": place["name"],
-                "norm": normalize_name(place["name"]),
-                "lon": lon,
-                "lat": lat,
-                "region": rkey,
-                "region_label": rmeta["label"],
-                "city": place["city"],
-                "country": place["country"],
-                "tier": int(place["tier"]),
-                "kind": place["kind"],
-                "website": normalize_url(place.get("website") or (match["website"] if match else "")),
-                "address": place.get("address") or (match["address"] if match else ""),
-                "roasters": place.get("roasters", ""),
-                "signals": ["Verified Specialty Directory"],
-                "score": 99 if place["tier"] == 1 else 50,
-                "note": place.get("note", ""),
-                "sources": place.get("sources", ["Curated"]),
-            })
-
-        # Add automated discoveries that aren't duplicates of curated entries
-        def compact_key(s: str) -> str:
-            s = re.sub(r"\([^)]*\)", "", s.lower())
-            for noise in ("kaffeerösterei", "kaffeeroesterei", "kaffebrenneri", "coffee roasters", "specialty coffee", "kaffeemanufaktur", "kaffee", "kaffe", "coffee", "café", "cafe", "die", "der", "das", "fränkische"):
-                s = re.sub(r"\b" + re.escape(noise) + r"\b", "", s)
-            return re.sub(r"[^a-z0-9æøåäöüß]", "", s)
-
-        def url_host(u: str) -> str:
-            if not u:
-                return ""
-            return urllib.parse.urlparse(u).netloc.lower().removeprefix("www.")
-
-        added_auto = 0
-        for auto in sorted(discovered, key=lambda x: -x["score"]):
-            a_key = compact_key(auto["name"])
-            a_host = url_host(auto["website"])
-            is_dup = False
-            for m in merged:
-                dist = haversine_m(auto["lon"], auto["lat"], m["lon"], m["lat"])
-                m_key = compact_key(m["name"])
-                m_host = url_host(m["website"])
-                same_brand = (
-                    (a_key and m_key and (a_key == m_key or (min(len(a_key), len(m_key)) >= 4 and (a_key in m_key or m_key in a_key))))
-                    or (a_host and m_host and a_host == m_host and a_host not in ("instagram.com", "facebook.com"))
-                )
-                if dist < 120 or (same_brand and dist < 800):
-                    if auto["signals"]:
-                        m["signals"] = list(dict.fromkeys(m["signals"] + auto["signals"]))[:5]
-                    is_dup = True
+    # Fast grid-bucket spatial dedup (0.002 deg ~ 150-220m buckets)
+    grid: dict[tuple[int, int], list[dict]] = {}
+    final_items: list[dict] = []
+    for item in global_items:
+        gx = int(math.floor(item["lon"] / 0.002))
+        gy = int(math.floor(item["lat"] / 0.002))
+        dup = False
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for existing in grid.get((gx + dx, gy + dy), ()):
+                    if haversine_m(item["lon"], item["lat"], existing["lon"], existing["lat"]) < 95:
+                        dup = True
+                        break
+                if dup:
                     break
-            if not is_dup:
-                merged.append(auto)
-                added_auto += 1
+            if dup:
+                break
+        if not dup:
+            grid.setdefault((gx, gy), []).append(item)
+            final_items.append(item)
 
-        print(f"  5. Final {rmeta['label']} count: {len(merged)} ({len(region_curated)} curated + {added_auto} additional website-verified)")
-        for item in sorted(merged, key=lambda x: (x["tier"], x["name"])):
-            sig = ", ".join(item["signals"][:3])
-            print(f"     [T{item['tier']} · {item['kind']:20s}] {item['name']} ({item['city']}) — {sig}")
+    features = []
+    for item in final_items:
+        props = {
+            "n": item["name"],
+            "k": item["kind"],
+            "t": item["tier"],
+            "rg": item["region"],
+            "gr": item["group"],
+            "ci": item["city"],
+            "co": item["country"],
+        }
+        if item.get("brand"):
+            props["br"] = item["brand"]
+        if item["address"]:
+            props["ad"] = item["address"]
+        if item["website"]:
+            props["w"] = item["website"]
+        if item["roasters"]:
+            props["rb"] = item["roasters"]
+        if item["note"]:
+            props["nt"] = item["note"]
+        if item["signals"]:
+            props["sg"] = ", ".join(item["signals"][:5])
+        if item["sources"]:
+            props["sr"] = " · ".join(item["sources"])
 
-        for item in merged:
-            props = {
-                "n": item["name"],
-                "k": item["kind"],
-                "t": item["tier"],
-                "rg": item["region"],
-                "rgl": item["region_label"],
-                "ci": item["city"],
-                "co": item["country"],
-            }
-            if item["address"]:
-                props["ad"] = item["address"]
-            if item["website"]:
-                props["w"] = item["website"]
-            if item["roasters"]:
-                props["rb"] = item["roasters"]
-            if item["note"]:
-                props["nt"] = item["note"]
-            if item["signals"]:
-                props["sg"] = ", ".join(item["signals"][:5])
-            if item["sources"]:
-                props["sr"] = " · ".join(item["sources"])
+        features.append({
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [round(item["lon"], 5), round(item["lat"], 5)],
+            },
+            "properties": props,
+        })
 
-            all_features.append({
-                "type": "Feature",
-                "geometry": {
-                    "type": "Point",
-                    "coordinates": [round(item["lon"], 5), round(item["lat"], 5)],
-                },
-                "properties": props,
-            })
-
-    fc = {"type": "FeatureCollection", "features": all_features}
+    fc = {"type": "FeatureCollection", "features": features}
     OUT_PATH.write_text(json.dumps(fc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-    print(f"\n✓ Wrote {OUT_PATH.relative_to(ROOT)} ({len(all_features)} verified specialty venues, {OUT_PATH.stat().st_size/1024:.0f} KB)")
+
+    # Summary by group & tier
+    by_group: dict[str, list[int]] = {}
+    for x in final_items:
+        g = x["group"]
+        arr = by_group.setdefault(g, [0, 0, 0])
+        arr[x["tier"] - 1] += 1
+    print(f"\n✓ Wrote {OUT_PATH.relative_to(ROOT)} ({len(features):,} total venues, {OUT_PATH.stat().st_size/1024:.0f} KB)")
+    for g, (c1, c2, c3) in by_group.items():
+        print(f"   {g:10s}: {c1+c2+c3:5,d} total  (T1={c1:,d} · T2={c2:,d} · T3 chains={c3:,d})")
 
 
 if __name__ == "__main__":
     cfg = load_json(COFFEE_DIR / "config.json")
-    keys = sys.argv[1:] if len(sys.argv) > 1 else list(cfg["regions"].keys())
-    run_pipeline(keys)
+    args = sys.argv[1:]
+    include_sweep = False
+    if "--all" in args:
+        keys = list(cfg["regions"].keys())
+        include_sweep = True
+    elif "--group" in args:
+        idx = args.index("--group")
+        groups = set(args[idx + 1 :])
+        keys = [k for k, v in cfg["regions"].items() if v["group"] in groups]
+        include_sweep = "europe" in groups
+    elif args:
+        keys = args
+    else:
+        keys = list(cfg["regions"].keys())
+        include_sweep = True
+    run_pipeline(keys, include_europe_sweep=include_sweep)
