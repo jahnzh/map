@@ -827,11 +827,13 @@ export default defineView({
       const properties: Record<string, string | number> = {};
 
       // A dot or tail belongs to one day of one tracked year; a faint track does not.
+      // The inspector is filled once, by the click, and the calendar may play on under
+      // it, so the date and the position are labelled as those of the day clicked.
       const absDay = hit.layer.id === HEAD_DOT || hit.layer.id === TAIL_LINE ? Number(hit.properties?.abs) : NaN;
       const head = Number.isFinite(absDay) ? locate(track, absDay) : null;
       if (head) {
-        properties['Shown On'] = formatDate(absDay);
-        properties.Position = formatPosition(head.position[0], head.position[1]);
+        properties['Day Clicked'] = formatDate(absDay);
+        properties['Position That Day'] = formatPosition(head.position[0], head.position[1]);
         properties['Position Is'] = describeHead(track, head);
       }
       properties.Tracked = `${formatDate(first)} – ${formatDate(last)}`;
@@ -843,7 +845,7 @@ export default defineView({
       const years = track.firstYear === track.lastYear ? `${track.firstYear}` : `${track.firstYear}–${track.lastYear}`;
       onSelect({
         title: `${sp.name} ${track.id}`,
-        subtitle: `${sp.taxon} · ${head ? formatDate(absDay) : years}`,
+        subtitle: `${sp.taxon} · ${head ? `on ${formatDate(absDay)}, the day clicked` : years}`,
         properties,
         citation: `${shortDoi(sp.citation)} — Described in: ${shortDoi(sp.paper)}`,
         url: sp.sourceUrl,
