@@ -88,9 +88,16 @@ const FAIL_LAYER = 'orbital-launches-failures';
 const SELECTED_LAYER = 'orbital-launches-selected';
 const ICON_LAYER = 'orbital-launches-icons';
 const LABEL_LAYER = 'orbital-launches-labels';
-const ALL_LAYERS = [LABEL_LAYER, ICON_LAYER, SELECTED_LAYER, FAIL_LAYER, FAIL_CASING_LAYER, BUBBLE_LAYER];
+const CORE_LAYER = 'orbital-launches-cores';
+const ALL_LAYERS = [CORE_LAYER, LABEL_LAYER, ICON_LAYER, SELECTED_LAYER, FAIL_LAYER, FAIL_CASING_LAYER, BUBBLE_LAYER];
 const SEA_ICON = 'orbital-launches-sea';
 const AIR_ICON = 'orbital-launches-air';
+const CORE_ICON = 'orbital-launches-core';
+// Side of the blank core image in pixels. Its box in label placement is this times `icon-size`.
+const CORE_PX = 16;
+// The smallest bubble radius (at zoom 3) that gets a core: a bubble big enough to hold a
+// two-line label. Over a smaller bubble a label sticks out and is not taken for its own.
+const CORE_MIN_R = 24;
 
 // ── State groups (shared by the legend, the select and the paint) ────────────
 //
@@ -334,6 +341,16 @@ function zoomedRadius(prop: 'r' | 'rf', grow = 0): ExpressionSpecification {
   const at = (k: number): ExpressionSpecification => ['+', grow, ['*', k, ['get', prop]]];
   return ['interpolate', ['linear'], ['zoom'], 1, at(0.85), 3, at(1), 6, at(1.5), 9, at(2.2)];
 }
+
+/**
+ * The size of a big bubble's core: a blank square as wide as the bubble's radius, at its
+ * centre. It takes part in label placement, so no label is put over the middle of a big
+ * bubble, where it would read as that bubble's own.
+ */
+const CORE_SIZE: ExpressionSpecification = (() => {
+  const at = (k: number): ExpressionSpecification => ['*', k / CORE_PX, ['get', 'r']];
+  return ['interpolate', ['linear'], ['zoom'], 1, at(0.85), 3, at(1), 6, at(1.5), 9, at(2.2)];
+})();
 
 /** How far below (or beside) its bubble a label sits, in ems: the bubble's radius over the text size. */
 const LABEL_OFFSET: ExpressionSpecification = (() => {
@@ -690,7 +707,7 @@ export default defineView({
         if (map.getLayer(id)) map.removeLayer(id);
       }
       if (map.getSource(SRC)) map.removeSource(SRC);
-      for (const id of [SEA_ICON, AIR_ICON]) {
+      for (const id of [SEA_ICON, AIR_ICON, CORE_ICON]) {
         if (map.hasImage(id)) map.removeImage(id);
       }
     };
@@ -793,6 +810,22 @@ export default defineView({
           'text-color': light ? '#0f172a' : '#f8fafc',
           'text-halo-color': light ? '#ffffff' : '#0b1220',
           'text-halo-width': 1.4,
+        },
+      });
+      // Above the labels, so the cores are placed first and the labels around them. A small
+      // place inside a big bubble (GNIIP inside Plesetsk) gets its label once the camera is
+      // close enough for the label to sit clear of the core.
+      map.addImage(CORE_ICON, new ImageData(CORE_PX, CORE_PX));
+      map.addLayer({
+        id: CORE_LAYER,
+        type: 'symbol',
+        source: SRC,
+        filter: ['>=', ['get', 'r'], CORE_MIN_R],
+        layout: {
+          'icon-image': CORE_ICON,
+          'icon-size': CORE_SIZE,
+          'icon-padding': 0,
+          'icon-allow-overlap': true,
         },
       });
     }
