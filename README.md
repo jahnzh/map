@@ -7,9 +7,9 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **40 Built-In Views**:
+- **41 Built-In Views**:
   - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT)
-  - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator
+  - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site)
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time
   - **Society & History**: Global Population Density & Megacities, Historical Borders, World Languages, Ancient World Gazetteer, UNESCO World Heritage, Solar Time Offset, Border Oddities, Antipodes & Poles of Inaccessibility, Every Nuclear Detonation 1945–2017
@@ -45,6 +45,7 @@ python3 pipelines/build_cyclone_tracks.py --refresh  # Tropical cyclone tracks (
 python3 pipelines/build_ski_atlas.py  # Ski areas, boundaries, runs and lifts (OpenSkiData); --cached rebuilds without downloading
 python3 pipelines/build_paleo_globe.py  # Continents through deep time (GPlates Web Service); delete pipelines/raw/paleo-globe/ first to fetch again (57 requests)
 python3 pipelines/build_nuclear_tests.py  # Nuclear detonations 1945–2017 (SIPRI/FOA table, Wikidata); --cached reuses the downloads in pipelines/raw/nuclear-tests/
+python3 pipelines/build_eclipse_paths.py  # Solar eclipse paths 2001–2100 (NASA; 148 pages, 4 MB)
 # Curate and website-verify specialty coffee shops by region.
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
@@ -66,3 +67,4 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 - Plate reconstructions from Müller, R. D., Flament, N., Cannon, J., Tetley, M. G., Williams, S. E., Cao, X., Bodur, Ö. F., Zahirovic, S., and Merdith, A. (2022), "A tectonic-rules-based mantle reference frame since 1 billion years ago – implications for supercontinent cycles and plate–mantle system evolution", Solid Earth 13, 1127–1159, doi:10.5194/se-13-1127-2022. Model files v1.2.2, doi:10.5281/zenodo.10910449, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), reconstructed with the GPlates Web Service (https://gws.gplates.org). Changes made: coordinates rounded to 0.1°, polygons under 500 km² dropped.
 - Nuclear explosions table: Bergkvist & Ferm, *Nuclear Explosions 1945–1998* (FOA and SIPRI, 2000), transcribed in data-is-plural/nuclear-explosions, MIT License, Copyright (c) 2016, Jeremy Singer-Vine.
 - North Korean tests 2006–2017: Wikidata (CC0 1.0).
+- Eclipse predictions courtesy of Fred Espenak, NASA/Goddard Space Flight Center, from eclipse.gsfc.nasa.gov.
