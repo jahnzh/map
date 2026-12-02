@@ -391,7 +391,7 @@ export default defineView({
       controls: FULL_RECORD,
     },
   ],
-  async mount(map, controls, onSelect, onStatus) {
+  async mount(map, controls, onSelect, onStatus, setControls) {
     onStatus('Loading the SIPRI/FOA table of nuclear explosions…');
 
     const [tests, sites] = await Promise.all([
@@ -606,8 +606,8 @@ export default defineView({
       onStatus(`${timerId !== null ? '▶ ' : ''}${span}${missing}`);
     };
 
-    // The panel offers no way for a view to move its own slider, so while the year
-    // auto-advances the status line carries it. Switching it off returns to the slider.
+    // While the year auto-advances the slider follows it. `update` then sees the year
+    // the map already shows and changes nothing; any other year is the visitor's.
     const tick = () => {
       if (shownYear >= LAST_YEAR) {
         holdSteps++;
@@ -617,12 +617,14 @@ export default defineView({
       } else {
         shownYear++;
       }
+      setControls({ year: shownYear });
       apply();
     };
     const startPlay = () => {
       if (timerId !== null) return;
       holdSteps = 0;
       shownYear = state.year < LAST_YEAR ? state.year : FIRST_YEAR;
+      setControls({ year: shownYear });
       timerId = window.setInterval(tick, PLAY_STEP_MS);
     };
     const stopPlay = () => {
@@ -762,8 +764,9 @@ export default defineView({
           startPlay();
         } else if (!state.play) {
           stopPlay();
-        } else if (state.year !== previous.year) {
-          // Still playing: a moved slider is where playback carries on from.
+        } else if (state.year !== shownYear) {
+          // Still playing, and not the year playback put on the slider: the visitor
+          // moved it, and that is where playback carries on from.
           holdSteps = 0;
           shownYear = state.year;
         }
