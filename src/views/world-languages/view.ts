@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { FilterSpecification, MapLayerMouseEvent } from 'maplibre-gl';
-import { defineView, fetchCachedJson } from '../../lib/view-types';
+import { dataUrl, defineView, fetchCachedJson } from '../../lib/view-types';
 
 const SRC_ID = 'glottolog-lang-src';
 const DOT_ID = 'glottolog-lang-dots';
@@ -92,7 +92,7 @@ export default defineView({
   ],
   async mount(map, controls, onSelect, onStatus) {
     onStatus('Loading 8,300+ Glottolog world languages…');
-    const data = await fetchCachedJson<FeatureCollection>('/data/languages.geojson');
+    const data = await fetchCachedJson<FeatureCollection>(dataUrl('languages.geojson'));
     map.addSource(SRC_ID, { type: 'geojson', data });
 
     map.addLayer({

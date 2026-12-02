@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
-import { defineView, fetchCachedJson } from '../../lib/view-types';
+import { dataUrl, defineView, fetchCachedJson } from '../../lib/view-types';
 
 const SRC_ID = 'specialty-coffee-src';
 const HEAT_SRC_ID = 'specialty-coffee-heat-src';
@@ -105,7 +105,7 @@ export default defineView({
   ],
   async mount(map, controls, onSelect, onStatus) {
     onStatus('Loading global specialty coffee shops & micro-roasters…');
-    const raw = await fetchCachedJson<FeatureCollection>('/data/specialty-coffee.geojson');
+    const raw = await fetchCachedJson<FeatureCollection>(dataUrl('specialty-coffee.geojson'));
     const kind = String(controls.kind ?? 'all');
     const showHeat = Boolean(controls.heatmap);
     const filtered = filterFeatures(raw, kind);

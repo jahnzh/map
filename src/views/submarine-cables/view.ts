@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { MapLayerMouseEvent } from 'maplibre-gl';
-import { defineView, fetchCachedJson } from '../../lib/view-types';
+import { dataUrl, defineView, fetchCachedJson } from '../../lib/view-types';
 
 const CABLES_SRC = 'subsea-cables-src';
 const LANDINGS_SRC = 'subsea-landings-src';
@@ -74,8 +74,8 @@ export default defineView({
   async mount(map, controls, onSelect, onStatus) {
     onStatus('Loading TeleGeography subsea cables & landing stations…');
     const [cables, landings] = await Promise.all([
-      fetchCachedJson<FeatureCollection>('/data/submarine-cables.geojson'),
-      fetchCachedJson<FeatureCollection>('/data/submarine-landings.geojson'),
+      fetchCachedJson<FeatureCollection>(dataUrl('submarine-cables.geojson')),
+      fetchCachedJson<FeatureCollection>(dataUrl('submarine-landings.geojson')),
     ]);
 
     map.addSource(CABLES_SRC, { type: 'geojson', data: cables });

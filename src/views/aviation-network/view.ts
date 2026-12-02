@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { FilterSpecification, MapLayerMouseEvent } from 'maplibre-gl';
-import { defineView, fetchCachedJson } from '../../lib/view-types';
+import { dataUrl, defineView, fetchCachedJson } from '../../lib/view-types';
 
 const AIRPORTS_SRC = 'openflights-airports-src';
 const ROUTES_SRC = 'openflights-routes-src';
@@ -79,8 +79,8 @@ export default defineView({
   async mount(map, controls, onSelect, onStatus) {
     onStatus('Loading OpenFlights airports & busiest flight corridors…');
     const [airports, routes] = await Promise.all([
-      fetchCachedJson<FeatureCollection>('/data/airports.geojson'),
-      fetchCachedJson<FeatureCollection>('/data/flight-routes.geojson'),
+      fetchCachedJson<FeatureCollection>(dataUrl('airports.geojson')),
+      fetchCachedJson<FeatureCollection>(dataUrl('flight-routes.geojson')),
     ]);
 
     map.addSource(AIRPORTS_SRC, { type: 'geojson', data: airports });

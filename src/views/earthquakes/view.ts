@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { FilterSpecification, GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
-import { defineView, fetchCachedJson } from '../../lib/view-types';
+import { dataUrl, defineView, fetchCachedJson } from '../../lib/view-types';
 
 const FEED_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson';
 const SOURCE_ID = 'usgs-quakes-src';
@@ -110,7 +110,7 @@ export default defineView({
     onStatus('Fetching live USGS seismic feed + PB2002 tectonic plates…');
 
     const [plates, quakes] = await Promise.all([
-      fetchCachedJson<FeatureCollection>('/data/tectonic-plates.geojson').catch(
+      fetchCachedJson<FeatureCollection>(dataUrl('tectonic-plates.geojson')).catch(
         (): FeatureCollection => ({ type: 'FeatureCollection', features: [] })
       ),
       fetchEarthquakes().catch(

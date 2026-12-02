@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { FilterSpecification, MapLayerMouseEvent } from 'maplibre-gl';
-import { defineView, fetchCachedJson } from '../../lib/view-types';
+import { dataUrl, defineView, fetchCachedJson } from '../../lib/view-types';
 
 const SRC_ID = 'nasa-fires-src';
 const HEAT_ID = 'nasa-fires-heat';
@@ -90,7 +90,7 @@ export default defineView({
   ],
   async mount(map, controls, onSelect, onStatus) {
     onStatus('Loading NASA FIRMS MODIS 24h global fire detections…');
-    const data = await fetchCachedJson<FeatureCollection>('/data/active-fires.geojson');
+    const data = await fetchCachedJson<FeatureCollection>(dataUrl('active-fires.geojson'));
     map.addSource(SRC_ID, { type: 'geojson', data });
 
     const filter = buildFilter(Number(controls.minFrp ?? 10), Number(controls.minConf ?? 50));

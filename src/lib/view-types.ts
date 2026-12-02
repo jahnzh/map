@@ -127,6 +127,17 @@ export function getDefaultControlValues(view: MapViewDefinition): ControlValues 
 }
 
 /**
+ * Resolves a path under public/data/ relative to Vite's configured BASE_URL,
+ * so views work identically on localhost, jahnzh.github.io/map/, and map.pecori.no.
+ */
+export function dataUrl(relativePath: string): string {
+  const base = import.meta.env.BASE_URL || '/';
+  const cleanBase = base.endsWith('/') ? base : `${base}/`;
+  const cleanPath = relativePath.replace(/^\/+/, '');
+  return `${cleanBase}data/${cleanPath}`;
+}
+
+/**
  * Shared in-memory JSON cache so switching views back & forth is instantaneous.
  */
 const jsonCache = new Map<string, Promise<unknown>>();

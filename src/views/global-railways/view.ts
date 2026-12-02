@@ -1,5 +1,5 @@
 import type { FeatureCollection } from 'geojson';
-import { defineView, fetchCachedJson } from '../../lib/view-types';
+import { dataUrl, defineView, fetchCachedJson } from '../../lib/view-types';
 
 const SRC_ID = 'global-rail-src';
 const LAYER_ID = 'global-rail-line';
@@ -67,7 +67,7 @@ export default defineView({
   ],
   async mount(map, controls, _onSelect, onStatus) {
     onStatus('Loading global 10m railway corridors…');
-    const data = await fetchCachedJson<FeatureCollection>('/data/railroads.geojson');
+    const data = await fetchCachedJson<FeatureCollection>(dataUrl('railroads.geojson'));
 
     map.addSource(SRC_ID, { type: 'geojson', data });
     const maxRank = Number(controls.maxRank ?? 9);

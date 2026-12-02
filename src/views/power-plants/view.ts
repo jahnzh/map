@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { FilterSpecification, MapLayerMouseEvent } from 'maplibre-gl';
-import { defineView, fetchCachedJson } from '../../lib/view-types';
+import { dataUrl, defineView, fetchCachedJson } from '../../lib/view-types';
 
 const SRC_ID = 'power-plants-src';
 const DOT_ID = 'power-plants-dots';
@@ -95,7 +95,7 @@ export default defineView({
   ],
   async mount(map, controls, onSelect, onStatus) {
     onStatus('Loading 34,936 global power plants…');
-    const data = await fetchCachedJson<FeatureCollection>('/data/power-plants.geojson');
+    const data = await fetchCachedJson<FeatureCollection>(dataUrl('power-plants.geojson'));
 
     map.addSource(SRC_ID, { type: 'geojson', data });
 

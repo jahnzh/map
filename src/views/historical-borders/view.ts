@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
-import { defineView, fetchCachedJson } from '../../lib/view-types';
+import { dataUrl, defineView, fetchCachedJson } from '../../lib/view-types';
 
 const ERAS = [
   { value: 'bc1000', label: '1000 BCE — Early Antiquity' },
@@ -98,7 +98,7 @@ export default defineView({
     const loadEra = async (era: string) => {
       const meta = ERAS.find((e) => e.value === era);
       onStatus(`Loading ${meta?.label ?? era}…`);
-      const data = await fetchCachedJson<FeatureCollection>(`/data/history/${era}.geojson`);
+      const data = await fetchCachedJson<FeatureCollection>(dataUrl(`history/${era}.geojson`));
       const src = map.getSource(SRC_ID) as GeoJSONSource | undefined;
       if (src) {
         src.setData(data);
