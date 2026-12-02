@@ -1,0 +1,305 @@
+import { useCallback, useState } from 'react';
+import {
+  Compass,
+  ExternalLink,
+  Globe,
+  Layers,
+  Map as MapIcon,
+  Mountain,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from 'lucide-react';
+import { GlobeStage, type CameraTelemetry } from './components/GlobeStage';
+import { BASEMAP_LIST, BASEMAPS, type BasemapId } from './lib/basemaps';
+import { ALL_VIEWS, getViewById } from './lib/registry';
+import {
+  getDefaultControlValues,
+  type CameraPreset,
+  type ControlValues,
+  type ProjectionMode,
+  type SelectedFeature,
+} from './lib/view-types';
+
+export function App() {
+  const initialView = ALL_VIEWS[0];
+
+  const [viewId, setViewId] = useState<string>(initialView.id);
+  const [basemap, setBasemap] = useState<BasemapId>(initialView.stage.basemap);
+  const [projection, setProjection] = useState<ProjectionMode>(initialView.stage.projection);
+  const [terrain, setTerrain] = useState<boolean>(Boolean(initialView.stage.terrain));
+  const [controls, setControls] = useState<ControlValues>(() => getDefaultControlValues(initialView));
+  const [selectedFeature, setSelectedFeature] = useState<SelectedFeature | null>(null);
+  const [status, setStatus] = useState<string>('');
+  const [panelOpen, setPanelOpen] = useState<boolean>(true);
+  const [flyToRequest, setFlyToRequest] = useState<{ camera: CameraPreset; nonce: number } | null>(null);
+  const [telemetry, setTelemetry] = useState<CameraTelemetry>({
+    lng: initialView.stage.camera.center[0],
+    lat: initialView.stage.camera.center[1],
+    zoom: initialView.stage.camera.zoom,
+    pitch: initialView.stage.camera.pitch ?? 0,
+  });
+
+  const activeView = getViewById(viewId);
+  const isLightTheme = BASEMAPS[basemap].theme === 'light';
+
+  const handleSelectView = useCallback((nextId: string) => {
+    const next = getViewById(nextId);
+    setViewId(next.id);
+    setBasemap(next.stage.basemap);
+    setProjection(next.stage.projection);
+    setTerrain(Boolean(next.stage.terrain));
+    setControls(getDefaultControlValues(next));
+    setSelectedFeature(null);
+    setFlyToRequest({ camera: next.stage.camera, nonce: Date.now() });
+  }, []);
+
+  const handleFlyTo = useCallback((camera: CameraPreset) => {
+    setFlyToRequest({ camera, nonce: Date.now() });
+  }, []);
+
+  const handleControlChange = (id: string, value: number | boolean) => {
+    setControls((prev) => ({ ...prev, [id]: value }));
+  };
+
+  return (
+    <div className={`app-root ${isLightTheme ? 'theme-light' : 'theme-dark'}`}>
+      <GlobeStage
+        view={activeView}
+        basemap={basemap}
+        projection={projection}
+        terrain={terrain}
+        controls={controls}
+        flyToRequest={flyToRequest}
+        onSelectFeature={setSelectedFeature}
+        onStatusChange={setStatus}
+        onCameraChange={setTelemetry}
+      />
+
+      {/* Top Floating Navigation & Stage Controls */}
+      <header className="topbar">
+        <div className="glass topbar-left">
+          <button
+            className="icon-btn"
+            title={panelOpen ? 'Hide inspector panel' : 'Show inspector panel'}
+            onClick={() => setPanelOpen((o) => !o)}
+          >
+            {panelOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+          </button>
+          <div className="brand">
+            <span className="brand-pulse" />
+            <span>map</span>
+          </div>
+          <div className="divider" />
+          <nav className="view-pills">
+            {ALL_VIEWS.map((v) => (
+              <button
+                key={v.id}
+                className={`view-pill ${v.id === activeView.id ? 'active' : ''}`}
+                onClick={() => handleSelectView(v.id)}
+              >
+                <span>{v.shortTitle}</span>
+                <span className="pill-badge">{v.badge}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="glass topbar-right">
+          <label className="basemap-picker" title={BASEMAPS[basemap].description}>
+            <Layers size={14} />
+            <select
+              value={basemap}
+              onChange={(e) => setBasemap(e.target.value as BasemapId)}
+              aria-label="Basemap style"
+            >
+              {BASEMAP_LIST.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="divider" />
+
+          <button
+            className={`stage-btn ${projection === 'globe' ? 'active' : ''}`}
+            onClick={() => setProjection((p) => (p === 'globe' ? 'mercator' : 'globe'))}
+            title="Switch between 3D Globe and flat Mercator projection"
+          >
+            {projection === 'globe' ? <Globe size={14} /> : <MapIcon size={14} />}
+            <span>{projection === 'globe' ? '3D Globe' : 'Mercator'}</span>
+          </button>
+
+          <button
+            className={`stage-btn ${terrain ? 'active' : ''}`}
+            onClick={() => setTerrain((t) => !t)}
+            title="Toggle 3D elevation terrain and hillshading"
+          >
+            <Mountain size={14} />
+            <span>3D Terrain</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Collapsible Left View Inspector */}
+      {panelOpen && (
+        <aside className="glass sidebar">
+          <div className="sidebar-scroll">
+            <div className="view-header">
+              <h1>{activeView.title}</h1>
+              <p>{activeView.subtitle}</p>
+              {status && <div className="status-line">{status}</div>}
+            </div>
+
+            {/* Auto-Generated View Controls */}
+            {activeView.controls.length > 0 && (
+              <section className="panel-section">
+                <h2>Controls</h2>
+                {activeView.controls.map((ctrl) =>
+                  ctrl.type === 'range' ? (
+                    <div key={ctrl.id} className="control-range">
+                      <div className="control-row-top">
+                        <span>{ctrl.label}</span>
+                        <span className="mono-val">
+                          {ctrl.format
+                            ? ctrl.format(Number(controls[ctrl.id] ?? ctrl.defaultValue))
+                            : String(controls[ctrl.id] ?? ctrl.defaultValue)}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={ctrl.min}
+                        max={ctrl.max}
+                        step={ctrl.step}
+                        value={Number(controls[ctrl.id] ?? ctrl.defaultValue)}
+                        onChange={(e) => handleControlChange(ctrl.id, parseFloat(e.target.value))}
+                      />
+                    </div>
+                  ) : (
+                    <label key={ctrl.id} className="control-toggle">
+                      <span>{ctrl.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(controls[ctrl.id] ?? ctrl.defaultValue)}
+                        onChange={(e) => handleControlChange(ctrl.id, e.target.checked)}
+                      />
+                    </label>
+                  )
+                )}
+              </section>
+            )}
+
+            {/* Legend */}
+            <section className="panel-section">
+              <h2>{activeView.legend.title}</h2>
+              {activeView.legend.gradient && (
+                <div className="legend-gradient" style={{ background: activeView.legend.gradient }} />
+              )}
+              <div className="legend-stops">
+                {activeView.legend.stops.map((s) => (
+                  <div key={s.label} className="legend-stop">
+                    <span className="swatch" style={{ background: s.color }} />
+                    <span>{s.label}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Selected Feature Inspector */}
+            {selectedFeature && (
+              <section className="panel-section feature-box">
+                <div className="feature-box-head">
+                  <div>
+                    <div className="feature-title">{selectedFeature.title}</div>
+                    {selectedFeature.subtitle && (
+                      <div className="feature-sub">{selectedFeature.subtitle}</div>
+                    )}
+                  </div>
+                  <button
+                    className="icon-btn-sm"
+                    onClick={() => setSelectedFeature(null)}
+                    aria-label="Close feature inspector"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+                <dl className="kv-list">
+                  {Object.entries(selectedFeature.properties).map(([k, v]) => (
+                    <div key={k} className="kv-row">
+                      <dt>{k}</dt>
+                      <dd>{String(v)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {selectedFeature.citation && (
+                  <div className="citation-badge">{selectedFeature.citation}</div>
+                )}
+                {selectedFeature.url && (
+                  <a
+                    className="ext-link"
+                    href={selectedFeature.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open primary source <ExternalLink size={12} />
+                  </a>
+                )}
+              </section>
+            )}
+
+            {/* Curated Fly-To Bookmarks */}
+            <section className="panel-section">
+              <h2>
+                <Compass size={12} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+                Explore Bookmarks
+              </h2>
+              <div className="bookmarks">
+                {activeView.bookmarks.map((bm) => (
+                  <button
+                    key={bm.label}
+                    className="bookmark-btn"
+                    onClick={() => handleFlyTo(bm.camera)}
+                  >
+                    <div className="bm-label">{bm.label}</div>
+                    <div className="bm-desc">{bm.description}</div>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <footer className="source-foot">
+              <span>Data: </span>
+              {activeView.source.url ? (
+                <a href={activeView.source.url} target="_blank" rel="noreferrer">
+                  {activeView.source.label}
+                </a>
+              ) : (
+                <span>{activeView.source.label}</span>
+              )}
+            </footer>
+          </div>
+        </aside>
+      )}
+
+      {/* Bottom-Left Live Camera Telemetry */}
+      <div className="glass telemetry">
+        <span>z{telemetry.zoom.toFixed(2)}</span>
+        <span className="sep">·</span>
+        <span>
+          {Math.abs(telemetry.lat).toFixed(3)}°{telemetry.lat >= 0 ? 'N' : 'S'},{' '}
+          {Math.abs(telemetry.lng).toFixed(3)}°{telemetry.lng >= 0 ? 'E' : 'W'}
+        </span>
+        {telemetry.pitch > 1 && (
+          <>
+            <span className="sep">·</span>
+            <span>pitch {Math.round(telemetry.pitch)}°</span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default App;

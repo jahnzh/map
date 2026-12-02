@@ -1,0 +1,149 @@
+import type { Map as MapLibreMap } from 'maplibre-gl';
+import type { BasemapId } from './basemaps';
+
+export type ProjectionMode = 'globe' | 'mercator';
+
+export interface CameraPreset {
+  center: [number, number]; // [lng, lat]
+  zoom: number;
+  pitch?: number;
+  bearing?: number;
+}
+
+export interface RangeControl {
+  id: string;
+  type: 'range';
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  defaultValue: number;
+  format?: (val: number) => string;
+}
+
+export interface ToggleControl {
+  id: string;
+  type: 'toggle';
+  label: string;
+  defaultValue: boolean;
+}
+
+export type ViewControl = RangeControl | ToggleControl;
+export type ControlValues = Record<string, number | boolean>;
+
+export interface SelectedFeature {
+  title: string;
+  subtitle?: string;
+  properties: Record<string, string | number>;
+  citation?: string;
+  url?: string;
+}
+
+export interface ViewBookmark {
+  label: string;
+  description: string;
+  camera: CameraPreset;
+}
+
+export interface LegendStop {
+  color: string;
+  label: string;
+}
+
+export interface ViewHandle {
+  update?: (controls: ControlValues) => void;
+  cleanup: () => void;
+}
+
+export interface MapViewDefinition {
+  id: string;
+  order?: number;
+  title: string;
+  shortTitle: string;
+  badge: string;
+  subtitle: string;
+  tags: string[];
+  source: {
+    label: string;
+    url?: string;
+  };
+  stage: {
+    basemap: BasemapId;
+    projection: ProjectionMode;
+    terrain?: boolean;
+    camera: CameraPreset;
+  };
+  controls: ViewControl[];
+  legend: {
+    title: string;
+    gradient?: string;
+    stops: LegendStop[];
+  };
+  bookmarks: ViewBookmark[];
+  mount: (
+    map: MapLibreMap,
+    controls: ControlValues,
+    onSelect: (feature: SelectedFeature | null) => void,
+    onStatus: (status: string) => void
+  ) => ViewHandle | Promise<ViewHandle>;
+}
+
+export function defineView(view: MapViewDefinition): MapViewDefinition {
+  return view;
+}
+
+export function getDefaultControlValues(view: MapViewDefinition): ControlValues {
+  const values: ControlValues = {};
+  for (const ctrl of view.controls) {
+    values[ctrl.id] = ctrl.defaultValue;
+  }
+  return values;
+}
+
+/**
+ * Computes antimeridian-safe great-circle arc segments between two [lng, lat]
+ * coordinates so trans-Pacific routes curve cleanly around the 3D globe.
+ */
+export function greatCircleArcSegments(
+  from: [number, number],
+  to: [number, number],
+  steps = 64
+): [number, number][][] {
+  const DEG = Math.PI / 180;
+  const toVec = ([lon, lat]: [number, number]): [number, number, number] => [
+    Math.cos(lat * DEG) * Math.cos(lon * DEG),
+    Math.cos(lat * DEG) * Math.sin(lon * DEG),
+    Math.sin(lat * DEG),
+  ];
+  const p1 = toVec(from);
+  const p2 = toVec(to);
+  const dot = Math.max(-1, Math.min(1, p1[0] * p2[0] + p1[1] * p2[1] + p1[2] * p2[2]));
+  const omega = Math.acos(dot);
+  const sinO = Math.sin(omega);
+
+  const segments: [number, number][][] = [[]];
+  let prevLon: number | null = null;
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    let x: number, y: number, z: number;
+    if (sinO < 1e-5) {
+      [x, y, z] = p1;
+    } else {
+      const a = Math.sin((1 - t) * omega) / sinO;
+      const b = Math.sin(t * omega) / sinO;
+      x = a * p1[0] + b * p2[0];
+      y = a * p1[1] + b * p2[1];
+      z = a * p1[2] + b * p2[2];
+    }
+    const lat = Math.asin(Math.max(-1, Math.min(1, z))) / DEG;
+    const lon = Math.atan2(y, x) / DEG;
+
+    if (prevLon !== null && Math.abs(lon - prevLon) > 180) {
+      segments.push([]);
+    }
+    segments[segments.length - 1].push([lon, lat]);
+    prevLon = lon;
+  }
+  return segments.filter((s) => s.length >= 2);
+}
