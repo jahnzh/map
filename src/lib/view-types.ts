@@ -5,19 +5,23 @@ export type ProjectionMode = 'globe' | 'mercator';
 
 export type ViewCategory =
   | 'coffee'
+  | 'space'
   | 'infrastructure'
   | 'earth'
   | 'society'
   | 'nature'
+  | 'outdoors'
   | 'agent';
 
 export const VIEW_CATEGORIES: Record<ViewCategory, { label: string; order: number }> = {
   coffee: { label: 'Coffee & Culture', order: 1 },
-  infrastructure: { label: 'Infrastructure', order: 2 },
-  earth: { label: 'Earth & Live', order: 3 },
-  society: { label: 'Society & History', order: 4 },
-  nature: { label: 'Nature & Bio', order: 5 },
-  agent: { label: 'Agent Built', order: 6 },
+  space: { label: 'Space & Sky', order: 2 },
+  infrastructure: { label: 'Infrastructure', order: 3 },
+  earth: { label: 'Earth & Live', order: 4 },
+  society: { label: 'Society & History', order: 5 },
+  nature: { label: 'Nature & Bio', order: 6 },
+  outdoors: { label: 'Outdoors & Terrain', order: 7 },
+  agent: { label: 'Agent Built', order: 8 },
 };
 
 export interface CameraPreset {

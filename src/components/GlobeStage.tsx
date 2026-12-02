@@ -128,8 +128,10 @@ export function GlobeStage({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const handleRef = useRef<ViewHandle | null>(null);
-  const basemapRef = useRef<BasemapId>(basemap);
   const mountedBasemapRef = useRef<BasemapId>(basemap);
+  const styleReadyRef = useRef(false);
+  const mountIdRef = useRef(0);
+  const pendingMountsRef = useRef(new Map<string, Promise<void>>());
   const [gpuError, setGpuError] = useState<string | null>(null);
 
   // Keep latest props in refs for style.load callbacks
@@ -152,27 +154,58 @@ export function GlobeStage({
     onStatusChange,
   };
 
-  // Mount active view cleanly onto current style
-  const mountActiveView = async (map: maplibregl.Map) => {
-    if (handleRef.current) {
-      try {
-        handleRef.current.cleanup();
-      } catch {
-        // ignore cleanup errors after style reload
-      }
-      handleRef.current = null;
+  const disposeView = (handle: ViewHandle | null) => {
+    try {
+      handle?.cleanup();
+    } catch {
+      // A style reload or map removal may have disposed its layers already.
     }
+  };
 
+  const clearActiveView = () => {
+    mountIdRef.current++;
+    disposeView(handleRef.current);
+    handleRef.current = null;
+  };
+
+  const mountActiveView = (map: maplibregl.Map) => {
+    clearActiveView();
+    const mountId = mountIdRef.current;
     const { view: activeView, controls: activeControls, onSelectFeature: selectCb, onStatusChange: statusCb } =
       latestRef.current;
+    statusCb('');
 
-    const handle = await activeView.mount(map, activeControls, selectCb, statusCb);
-    // Guard against race if view changed while async mount was in flight
-    if (latestRef.current.view.id !== activeView.id) {
-      handle.cleanup();
-      return;
-    }
-    handleRef.current = handle;
+    const isCurrent = () =>
+      mountId === mountIdRef.current && mapRef.current === map && latestRef.current.view.id === activeView.id;
+
+    const mount = async () => {
+      if (!isCurrent()) return;
+      try {
+        const handle = await activeView.mount(
+          map,
+          activeControls,
+          (feature) => { if (isCurrent()) selectCb(feature); },
+          (status) => { if (isCurrent()) statusCb(status); },
+        );
+        if (!isCurrent()) {
+          disposeView(handle);
+          return;
+        }
+        handleRef.current = handle;
+        const currentControls = latestRef.current.controls;
+        if (currentControls !== activeControls) handle.update?.(currentControls);
+      } catch (error) {
+        if (isCurrent()) statusCb(error instanceof Error ? error.message : 'Unable to load this view');
+      }
+    };
+
+    // A repeated mount reuses layer IDs, so let the superseded mount clean up first.
+    const pending = pendingMountsRef.current;
+    const previous = pending.get(activeView.id);
+    const job = (previous ? previous.then(mount) : mount()).finally(() => {
+      if (pending.get(activeView.id) === job) pending.delete(activeView.id);
+    });
+    pending.set(activeView.id, job);
   };
 
   // 1. Initialize MapLibre once
@@ -181,7 +214,6 @@ export function GlobeStage({
 
     const initialBasemap = latestRef.current.basemap;
     mountedBasemapRef.current = initialBasemap;
-    basemapRef.current = initialBasemap;
 
     let map: maplibregl.Map;
     try {
@@ -216,25 +248,21 @@ export function GlobeStage({
 
     map.on('style.load', () => {
       const cur = latestRef.current;
+      styleReadyRef.current = true;
       applyAtmosphereAndProjection(map, cur.projection, cur.basemap);
       applyTerrain(map, cur.terrain);
-      void mountActiveView(map);
+      mountActiveView(map);
       emitTelemetry();
     });
 
     mapRef.current = map;
 
     return () => {
-      if (handleRef.current) {
-        try {
-          handleRef.current.cleanup();
-        } catch {
-          // ignore
-        }
-        handleRef.current = null;
-      }
-      map.remove();
+      styleReadyRef.current = false;
+      clearActiveView();
+      pendingMountsRef.current.clear();
       mapRef.current = null;
+      map.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -244,37 +272,31 @@ export function GlobeStage({
     const map = mapRef.current;
     if (!map || mountedBasemapRef.current === basemap) return;
     mountedBasemapRef.current = basemap;
-    basemapRef.current = basemap;
-    if (handleRef.current) {
-      try {
-        handleRef.current.cleanup();
-      } catch {
-        // ignore
-      }
-      handleRef.current = null;
-    }
-    map.setStyle(BASEMAPS[basemap].style);
+    styleReadyRef.current = false;
+    clearActiveView();
+    latestRef.current.onStatusChange('');
+    map.setStyle(BASEMAPS[basemap].style, { diff: false });
   }, [basemap]);
 
   // 3. Toggle projection live without reloading basemap
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !styleReadyRef.current) return;
     applyAtmosphereAndProjection(map, projection, basemap);
   }, [projection, basemap]);
 
   // 4. Toggle 3D Terrain live
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !styleReadyRef.current) return;
     applyTerrain(map, terrain);
   }, [terrain]);
 
   // 5. Switch active view (when basemap did NOT change)
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
-    void mountActiveView(map);
+    if (!map || !styleReadyRef.current) return;
+    mountActiveView(map);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view.id]);
 

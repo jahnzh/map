@@ -13,7 +13,8 @@
     "lucide-react": "^1.85.0",
     "maplibre-gl": "^6.20.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "satellite.js": "^7.2.0"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
