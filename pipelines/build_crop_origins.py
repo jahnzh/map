@@ -61,6 +61,11 @@ Rules
     The paper gives no point for a region.
   - Natural Earth's 1:110m feature for France includes French Guiana, which Table S2 lists on its own in
     tropical South America: the parts west of 30°W become the French Guiana feature.
+  - Natural Earth's 1:110m feature for Morocco includes the part of Western Sahara that Morocco controls.
+    Table S2 has no row for Western Sahara, so the Morocco shape is cut along the boundary and the land south
+    of it is left without a fill. The boundary is the parallel of 27°40'N from the Atlantic to 8°40'W: U.S.
+    Department of State, International Boundary Study No. 9, "Morocco - Western Sahara (Spanish Sahara)
+    Boundary", 1961, https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs009.pdf.
   - Countries with no 1:110m polygon (small islands, Hong Kong, Singapore) are in the JSON with their point
     and `poly: 0`; the view draws them as dots.
 """
@@ -120,6 +125,13 @@ NE_BASE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2
 NE_POLYGONS = "ne_110m_admin_0_countries.geojson"
 NE_POINT_FILES = ("ne_10m_admin_0_countries.geojson", "ne_10m_admin_0_map_units.geojson")
 FRENCH_GUIANA_WEST_OF = -30.0  # parts of Natural Earth's France feature west of this longitude
+# The Morocco-Western Sahara boundary: "the parallel of 27°40' North between the Atlantic Ocean and the
+# meridian of 8°40' West of Greenwich"; south of the parallel "the area was outside of Morocco".
+# Source: U.S. Department of State, Office of the Geographer, International Boundary Study No. 9,
+# "Morocco - Western Sahara (Spanish Sahara) Boundary", 14 September 1961,
+# https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs009.pdf (read 2026-12-02).
+WESTERN_SAHARA_NORTH = 27 + 40 / 60  # degrees north
+WESTERN_SAHARA_EAST = -(8 + 40 / 60)  # degrees east: where the boundary ends, at the Algerian border
 
 # Table S6 measurement -> key in the outputs
 MEASURES = {"Calories": "cal", "Protein": "pro", "Fat": "fat", "Food weight": "wgt"}
@@ -485,6 +497,22 @@ def round_ring(ring: list[list[float]]) -> list[list[float]]:
     return out
 
 
+def ring_north_of(ring: list[list[float]], lat: float) -> tuple[list[list[float]], list[float]]:
+    """The part of a closed ring at or north of a parallel, closed along it, and the longitudes where it was cut."""
+    out: list[list[float]] = [ring[0]] if ring[0][1] >= lat else []  # the kept part starts where the ring does
+    cuts: list[float] = []
+    for (lon1, lat1), (lon2, lat2) in zip(ring, ring[1:]):
+        if (lat1 >= lat) != (lat2 >= lat):
+            cut = round(lon1 + (lat - lat1) / (lat2 - lat1) * (lon2 - lon1), 3)
+            cuts.append(cut)
+            out.append([cut, round(lat, 3)])
+        if lat2 >= lat:
+            out.append([lon2, lat2])
+    if out and out[0] != out[-1]:
+        out.append(out[0])
+    return out, cuts
+
+
 @functools.lru_cache(maxsize=None)
 def load_polygons() -> dict[int, dict[str, Any]]:
     """Natural Earth 1:110m polygons per M49 code, as lists of polygons (each a list of rings)."""
@@ -511,6 +539,41 @@ def load_polygons() -> dict[int, dict[str, Any]]:
         raise SystemExit(f"France split: expected one part west of {FRENCH_GUIANA_WEST_OF}°, found {len(west)}")
     polygons[france]["parts"] = east
     polygons[guiana] = {"name": "French Guiana", "admin": "French Guiana", "parts": west, "cutFrom": "France"}
+
+    # Natural Earth draws who controls the land, so its 1:110m Morocco feature runs down the coast of Western
+    # Sahara to about 21.4°N. Table S2 has no row for Western Sahara, so that land gets no fill, like the
+    # other land the paper does not list. The Morocco shape is cut along the boundary, the parallel of
+    # 27°40'N from the Atlantic to 8°40'W (International Boundary Study No. 9, cited at
+    # WESTERN_SAHARA_NORTH), and the part south of it is dropped.
+    morocco = polygons[504]
+    south = min(lat for part in morocco["parts"] for ring in part for _, lat in ring)
+    if south > WESTERN_SAHARA_NORTH - 1:
+        raise SystemExit("Natural Earth's Morocco feature no longer reaches into Western Sahara; drop the cut")
+    kept: list[list[list[list[float]]]] = []
+    cuts: list[float] = []
+    before = sum(len(ring) for part in morocco["parts"] for ring in part)
+    for part in morocco["parts"]:
+        rings = []
+        for ring in part:
+            north, ring_cuts = ring_north_of(ring, WESTERN_SAHARA_NORTH)
+            cuts.extend(ring_cuts)
+            if len(north) >= 4:
+                rings.append(north)
+        if rings:
+            kept.append(rings)
+    # One piece, from the coast to the Algerian border, and Natural Earth's own Morocco-Algeria line must
+    # meet the parallel where the boundary study ends the boundary.
+    if len(kept) != 1 or len(kept[0]) != 1 or len(cuts) != 2:
+        raise SystemExit(f"Morocco cut at {WESTERN_SAHARA_NORTH:.4f}°N: expected one ring cut twice, found cuts at {cuts}")
+    if abs(max(cuts) - WESTERN_SAHARA_EAST) > 0.05:
+        raise SystemExit(f"Morocco cut: the eastern end is at {max(cuts)}°, not near {WESTERN_SAHARA_EAST:.3f}°")
+    morocco["parts"] = kept
+    morocco["cut"] = {
+        "south": south,
+        "west": min(cuts),
+        "east": max(cuts),
+        "dropped": before + 2 - len(kept[0][0]),
+    }
     return polygons
 
 
@@ -885,6 +948,11 @@ def build_crop_origins_countries() -> None:
     untagged = sorted(p["name"] for code, p in polygons.items() if code not in tagged)
     no_polygon = sorted(c["name"] for c in built["countries"].values() if not c["poly"] and c["regions"])
     print(f"     Natural Earth 1:110m: {len(ne_features(NE_POLYGONS))} features; {len(features)} written")
+    cut = polygons[504]["cut"]
+    print(
+        f"     Morocco cut along 27°40'N from {-cut['west']}°W to {-cut['east']}°W: the shape reached {cut['south']}°N,"
+        f" {cut['dropped']} points south of the parallel dropped (Western Sahara, not in Table S2)"
+    )
     print(f"     features left out, not in Table S2 or without an M49 code: {', '.join(untagged)} (and those with code -99)")
     print(f"     Table S2 countries with no 1:110m polygon, drawn as dots ({len(no_polygon)}): {', '.join(no_polygon)}")
 
