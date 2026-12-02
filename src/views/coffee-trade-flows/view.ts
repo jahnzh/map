@@ -112,7 +112,9 @@ const LAST_YEAR = 2024;
 const DEFAULT_YEAR = 2023;
 // The minimum-flow slider steps through these tonnages; the data file's own floor is the first.
 const FLOOR_STEPS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
-const DEFAULT_FLOOR_STEP = 3;
+/** The slider position that stands for a tonnage, as a bookmark has to give it. */
+const floorStep = (tonnes: number) => FLOOR_STEPS.indexOf(tonnes);
+const DEFAULT_FLOOR_STEP = floorStep(1000);
 
 type FlowType = 'all' | 'producers' | 'reexports';
 
@@ -200,10 +202,10 @@ function arcSteps(from: Country, to: Country): number {
 }
 
 // Width grows with the square root of tonnes, so the largest flow (about 490,000 t) is roughly
-// nine times as wide as a 1,000 t one instead of 490 times: the fans stay readable over Europe.
-const arcWidth = (tonnes: number) => 0.45 + 6.5 * Math.sqrt(Math.min(tonnes, 600_000) / 500_000);
+// eight times as wide as a 1,000 t one instead of 490 times: the fans stay readable over Europe.
+const arcWidth = (tonnes: number) => 0.55 + 6.5 * Math.sqrt(Math.min(tonnes, 600_000) / 500_000);
 const arcOpacity = (tonnes: number) =>
-  Math.max(0.2, Math.min(0.92, 0.2 + 0.19 * (Math.log10(tonnes) - 2)));
+  Math.max(0.28, Math.min(0.92, 0.28 + 0.17 * (Math.log10(tonnes) - 2)));
 
 function buildArcs(m: Model, year: number): FeatureCollection {
   const features: Feature[] = [];
@@ -499,36 +501,42 @@ export default defineView({
       },
     ],
   },
+  // Each bookmark sets the year its figures belong to and the filters they are read under.
   bookmarks: [
     {
       label: 'Brazil — the widest fan',
       description:
-        '2.06 Mt of the 6.98 Mt traded in 2023: United States 343,274 t, Germany 341,412 t, Italy 198,368 t, Japan 124,473 t. In partial 2024 it is 2.50 Mt.',
+        '2.50 Mt of the 7.18 Mt reported for 2024 so far: Germany 486,572 t, United States 452,983 t, Italy 238,272 t, Japan 130,210 t. Brazil grew 3.39 Mt that year.',
       camera: { center: [-49.56, -12.1], zoom: 2.3, pitch: 0 },
+      controls: { year: 2024, minTonnes: floorStep(1000), flowType: 'all', showProduction: true },
     },
     {
       label: 'Vietnam — the second fan',
       description:
-        '1.28 Mt in 2023: Germany 206,578 t, Italy 150,134 t, United States 142,396 t, Spain 123,697 t.',
+        '1.07 Mt in 2024, from a 2.02 Mt harvest: Germany 181,783 t, Italy 132,785 t, Spain 110,050 t, Japan 97,331 t.',
       camera: { center: [105.39, 21.72], zoom: 2.5, pitch: 0 },
+      controls: { year: 2024, minTonnes: floorStep(1000), flowType: 'all', showProduction: true },
     },
     {
       label: 'Germany — the origin that grows nothing',
       description:
-        'Imports 985,742 t in 2023, second to the United States, and sends 221,264 t back out green, more than India. Poland alone takes 86,492 t. Set Flows to re-exports only.',
+        'Imports 1.16 Mt in 2024, second to the United States (1.35 Mt), and sends 236,276 t back out green: the ninth-largest origin, ahead of India. Only re-exports are drawn; Poland takes 80,335 t.',
       camera: { center: [9.68, 50.96], zoom: 4.1, pitch: 0 },
+      controls: { year: 2024, minTonnes: floorStep(1000), flowType: 'reexports' },
     },
     {
       label: 'Belgium — in and out again',
       description:
-        '292,529 t in and 176,876 t out in 2023, 65,184 t of it to France. Until 1999 the reporter is Belgium-Luxembourg.',
+        '277,977 t in and 159,229 t out again in 2024, 71,618 t of it to France. Only re-exports are drawn. Before 2000 the reporter is Belgium-Luxembourg.',
       camera: { center: [4.8, 50.79], zoom: 4.9, pitch: 0 },
+      controls: { year: 2024, minTonnes: floorStep(1000), flowType: 'reexports' },
     },
     {
       label: 'Norway — two origins',
       description:
-        '29,385 t in 2023, 76 % of it from Brazil (13,773 t) and Colombia (8,609 t), then Guatemala, Kenya and Honduras.',
+        '29,385 t in 2023, 76 % of it from Brazil (13,773 t) and Colombia (8,609 t), then Guatemala, Kenya and Honduras. Flows of 500 t or more are drawn.',
       camera: { center: [9.68, 61.36], zoom: 3.9, pitch: 0 },
+      controls: { year: 2023, minTonnes: floorStep(500), flowType: 'all' },
     },
   ],
   async mount(map, controls, onSelect, onStatus) {
