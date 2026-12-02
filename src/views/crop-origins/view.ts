@@ -705,7 +705,7 @@ export default defineView({
     {
       label: 'Côte d’Ivoire — cocoa',
       description:
-        '35.6 % of the world’s cocoa beans in 2023, from a crop whose primary regions are Central America and Mexico and tropical South America. Ghana grew 12.8 % and Nigeria 6.8 %.',
+        '35.6 % of the world’s cocoa beans in 2023, from a crop whose primary regions are Central America and Mexico and tropical South America. Ghana grew 12.8 %, Indonesia 12.3 %, Ecuador 7.3 % and Nigeria 6.8 %; of the five, only Ecuador lies in one of those regions.',
       camera: { center: [-5.5, 7.5], zoom: 3.3, pitch: 0 },
       controls: { crop: 'cocoa-beans', mode: 'origin', measure: 'cal' },
     },
