@@ -33,6 +33,7 @@ function filterFeatures(
       if (scopeFilter === 'norway' && p.gr !== 'norway') return false;
       if (scopeFilter === 'germany' && p.gr !== 'germany') return false;
       if (scopeFilter === 'europe_other' && p.gr !== 'europe') return false;
+      if (scopeFilter === 'china' && p.gr !== 'china') return false;
 
       if (kindFilter === 'roasters') {
         if (p.k !== 'Roaster & Cafe' && p.k !== 'Micro-Roaster') return false;
@@ -48,14 +49,14 @@ export default defineView({
   id: 'specialty-coffee',
   category: 'coffee',
   order: 1,
-  title: 'European Specialty Coffee Atlas',
+  title: 'Specialty Coffee Atlas (Europe & China)',
   shortTitle: 'Specialty Coffee',
-  badge: 'NO · DE · EU',
+  badge: 'EU · CN',
   subtitle:
-    'Multi-source curated & website-verified specialty coffee shops and micro-roasters across Norway, Germany, and Europe—every branch of specialty brands included, plus optional regional quality chains.',
-  tags: ['coffee', 'roasters', 'specialty', 'oslo', 'norway', 'nuremberg', 'germany', 'europe'],
+    'Multi-source curated & verified specialty coffee shops and micro-roasters across Norway, Germany, Europe & China (Amap GCJ-02→WGS-84 ready).',
+  tags: ['coffee', 'roasters', 'specialty', 'oslo', 'norway', 'nuremberg', 'germany', 'europe', 'china'],
   source: {
-    label: 'Multi-Source European Specialty Curator (OSM + 12-Language Website Verification + Guides)',
+    label: 'Multi-Source Specialty Curator (OSM + Website Verification + Amap China)',
   },
   stage: {
     basemap: 'dark-minimal',
@@ -70,12 +71,13 @@ export default defineView({
       label: 'Region / Country',
       defaultValue: 'all',
       options: [
-        { value: 'all', label: 'All Europe (NO · DE · EU)' },
+        { value: 'all', label: 'All Regions (Europe + China)' },
         { value: 'oslo', label: 'Oslo (Norway)' },
         { value: 'norway', label: 'All of Norway' },
         { value: 'nuremberg', label: 'Nuremberg Region (DE)' },
         { value: 'germany', label: 'All of Germany' },
         { value: 'europe_other', label: 'Rest of Europe' },
+        { value: 'china', label: 'China (Amap + Flagships)' },
       ],
     },
     {
@@ -157,6 +159,21 @@ export default defineView({
       label: 'London & Western Europe',
       description: 'WatchHouse, Monmouth, Ozone, Rosslyn, Prufrock & Origin',
       camera: { center: [-0.118, 51.515], zoom: 11.6, pitch: 25 },
+    },
+    {
+      label: 'Shanghai — Former French Concession',
+      description: 'O.P.S., MQ Coffee, Cafe del Volcán, Rumors & Black Sheep Espresso',
+      camera: { center: [121.456, 31.213], zoom: 12.6, pitch: 28 },
+    },
+    {
+      label: 'Beijing Hutongs',
+      description: 'Metal Hands (五道营), Voyage Coffee & Big Small Coffee',
+      camera: { center: [116.409, 39.941], zoom: 13.0, pitch: 28 },
+    },
+    {
+      label: 'China & Yunnan Origin Overview',
+      description: 'Shanghai, Beijing, Chengdu, Hangzhou & Pu’er (Yunnan)',
+      camera: { center: [111.5, 31.5], zoom: 4.1, pitch: 12 },
     },
     {
       label: 'Full Europe Overview',
@@ -351,6 +368,7 @@ export default defineView({
         Type: String(p.k ?? 'Specialty Cafe'),
       };
       if (p.br) props['Brand'] = String(p.br);
+      if (p.rt) props['Rating'] = `${p.rt} ★ (Amap)`;
       if (p.ad) props['Address'] = String(p.ad);
       if (p.rb) props['Roasters'] = String(p.rb);
       if (p.nt) props['Notes'] = String(p.nt);
