@@ -10,6 +10,9 @@ const CLUSTER_COUNT_ID = 'specialty-coffee-cluster-count';
 const POINT_GLOW_ID = 'specialty-coffee-glow';
 const POINT_ID = 'specialty-coffee-points';
 const LABEL_ID = 'specialty-coffee-labels';
+const RAW_POINT_GLOW_ID = 'specialty-coffee-raw-glow';
+const RAW_POINT_ID = 'specialty-coffee-raw-points';
+const RAW_LABEL_ID = 'specialty-coffee-raw-labels';
 
 const NORDICS = new Set(['Norway', 'Sweden', 'Denmark', 'Finland', 'Iceland']);
 const DACH = new Set(['Germany', 'Switzerland', 'Austria', 'Liechtenstein']);
@@ -124,6 +127,12 @@ export default defineView({
         { value: 'roasters', label: 'Micro-Roasters & Roaster-Cafes' },
         { value: 'bars', label: 'Walk-In Cafes & Espresso Bars' },
       ],
+    },
+    {
+      id: 'clusters',
+      type: 'toggle',
+      label: 'Cluster Nearby Points (Bubbles)',
+      defaultValue: true,
     },
     {
       id: 'showTier3',
@@ -265,11 +274,16 @@ export default defineView({
       },
     });
 
+    const showClusters = controls.clusters !== false;
+    const clusterVis = showClusters ? 'visible' : 'none';
+    const rawVis = showClusters ? 'none' : 'visible';
+
     map.addLayer({
       id: CLUSTER_ID,
       type: 'circle',
       source: SRC_ID,
       filter: ['has', 'point_count'],
+      layout: { visibility: clusterVis },
       paint: {
         'circle-color': ['step', ['get', 'point_count'], '#f59e0b', 25, '#fb7185', 100, '#f43f5e'],
         'circle-radius': ['step', ['get', 'point_count'], 13, 25, 18, 100, 23],
@@ -285,6 +299,7 @@ export default defineView({
       source: SRC_ID,
       filter: ['has', 'point_count'],
       layout: {
+        visibility: clusterVis,
         'text-field': ['get', 'point_count_abbreviated'],
         'text-size': 11.5,
         'text-allow-overlap': true,
@@ -302,6 +317,7 @@ export default defineView({
       type: 'circle',
       source: SRC_ID,
       filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 't'], 1]],
+      layout: { visibility: clusterVis },
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 12, 13, 15, 17],
         'circle-color': [
@@ -321,6 +337,7 @@ export default defineView({
       type: 'circle',
       source: SRC_ID,
       filter: ['!', ['has', 'point_count']],
+      layout: { visibility: clusterVis },
       paint: {
         'circle-radius': [
           'interpolate',
@@ -352,6 +369,78 @@ export default defineView({
       minzoom: 11.8,
       filter: ['!', ['has', 'point_count']],
       layout: {
+        visibility: clusterVis,
+        'text-field': ['get', 'n'],
+        'text-size': 11,
+        'text-offset': [0, 1.25],
+        'text-anchor': 'top',
+        'text-optional': true,
+      },
+      paint: {
+        'text-color': '#fef3c7',
+        'text-halo-color': '#090d16',
+        'text-halo-width': 1.5,
+      },
+    });
+
+    // Unclustered individual point layers (shown when "Cluster Nearby Points (Bubbles)" is toggled off)
+    map.addLayer({
+      id: RAW_POINT_GLOW_ID,
+      type: 'circle',
+      source: HEAT_SRC_ID,
+      filter: ['==', ['get', 't'], 1],
+      layout: { visibility: rawVis },
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 4, 8, 7, 12, 13, 15, 17],
+        'circle-color': [
+          'match',
+          ['get', 'k'],
+          'Roaster & Cafe', '#f59e0b',
+          'Micro-Roaster', '#fb7185',
+          '#38bdf8',
+        ],
+        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.14, 10, 0.24],
+        'circle-blur': 0.6,
+      },
+    });
+
+    map.addLayer({
+      id: RAW_POINT_ID,
+      type: 'circle',
+      source: HEAT_SRC_ID,
+      layout: { visibility: rawVis },
+      paint: {
+        'circle-radius': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          3, ['match', ['get', 't'], 1, 2.3, 2, 1.8, 1.4],
+          7, ['match', ['get', 't'], 1, 4.0, 2, 3.1, 2.4],
+          12, ['match', ['get', 't'], 1, 7.5, 2, 5.8, 4.6],
+          15, ['match', ['get', 't'], 1, 9.5, 2, 7.5, 6.0],
+        ],
+        'circle-color': [
+          'match',
+          ['get', 'k'],
+          'Roaster & Cafe', '#f59e0b',
+          'Micro-Roaster', '#fb7185',
+          'Specialty Coffee Bar', '#38bdf8',
+          'Serves Specialty', '#34d399',
+          '#94a3b8',
+        ],
+        'circle-opacity': ['case', ['==', ['get', 't'], 3], 0.72, 0.92],
+        'circle-stroke-color': '#ffffff',
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 3, 0.3, 8, 0.8, 12, 1.4],
+      },
+    });
+
+    map.addLayer({
+      id: RAW_LABEL_ID,
+      type: 'symbol',
+      source: HEAT_SRC_ID,
+      minzoom: 11.8,
+      layout: {
+        visibility: rawVis,
         'text-field': ['get', 'n'],
         'text-size': 11,
         'text-offset': [0, 1.25],
@@ -429,10 +518,13 @@ export default defineView({
 
     map.on('click', CLUSTER_ID, onClusterClick);
     map.on('click', POINT_ID, onPointClick);
+    map.on('click', RAW_POINT_ID, onPointClick);
     map.on('mouseenter', CLUSTER_ID, onEnter);
     map.on('mouseleave', CLUSTER_ID, onLeave);
     map.on('mouseenter', POINT_ID, onEnter);
     map.on('mouseleave', POINT_ID, onLeave);
+    map.on('mouseenter', RAW_POINT_ID, onEnter);
+    map.on('mouseleave', RAW_POINT_ID, onLeave);
 
     return {
       update(next) {
@@ -442,17 +534,32 @@ export default defineView({
         if (map.getLayer(HEAT_ID)) {
           map.setLayoutProperty(HEAT_ID, 'visibility', next.heatmap ? 'visible' : 'none');
         }
+        const useClusters = next.clusters !== false;
+        const cVis = useClusters ? 'visible' : 'none';
+        const rVis = useClusters ? 'none' : 'visible';
+        for (const id of [CLUSTER_ID, CLUSTER_COUNT_ID, POINT_GLOW_ID, POINT_ID, LABEL_ID]) {
+          if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', cVis);
+        }
+        for (const id of [RAW_POINT_GLOW_ID, RAW_POINT_ID, RAW_LABEL_ID]) {
+          if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', rVis);
+        }
         summarize(nextData);
       },
       cleanup() {
         map.off('click', CLUSTER_ID, onClusterClick);
         map.off('click', POINT_ID, onPointClick);
+        map.off('click', RAW_POINT_ID, onPointClick);
         map.off('mouseenter', CLUSTER_ID, onEnter);
         map.off('mouseleave', CLUSTER_ID, onLeave);
         map.off('mouseenter', POINT_ID, onEnter);
         map.off('mouseleave', POINT_ID, onLeave);
+        map.off('mouseenter', RAW_POINT_ID, onEnter);
+        map.off('mouseleave', RAW_POINT_ID, onLeave);
         map.getCanvas().style.cursor = '';
-        for (const id of [LABEL_ID, POINT_ID, POINT_GLOW_ID, CLUSTER_COUNT_ID, CLUSTER_ID, HEAT_ID]) {
+        for (const id of [
+          RAW_LABEL_ID, RAW_POINT_ID, RAW_POINT_GLOW_ID,
+          LABEL_ID, POINT_ID, POINT_GLOW_ID, CLUSTER_COUNT_ID, CLUSTER_ID, HEAT_ID,
+        ]) {
           if (map.getLayer(id)) map.removeLayer(id);
         }
         if (map.getSource(SRC_ID)) map.removeSource(SRC_ID);
