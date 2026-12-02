@@ -7,12 +7,12 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **38 Built-In Views**:
+- **40 Built-In Views**:
   - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints
-  - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks
-  - **Society & History**: Global Population Density & Megacities, Historical Borders, World Languages, Ancient World Gazetteer, UNESCO World Heritage, Solar Time Offset, Border Oddities, Antipodes & Poles of Inaccessibility
+  - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time
+  - **Society & History**: Global Population Density & Megacities, Historical Borders, World Languages, Ancient World Gazetteer, UNESCO World Heritage, Solar Time Offset, Border Oddities, Antipodes & Poles of Inaccessibility, Every Nuclear Detonation 1945–2017
   - **Nature & Bio**: Global Biodiversity & Migration, River Drainage Basins, Tracked Animal Migrations
   - **Outdoors & Terrain**: Thru-Hikes & Mountain Passes, Dark-Sky Places & Observatories, Ski Atlas (OpenSkiData)
   - **Agent Built**: AI Silicon Supply Chain, Critical Minerals & Battery Supply Chain
@@ -43,6 +43,8 @@ python3 pipelines/build_cyclone_tracks.py --refresh  # Tropical cyclone tracks (
 # Ski atlas: run at most once a day (OpenSkiData's terms). It downloads about 1 GB into
 # pipelines/raw/ski-atlas/, so link that folder to a larger disk first.
 python3 pipelines/build_ski_atlas.py  # Ski areas, boundaries, runs and lifts (OpenSkiData); --cached rebuilds without downloading
+python3 pipelines/build_paleo_globe.py  # Continents through deep time (GPlates Web Service); delete pipelines/raw/paleo-globe/ first to fetch again (57 requests)
+python3 pipelines/build_nuclear_tests.py  # Nuclear detonations 1945–2017 (SIPRI/FOA table, Wikidata); --cached reuses the downloads in pipelines/raw/nuclear-tests/
 # Curate and website-verify specialty coffee shops by region.
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
@@ -61,3 +63,6 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 - Gahtan, Jennifer; Knapp, Kenneth R.; Schreck, Carl J. III; Diamond, Howard J.; Kossin, James P.; Kruk, Michael C. (2024). International Best Track Archive for Climate Stewardship (IBTrACS) Project, Version 4.01. [since 1980 subset]. NOAA National Centers for Environmental Information. https://doi.org/10.25921/82ty-9e16 [accessed 2026-12-02].
 - Knapp, K. R., M. C. Kruk, D. H. Levinson, H. J. Diamond, and C. J. Neumann, 2010: The International Best Track Archive for Climate Stewardship (IBTrACS): Unifying tropical cyclone best track data. Bulletin of the American Meteorological Society, 91, 363-376. doi:10.1175/2009BAMS2755.1
 - Data from OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors (ODbL), Skimap.org, Who's On First, © Mapterhorn
+- Plate reconstructions from Müller, R. D., Flament, N., Cannon, J., Tetley, M. G., Williams, S. E., Cao, X., Bodur, Ö. F., Zahirovic, S., and Merdith, A. (2022), "A tectonic-rules-based mantle reference frame since 1 billion years ago – implications for supercontinent cycles and plate–mantle system evolution", Solid Earth 13, 1127–1159, doi:10.5194/se-13-1127-2022. Model files v1.2.2, doi:10.5281/zenodo.10910449, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), reconstructed with the GPlates Web Service (https://gws.gplates.org). Changes made: coordinates rounded to 0.1°, polygons under 500 km² dropped.
+- Nuclear explosions table: Bergkvist & Ferm, *Nuclear Explosions 1945–1998* (FOA and SIPRI, 2000), transcribed in data-is-plural/nuclear-explosions, MIT License, Copyright (c) 2016, Jeremy Singer-Vine.
+- North Korean tests 2006–2017: Wikidata (CC0 1.0).
