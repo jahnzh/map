@@ -159,10 +159,6 @@ function readState(controls: ControlValues): ViewState {
 
 const PLAY_TICK_MS = 900;
 
-// While the years play, the playhead outlives a remount, so a basemap switch does not
-// restart them. Paused, the map always shows the slider's year.
-let resume: { slider: number; playhead: number } | null = null;
-
 // ── Model: both files indexed for per-year lookups ───────────────────────────
 
 const F = { tag: 0, date: 1, place: 2, site: 3, pad: 4, vehicle: 5, agency: 6, code: 7, flight: 8, platform: 9, runway: 10 } as const;
@@ -670,7 +666,7 @@ export default defineView({
       controls: showing(2026, true),
     },
   ],
-  async mount(map, controls, onSelect, onStatus) {
+  async mount(map, controls, onSelect, onStatus, setControls) {
     onStatus('Loading GCAT’s orbital launch list…');
     const [launchesFile, sitesFile] = await Promise.all([
       fetchCachedJson<LaunchesFile>(dataUrl('orbital-launches.json')),
@@ -682,7 +678,9 @@ export default defineView({
     const model = getModel(launchesFile, sitesFile);
 
     let state = readState(controls);
-    let playhead = state.autoplay && resume && resume.slider === state.year ? resume.playhead : state.year;
+    // The year drawn. While the years play the slider follows it, so a remount (a basemap
+    // switch) carries on from the slider's year.
+    let playhead = state.year;
     let selected = -1;
     let shownStatus = '';
     let timerId: number | null = null;
@@ -847,7 +845,8 @@ export default defineView({
       if (timerId !== null) return;
       timerId = window.setInterval(() => {
         playhead = playhead >= LAST_YEAR ? FIRST_YEAR : playhead + 1;
-        resume = { slider: state.year, playhead };
+        // The slider follows. `update` then gets the year already drawn and changes nothing.
+        setControls({ year: playhead });
         render();
       }, PLAY_TICK_MS);
     };
@@ -908,15 +907,14 @@ export default defineView({
       update(next) {
         const previous = state;
         state = readState(next);
-        // The slider always wins: the years play on from wherever it is dropped.
-        if (state.year !== previous.year) playhead = state.year;
+        // The map shows the slider's year. While the years play that is the year the timer
+        // put there, unless the visitor or a bookmark moved the slider: then theirs wins and
+        // the years play on from it.
+        playhead = state.year;
         if (state.autoplay !== previous.autoplay) {
           if (state.autoplay) startTimer();
           else stopTimer();
         }
-        // Paused, the map shows the slider's year, so a bookmark lands on its year whatever played before.
-        if (!state.autoplay) playhead = state.year;
-        resume = { slider: state.year, playhead };
         // A place the state filter has hidden cannot stay selected.
         if (selected >= 0 && state.group !== 'all' && model.places[selected]?.group.key !== state.group) {
           selected = -1;
