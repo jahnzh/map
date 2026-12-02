@@ -94,6 +94,36 @@ export interface ViewHandle {
   cleanup: () => void;
 }
 
+/**
+ * Sets control values of the mounted view, keyed by control id, as if the visitor
+ * had changed each control: the panel shows the new values and `update` runs with
+ * them. It is the fifth argument of `mount`, for a view that moves its own controls
+ * (auto-play moving a slider); a view that never does leaves the argument out. Ids
+ * that name no control of the view are ignored, and so is a call from a view that is
+ * no longer mounted.
+ *
+ * Loop guard: values equal to the current ones change nothing, so `update` does not
+ * run for them. In `update`, compare an incoming value with what the view shows and
+ * take it as the visitor's only when it differs. A view that answers every `update`
+ * with a new value would still loop.
+ *
+ * @example
+ * async mount(map, controls, onSelect, onStatus, setControls) {
+ *   let year = Number(controls.year);
+ *   const timer = window.setInterval(() => {
+ *     year += 1;
+ *     setControls({ year }); // the slider follows; update() sees the same year and does nothing
+ *   }, 900);
+ *   return {
+ *     update(next) {
+ *       if (Number(next.year) !== year) year = Number(next.year); // the visitor moved the slider
+ *     },
+ *     cleanup: () => window.clearInterval(timer),
+ *   };
+ * }
+ */
+export type SetViewControls = (values: ControlValues) => void;
+
 export interface MapViewDefinition {
   id: string;
   category: ViewCategory;
@@ -124,7 +154,8 @@ export interface MapViewDefinition {
     map: MapLibreMap,
     controls: ControlValues,
     onSelect: (feature: SelectedFeature | null) => void,
-    onStatus: (status: string) => void
+    onStatus: (status: string) => void,
+    setControls: SetViewControls
   ) => ViewHandle | Promise<ViewHandle>;
 }
 

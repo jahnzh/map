@@ -131,20 +131,23 @@ export function App() {
     setControls((prev) => ({ ...prev, [id]: value }));
   };
 
+  // Sets control values by id, for a bookmark and for a view moving its own controls.
+  // When no value differs the state object is kept, so the view's `update` does not run.
+  const applyControlValues = (wanted: ControlValues) => {
+    setControls((prev) => {
+      let next = prev;
+      for (const ctrl of activeView.controls) {
+        const value = wanted[ctrl.id];
+        if (value === undefined || value === next[ctrl.id]) continue;
+        if (next === prev) next = { ...prev };
+        next[ctrl.id] = value;
+      }
+      return next;
+    });
+  };
+
   const handlePickBookmark = (bookmark: ViewBookmark) => {
-    const wanted = bookmark.controls;
-    if (wanted) {
-      setControls((prev) => {
-        let next = prev;
-        for (const ctrl of activeView.controls) {
-          const value = wanted[ctrl.id];
-          if (value === undefined || value === next[ctrl.id]) continue;
-          if (next === prev) next = { ...prev };
-          next[ctrl.id] = value;
-        }
-        return next;
-      });
-    }
+    if (bookmark.controls) applyControlValues(bookmark.controls);
     handleFlyTo(bookmark.camera);
   };
 
@@ -159,6 +162,7 @@ export function App() {
         flyToRequest={flyToRequest}
         onSelectFeature={setSelectedFeature}
         onStatusChange={setStatus}
+        onSetControls={applyControlValues}
         onCameraChange={setTelemetry}
       />
 

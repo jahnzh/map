@@ -36,6 +36,7 @@ interface GlobeStageProps {
   flyToRequest: { camera: CameraPreset; nonce: number } | null;
   onSelectFeature: (feature: SelectedFeature | null) => void;
   onStatusChange: (status: string) => void;
+  onSetControls: (values: ControlValues) => void;
   onCameraChange: (telemetry: CameraTelemetry) => void;
 }
 
@@ -123,6 +124,7 @@ export function GlobeStage({
   flyToRequest,
   onSelectFeature,
   onStatusChange,
+  onSetControls,
   onCameraChange,
 }: GlobeStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -143,6 +145,7 @@ export function GlobeStage({
     controls,
     onSelectFeature,
     onStatusChange,
+    onSetControls,
   });
   latestRef.current = {
     view,
@@ -152,6 +155,7 @@ export function GlobeStage({
     controls,
     onSelectFeature,
     onStatusChange,
+    onSetControls,
   };
 
   const disposeView = (handle: ViewHandle | null) => {
@@ -186,6 +190,9 @@ export function GlobeStage({
           activeControls,
           (feature) => { if (isCurrent()) selectCb(feature); },
           (status) => { if (isCurrent()) statusCb(status); },
+          // Read at call time: the view calls this long after mount, and the callback
+          // closes over the active view's control list.
+          (values) => { if (isCurrent()) latestRef.current.onSetControls(values); },
         );
         if (!isCurrent()) {
           disposeView(handle);
