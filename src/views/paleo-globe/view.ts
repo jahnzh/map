@@ -343,7 +343,8 @@ function prepareStep(raw: FeatureCollection<Polygon>): PreparedStep {
       geometry: { type: 'MultiLineString', coordinates: coastOutline(drawnRings) },
     },
     rings: drawnRings,
-    polygons: raw.features.length,
+    // A patch over a gap in the source is land to draw, not one of the source's polygons.
+    polygons: raw.features.filter((feature) => !feature.properties?.patch).length,
   };
 }
 

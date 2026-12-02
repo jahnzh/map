@@ -28,7 +28,7 @@ Sources (all retrieved 2026-12-02):
 
 Why 20 Ma steps: the size budget is 0.7 MB per file and 12 MB for all paleo files.
 At 1 decimal a step is 0.29–0.44 MB (`coastlines_low` holds almost no slivers to drop),
-so 55 steps of 10 Ma would come to about 20.7 MB. The 28 steps of 20 Ma are 10.43 MB.
+so 55 steps of 10 Ma would come to about 20.7 MB. The 28 steps of 20 Ma are 10.44 MB.
 
 What the pipeline does to a coastline step:
   - rounds coordinates to 1 decimal (about 11 km) and drops repeated vertices;
@@ -42,6 +42,20 @@ What the pipeline does to a coastline step:
 The polygons carry no properties in the source and none are added. Source counts at
 retrieval: 549 polygons / 30,945 vertices at 0 Ma, 497 / 28,525 at 200 Ma, 338 / 20,025
 at 540 Ma; one to four polygons per step fall under the sliver limit.
+
+The one thing added to a step is a patch over a gap in the source. In two places the
+source's Antarctic polygons leave the ice sheet's interior uncovered, and the gap is
+drawn as a dark wedge of sea inside the continent: a triangle of 0.18 M km² between 19° W
+and the prime meridian, from 79.4° S to 88.5° S, and a sliver of 0.014 M km² along 73° S
+from 30° E to 41° E. pipelines/paleo-globe/coast-gaps.csv lists the source vertices
+around each, 12 and 5. The pipeline finds those vertices again in every step (the
+polygons rotate with the plate, which keeps the length of every edge) and writes the ring
+they form as one more polygon, last in the file, with the property `patch` naming the
+gap. Every edge of a patch is an edge of a source polygon, so it adds no coast. Where the
+polygons no longer close a ring nothing is added. That is so for both gaps at 540 Ma:
+the model has moved one of the three polygons around the triangle 9° away from the other
+two, and the wedge is an open bay.
+Narrower gaps between the Antarctic polygons, 0.004 M km² and less, are left as they are.
 
 What the view adds when drawing (src/views/paleo-globe/view.ts), not stored here: the
 polar caps beyond 85.05°, which the map's Mercator tiles cannot hold, and the outlines.
@@ -66,6 +80,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "data" / "paleo"
 RAW = ROOT / "pipelines" / "raw" / "paleo-globe"
 CITIES_CSV = ROOT / "pipelines" / "paleo-globe" / "cities.csv"
+GAPS_CSV = ROOT / "pipelines" / "paleo-globe" / "coast-gaps.csv"
 
 UA = "map-pipeline/1.0"
 GWS = "https://gws.gplates.org"
@@ -84,6 +99,10 @@ PAUSE_S = 2.0
 EARTH_RADIUS_KM = 6371.0088
 # The service marks a point whose crust did not exist at the requested time with 999.99.
 NO_CRUST = 999.0
+# A rotated edge keeps its length, and a vertex two polygons share stays shared, to within
+# the 4 decimals of the service: up to 0.001° was seen. Both tolerances are in degrees of arc.
+GAP_LENGTH_TOL = 0.01
+GAP_JOIN_TOL = 0.01
 
 _last_fetch = 0.0
 
@@ -169,10 +188,125 @@ def coast_url(ma: int) -> str:
     return f"{GWS}/reconstruct/coastlines_low/?time={ma}&model={MODEL}"
 
 
+def source_rings(raw: Any) -> list[list[list[float]]]:
+    """Every ring of a coastline response, without its closing vertex."""
+    rings = []
+    for feat in raw["features"]:
+        geom = feat["geometry"]
+        polygons = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+        rings.extend(ring[:-1] for poly in polygons for ring in poly)
+    return rings
+
+
+def arc_deg(a: list[float], b: list[float]) -> float:
+    """Great-circle distance between two [lon, lat] points, in degrees of arc."""
+    lat1, lat2 = math.radians(a[1]), math.radians(b[1])
+    h = (
+        math.sin((lat2 - lat1) / 2) ** 2
+        + math.cos(lat1) * math.cos(lat2) * math.sin(math.radians(b[0] - a[0]) / 2) ** 2
+    )
+    return math.degrees(2 * math.asin(min(1.0, math.sqrt(h))))
+
+
+def load_gaps(present: Any) -> dict[str, list[list[float]]]:
+    """coast-gaps.csv as chains of edge lengths, per gap.
+
+    A gap is a ring of present-day source vertices, listed in order. Each of its edges must
+    be an edge of exactly one source polygon. A chain is a run of edges along one polygon;
+    its edge lengths are what finds it again in another step.
+    """
+    listed: dict[str, list[list[float]]] = {}
+    with GAPS_CSV.open(encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            listed.setdefault(row["gap"], []).append([float(row["lon"]), float(row["lat"])])
+    rings = source_rings(present)
+    gaps: dict[str, list[list[float]]] = {}
+    for name, ring in listed.items():
+        owners = []
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            found = [
+                r
+                for r, source in enumerate(rings)
+                for i, p in enumerate(source)
+                if p == a and b in (source[i - 1], source[(i + 1) % len(source)])
+            ]
+            if len(found) != 1:
+                raise RuntimeError(
+                    f"coast-gaps.csv: {a} to {b} of {name!r} is an edge of {len(found)} "
+                    "present-day source polygons, not of one"
+                )
+            owners.append(found[0])
+        if len(set(owners)) < 2:
+            raise RuntimeError(f"coast-gaps.csv: {name!r} is a source polygon, not a gap between several")
+        # Start where the polygon changes, so that no chain runs over the end of the list.
+        start = next(i for i in range(len(ring)) if owners[i] != owners[i - 1])
+        chains: list[list[float]] = []
+        for k in range(len(ring)):
+            i = (start + k) % len(ring)
+            if k == 0 or owners[i] != owners[i - 1]:
+                chains.append([])
+            chains[-1].append(arc_deg(ring[i], ring[(i + 1) % len(ring)]))
+        gaps[name] = chains
+    return gaps
+
+
+def measured(rings: list[list[list[float]]]) -> list[tuple[list[list[float]], list[float]]]:
+    """Each ring with the length of every edge, the edge from vertex i first at index i."""
+    return [
+        (ring, [arc_deg(ring[i], ring[(i + 1) % len(ring)]) for i in range(len(ring))])
+        for ring in rings
+    ]
+
+
+def chain_runs(
+    rings: list[tuple[list[list[float]], list[float]]], lengths: list[float]
+) -> list[list[list[float]]]:
+    """Every run of consecutive ring vertices, in either direction, with these edge lengths."""
+    runs = []
+    for ring, edges in rings:
+        n = len(ring)
+        if n <= len(lengths):
+            continue
+        for start in range(n):
+            if all(abs(edges[(start + i) % n] - want) < GAP_LENGTH_TOL for i, want in enumerate(lengths)):
+                runs.append([ring[(start + i) % n] for i in range(len(lengths) + 1)])
+            if all(abs(edges[(start - 1 - i) % n] - want) < GAP_LENGTH_TOL for i, want in enumerate(lengths)):
+                runs.append([ring[(start - i) % n] for i in range(len(lengths) + 1)])
+    return runs
+
+
+def gap_ring(
+    rings: list[tuple[list[list[float]], list[float]]], chains: list[list[float]], label: str
+) -> list[list[float]] | None:
+    """The gap's ring among one step's rings, or None where its polygons do not close one."""
+    runs = [chain_runs(rings, lengths) for lengths in chains]
+    closed: list[list[list[float]]] = []
+
+    def extend(path: list[list[float]], k: int) -> None:
+        if k == len(runs):
+            if arc_deg(path[-1], path[0]) < GAP_JOIN_TOL:
+                closed.append(path)
+            return
+        for run in runs[k]:
+            if not path or arc_deg(path[-1], run[0]) < GAP_JOIN_TOL:
+                extend(path + run, k + 1)
+
+    extend([], 0)
+    if len(closed) > 1:
+        raise RuntimeError(f"{label}: {len(closed)} rings fit the gap, expected one at most")
+    if not closed:
+        return None
+    # The chains run along the source polygons with the gap on their outside, so the ring
+    # is turned round to wind the way the source's polygons do.
+    ring = closed[0][::-1]
+    return ring + [ring[0]]
+
+
 def build_coastlines() -> int:
     """public/data/paleo/coast-<Ma>.json for every step. Returns the bytes written."""
     OUT.mkdir(parents=True, exist_ok=True)
     total_bytes = 0
+    gaps = load_gaps(fetch_cached_json(coast_url(0), "coastlines_low-0.json"))
     for ma in STEPS:
         raw = fetch_cached_json(coast_url(ma), f"coastlines_low-{ma}.json")
         features: list[dict[str, Any]] = []
@@ -221,12 +355,31 @@ def build_coastlines() -> int:
                     "properties": {},
                     "geometry": {"type": "Polygon", "coordinates": rings},
                 })
+        kept = len(features)
+        gap_notes = []
+        step_rings = measured(source_rings(raw))
+        for name, chains in gaps.items():
+            ring = gap_ring(step_rings, chains, f"{ma} Ma, gap {name!r}")
+            if ring is None:
+                gap_notes.append(f"gap {name} not closed, left open")
+                continue
+            if uncut_jumps(ring):
+                raise RuntimeError(f"{ma} Ma: the patch over gap {name!r} crosses the antimeridian")
+            cleaned = clean_ring(ring)
+            if len(cleaned) < 4:
+                raise RuntimeError(f"{ma} Ma: the patch over gap {name!r} collapses when rounded")
+            gap_notes.append(f"gap {name} patched, {ring_area_km2(cleaned) / 1e6:.2f} M km²")
+            features.append({
+                "type": "Feature",
+                "properties": {"patch": name},
+                "geometry": {"type": "Polygon", "coordinates": [cleaned]},
+            })
         path = OUT / f"coast-{ma}.json"
         size = write_geojson(path, features)
         print(
             f"      {ma:>3} Ma: source {src_polys} polygons / {src_vertices:,} vertices, "
-            f"kept {len(features)} / {out_vertices:,}, dropped {slivers} slivers; "
-            f"land {src_area / 1e6:.1f} → {out_area / 1e6:.1f} M km²"
+            f"kept {kept} / {out_vertices:,}, dropped {slivers} slivers; "
+            f"land {src_area / 1e6:.1f} → {out_area / 1e6:.1f} M km²; {'; '.join(gap_notes)}"
         )
         if size > MAX_FILE_BYTES:
             raise RuntimeError(f"{path.name} is {size} bytes, over the {MAX_FILE_BYTES} limit")
