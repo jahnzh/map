@@ -134,7 +134,8 @@ export function dataUrl(relativePath: string): string {
   const base = import.meta.env.BASE_URL || '/';
   const cleanBase = base.endsWith('/') ? base : `${base}/`;
   const cleanPath = relativePath.replace(/^\/+/, '');
-  return `${cleanBase}data/${cleanPath}`;
+  const ver = typeof __BUILD_ID__ !== 'undefined' ? `?v=${__BUILD_ID__}` : '';
+  return `${cleanBase}data/${cleanPath}${ver}`;
 }
 
 /**
