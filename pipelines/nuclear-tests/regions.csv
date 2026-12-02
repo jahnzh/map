@@ -1,0 +1,80 @@
+raw,region,name,basis,evidence
+NTS,NTS,Nevada Test Site,key,Report section 3.2: NTS = Nevada Test Site
+NELLIS NV,NELLIS NV,"Nellis Air Force Range, Nevada",key,"Report section 3.2: NELLIS = Nellis Air Force Range, Nevada"
+MELLIS NV,NELLIS NV,"Nellis Air Force Range, Nevada",ocr,"Row 57053 (PROJECT 57:1): the printed page (PDF p. 24) reads NELLIS NV; checked by eye"
+FALLON NV,FALLON NV,"Naval Air Station, Fallon, Nevada",key,"Report section 3.2: FALLON = Naval Air Station, Fallon, Nevada"
+C. NEVADA,C. NEVADA,Central Nevada,reading,Abbreviation not in the key
+ALAMOGORDO,ALAMOGORDO,"Alamogordo, New Mexico",reading,"Report section 1.3: 'at Alamogordo, New Mexico, on 16 July 1945'"
+CARLSBAD NM,CARLSBAD NM,"Carlsbad, New Mexico",key,Report section 3.2: NM = New Mexico
+FARMINGT NM,FARMINGT NM,"Farmington, New Mexico",reading,Report section 3.2: NM = New Mexico; FARMINGT read as Farmington
+HATTIESB MS,HATTIESB MS,"Hattiesburg, Mississippi",reading,Report section 3.2: MS = Mississippi; HATTIESB read as Hattiesburg
+HATTIESE MS,HATTIESB MS,"Hattiesburg, Mississippi",ocr,"Row 66058 (STERLING): the printed page (PDF p. 29) reads HATTIESB MS; checked by eye"
+GRAND V CO,GRAND V CO,"Grand Valley, Colorado",key,"Report section 3.2: V = Valley, CO = Colorado"
+RIFLE CO,RIFLE CO,"Rifle, Colorado",key,Report section 3.2: CO = Colorado
+AMCHITKA AK,AMCHITKA AK,"Amchitka, Alaska",key,Report section 3.2: AK = Alaska
+OFFUSWCOAST,OFFUSWCOAST,Off the US west coast,reading,Abbreviation not in the key
+PACIFIC,PACIFIC,Pacific Ocean,reading,Abbreviation not in the key
+S. ATLANTIC,S. ATLANTIC,South Atlantic,reading,Abbreviation not in the key
+S.ATLANTIC,S. ATLANTIC,South Atlantic,variant,"Rows 58054 and 58056 (ARGUS:II, ARGUS:III): same series as ARGUS:I, which reads S. ATLANTIC"
+HIROSHIMA,HIROSHIMA,Hiroshima,reading,Name written in full
+NAGASAKI,NAGASAKI,Nagasaki,reading,Name written in full
+ENEWETAK,ENEWETAK,Enewetak,reading,Name written in full
+BIKINI,BIKINI,Bikini,reading,Name written in full
+JOHNSTON IS,JOHNSTON IS,Johnston Island,key,Report section 3.2: IS = island
+CHRISTMAS IS,CHRISTMAS IS,Christmas Island,key,Report section 3.2: IS = island
+MALDEN IS,MALDEN IS,Malden Island,key,Report section 3.2: IS = island
+MARALI AUSTR,MARALI AUSTR,"Maralinga, Australia",key,"Report section 3.2: MARALI = Maralinga, AUSTR = Australia"
+MONTEB AUSTR,MONTEB AUSTR,"Montebello, Australia",key,"Report section 3.2: MONTEB = Montebello, AUSTR = Australia"
+EMU AUSTR,EMU AUSTR,"Emu, Australia",key,Report section 3.2: AUSTR = Australia
+REGGANE ALG,REGGANE ALG,"Reggane, Algeria",key,Report section 3.2: ALG = Algeria
+IN ECKER ALG,IN ECKER ALG,"In Ecker, Algeria",key,Report section 3.2: ALG = Algeria
+MURUROA,MURUROA,Mururoa,reading,Name written in full
+MUEUEOA,MURUROA,Mururoa,ocr,"Rows 79021 (EGISTHE) and 80001 (THYESTE): the printed page (PDF p. 35) reads MURUROA for 79021, checked by eye; 80001 not checked, same one-letter pattern"
+MURUHOA,MURUROA,Mururoa,ocr,"Row 66036 (ALDEBARAN): the printed page (PDF p. 29) reads MURUROA; checked by eye"
+MURUEOA,MURUROA,Mururoa,ocr,"Row 67018 (ALTAIR): one letter from MURUROA, same coordinates (-22.0, -139.0); printed page not checked"
+HURUROA,MURUROA,Mururoa,ocr,"Row 87041 (PELEE): the printed page (PDF p. 39) reads MURUROA; checked by eye"
+W MURUROA,W MURUROA,West of Mururoa,reading,Abbreviation not in the key
+WSW MURUROA,WSW MURUROA,West-south-west of Mururoa,reading,Abbreviation not in the key
+FANGATAUFA,FANGATAUFA,Fangataufa,reading,Name written in full
+FANGATAUFAA,FANGATAUFA,Fangataufa,variant,"Row 89025 (LYCOS): doubled last letter; coordinates (-22.258, -138.843) are Fangataufa's"
+LOP NOR,LOP NOR,Lop Nor,reading,Name written in full
+POKHRAN,POKHRAN,Pokhran,reading,Name written in full
+CHAGAI,CHAGAI,Chagai,reading,Name written in full
+KHARAN,KHARAN,Kharan,reading,Name written in full
+SEMI KAZAKH,SEMI KAZAKH,"Semipalatinsk test site, Kazakhstan",key,"Report section 3.2: SEMI = Semipalatinsk test site (in east Kazakhstan)"
+NZ RUSS,NZ RUSS,"Novaya Zemlya, Russia",key,"Report section 3.2: NZ = Novaya Zemlya, RUSS = Russia"
+N2 RUSS,NZ RUSS,"Novaya Zemlya, Russia",ocr,"Row 57034: the printed page (PDF p. 24) reads NZ RUSS; checked by eye"
+KZ RUSS,NZ RUSS,"Novaya Zemlya, Russia",ocr,"Row 80036: the printed page (PDF p. 36) reads NZ RUSS; checked by eye"
+MTR RUSS,MTR RUSS,"Missile Testing Range near Kapustin Yar, Russia",key,"Report section 3.2: MTR = Missile Testing Range (near Kapustin Yar, Astrakhan region, Russia)"
+HTR RUSS,MTR RUSS,"Missile Testing Range near Kapustin Yar, Russia",ocr,"Row 58112: the printed page (PDF p. 25) reads MTR RUSS; checked by eye"
+ASTRAK RUSS,ASTRAK RUSS,"Astrakhan region, Russia",reading,Report section 3.2 names the Astrakhan region under MTR; ASTRAK read as Astrakhan
+AZGIR KAZAKH,AZGIR KAZAKH,"Azgir, Kazakhstan",key,Report section 3.2: KAZAKH = Kazakhstan
+AZGIE KAZAKH,AZGIR KAZAKH,"Azgir, Kazakhstan",ocr,"Row 78051: the printed page (PDF p. 35) reads AZGIR KAZAKH; checked by eye"
+AZGIR,AZGIR KAZAKH,"Azgir, Kazakhstan",variant,"Rows 79001, 79002 and 79023: coordinates (47.8 to 48.0, 47.0 to 48.1) are those of the AZGIR KAZAKH rows"
+KAZAKH,KAZAKH,Kazakhstan,key,Report section 3.2: KAZAKH = Kazakhstan
+KAZAKHSTAN,KAZAKH,Kazakhstan,variant,"Rows 84023 to 84025 (LIRA): the name written in full"
+W KAZAKH,W KAZAKH,West Kazakhstan,reading,Report section 3.2: KAZAKH = Kazakhstan; W read as West
+MANGY KAZAKH,MANGY KAZAKH,"Mangyshlak, Kazakhstan",key,"Report section 3.2: MANGY = Mangyshlak, KAZAKH = Kazakhstan"
+UZBEK,UZBEK,Uzbekistan,key,Report section 3.2: UZBEK = Uzbekistan
+PAMUK UZBEK,PAMUK UZBEK,"Pamuk, Uzbekistan",key,Report section 3.2: UZBEK = Uzbekistan
+MARY TURKMEN,MARY TURKMEN,"Mary, Turkmenistan",key,Report section 3.2: TURKMEN = Turkmenistan
+UKRAINE,UKRAINE,Ukraine,reading,Name written in full
+UKEAINE,UKRAINE,Ukraine,ocr,"Row 79059 (KLIVAZH): one letter from UKRAINE; printed page not checked"
+KRASNO RUSS,KRASNO RUSS,"Krasnoyarsk territory, Russia",key,"Report section 3.2: KRASNO = Krasnoyarsk territory"
+STAVRO RUSS,STAVRO RUSS,"Stavropol territory, Russia",key,"Report section 3.2: STAVRO = Stavropol territory (Russia)"
+MURM RUSS,MURM RUSS,"Murmansk, Russia",key,Report section 3.2: MURM = Murmansk
+ARKHAN RUSS,ARKHAN RUSS,"Arkhangelsk region, Russia",key,"Report section 3.2: ARK = Arkhangelsk region; the table writes ARKHAN"
+JAKUTS RUSS,JAKUTS RUSS,"Yakutia, Russia",reading,Abbreviation not in the key; JAKUTS read as Yakutia (Jakutsk)
+JAKUTS RUSE,JAKUTS RUSS,"Yakutia, Russia",ocr,"Row 78034 (VYATKA): the printed page (PDF p. 35) reads JAKUTS RUSS; checked by eye"
+PERM RUSS,PERM RUSS,"Perm, Russia",reading,Abbreviation not in the key
+TYUMEN RUSS,TYUMEN RUSS,"Tyumen, Russia",reading,Abbreviation not in the key
+TUYMEN RUSS,TYUMEN RUSS,"Tyumen, Russia",variant,"Row 85034 (BENZOL): the printed page (PDF p. 38) itself reads TUYMEN RUSS, two letters swapped; checked by eye"
+ORENBG RUSS,ORENBG RUSS,"Orenburg, Russia",reading,Abbreviation not in the key; ORENBG read as Orenburg
+BASHKIR RUSS,BASHKIR RUSS,"Bashkiria, Russia",reading,Abbreviation not in the key; BASHKIR read as Bashkiria
+BASHKI RUSS,BASHKIR RUSS,"Bashkiria, Russia",variant,"Row 80053 (BUTAN): the printed page (PDF p. 36) itself reads BASHKI RUSS, beside row 80052 (BUTAN) which reads BASHKIR RUSS; checked by eye"
+URAL RUSS,URAL RUSS,"Ural, Russia",reading,Abbreviation not in the key
+KOMI RUSS,KOMI RUSS,"Komi, Russia",reading,Abbreviation not in the key
+IRKUTS RUSS,IRKUTS RUSS,"Irkutsk, Russia",reading,Abbreviation not in the key; IRKUTS read as Irkutsk
+KALMYK RUSS,KALMYK RUSS,"Kalmykia, Russia",reading,Abbreviation not in the key; KALMYK read as Kalmykia
+CHITA RUSS,CHITA RUSS,"Chita, Russia",reading,Abbreviation not in the key
+KEMERO RUSS,KEMERO RUSS,"Kemerovo, Russia",reading,Abbreviation not in the key; KEMERO read as Kemerovo
