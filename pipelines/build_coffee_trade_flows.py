@@ -24,8 +24,8 @@ Sources (all retrieved 2026-12-02)
     https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson
     https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_map_units.geojson
     Each country's point is Natural Earth's label point (`LABEL_X`, `LABEL_Y`), joined on the M49 code
-    (`ISO_N3_EH`, else `ISO_N3`). The map-units file supplies the areas the countries file folds into
-    France and Norway (Guadeloupe, Martinique, Réunion, French Guiana, Bouvet Island) and Tokelau.
+    (`ISO_N3_EH`, else `ISO_N3`). The map-units file supplies the six areas that have no feature of
+    their own in the countries file: Guadeloupe, Martinique, Réunion, French Guiana, Bouvet Island, Tokelau.
 
 FAO asks for this citation, which both outputs carry in `meta.citations`:
     FAO. [year of last update]. FAOSTAT: [dataset]. [Accessed on DD Month YYYY]. [URL] Licence: CC-BY-4.0.
