@@ -7,14 +7,14 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **37 Built-In Views**:
+- **38 Built-In Views**:
   - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks
   - **Society & History**: Global Population Density & Megacities, Historical Borders, World Languages, Ancient World Gazetteer, UNESCO World Heritage, Solar Time Offset, Border Oddities, Antipodes & Poles of Inaccessibility
   - **Nature & Bio**: Global Biodiversity & Migration, River Drainage Basins, Tracked Animal Migrations
-  - **Outdoors & Terrain**: Thru-Hikes & Mountain Passes, Dark-Sky Places & Observatories
+  - **Outdoors & Terrain**: Thru-Hikes & Mountain Passes, Dark-Sky Places & Observatories, Ski Atlas (OpenSkiData)
   - **Agent Built**: AI Silicon Supply Chain, Critical Minerals & Battery Supply Chain
 
 ## Quick Start
@@ -40,6 +40,9 @@ python3 pipelines/build_group6.py  # Trails, passes and dark skies
 python3 pipelines/build_coffee_trade_flows.py  # Green coffee trade flows and production (FAOSTAT; downloads about 480 MB)
 python3 pipelines/build_animal_migrations.py  # Tracked animal migrations (Movebank)
 python3 pipelines/build_cyclone_tracks.py --refresh  # Tropical cyclone tracks (IBTrACS, 145 MB download)
+# Ski atlas: run at most once a day (OpenSkiData's terms). It downloads about 1 GB into
+# pipelines/raw/ski-atlas/, so link that folder to a larger disk first.
+python3 pipelines/build_ski_atlas.py  # Ski areas, boundaries, runs and lifts (OpenSkiData); --cached rebuilds without downloading
 # Curate and website-verify specialty coffee shops by region.
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
@@ -57,3 +60,4 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 - Bar-tailed godwit tracks: Battley PF, Lisovski S, Conklin JR. 2024. Data from: Study "Bar-tailed Godwit geolocator tracking New Zealand 2013-2014". Movebank Data Repository. https://doi.org/10.5441/001/1.327 (CC BY 4.0). The other 11 Movebank packages are CC0 1.0; each package's citation is shown in the view's inspector.
 - Gahtan, Jennifer; Knapp, Kenneth R.; Schreck, Carl J. III; Diamond, Howard J.; Kossin, James P.; Kruk, Michael C. (2024). International Best Track Archive for Climate Stewardship (IBTrACS) Project, Version 4.01. [since 1980 subset]. NOAA National Centers for Environmental Information. https://doi.org/10.25921/82ty-9e16 [accessed 2026-12-02].
 - Knapp, K. R., M. C. Kruk, D. H. Levinson, H. J. Diamond, and C. J. Neumann, 2010: The International Best Track Archive for Climate Stewardship (IBTrACS): Unifying tropical cyclone best track data. Bulletin of the American Meteorological Society, 91, 363-376. doi:10.1175/2009BAMS2755.1
+- Data from OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors (ODbL), Skimap.org, Who's On First, © Mapterhorn
