@@ -1,0 +1,8 @@
+code,label,source_code,source_column,reason
+SOHAE,Sohae,SOHAE,Name,"ShortName is `Tonghae`, which is the other North Korean site (TONGH), on the opposite coast"
+KLA,Kiritimati,KLA,Name,"ShortName is `Kirimati`, a misspelling of the island in the site's own Name"
+WTR,Western Test Range,WTR,Name,"ShortName is the code `WTR`"
+ETR,Eastern Test Range,ETR,Name,"ShortName is the code `ETR`"
+VS,South Vandenberg,VS,Name,"ShortName is `Vandenberg`, which is also the label of the main base (V, VSFB) 13 km to the north"
+VSFBS,South Vandenberg,VS,Name,"The same place as VS under its Space Force name; its Name reads `South Base, Vandenberg Space Force Base`"
+GNIIP,"GNIIP, Plesetsk",GNIIP,Name,"ShortName is `Plesetsk`, which is also the label of the main site 32 km away (NIIP-53, GNIIPV, GIK-1); GCAT places this code only to within 0.5 degrees"
