@@ -7,18 +7,28 @@ const HEAT_SRC_ID = 'specialty-coffee-heat-src';
 const HEAT_ID = 'specialty-coffee-heat';
 const CLUSTER_ID = 'specialty-coffee-clusters';
 const CLUSTER_COUNT_ID = 'specialty-coffee-cluster-count';
+const POINT_GLOW_ID = 'specialty-coffee-glow';
 const POINT_ID = 'specialty-coffee-points';
 const LABEL_ID = 'specialty-coffee-labels';
 
-function filterFeatures(raw: FeatureCollection, kindFilter: string): FeatureCollection {
-  if (kindFilter === 'all') return raw;
+function filterFeatures(
+  raw: FeatureCollection,
+  regionFilter: string,
+  tierFilter: string,
+  kindFilter: string
+): FeatureCollection {
   return {
     type: 'FeatureCollection',
     features: raw.features.filter((f) => {
-      const k = f.properties?.k;
-      if (kindFilter === 'roasters') return k === 'Coffee Roaster' || k === 'Roaster & Cafe';
-      if (kindFilter === 'pourover') return f.properties?.po === 1;
-      return k === kindFilter;
+      const p = f.properties ?? {};
+      if (regionFilter !== 'all' && p.rg !== regionFilter) return false;
+      if (tierFilter === 'tier1' && Number(p.t) !== 1) return false;
+      if (kindFilter === 'roasters') {
+        if (p.k !== 'Roaster & Cafe' && p.k !== 'Micro-Roaster') return false;
+      } else if (kindFilter === 'bars') {
+        if (p.k !== 'Specialty Coffee Bar' && p.k !== 'Roaster & Cafe') return false;
+      }
+      return true;
     }),
   };
 }
@@ -27,95 +37,122 @@ export default defineView({
   id: 'specialty-coffee',
   category: 'coffee',
   order: 1,
-  title: 'Global Specialty Coffee Shops & Micro-Roasters',
+  title: 'Specialty Coffee Atlas (Oslo & Nuremberg Region)',
   shortTitle: 'Specialty Coffee',
-  badge: 'OSM Global',
+  badge: 'Verified',
   subtitle:
-    'Worldwide third-wave specialty cafes, pour-over bars, and micro-roasters extracted from OpenStreetMap.',
-  tags: ['coffee', 'roasters', 'specialty', 'osm', 'culture'],
+    'Curated & website-verified specialty coffee shops and micro-roasters — starting with Oslo & Nuremberg Region, expanding across Norway, Germany & Europe.',
+  tags: ['coffee', 'roasters', 'specialty', 'oslo', 'nuremberg', 'europe'],
   source: {
-    label: 'OpenStreetMap Contributors (Overpass Specialty & Roaster Tags)',
-    url: 'https://www.openstreetmap.org/',
+    label: 'Multi-Source Specialty Curator (OSM + Website Verification + Coffee Guides)',
   },
   stage: {
     basemap: 'dark-minimal',
     projection: 'globe',
     terrain: false,
-    camera: { center: [12, 32], zoom: 2.0, pitch: 8 },
+    camera: { center: [10.752, 59.918], zoom: 11.8, pitch: 25 },
   },
   controls: [
     {
-      id: 'kind',
+      id: 'region',
       type: 'select',
-      label: 'Shop Category',
+      label: 'Region',
       defaultValue: 'all',
       options: [
-        { value: 'all', label: 'All Specialty & Roasters' },
-        { value: 'roasters', label: 'Roasters & Roaster-Cafes Only' },
-        { value: 'Specialty Cafe', label: 'Specialty Cafes' },
-        { value: 'pourover', label: 'Tagged Pour-Over Bars' },
+        { value: 'all', label: 'All Curated Regions' },
+        { value: 'oslo', label: 'Oslo (Norway)' },
+        { value: 'nuremberg', label: 'Nuremberg Region (Germany)' },
+      ],
+    },
+    {
+      id: 'tier',
+      type: 'select',
+      label: 'Specialty Tier',
+      defaultValue: 'all',
+      options: [
+        { value: 'all', label: 'Tier 1 + Tier 2 (All Verified)' },
+        { value: 'tier1', label: 'Tier 1 Only — Destination Specialty & Roasters' },
+      ],
+    },
+    {
+      id: 'kind',
+      type: 'select',
+      label: 'Venue Type',
+      defaultValue: 'all',
+      options: [
+        { value: 'all', label: 'All Venues' },
+        { value: 'roasters', label: 'Micro-Roasters & Roaster-Cafes' },
+        { value: 'bars', label: 'Cafes & Espresso Bars (Walk-In)' },
       ],
     },
     {
       id: 'heatmap',
       type: 'toggle',
-      label: 'Global Coffee Culture Heatmap',
+      label: 'Specialty Density Heatmap',
       defaultValue: false,
     },
   ],
   legend: {
-    title: 'Venue Type',
+    title: 'Tier & Venue Type',
     stops: [
-      { color: '#f59e0b', label: 'Coffee Roaster' },
-      { color: '#fb7185', label: 'Roaster & Cafe' },
-      { color: '#38bdf8', label: 'Specialty Cafe' },
+      { color: '#f59e0b', label: 'Tier 1 · Roaster & Cafe' },
+      { color: '#fb7185', label: 'Tier 1 · Micro-Roaster' },
+      { color: '#38bdf8', label: 'Tier 1 · Specialty Coffee Bar' },
+      { color: '#34d399', label: 'Tier 2 · Serves Specialty' },
     ],
   },
   bookmarks: [
     {
-      label: 'Tokyo Specialty Coffee Scene',
-      description: 'Shibuya, Kiyosumi-Shirakawa & Omotesando micro-roasters',
-      camera: { center: [139.73, 35.675], zoom: 11.8, pitch: 35 },
+      label: 'Oslo — Grünerløkka & Sentrum',
+      description: 'Tim Wendelboe, Supreme Roastworks, Fuglen, Kuro, Hibi, Lille Oslo, élan',
+      camera: { center: [10.754, 59.919], zoom: 13.0, pitch: 30 },
     },
     {
-      label: 'Melbourne Coffee Capitals',
-      description: 'Fitzroy, Collingwood & CBD specialty roasters',
-      camera: { center: [144.975, -37.805], zoom: 12.2, pitch: 35 },
+      label: 'Oslo — St. Hanshaugen & Majorstuen',
+      description: 'Java, Mocca, Mad Drop, Hernández, Hakone & Pust',
+      camera: { center: [10.732, 59.926], zoom: 13.2, pitch: 30 },
     },
     {
-      label: 'Oslo & Nordic Light Roasts',
-      description: 'Grünerløkka and downtown Nordic specialty roasteries',
-      camera: { center: [10.755, 59.918], zoom: 12.5, pitch: 35 },
+      label: 'Oslo — Gamlebyen & East',
+      description: 'Fuglen Coffee Roasters, Kiosk!, Papegøye & Kampen',
+      camera: { center: [10.774, 59.909], zoom: 13.4, pitch: 30 },
     },
     {
-      label: 'San Francisco & Bay Area',
-      description: 'Mission, SoMa, Oakland & Berkeley third-wave hubs',
-      camera: { center: [-122.41, 37.775], zoom: 11.6, pitch: 35 },
+      label: 'Nürnberg — Old Town & Gostenhof',
+      description: 'Machhörndl, Bergbrand, Rösttrommel, White Bulldog, Xoco & Next Door',
+      camera: { center: [11.076, 49.452], zoom: 13.0, pitch: 30 },
     },
     {
-      label: 'London East & Soho',
-      description: 'Shoreditch, Hackney & Soho independent roasteries',
-      camera: { center: [-0.09, 51.52], zoom: 11.8, pitch: 35 },
+      label: 'Fürth & Erlangen',
+      description: 'Fortezza, Kaffeesurium, Lapuzia, Rösttrommel Erlangen & Amir',
+      camera: { center: [11.002, 49.535], zoom: 11.2, pitch: 25 },
     },
     {
-      label: 'Seoul Seongsu & Gangnam',
-      description: 'High-density specialty cafes and roasteries across Seoul',
-      camera: { center: [127.02, 37.54], zoom: 11.5, pitch: 35 },
+      label: 'Bamberg & Franconia Roasters',
+      description: 'Seven Hills, Wicked ’n’ Mellow, Rösterei M.A.G., Adesse & Schön Kaffee',
+      camera: { center: [10.89, 49.89], zoom: 11.4, pitch: 25 },
+    },
+    {
+      label: 'Europe Overview (Oslo ↔ Nuremberg)',
+      description: 'Regional rollout corridor across Norway & Germany',
+      camera: { center: [10.8, 54.6], zoom: 4.5, pitch: 12 },
     },
   ],
   async mount(map, controls, onSelect, onStatus) {
-    onStatus('Loading global specialty coffee shops & micro-roasters…');
+    onStatus('Loading curated & website-verified specialty coffee atlas…');
     const raw = await fetchCachedJson<FeatureCollection>(dataUrl('specialty-coffee.geojson'));
+    const region = String(controls.region ?? 'all');
+    const tier = String(controls.tier ?? 'all');
     const kind = String(controls.kind ?? 'all');
     const showHeat = Boolean(controls.heatmap);
-    const filtered = filterFeatures(raw, kind);
+    const filtered = filterFeatures(raw, region, tier, kind);
 
     map.addSource(SRC_ID, {
       type: 'geojson',
       data: filtered,
       cluster: true,
-      clusterMaxZoom: 11,
-      clusterRadius: 42,
+      clusterMaxZoom: 10,
+      clusterRadius: 38,
     });
 
     map.addSource(HEAT_SRC_ID, {
@@ -129,17 +166,17 @@ export default defineView({
       source: HEAT_SRC_ID,
       layout: { visibility: showHeat ? 'visible' : 'none' },
       paint: {
-        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 1, 0.9, 10, 2.5],
-        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 1, 16, 10, 26],
-        'heatmap-opacity': 0.8,
+        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 4, 0.9, 13, 2.2],
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 4, 18, 13, 30],
+        'heatmap-opacity': 0.72,
         'heatmap-color': [
           'interpolate',
           ['linear'],
           ['heatmap-density'],
           0, 'rgba(0,0,0,0)',
-          0.2, '#78350f',
-          0.45, '#d97706',
-          0.7, '#fb923c',
+          0.25, '#78350f',
+          0.5, '#d97706',
+          0.75, '#fb923c',
           1, '#fef08a',
         ],
       },
@@ -151,18 +188,11 @@ export default defineView({
       source: SRC_ID,
       filter: ['has', 'point_count'],
       paint: {
-        'circle-color': [
-          'step',
-          ['get', 'point_count'],
-          '#d97706',
-          20, '#f59e0b',
-          100, '#fb7185',
-          400, '#f43f5e',
-        ],
-        'circle-radius': ['step', ['get', 'point_count'], 13, 20, 17, 100, 22, 400, 28],
-        'circle-opacity': 0.88,
-        'circle-stroke-color': 'rgba(255,255,255,0.65)',
-        'circle-stroke-width': 1.5,
+        'circle-color': ['step', ['get', 'point_count'], '#f59e0b', 15, '#fb7185', 40, '#f43f5e'],
+        'circle-radius': ['step', ['get', 'point_count'], 15, 15, 20, 40, 25],
+        'circle-opacity': 0.9,
+        'circle-stroke-color': 'rgba(255,255,255,0.8)',
+        'circle-stroke-width': 1.8,
       },
     });
 
@@ -173,10 +203,29 @@ export default defineView({
       filter: ['has', 'point_count'],
       layout: {
         'text-field': ['get', 'point_count_abbreviated'],
-        'text-size': 11,
+        'text-size': 12,
       },
       paint: {
         'text-color': '#ffffff',
+      },
+    });
+
+    map.addLayer({
+      id: POINT_GLOW_ID,
+      type: 'circle',
+      source: SRC_ID,
+      filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 't'], 1]],
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 8, 12, 13, 15, 17],
+        'circle-color': [
+          'match',
+          ['get', 'k'],
+          'Roaster & Cafe', '#f59e0b',
+          'Micro-Roaster', '#fb7185',
+          '#38bdf8',
+        ],
+        'circle-opacity': 0.25,
+        'circle-blur': 0.6,
       },
     });
 
@@ -186,16 +235,24 @@ export default defineView({
       source: SRC_ID,
       filter: ['!', ['has', 'point_count']],
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 4, 12, 6.5, 16, 9],
+        'circle-radius': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          6, ['case', ['==', ['get', 't'], 1], 5.5, 4.0],
+          12, ['case', ['==', ['get', 't'], 1], 7.5, 5.8],
+          15, ['case', ['==', ['get', 't'], 1], 9.5, 7.5],
+        ],
         'circle-color': [
           'match',
           ['get', 'k'],
-          'Coffee Roaster', '#f59e0b',
-          'Roaster & Cafe', '#fb7185',
-          '#38bdf8',
+          'Roaster & Cafe', '#f59e0b',
+          'Micro-Roaster', '#fb7185',
+          'Specialty Coffee Bar', '#38bdf8',
+          '#34d399',
         ],
         'circle-stroke-color': '#ffffff',
-        'circle-stroke-width': 1.4,
+        'circle-stroke-width': 1.6,
       },
     });
 
@@ -203,23 +260,28 @@ export default defineView({
       id: LABEL_ID,
       type: 'symbol',
       source: SRC_ID,
-      minzoom: 12.5,
+      minzoom: 11.4,
       filter: ['!', ['has', 'point_count']],
       layout: {
         'text-field': ['get', 'n'],
         'text-size': 11,
-        'text-offset': [0, 1.2],
+        'text-offset': [0, 1.25],
         'text-anchor': 'top',
         'text-optional': true,
       },
       paint: {
         'text-color': '#fef3c7',
         'text-halo-color': '#090d16',
-        'text-halo-width': 1.4,
+        'text-halo-width': 1.5,
       },
     });
 
-    onStatus(`${filtered.features.length.toLocaleString()} specialty shops & roasters mapped globally`);
+    const summarize = (fc: FeatureCollection) => {
+      const t1 = fc.features.filter((f) => Number(f.properties?.t) === 1).length;
+      const t2 = fc.features.length - t1;
+      onStatus(`${fc.features.length} verified spots (${t1} Tier 1 · ${t2} Tier 2)`);
+    };
+    summarize(filtered);
 
     const onClusterClick = async (e: MapLayerMouseEvent) => {
       const f = e.features?.[0];
@@ -230,7 +292,7 @@ export default defineView({
         const zoom = await src.getClusterExpansionZoom(clusterId);
         map.easeTo({
           center: f.geometry.coordinates as [number, number],
-          zoom: Math.min(zoom + 0.5, 15),
+          zoom: Math.min(zoom + 1, 14),
           duration: 700,
         });
       } catch {
@@ -242,17 +304,18 @@ export default defineView({
       const p = e.features?.[0]?.properties;
       if (!p) return;
       const props: Record<string, string | number> = {
+        Tier: Number(p.t) === 1 ? 'Tier 1 — Destination Specialty' : 'Tier 2 — Serves Specialty',
         Type: String(p.k ?? 'Specialty Cafe'),
       };
-      if (p.ci) props['City'] = String(p.ci);
-      if (p.co) props['Country'] = String(p.co);
-      if (p.rb) props['Roaster Served'] = String(p.rb);
-      if (Number(p.po) === 1) props['Brew Methods'] = 'Pour-Over tagged';
+      if (p.ad) props['Address'] = String(p.ad);
+      if (p.rb) props['Roasters'] = String(p.rb);
+      if (p.nt) props['Notes'] = String(p.nt);
+      if (p.sg) props['Verified Signals'] = String(p.sg);
       onSelect({
         title: String(p.n ?? 'Specialty Coffee Shop'),
-        subtitle: p.ci ? `${p.ci}${p.co ? `, ${p.co}` : ''}` : String(p.k ?? ''),
+        subtitle: `${p.ci ?? ''}${p.co ? `, ${p.co}` : ''}`,
         properties: props,
-        citation: 'Source: OpenStreetMap Overpass',
+        citation: p.sr ? `Sources: ${p.sr}` : 'Source: Multi-Source Specialty Curator',
         url: typeof p.w === 'string' && p.w ? p.w : undefined,
       });
     };
@@ -273,15 +336,18 @@ export default defineView({
 
     return {
       update(next) {
-        const nextKind = String(next.kind ?? 'all');
-        const nextHeat = Boolean(next.heatmap);
-        const nextData = filterFeatures(raw, nextKind);
+        const nextData = filterFeatures(
+          raw,
+          String(next.region ?? 'all'),
+          String(next.tier ?? 'all'),
+          String(next.kind ?? 'all')
+        );
         (map.getSource(SRC_ID) as GeoJSONSource | undefined)?.setData(nextData);
         (map.getSource(HEAT_SRC_ID) as GeoJSONSource | undefined)?.setData(nextData);
         if (map.getLayer(HEAT_ID)) {
-          map.setLayoutProperty(HEAT_ID, 'visibility', nextHeat ? 'visible' : 'none');
+          map.setLayoutProperty(HEAT_ID, 'visibility', next.heatmap ? 'visible' : 'none');
         }
-        onStatus(`${nextData.features.length.toLocaleString()} specialty shops & roasters shown`);
+        summarize(nextData);
       },
       cleanup() {
         map.off('click', CLUSTER_ID, onClusterClick);
@@ -291,7 +357,7 @@ export default defineView({
         map.off('mouseenter', POINT_ID, onEnter);
         map.off('mouseleave', POINT_ID, onLeave);
         map.getCanvas().style.cursor = '';
-        for (const id of [LABEL_ID, POINT_ID, CLUSTER_COUNT_ID, CLUSTER_ID, HEAT_ID]) {
+        for (const id of [LABEL_ID, POINT_ID, POINT_GLOW_ID, CLUSTER_COUNT_ID, CLUSTER_ID, HEAT_ID]) {
           if (map.getLayer(id)) map.removeLayer(id);
         }
         if (map.getSource(SRC_ID)) map.removeSource(SRC_ID);

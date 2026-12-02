@@ -30,8 +30,8 @@ All static datasets in `public/data/` are generated reproducibly by:
 
 ```bash
 python3 pipelines/build_datasets.py
-# Or rebuild a single dataset:
-python3 pipelines/build_datasets.py coffee
+# Curate & website-verify specialty coffee shops by region (oslo, nuremberg, ...):
+python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
 
 ## Design Docs

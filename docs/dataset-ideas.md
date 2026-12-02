@@ -83,7 +83,16 @@ Avoiding $10k+ enterprise brokers by combining a **$0 open backbone** with **sel
 
 ---
 
-## 4. Candidate First 2–3 Seed Views (To Stress-Test the App)
+## 4. Specialty Coffee Atlas Rollout Plan
+
+Curated + automated multilingual website-verification pipeline (`pipelines/coffee/curate_region.py`):
+
+- [x] **Phase 1**: Oslo (Norway) & Nuremberg / Fürth / Erlangen / Bamberg Region (Germany)
+- [ ] **Phase 2**: All of Norway (Bergen, Trondheim, Stavanger, Tromsø, Kristiansand, Ålesund, Drammen, Sogndal, etc.)
+- [ ] **Phase 3**: All of Germany (Berlin, Munich, Hamburg, Cologne, Frankfurt, Leipzig, Stuttgart, Freiburg, Dresden, etc.)
+- [ ] **Phase 4**: All of Europe (Nordics, UK/Ireland, Benelux, France, Austria/Switzerland, Czechia, Poland, Spain, Portugal, Italy, etc.)
+
+## 5. Candidate First 2–3 Seed Views (To Stress-Test the App)
 
 *(Pick a diverse trio before scaffolding the View Spec so we cover multiple geometry types, data formats, and UI controls right away.)*
 
