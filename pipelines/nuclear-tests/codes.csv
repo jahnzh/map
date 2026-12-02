@@ -1,0 +1,51 @@
+field,code,label,class,basis
+country,USA,United States,,Report abstract
+country,USSR,Soviet Union,,Report abstract
+country,UK,United Kingdom,,Report abstract
+country,FRANCE,France,,Report abstract
+country,CHINA,China,,Report abstract
+country,INDIA,India,,Report abstract
+country,PAKIST,Pakistan,,Report abstract
+type,SHAFT,Shaft (vertical hole),ug,Report section 3.2
+type,TUNNEL,Tunnel,ug,Report section 3.2
+type,GALLERY,Gallery (horizontal tunnel),ug,Report section 3.2
+type,MINE,Mine,ug,Report section 3.2
+type,UG,Underground (no detail given),ug,Report section 3.2
+type,SHAFT/GR,Shaft in the ground of the atoll,ug,Report section 3.2 (printed there as SHAFT/G)
+type,SHAFT/LG,Shaft drilled in the atoll lagoon,ug,Report section 3.2
+type,ATMOSPH,Atmospheric (no detail given),ag,Report section 3.2
+type,AIRDROP,Dropped from an aircraft,ag,Report section 3.2
+type,BALLOON,Balloon,ag,Report section 3.2
+type,TOWER,Tower,ag,Report section 3.2
+type,BARGE,Barge,ag,Report section 3.2
+type,SURFACE,Ground surface,ag,Report section 3.2
+type,CRATER,Crater,ag,Report section 3.2 (listed with the atmospheric methods)
+type,ROCKET,Rocket,ag,Report section 3.2
+type,UW,Under water,ag,Report section 3.2 (listed with the atmospheric methods)
+type,WATERSUR,Water surface,ag,Report section 3.2 (printed there as WATERSURFACE)
+type,WATER SU,Water surface,ag,Report section 3.2 (printed there as WATERSURFACE)
+type,SHIP,Ship,ag,Not in the key; read as written
+type,SPACE,Space,ag,Not in the key; read as written
+purpose,WR,Weapons-related,,Report section 3.2
+purpose,WE,Weapon effects,,Report section 3.2
+purpose,SE,Safety experiment,,Report section 3.2
+purpose,PNE,Peaceful nuclear explosion,,Report section 3.2
+purpose,PNE:PLO,Peaceful nuclear explosion (Plowshare Programme),,Report section 3.2
+purpose,PNE:V,Peaceful nuclear explosion (Vela Uniform),,Report section 3.2
+purpose,FMS,Study of the phenomena of a nuclear explosion,,Report section 3.2
+purpose,SAM,Study of accident modes and emergencies,,Report section 3.2
+purpose,ME,Military exercise,,Report section 3.2
+purpose,TRANSP,Transportation-storage test,,Report section 3.2
+purpose,COMBAT,Atomic bomb dropped in war,,Report section 3.2
+source,BKY,Berkeley Seismological Laboratory,,Report section 3.3
+source,DIS,"Dahlman and Israelson, Monitoring Underground Nuclear Explosions (1977)",,Report section 3.3
+source,DOE,US Department of Energy,,Report section 3.3
+source,HFS,"Hagfors Observatory, Sweden (FOA)",,Report section 3.3
+source,ISC,International Seismological Centre,,Report section 3.3
+source,MTM,Russian Ministry for Atomic Energy and Ministry of Defense,,Report section 3.3
+source,NOA,"Norwegian Seismic Array (NORSAR)",,Report section 3.3
+source,NRD,"Norris, Burrows and Fieldhouse, Nuclear Weapons Databook vol. V (NRDC, 1994)",,Report section 3.3
+source,SPA,DIRCEN and CEA (France),,Report section 3.3
+source,UGS,US Geological Survey,,Report section 3.3
+source,WTN,"DSIR Geology and Geophysics Division, Wellington, New Zealand",,Report section 3.3
+source,ZAR,"Zander and Araskog, Nuclear explosions 1945-72 (FOA, 1973)",,Report section 3.3
