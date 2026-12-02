@@ -24,6 +24,9 @@ const SEASON_LAYER = 'cyclone-tracks-season';
 const PICK_HALO = 'cyclone-tracks-pick-halo';
 const PICK_LAYER = 'cyclone-tracks-pick';
 
+/** NCEI's IBTrACS product page: the dataset's home, with its data access and documentation. */
+const IBTRACS_PAGE = 'https://www.ncei.noaa.gov/products/international-best-track-archive';
+
 /** Top-most first, the order a click prefers them in. */
 const HIT_LAYERS = [PICK_LAYER, SEASON_LAYER, ALL_LAYER];
 const HIT_PX = 4;
@@ -346,7 +349,16 @@ function describe(file: CycloneFile, i: number, step?: number): SelectedFeature 
     citation:
       `IBTrACS v04r01, file of ${file.sourceModified}: Gahtan et al. (2024), NOAA NCEI, ` +
       'doi:10.25921/82ty-9e16; Knapp et al. (2010), doi:10.1175/2009BAMS2755.1',
-    url: `https://ncics.org/ibtracs/index.php?name=v04r01-${sid}`,
+    // NCEI publishes IBTrACS as basin and period files and has no page for one storm.
+    // The storm's page is in the IBTrACS Browser, which NCEI's product page links to as
+    // "hosted by NCICS" and which says of itself "Site contains unofficial IBTrACS data".
+    url: IBTRACS_PAGE,
+    links: [
+      {
+        label: 'This storm in the IBTrACS Browser (hosted by NCICS, unofficial data)',
+        url: `https://ncics.org/ibtracs/index.php?name=v04r01-${sid}`,
+      },
+    ],
   };
 }
 

@@ -440,6 +440,17 @@ export function App() {
                     Open primary source <ExternalLink size={12} />
                   </a>
                 )}
+                {selectedFeature.links?.map((link) => (
+                  <a
+                    key={link.url}
+                    className="ext-link ext-link-more"
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {link.label} <ExternalLink size={12} />
+                  </a>
+                ))}
               </section>
             )}
 

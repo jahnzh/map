@@ -65,7 +65,17 @@ export interface SelectedFeature {
   subtitle?: string;
   properties: Record<string, string | number>;
   citation?: string;
+  /** The primary source's page, shown as "Open primary source". */
   url?: string;
+  /**
+   * Further links, shown under "Open primary source", each under a label that says
+   * what the page is. For a page about the feature that is not the primary source,
+   * such as a record page hosted by someone else.
+   *
+   * @example
+   * links: [{ label: 'This storm in the IBTrACS Browser (hosted by NCICS)', url: 'https://ncics.org/ibtracs/index.php?name=v04r01-2005236N23285' }]
+   */
+  links?: { label: string; url: string }[];
 }
 
 export interface ViewBookmark {

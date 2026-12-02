@@ -599,6 +599,13 @@ body,
 .ext-link:hover {
   text-decoration: underline;
 }
+/* A further link takes a line of its own under the primary-source link. */
+.ext-link-more {
+  display: flex;
+}
+.ext-link-more svg {
+  flex-shrink: 0;
+}
 
 .bookmarks {
   display: flex;
