@@ -7,12 +7,12 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **42 Built-In Views**:
+- **43 Built-In Views**:
   - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site), Every Orbital Launch Since Sputnik (GCAT)
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time
-  - **Society & History**: Global Population Density & Megacities, Historical Borders, World Languages, Ancient World Gazetteer, UNESCO World Heritage, Solar Time Offset, Border Oddities, Antipodes & Poles of Inaccessibility, Every Nuclear Detonation 1945–2017
+  - **Society & History**: Global Population Density & Megacities, Historical Borders, World Languages, Ancient World Gazetteer, UNESCO World Heritage, Solar Time Offset, Border Oddities, Antipodes & Poles of Inaccessibility, Every Nuclear Detonation 1945–2017, Refugee Flows 1980–2025 (UNHCR)
   - **Nature & Bio**: Global Biodiversity & Migration, River Drainage Basins, Tracked Animal Migrations
   - **Outdoors & Terrain**: Thru-Hikes & Mountain Passes, Dark-Sky Places & Observatories, Ski Atlas (OpenSkiData)
   - **Agent Built**: AI Silicon Supply Chain, Critical Minerals & Battery Supply Chain
@@ -47,6 +47,7 @@ python3 pipelines/build_paleo_globe.py  # Continents through deep time (GPlates 
 python3 pipelines/build_nuclear_tests.py  # Nuclear detonations 1945–2017 (SIPRI/FOA table, Wikidata); --cached reuses the downloads in pipelines/raw/nuclear-tests/
 python3 pipelines/build_eclipse_paths.py  # Solar eclipse paths 2001–2100 (NASA; 148 pages, 4 MB)
 python3 pipelines/build_orbital_launches.py  # Every orbital launch since Sputnik (GCAT; downloads about 15 MB); --cached rebuilds without downloading
+python3 pipelines/build_refugee_flows.py --refresh  # Refugee flows 1980–2025 (UNHCR via HDX, footnotes and UNRWA figures from UNHCR's API); without --refresh it downloads only what is missing
 # Curate and website-verify specialty coffee shops by region.
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
@@ -70,3 +71,5 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 - North Korean tests 2006–2017: Wikidata (CC0 1.0).
 - Eclipse predictions courtesy of Fred Espenak, NASA/Goddard Space Flight Center, from eclipse.gsfc.nasa.gov.
 - McDowell, Jonathan C., 2020. General Catalog of Artificial Space Objects, Release 1.8.9, https://planet4589.org/space/gcat. Licence: CC-BY-4.0. Retrieved 2 December 2026.
+- UNHCR Refugee Population Statistics Database. End-year figures and mid-2026 figures, from the Humanitarian Data Exchange (https://data.humdata.org/dataset/unhcr-population-data-for-world), CC BY 3.0 IGO. Footnotes and UNRWA figures from UNHCR's API, CC BY 4.0, under UNHCR's Terms of Use for Datasets (https://www.unhcr.org/what-we-do/data-and-publications/data-and-statistics/terms-use-datasets). UNHCR has not endorsed this map.
+- Country points: Natural Earth (public domain).
