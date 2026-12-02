@@ -24,6 +24,7 @@ import {
   type ControlValues,
   type ProjectionMode,
   type SelectedFeature,
+  type ViewBookmark,
   type ViewCategory,
 } from './lib/view-types';
 
@@ -128,6 +129,23 @@ export function App() {
 
   const handleControlChange = (id: string, value: number | boolean | string) => {
     setControls((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handlePickBookmark = (bookmark: ViewBookmark) => {
+    const wanted = bookmark.controls;
+    if (wanted) {
+      setControls((prev) => {
+        let next = prev;
+        for (const ctrl of activeView.controls) {
+          const value = wanted[ctrl.id];
+          if (value === undefined || value === next[ctrl.id]) continue;
+          if (next === prev) next = { ...prev };
+          next[ctrl.id] = value;
+        }
+        return next;
+      });
+    }
+    handleFlyTo(bookmark.camera);
   };
 
   return (
@@ -432,7 +450,7 @@ export function App() {
                   <button
                     key={bm.label}
                     className="bookmark-btn"
-                    onClick={() => handleFlyTo(bm.camera)}
+                    onClick={() => handlePickBookmark(bm)}
                   >
                     <div className="bm-label">{bm.label}</div>
                     <div className="bm-desc">{bm.description}</div>
