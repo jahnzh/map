@@ -528,7 +528,8 @@ function describeHead(track: Track, head: Located): string {
   return `Great-circle estimate between fixes ${gap} day${gap === 1 ? '' : 's'} apart (${between})`;
 }
 
-// The playhead outlives a remount, so a basemap switch does not restart the calendar.
+// While it plays, the playhead outlives a remount, so a basemap switch does not restart
+// the calendar. Paused, the map always shows the slider's day.
 let resume: { slider: number; playhead: number } | null = null;
 
 export default defineView({
@@ -599,36 +600,43 @@ export default defineView({
       },
     ],
   },
+  // Every bookmark pauses the calendar on the day its description names. The counts are
+  // heads on that day in public/data/animal-migrations.json.
   bookmarks: [
     {
-      label: 'High Arctic Gull Colony',
+      label: 'High Arctic Gull Colony, 1 Aug',
       description:
-        'Sabine’s gulls from one colony at 75.8°N winter in two oceans: 19 off Peru (about 80°W, 8°S) and 2 in the Benguela off Namibia and South Africa',
+        'Every Sabine’s gull track starts at this colony at 75.8°N on 1 Aug. From December to February 19 of the 26 birds are off Peru (about 80°W, 8°S) and 2 are in the Benguela off Namibia and South Africa',
       camera: { center: [-96.3, 75.8], zoom: 2.3, pitch: 0 },
+      controls: { species: 'sabines-gull', day: 213, showTracks: true, autoplay: false },
     },
     {
-      label: 'Godwit 6YBWW, Manawatū Coast',
+      label: 'Godwit 6YBWW Leaves Manawatū, 19 Mar',
       description:
-        'Leaves New Zealand 19 Mar 2013, on the Yellow Sea coast by 27 Mar, on Alaska’s North Slope (69.1°N) by 27 May, leaves the Alaska Peninsula 2 Oct and is home by 11 Oct',
+        'Its last day in New Zealand in 2013: it is on the Yellow Sea coast by 27 Mar, on Alaska’s North Slope (69.1°N) by 27 May, leaves the Alaska Peninsula 2 Oct and is home by 11 Oct',
       camera: { center: [175.36, -40.78], zoom: 3.2, pitch: 0 },
+      controls: { species: 'bar-tailed-godwit', day: 78, showTracks: true, autoplay: false },
     },
     {
-      label: 'Petrels off Chile',
+      label: 'Petrels off Chile, 9 Feb',
       description:
-        'Stejneger’s petrels sit in the south-east Pacific (about 85°W, 46°S) January to March and east of Japan (171°E, 35–40°N) June to August: a loop of the whole Pacific',
+        'All 10 Stejneger’s petrels are in the south-east Pacific (about 83°W, 45°S), as they are January to March; June to August they are east of Japan (170–178°E, 35–40°N): a loop of the whole Pacific',
       camera: { center: [-85, -46], zoom: 2.6, pitch: 0 },
+      controls: { species: 'stejnegers-petrel', day: 40, showTracks: true, autoplay: false },
     },
     {
-      label: 'Humpbacks, Reef to Antarctic',
+      label: 'Humpbacks off the Reef, 15 Jul',
       description:
-        'East Australian humpbacks are at 22–27°S off the Great Barrier Reef June to August and at 61–66°S December to May; the southernmost fix is 70°S',
+        'East Australian humpbacks are at 20–25°S off the Great Barrier Reef on this day and at 61–66°S from December to May; their tracks run to the southernmost fix at 70°S',
       camera: { center: [158, -46], zoom: 2.4, pitch: 0 },
+      controls: { species: 'humpback-whale', day: 196, showTracks: true, autoplay: false },
     },
     {
-      label: 'Yellow Sea Refuelling Coast',
+      label: 'Yellow Sea Refuelling Coast, 4 Apr',
       description:
-        'All 18 bar-tailed godwits stop here in March and April, and 3 of the 4 Far Eastern curlews pass through, on the East Asian–Australasian flyway',
+        '17 of the 18 bar-tailed godwits are on this coast (the last arrives by 16 Apr) with 2 of the 4 Far Eastern curlews; a third curlew stops here in other months, on the East Asian–Australasian flyway',
       camera: { center: [124, 40], zoom: 4.2, pitch: 0 },
+      controls: { species: 'all', day: 94, showTracks: true, autoplay: false },
     },
   ],
   async mount(map, controls, onSelect, onStatus) {
@@ -646,7 +654,7 @@ export default defineView({
     let sliderDay = clampDay(Number(controls.day ?? DEFAULT_DAY));
     let showTracks = Boolean(controls.showTracks ?? true);
     let playing = Boolean(controls.autoplay ?? true);
-    let playhead = resume && resume.slider === sliderDay ? resume.playhead : sliderDay;
+    let playhead = playing && resume && resume.slider === sliderDay ? resume.playhead : sliderDay;
     let selectedTid = -1;
     let shownStatus = '';
     let timerId: number | null = null;
@@ -758,7 +766,7 @@ export default defineView({
           : (SPECIES.find((s) => s.key === speciesKey)?.name ?? speciesKey);
       const status =
         `${formatDayOfYear(playhead)} · ${next.animals} animal${next.animals === 1 ? '' : 's'} tracked on this day` +
-        ` · ${scope} · ${playing ? 'playing' : 'paused: drag the day slider'} · click a dot or line`;
+        ` · ${scope} · ${playing ? 'playing' : 'paused on the slider’s day'} · click a dot or line`;
       if (status !== shownStatus) {
         shownStatus = status;
         onStatus(status);
@@ -885,14 +893,12 @@ export default defineView({
 
         if (nextPlaying !== playing) {
           playing = nextPlaying;
-          if (playing) {
-            startTimer();
-          } else {
-            stopTimer();
-            // Pause on a whole day, so every head rests on that day's own fix.
-            playhead = clampDay(Math.round(playhead));
-          }
+          if (playing) startTimer();
+          else stopTimer();
         }
+        // Paused, the map shows the slider's day: a whole day, so every head rests on that
+        // day's own fix, and a bookmark that sets the day lands on it whatever played before.
+        if (!playing) playhead = sliderDay;
 
         resume = { slider: sliderDay, playhead };
         render();
