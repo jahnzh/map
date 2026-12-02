@@ -11,6 +11,17 @@ const POINT_GLOW_ID = 'specialty-coffee-glow';
 const POINT_ID = 'specialty-coffee-points';
 const LABEL_ID = 'specialty-coffee-labels';
 
+const NORDICS = new Set(['Norway', 'Sweden', 'Denmark', 'Finland', 'Iceland']);
+const DACH = new Set(['Germany', 'Switzerland', 'Austria', 'Liechtenstein']);
+const UK_IE = new Set(['United Kingdom', 'Ireland']);
+const WEST_EU = new Set(['France', 'Netherlands', 'Belgium', 'Luxembourg']);
+const SOUTH_EU = new Set(['Italy', 'Spain', 'Portugal', 'Greece', 'Turkey', 'Cyprus', 'Malta', 'Andorra', 'San Marino']);
+const EAST_EU = new Set([
+  'Poland', 'Czechia', 'Slovakia', 'Hungary', 'Romania', 'Bulgaria', 'Slovenia',
+  'Croatia', 'Bosnia and Herzegovina', 'Serbia', 'Montenegro', 'North Macedonia',
+  'Albania', 'Kosovo', 'Estonia', 'Latvia', 'Lithuania', 'Ukraine', 'Moldova',
+]);
+
 function filterFeatures(
   raw: FeatureCollection,
   scopeFilter: string,
@@ -23,16 +34,23 @@ function filterFeatures(
     features: raw.features.filter((f) => {
       const p = f.properties ?? {};
       const tier = Number(p.t ?? 2);
+      const co = String(p.co ?? '');
 
       // Tier 3 regional quality chains are hidden unless toggled on
       if (tier === 3 && !showTier3) return false;
       if (tierFilter === 'tier1' && tier !== 1) return false;
 
+      if (scopeFilter === 'europe_all' && p.gr === 'china') return false;
       if (scopeFilter === 'oslo' && p.rg !== 'oslo') return false;
       if (scopeFilter === 'nuremberg' && p.rg !== 'nuremberg') return false;
       if (scopeFilter === 'norway' && p.gr !== 'norway') return false;
       if (scopeFilter === 'germany' && p.gr !== 'germany') return false;
-      if (scopeFilter === 'europe_other' && p.gr !== 'europe') return false;
+      if (scopeFilter === 'nordics' && !NORDICS.has(co)) return false;
+      if (scopeFilter === 'dach' && !DACH.has(co)) return false;
+      if (scopeFilter === 'uk_ie' && !UK_IE.has(co)) return false;
+      if (scopeFilter === 'west_eu' && !WEST_EU.has(co)) return false;
+      if (scopeFilter === 'south_eu' && !SOUTH_EU.has(co)) return false;
+      if (scopeFilter === 'east_eu' && !EAST_EU.has(co)) return false;
       if (scopeFilter === 'china' && p.gr !== 'china') return false;
 
       if (kindFilter === 'roasters') {
@@ -53,16 +71,16 @@ export default defineView({
   shortTitle: 'Specialty Coffee',
   badge: 'EU · CN',
   subtitle:
-    'Multi-source curated & verified specialty coffee shops and micro-roasters across Norway, Germany, Europe & China (Amap GCJ-02→WGS-84 ready).',
-  tags: ['coffee', 'roasters', 'specialty', 'oslo', 'norway', 'nuremberg', 'germany', 'europe', 'china'],
+    'Continent-wide curated & website-verified specialty coffee shops and micro-roasters across 40 European countries (OSM + Overture Maps) & China.',
+  tags: ['coffee', 'roasters', 'specialty', 'oslo', 'norway', 'nuremberg', 'germany', 'europe', 'italy', 'rome', 'france', 'spain', 'uk', 'poland', 'romania', 'china'],
   source: {
-    label: 'Multi-Source Specialty Curator (OSM + Website Verification + Amap China)',
+    label: 'Multi-Source Specialty Curator (QLever OSM-Planet + Overture Maps + Website Verification + Amap China)',
   },
   stage: {
     basemap: 'dark-minimal',
     projection: 'globe',
     terrain: false,
-    camera: { center: [10.752, 59.918], zoom: 11.8, pitch: 25 },
+    camera: { center: [11.5, 50.5], zoom: 4.0, pitch: 14 },
   },
   controls: [
     {
@@ -71,12 +89,18 @@ export default defineView({
       label: 'Region / Country',
       defaultValue: 'all',
       options: [
-        { value: 'all', label: 'All Regions (Europe + China)' },
+        { value: 'all', label: 'All Regions (Full Europe + China)' },
+        { value: 'europe_all', label: 'All of Europe (40+ Countries)' },
+        { value: 'nordics', label: 'Nordics (NO · SE · DK · FI · IS)' },
         { value: 'oslo', label: 'Oslo (Norway)' },
         { value: 'norway', label: 'All of Norway' },
+        { value: 'dach', label: 'DACH (DE · CH · AT)' },
         { value: 'nuremberg', label: 'Nuremberg Region (DE)' },
         { value: 'germany', label: 'All of Germany' },
-        { value: 'europe_other', label: 'Rest of Europe' },
+        { value: 'uk_ie', label: 'UK & Ireland' },
+        { value: 'west_eu', label: 'Western Europe (FR · NL · BE · LU)' },
+        { value: 'south_eu', label: 'Southern Europe (IT · ES · PT · GR · TR)' },
+        { value: 'east_eu', label: 'Central, Eastern Europe, Baltics & Balkans' },
         { value: 'china', label: 'China (Amap + Flagships)' },
       ],
     },
@@ -126,6 +150,11 @@ export default defineView({
   },
   bookmarks: [
     {
+      label: 'Full Europe Overview',
+      description: '10,100+ verified specialty cafes & micro-roasters across 41 European countries',
+      camera: { center: [11.5, 50.5], zoom: 4.0, pitch: 14 },
+    },
+    {
       label: 'Oslo — Grünerløkka & Sentrum',
       description: 'Tim Wendelboe, Supreme Roastworks, Fuglen, Kuro, Hibi, Lille Oslo, Stockfleths',
       camera: { center: [10.752, 59.918], zoom: 12.6, pitch: 28 },
@@ -146,19 +175,34 @@ export default defineView({
       camera: { center: [13.405, 52.515], zoom: 11.6, pitch: 25 },
     },
     {
-      label: 'Munich & Hamburg',
-      description: 'Man Versus Machine, Vits, Sweet Spot (fly to Munich)',
-      camera: { center: [11.576, 48.135], zoom: 12.0, pitch: 25 },
+      label: 'Paris & France',
+      description: 'Terres de Café, Kawa, Belleville Brûlerie, Ten Belles, Mokxa & regional torréfacteurs',
+      camera: { center: [2.352, 48.862], zoom: 11.8, pitch: 25 },
+    },
+    {
+      label: 'London & UK',
+      description: 'WatchHouse, Monmouth, Ozone, Rosslyn, Prufrock, Origin & UK roasters',
+      camera: { center: [-0.118, 51.515], zoom: 11.6, pitch: 25 },
+    },
+    {
+      label: 'Milan, Rome & Italy',
+      description: 'Orsonero, Cafezal, Nowhere, Ditta Artigianale, Faro & artisan torrefazioni',
+      camera: { center: [11.2, 43.8], zoom: 5.5, pitch: 18 },
+    },
+    {
+      label: 'Spain & Portugal (Iberia)',
+      description: 'Nomad, Three Marks, Toma, Hola, Fábrica, 7g Roaster & Iberian micro-roasters',
+      camera: { center: [-3.5, 40.4], zoom: 5.4, pitch: 15 },
+    },
+    {
+      label: 'Central & Eastern Europe',
+      description: 'Prague, Brno, Warsaw, Kraków, Budapest, Bucharest, Cluj & Vienna',
+      camera: { center: [19.5, 48.5], zoom: 5.0, pitch: 15 },
     },
     {
       label: 'Copenhagen & Nordics',
-      description: 'Coffee Collective, La Cabra, Prolog, April & Drop Coffee',
-      camera: { center: [12.568, 55.676], zoom: 12.0, pitch: 25 },
-    },
-    {
-      label: 'London & Western Europe',
-      description: 'WatchHouse, Monmouth, Ozone, Rosslyn, Prufrock & Origin',
-      camera: { center: [-0.118, 51.515], zoom: 11.6, pitch: 25 },
+      description: 'Coffee Collective, La Cabra, Prolog, April, Drop Coffee & Kaffa Helsinki',
+      camera: { center: [12.568, 55.676], zoom: 11.8, pitch: 25 },
     },
     {
       label: 'Shanghai — Former French Concession',
@@ -166,19 +210,9 @@ export default defineView({
       camera: { center: [121.456, 31.213], zoom: 12.6, pitch: 28 },
     },
     {
-      label: 'Beijing Hutongs',
-      description: 'Metal Hands (五道营), Voyage Coffee & Big Small Coffee',
-      camera: { center: [116.409, 39.941], zoom: 13.0, pitch: 28 },
-    },
-    {
       label: 'China & Yunnan Origin Overview',
       description: 'Shanghai, Beijing, Chengdu, Hangzhou & Pu’er (Yunnan)',
       camera: { center: [111.5, 31.5], zoom: 4.1, pitch: 12 },
-    },
-    {
-      label: 'Full Europe Overview',
-      description: 'Continent-wide view across Norway, Germany & 20+ European hubs',
-      camera: { center: [10.5, 52.5], zoom: 3.9, pitch: 12 },
     },
   ],
   async mount(map, controls, onSelect, onStatus) {
@@ -201,7 +235,7 @@ export default defineView({
       data: filtered,
       cluster: true,
       clusterMaxZoom: 11,
-      clusterRadius: 40,
+      clusterRadius: 34,
     });
 
     map.addSource(HEAT_SRC_ID, {
@@ -237,8 +271,8 @@ export default defineView({
       source: SRC_ID,
       filter: ['has', 'point_count'],
       paint: {
-        'circle-color': ['step', ['get', 'point_count'], '#f59e0b', 20, '#fb7185', 80, '#f43f5e'],
-        'circle-radius': ['step', ['get', 'point_count'], 14, 20, 19, 80, 24],
+        'circle-color': ['step', ['get', 'point_count'], '#f59e0b', 25, '#fb7185', 100, '#f43f5e'],
+        'circle-radius': ['step', ['get', 'point_count'], 13, 25, 18, 100, 23],
         'circle-opacity': 0.9,
         'circle-stroke-color': 'rgba(255,255,255,0.8)',
         'circle-stroke-width': 1.6,
@@ -253,9 +287,13 @@ export default defineView({
       layout: {
         'text-field': ['get', 'point_count_abbreviated'],
         'text-size': 11.5,
+        'text-allow-overlap': true,
+        'text-ignore-placement': true,
       },
       paint: {
         'text-color': '#ffffff',
+        'text-halo-color': 'rgba(9, 13, 22, 0.8)',
+        'text-halo-width': 1.2,
       },
     });
 
