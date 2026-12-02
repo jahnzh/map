@@ -72,6 +72,16 @@ export interface ViewBookmark {
   label: string;
   description: string;
   camera: CameraPreset;
+  /**
+   * Control values to set when the bookmark is picked, keyed by control id,
+   * applied as if the visitor had changed each control. Use it when the
+   * bookmark's subject is only on the map at one value of a control.
+   * Ids that name no control of the view are ignored.
+   *
+   * @example
+   * { label: 'Great Lakes, 1994', description: '…', camera: { center: [29.5, -2], zoom: 5 }, controls: { year: 1994 } }
+   */
+  controls?: ControlValues;
 }
 
 export interface LegendStop {
