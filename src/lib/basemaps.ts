@@ -5,7 +5,8 @@ export type BasemapId =
   | 'dark-nolabels'
   | 'light-minimal'
   | 'osm-detail'
-  | 'satellite';
+  | 'satellite'
+  | 'ocean-bathymetry';
 
 export interface BasemapPreset {
   id: BasemapId;
@@ -33,6 +34,28 @@ const SATELLITE_STYLE: StyleSpecification = {
       id: 'esri-imagery-layer',
       type: 'raster',
       source: 'esri-imagery',
+    },
+  ],
+};
+
+const OCEAN_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    'esri-ocean': {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 13,
+      attribution: 'Ocean Bathymetry © Esri, GEBCO, NOAA, Garmin',
+    },
+  },
+  layers: [
+    {
+      id: 'esri-ocean-layer',
+      type: 'raster',
+      source: 'esri-ocean',
     },
   ],
 };
@@ -72,6 +95,13 @@ export const BASEMAPS: Record<BasemapId, BasemapPreset> = {
     description: 'High-resolution global satellite imagery draped onto the 3D globe & terrain',
     theme: 'dark',
     style: SATELLITE_STYLE,
+  },
+  'ocean-bathymetry': {
+    id: 'ocean-bathymetry',
+    label: 'Ocean Bathymetry',
+    description: 'GEBCO / Esri seafloor trenches, mid-ocean ridges & elevation relief',
+    theme: 'light',
+    style: OCEAN_STYLE,
   },
 };
 

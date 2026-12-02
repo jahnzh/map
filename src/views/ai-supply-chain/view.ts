@@ -138,7 +138,8 @@ const NODE_LBL = 'ai-nodes-lbl';
 
 export default defineView({
   id: 'ai-supply-chain',
-  order: 2,
+  category: 'agent',
+  order: 16,
   title: 'AI Silicon Supply Chain (Agent-Synthesized)',
   shortTitle: 'AI Supply Chain',
   badge: 'Agent Built',

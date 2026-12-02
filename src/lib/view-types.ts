@@ -3,6 +3,23 @@ import type { BasemapId } from './basemaps';
 
 export type ProjectionMode = 'globe' | 'mercator';
 
+export type ViewCategory =
+  | 'coffee'
+  | 'infrastructure'
+  | 'earth'
+  | 'society'
+  | 'nature'
+  | 'agent';
+
+export const VIEW_CATEGORIES: Record<ViewCategory, { label: string; order: number }> = {
+  coffee: { label: 'Coffee & Culture', order: 1 },
+  infrastructure: { label: 'Infrastructure', order: 2 },
+  earth: { label: 'Earth & Live', order: 3 },
+  society: { label: 'Society & History', order: 4 },
+  nature: { label: 'Nature & Bio', order: 5 },
+  agent: { label: 'Agent Built', order: 6 },
+};
+
 export interface CameraPreset {
   center: [number, number]; // [lng, lat]
   zoom: number;
@@ -28,8 +45,16 @@ export interface ToggleControl {
   defaultValue: boolean;
 }
 
-export type ViewControl = RangeControl | ToggleControl;
-export type ControlValues = Record<string, number | boolean>;
+export interface SelectControl {
+  id: string;
+  type: 'select';
+  label: string;
+  options: { value: string; label: string }[];
+  defaultValue: string;
+}
+
+export type ViewControl = RangeControl | ToggleControl | SelectControl;
+export type ControlValues = Record<string, number | boolean | string>;
 
 export interface SelectedFeature {
   title: string;
@@ -57,6 +82,7 @@ export interface ViewHandle {
 
 export interface MapViewDefinition {
   id: string;
+  category: ViewCategory;
   order?: number;
   title: string;
   shortTitle: string;
@@ -98,6 +124,22 @@ export function getDefaultControlValues(view: MapViewDefinition): ControlValues 
     values[ctrl.id] = ctrl.defaultValue;
   }
   return values;
+}
+
+/**
+ * Shared in-memory JSON cache so switching views back & forth is instantaneous.
+ */
+const jsonCache = new Map<string, Promise<unknown>>();
+export function fetchCachedJson<T>(url: string): Promise<T> {
+  const existing = jsonCache.get(url);
+  if (existing) return existing as Promise<T>;
+  const req = fetch(url).then((r) => {
+    if (!r.ok) throw new Error(`HTTP ${r.status} loading ${url}`);
+    return r.json();
+  });
+  jsonCache.set(url, req);
+  req.catch(() => jsonCache.delete(url));
+  return req as Promise<T>;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -130,6 +130,7 @@ export function GlobeStage({
   const handleRef = useRef<ViewHandle | null>(null);
   const basemapRef = useRef<BasemapId>(basemap);
   const mountedBasemapRef = useRef<BasemapId>(basemap);
+  const [gpuError, setGpuError] = useState<string | null>(null);
 
   // Keep latest props in refs for style.load callbacks
   const latestRef = useRef({
@@ -182,16 +183,22 @@ export function GlobeStage({
     mountedBasemapRef.current = initialBasemap;
     basemapRef.current = initialBasemap;
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: BASEMAPS[initialBasemap].style,
-      center: latestRef.current.view.stage.camera.center,
-      zoom: latestRef.current.view.stage.camera.zoom,
-      pitch: latestRef.current.view.stage.camera.pitch ?? 0,
-      bearing: latestRef.current.view.stage.camera.bearing ?? 0,
-      maxPitch: 78,
-      attributionControl: { compact: true },
-    });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: BASEMAPS[initialBasemap].style,
+        center: latestRef.current.view.stage.camera.center,
+        zoom: latestRef.current.view.stage.camera.zoom,
+        pitch: latestRef.current.view.stage.camera.pitch ?? 0,
+        bearing: latestRef.current.view.stage.camera.bearing ?? 0,
+        maxPitch: 78,
+        attributionControl: { compact: true },
+      });
+    } catch (err) {
+      setGpuError(err instanceof Error ? err.message : 'WebGL2 is required to render the 3D globe.');
+      return;
+    }
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 
@@ -290,6 +297,17 @@ export function GlobeStage({
       essential: true,
     });
   }, [flyToRequest]);
+
+  if (gpuError) {
+    return (
+      <div className="globe-canvas" style={{ display: 'grid', placeItems: 'center', color: '#e2e8f0', padding: 32 }}>
+        <div style={{ maxWidth: 440, textAlign: 'center' }}>
+          <h2 style={{ marginBottom: 8 }}>WebGL2 Required</h2>
+          <p style={{ opacity: 0.75, fontSize: 13 }}>{gpuError}</p>
+        </div>
+      </div>
+    );
+  }
 
   return <div ref={containerRef} className="globe-canvas" />;
 }

@@ -1,9 +1,11 @@
 import type { FeatureCollection } from 'geojson';
 import type { FilterSpecification, GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
-import { defineView } from '../../lib/view-types';
+import { defineView, fetchCachedJson } from '../../lib/view-types';
 
 const FEED_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson';
 const SOURCE_ID = 'usgs-quakes-src';
+const PLATES_SRC_ID = 'tectonic-plates-src';
+const PLATES_LAYER_ID = 'tectonic-plates-line';
 const HEAT_LAYER_ID = 'usgs-quakes-heat';
 const GLOW_LAYER_ID = 'usgs-quakes-glow';
 const POINT_LAYER_ID = 'usgs-quakes-pts';
@@ -15,7 +17,6 @@ async function fetchEarthquakes(): Promise<FeatureCollection> {
   const res = await fetch(FEED_URL);
   if (!res.ok) throw new Error(`USGS HTTP ${res.status}`);
   const raw = (await res.json()) as FeatureCollection;
-  // Normalize depth into properties for fast MapLibre styling expressions
   for (const f of raw.features) {
     if (f.geometry.type === 'Point') {
       const depthKm = typeof f.geometry.coordinates[2] === 'number' ? f.geometry.coordinates[2] : 10;
@@ -31,14 +32,16 @@ async function fetchEarthquakes(): Promise<FeatureCollection> {
 
 export default defineView({
   id: 'earthquakes',
-  order: 1,
-  title: 'Live Global Earthquakes (7-Day USGS)',
-  shortTitle: 'Live Earthquakes',
-  badge: 'Live API',
-  subtitle: 'Real-time M2.5+ seismic events streamed directly from USGS GeoJSON, colored by focal depth.',
-  tags: ['live', 'earth', 'geology'],
+  category: 'earth',
+  order: 6,
+  title: 'Live Earthquakes & Tectonic Plates',
+  shortTitle: 'Earthquakes & Plates',
+  badge: 'Live USGS',
+  subtitle:
+    'Real-time M2.5+ seismic events streamed from USGS overlaid on PB2002 tectonic plate boundaries.',
+  tags: ['live', 'earth', 'geology', 'tectonics', 'earthquakes'],
   source: {
-    label: 'USGS Earthquake Hazards Program',
+    label: 'USGS Earthquake Hazards + PB2002 Plate Boundaries',
     url: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php',
   },
   stage: {
@@ -59,6 +62,12 @@ export default defineView({
       format: (v) => `M ${v.toFixed(1)}+`,
     },
     {
+      id: 'showPlates',
+      type: 'toggle',
+      label: 'Tectonic Plate Boundaries',
+      defaultValue: true,
+    },
+    {
       id: 'heatmap',
       type: 'toggle',
       label: 'Density Heatmap Layer',
@@ -66,12 +75,13 @@ export default defineView({
     },
   ],
   legend: {
-    title: 'Focal Depth (km)',
+    title: 'Focal Depth & Plate Ridges',
     gradient: 'linear-gradient(90deg, #f97316, #f43f5e, #a855f7, #38bdf8)',
     stops: [
       { color: '#f97316', label: 'Shallow (0–25 km)' },
       { color: '#a855f7', label: 'Mid (100 km)' },
       { color: '#38bdf8', label: 'Deep (300+ km)' },
+      { color: '#fbbf24', label: 'Plate Boundary' },
     ],
   },
   bookmarks: [
@@ -82,13 +92,13 @@ export default defineView({
     },
     {
       label: 'California & San Andreas',
-      description: 'Zoom down to regional fault lines with crisp coastlines',
+      description: 'Transform boundary along the Pacific & North American plates',
       camera: { center: [-119.5, 36.2], zoom: 5.8, pitch: 25 },
     },
     {
-      label: 'Alaska / Aleutian Arc',
-      description: 'High-latitude subduction belt stretching across the North Pacific',
-      camera: { center: [-156.0, 58.0], zoom: 4.5, pitch: 20 },
+      label: 'Mid-Atlantic Ridge & Iceland',
+      description: 'Divergent oceanic plate boundary splitting Iceland in two',
+      camera: { center: [-20.0, 62.0], zoom: 4.5, pitch: 18 },
     },
     {
       label: 'Indonesia & Ring of Fire',
@@ -97,24 +107,42 @@ export default defineView({
     },
   ],
   async mount(map, controls, onSelect, onStatus) {
-    onStatus('Fetching live USGS 7-day seismic feed…');
+    onStatus('Fetching live USGS seismic feed + PB2002 tectonic plates…');
 
-    let data: FeatureCollection = { type: 'FeatureCollection', features: [] };
-    try {
-      data = await fetchEarthquakes();
-      onStatus(`Loaded ${data.features.length.toLocaleString()} live M2.5+ events from USGS`);
-    } catch {
-      onStatus('Could not reach USGS feed (offline or blocked)');
-    }
+    const [plates, quakes] = await Promise.all([
+      fetchCachedJson<FeatureCollection>('/data/tectonic-plates.geojson').catch(
+        (): FeatureCollection => ({ type: 'FeatureCollection', features: [] })
+      ),
+      fetchEarthquakes().catch(
+        (): FeatureCollection => ({ type: 'FeatureCollection', features: [] })
+      ),
+    ]);
 
+    onStatus(`Loaded ${quakes.features.length.toLocaleString()} live USGS events + ${plates.features.length} plate segments`);
+
+    map.addSource(PLATES_SRC_ID, { type: 'geojson', data: plates });
     if (map.getSource(SOURCE_ID)) {
-      (map.getSource(SOURCE_ID) as GeoJSONSource).setData(data);
+      (map.getSource(SOURCE_ID) as GeoJSONSource).setData(quakes);
     } else {
-      map.addSource(SOURCE_ID, { type: 'geojson', data });
+      map.addSource(SOURCE_ID, { type: 'geojson', data: quakes });
     }
 
     const minMag = Number(controls.minMag ?? 3.5);
+    const showPlates = Boolean(controls.showPlates ?? true);
     const showHeat = Boolean(controls.heatmap);
+
+    map.addLayer({
+      id: PLATES_LAYER_ID,
+      type: 'line',
+      source: PLATES_SRC_ID,
+      layout: { visibility: showPlates ? 'visible' : 'none' },
+      paint: {
+        'line-color': '#fbbf24',
+        'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.1, 6, 2.0],
+        'line-opacity': 0.55,
+        'line-dasharray': [3, 2],
+      },
+    });
 
     map.addLayer({
       id: HEAT_LAYER_ID,
@@ -232,12 +260,14 @@ export default defineView({
     return {
       update(next) {
         const nextMag = Number(next.minMag ?? 3.5);
-        const nextHeat = Boolean(next.heatmap);
         const filter: FilterSpecification = ['>=', ['coalesce', ['get', 'mag'], 0], nextMag];
         if (map.getLayer(POINT_LAYER_ID)) map.setFilter(POINT_LAYER_ID, filter);
         if (map.getLayer(GLOW_LAYER_ID)) map.setFilter(GLOW_LAYER_ID, filter);
         if (map.getLayer(HEAT_LAYER_ID)) {
-          map.setLayoutProperty(HEAT_LAYER_ID, 'visibility', nextHeat ? 'visible' : 'none');
+          map.setLayoutProperty(HEAT_LAYER_ID, 'visibility', next.heatmap ? 'visible' : 'none');
+        }
+        if (map.getLayer(PLATES_LAYER_ID)) {
+          map.setLayoutProperty(PLATES_LAYER_ID, 'visibility', next.showPlates ? 'visible' : 'none');
         }
       },
       cleanup() {
@@ -245,10 +275,11 @@ export default defineView({
         map.off('mouseenter', POINT_LAYER_ID, handleEnter);
         map.off('mouseleave', POINT_LAYER_ID, handleLeave);
         map.getCanvas().style.cursor = '';
-        for (const id of [POINT_LAYER_ID, GLOW_LAYER_ID, HEAT_LAYER_ID]) {
+        for (const id of [POINT_LAYER_ID, GLOW_LAYER_ID, HEAT_LAYER_ID, PLATES_LAYER_ID]) {
           if (map.getLayer(id)) map.removeLayer(id);
         }
         if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);
+        if (map.getSource(PLATES_SRC_ID)) map.removeSource(PLATES_SRC_ID);
       },
     };
   },

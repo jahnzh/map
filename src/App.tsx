@@ -1,5 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   ExternalLink,
   Globe,
@@ -8,6 +11,7 @@ import {
   Mountain,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
   X,
 } from 'lucide-react';
 import { GlobeStage, type CameraTelemetry } from './components/GlobeStage';
@@ -15,14 +19,25 @@ import { BASEMAP_LIST, BASEMAPS, type BasemapId } from './lib/basemaps';
 import { ALL_VIEWS, getViewById } from './lib/registry';
 import {
   getDefaultControlValues,
+  VIEW_CATEGORIES,
   type CameraPreset,
   type ControlValues,
   type ProjectionMode,
   type SelectedFeature,
+  type ViewCategory,
 } from './lib/view-types';
 
+function getInitialViewId(): string {
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get('view');
+  if (requested && ALL_VIEWS.some((v) => v.id === requested)) {
+    return requested;
+  }
+  return ALL_VIEWS[0]?.id ?? '';
+}
+
 export function App() {
-  const initialView = ALL_VIEWS[0];
+  const initialView = getViewById(getInitialViewId());
 
   const [viewId, setViewId] = useState<string>(initialView.id);
   const [basemap, setBasemap] = useState<BasemapId>(initialView.stage.basemap);
@@ -32,6 +47,9 @@ export function App() {
   const [selectedFeature, setSelectedFeature] = useState<SelectedFeature | null>(null);
   const [status, setStatus] = useState<string>('');
   const [panelOpen, setPanelOpen] = useState<boolean>(true);
+  const [catalogOpen, setCatalogOpen] = useState<boolean>(false);
+  const [catalogQuery, setCatalogQuery] = useState<string>('');
+  const [catalogCategory, setCatalogCategory] = useState<ViewCategory | 'all'>('all');
   const [flyToRequest, setFlyToRequest] = useState<{ camera: CameraPreset; nonce: number } | null>(null);
   const [telemetry, setTelemetry] = useState<CameraTelemetry>({
     lng: initialView.stage.camera.center[0],
@@ -51,14 +69,64 @@ export function App() {
     setTerrain(Boolean(next.stage.terrain));
     setControls(getDefaultControlValues(next));
     setSelectedFeature(null);
+    setCatalogOpen(false);
     setFlyToRequest({ camera: next.stage.camera, nonce: Date.now() });
+    const url = new URL(window.location.href);
+    url.searchParams.set('view', next.id);
+    window.history.replaceState({}, '', url);
   }, []);
+
+  const handleStepView = useCallback(
+    (delta: number) => {
+      const idx = ALL_VIEWS.findIndex((v) => v.id === activeView.id);
+      const nextIdx = (idx + delta + ALL_VIEWS.length) % ALL_VIEWS.length;
+      handleSelectView(ALL_VIEWS[nextIdx].id);
+    },
+    [activeView.id, handleSelectView]
+  );
+
+  // Cmd+K / Ctrl+K opens searchable View Catalog; Escape closes it
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCatalogOpen((o) => !o);
+      } else if (e.key === 'Escape') {
+        setCatalogOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const filteredCatalogViews = useMemo(() => {
+    const q = catalogQuery.trim().toLowerCase();
+    return ALL_VIEWS.filter((v) => {
+      if (catalogCategory !== 'all' && v.category !== catalogCategory) return false;
+      if (!q) return true;
+      return (
+        v.title.toLowerCase().includes(q) ||
+        v.shortTitle.toLowerCase().includes(q) ||
+        v.subtitle.toLowerCase().includes(q) ||
+        v.tags.some((t) => t.toLowerCase().includes(q)) ||
+        VIEW_CATEGORIES[v.category].label.toLowerCase().includes(q)
+      );
+    });
+  }, [catalogCategory, catalogQuery]);
+
+  const categoryEntries = useMemo(
+    () =>
+      (Object.entries(VIEW_CATEGORIES) as [ViewCategory, { label: string; order: number }][]).sort(
+        (a, b) => a[1].order - b[1].order
+      ),
+    []
+  );
 
   const handleFlyTo = useCallback((camera: CameraPreset) => {
     setFlyToRequest({ camera, nonce: Date.now() });
   }, []);
 
-  const handleControlChange = (id: string, value: number | boolean) => {
+  const handleControlChange = (id: string, value: number | boolean | string) => {
     setControls((prev) => ({ ...prev, [id]: value }));
   };
 
@@ -91,18 +159,35 @@ export function App() {
             <span>map</span>
           </div>
           <div className="divider" />
-          <nav className="view-pills">
-            {ALL_VIEWS.map((v) => (
-              <button
-                key={v.id}
-                className={`view-pill ${v.id === activeView.id ? 'active' : ''}`}
-                onClick={() => handleSelectView(v.id)}
-              >
-                <span>{v.shortTitle}</span>
-                <span className="pill-badge">{v.badge}</span>
-              </button>
-            ))}
-          </nav>
+
+          <div className="view-switcher">
+            <button
+              className="icon-btn"
+              title="Previous view"
+              onClick={() => handleStepView(-1)}
+            >
+              <ChevronLeft size={15} />
+            </button>
+
+            <button
+              className="catalog-trigger"
+              onClick={() => setCatalogOpen((o) => !o)}
+              title="Browse all views (Cmd+K)"
+            >
+              <span className="trigger-cat">{VIEW_CATEGORIES[activeView.category].label}</span>
+              <span className="trigger-title">{activeView.shortTitle}</span>
+              <span className="pill-badge">{ALL_VIEWS.length} views · ⌘K</span>
+              <ChevronDown size={14} />
+            </button>
+
+            <button
+              className="icon-btn"
+              title="Next view"
+              onClick={() => handleStepView(1)}
+            >
+              <ChevronRight size={15} />
+            </button>
+          </div>
         </div>
 
         <div className="glass topbar-right">
@@ -143,11 +228,84 @@ export function App() {
         </div>
       </header>
 
+      {/* Searchable View Catalog Modal */}
+      {catalogOpen && (
+        <div className="catalog-backdrop" onClick={() => setCatalogOpen(false)}>
+          <div className="glass catalog-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="catalog-head">
+              <div className="search-wrap">
+                <Search size={15} />
+                <input
+                  autoFocus
+                  type="text"
+                  value={catalogQuery}
+                  onChange={(e) => setCatalogQuery(e.target.value)}
+                  placeholder={`Search ${ALL_VIEWS.length} views (coffee, cables, fires, empires, languages…)`}
+                />
+              </div>
+              <button
+                className="icon-btn"
+                onClick={() => setCatalogOpen(false)}
+                aria-label="Close view catalog"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="cat-pills">
+              <button
+                className={`cat-pill ${catalogCategory === 'all' ? 'active' : ''}`}
+                onClick={() => setCatalogCategory('all')}
+              >
+                All ({ALL_VIEWS.length})
+              </button>
+              {categoryEntries.map(([key, meta]) => {
+                const count = ALL_VIEWS.filter((v) => v.category === key).length;
+                if (count === 0) return null;
+                return (
+                  <button
+                    key={key}
+                    className={`cat-pill ${catalogCategory === key ? 'active' : ''}`}
+                    onClick={() => setCatalogCategory(key)}
+                  >
+                    {meta.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="catalog-grid">
+              {filteredCatalogViews.map((v) => (
+                <button
+                  key={v.id}
+                  className={`catalog-card ${v.id === activeView.id ? 'active' : ''}`}
+                  onClick={() => handleSelectView(v.id)}
+                >
+                  <div className="cc-top">
+                    <span className="cc-cat">{VIEW_CATEGORIES[v.category].label}</span>
+                    <span className="pill-badge">{v.badge}</span>
+                  </div>
+                  <div className="cc-title">{v.title}</div>
+                  <div className="cc-sub">{v.subtitle}</div>
+                </button>
+              ))}
+              {filteredCatalogViews.length === 0 && (
+                <div className="catalog-empty">No matching views found.</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Collapsible Left View Inspector */}
       {panelOpen && (
         <aside className="glass sidebar">
           <div className="sidebar-scroll">
             <div className="view-header">
+              <div className="view-cat-line">
+                <span>{VIEW_CATEGORIES[activeView.category].label}</span>
+                <span className="pill-badge">{activeView.badge}</span>
+              </div>
               <h1>{activeView.title}</h1>
               <p>{activeView.subtitle}</p>
               {status && <div className="status-line">{status}</div>}
@@ -177,6 +335,20 @@ export function App() {
                         onChange={(e) => handleControlChange(ctrl.id, parseFloat(e.target.value))}
                       />
                     </div>
+                  ) : ctrl.type === 'select' ? (
+                    <label key={ctrl.id} className="control-select">
+                      <span>{ctrl.label}</span>
+                      <select
+                        value={String(controls[ctrl.id] ?? ctrl.defaultValue)}
+                        onChange={(e) => handleControlChange(ctrl.id, e.target.value)}
+                      >
+                        {ctrl.options.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   ) : (
                     <label key={ctrl.id} className="control-toggle">
                       <span>{ctrl.label}</span>
