@@ -72,6 +72,7 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 - North Korean tests 2006–2017: Wikidata (CC0 1.0).
 - Eclipse predictions courtesy of Fred Espenak, NASA/Goddard Space Flight Center, from eclipse.gsfc.nasa.gov.
 - McDowell, Jonathan C., 2020. General Catalog of Artificial Space Objects, Release 1.8.9, https://planet4589.org/space/gcat. Licence: CC-BY-4.0. Retrieved 2 December 2026.
+- Orbital launches, the place label "Baikonur": it follows the English label of Wikidata item Q177477 (CC0 1.0), because GCAT spells it "Baykonur".
 - UNHCR Refugee Population Statistics Database. End-year figures and mid-2026 figures, from the Humanitarian Data Exchange (https://data.humdata.org/dataset/unhcr-population-data-for-world), CC BY 3.0 IGO. Footnotes and UNRWA figures from UNHCR's API, CC BY 4.0, under UNHCR's Terms of Use for Datasets (https://www.unhcr.org/what-we-do/data-and-publications/data-and-statistics/terms-use-datasets). UNHCR has not endorsed this map.
 - Country points: Natural Earth (public domain).
 - Khoury CK, Achicanoy HA, Bjorkman AD, et al. 2016. Origins of food crops connect countries worldwide. Proc. R. Soc. B 283: 20160792. doi:10.1098/rspb.2016.0792. Data: Zenodo record 5006466, CC0.
