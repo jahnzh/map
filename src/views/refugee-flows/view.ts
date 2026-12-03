@@ -7,7 +7,7 @@ import type {
   MapMouseEvent,
   PointLike,
 } from 'maplibre-gl';
-import { BASEMAP_LIST } from '../../lib/basemaps';
+import { onDarkImagery } from '../../lib/basemaps';
 import {
   dataUrl,
   defineView,
@@ -364,18 +364,6 @@ const ARC_CASING_WIDTH: ExpressionSpecification = [
   6,
   ['+', 1, ['*', 1.6, ['get', 'w']]],
 ];
-
-/**
- * True on a dark raster basemap: a picture, not flat vector ground. The map does not say
- * which basemap it shows, so the bundled raster styles are told apart by their sources.
- */
-function onDarkImagery(map: MapLibreMap): boolean {
-  const sources = map.getStyle()?.sources ?? {};
-  return BASEMAP_LIST.some(
-    ({ style, theme }) =>
-      theme === 'dark' && typeof style !== 'string' && Object.keys(style.sources).every((id) => id in sources)
-  );
-}
 
 const arcFilter = (s: ViewState): FilterSpecification => ['>=', ['get', 'n'], s.minPeople];
 const hostFilter = (s: ViewState): FilterSpecification => ['>=', ['get', 'host'], s.minPeople];
