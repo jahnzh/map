@@ -8,7 +8,7 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
 - **45 Built-In Views**:
-  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,042 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret)
+  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site), Every Orbital Launch Since Sputnik (GCAT)
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time
