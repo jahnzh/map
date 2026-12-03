@@ -343,7 +343,8 @@ function prepareStep(raw: FeatureCollection<Polygon>): PreparedStep {
       geometry: { type: 'MultiLineString', coordinates: coastOutline(drawnRings) },
     },
     rings: drawnRings,
-    polygons: raw.features.length,
+    // A patch over a gap in the source is land to draw, not one of the source's polygons.
+    polygons: raw.features.filter((feature) => !feature.properties?.patch).length,
   };
 }
 
@@ -572,7 +573,7 @@ export default defineView({
       controls: at(200),
     },
   ],
-  async mount(map, controls, onSelect, onStatus) {
+  async mount(map, controls, onSelect, onStatus, setControls) {
     let sliderMa = snapTime(controls.time);
     let shownMa = sliderMa;
     let playing = Boolean(controls.play ?? false);
@@ -761,8 +762,17 @@ export default defineView({
       playTimer = window.setTimeout(async () => {
         playTimer = undefined;
         if (disposed || !playing) return;
-        await show(shownMa >= MAX_MA ? 0 : shownMa + STEP_MA);
-        if (!disposed && playing) schedulePlay();
+        const target = shownMa >= MAX_MA ? 0 : shownMa + STEP_MA;
+        await show(target);
+        if (disposed || !playing) return;
+        // The slider follows the step just drawn. `sliderMa` is set first, so the
+        // `update` this causes sees no move and does not restart play. A slider moved
+        // while the step loaded has replaced it: then `shownMa` is not the target.
+        if (shownMa === target && sliderMa !== target) {
+          sliderMa = target;
+          setControls({ time: target });
+        }
+        schedulePlay();
       }, PLAY_INTERVAL_MS);
     };
     if (playing) schedulePlay();
@@ -811,7 +821,8 @@ export default defineView({
         playing = nextPlaying;
 
         if (timeMoved || (playChanged && !playing && shownMa !== sliderMa)) {
-          // The slider leads: moving it restarts play from there, and stopping play returns to it.
+          // The slider leads: moving it restarts play from there. Stopping play shows the
+          // slider's time, which during play is the step last drawn.
           void show(sliderMa);
         } else if (playChanged) {
           void show(shownMa); // refresh the status line

@@ -528,10 +528,6 @@ function describeHead(track: Track, head: Located): string {
   return `Great-circle estimate between fixes ${gap} day${gap === 1 ? '' : 's'} apart (${between})`;
 }
 
-// While it plays, the playhead outlives a remount, so a basemap switch does not restart
-// the calendar. Paused, the map always shows the slider's day.
-let resume: { slider: number; playhead: number } | null = null;
-
 export default defineView({
   id: 'animal-migrations',
   category: 'nature',
@@ -639,7 +635,7 @@ export default defineView({
       controls: { species: 'all', day: 94, showTracks: true, autoplay: false },
     },
   ],
-  async mount(map, controls, onSelect, onStatus) {
+  async mount(map, controls, onSelect, onStatus, setControls) {
     onStatus('Loading 344 tracked animals from 12 Movebank packages…');
 
     const data = await fetchCachedJson<MigrationData>(dataUrl('animal-migrations.json'));
@@ -654,7 +650,9 @@ export default defineView({
     let sliderDay = clampDay(Number(controls.day ?? DEFAULT_DAY));
     let showTracks = Boolean(controls.showTracks ?? true);
     let playing = Boolean(controls.autoplay ?? true);
-    let playhead = playing && resume && resume.slider === sliderDay ? resume.playhead : sliderDay;
+    // The calendar position drawn. It moves in fractions of a day while it plays; the
+    // slider follows it in whole days, so a remount carries on from the slider's day.
+    let playhead = sliderDay;
     let selectedTid = -1;
     let shownStatus = '';
     let timerId: number | null = null;
@@ -785,7 +783,13 @@ export default defineView({
       timerId = window.setInterval(() => {
         playhead += PLAY_DAYS_PER_TICK;
         if (playhead >= 366) playhead -= 365;
-        resume = { slider: sliderDay, playhead };
+        // The slider follows in whole days. `sliderDay` is set first, so the `update`
+        // this causes finds the day it already has and leaves the playhead alone.
+        const day = Math.floor(playhead);
+        if (day !== sliderDay) {
+          sliderDay = day;
+          setControls({ day });
+        }
         render();
       }, PLAY_TICK_MS);
     };
@@ -823,11 +827,13 @@ export default defineView({
       const properties: Record<string, string | number> = {};
 
       // A dot or tail belongs to one day of one tracked year; a faint track does not.
+      // The inspector is filled once, by the click, and the calendar may play on under
+      // it, so the date and the position are labelled as those of the day clicked.
       const absDay = hit.layer.id === HEAD_DOT || hit.layer.id === TAIL_LINE ? Number(hit.properties?.abs) : NaN;
       const head = Number.isFinite(absDay) ? locate(track, absDay) : null;
       if (head) {
-        properties['Shown On'] = formatDate(absDay);
-        properties.Position = formatPosition(head.position[0], head.position[1]);
+        properties['Day Clicked'] = formatDate(absDay);
+        properties['Position That Day'] = formatPosition(head.position[0], head.position[1]);
         properties['Position Is'] = describeHead(track, head);
       }
       properties.Tracked = `${formatDate(first)} – ${formatDate(last)}`;
@@ -839,7 +845,7 @@ export default defineView({
       const years = track.firstYear === track.lastYear ? `${track.firstYear}` : `${track.firstYear}–${track.lastYear}`;
       onSelect({
         title: `${sp.name} ${track.id}`,
-        subtitle: `${sp.taxon} · ${head ? formatDate(absDay) : years}`,
+        subtitle: `${sp.taxon} · ${head ? `on ${formatDate(absDay)}, the day clicked` : years}`,
         properties,
         citation: `${shortDoi(sp.citation)} — Described in: ${shortDoi(sp.paper)}`,
         url: sp.sourceUrl,
@@ -867,6 +873,16 @@ export default defineView({
         const nextShowTracks = Boolean(next.showTracks ?? true);
         const nextPlaying = Boolean(next.autoplay ?? true);
 
+        // Nothing to do when the day the timer put on the slider comes back unchanged.
+        if (
+          nextSpecies === speciesKey &&
+          nextDay === sliderDay &&
+          nextShowTracks === showTracks &&
+          nextPlaying === playing
+        ) {
+          return;
+        }
+
         if (nextSpecies !== speciesKey) {
           speciesKey = nextSpecies;
           if (map.getLayer(TRACK_LINE)) map.setFilter(TRACK_LINE, trackFilter(speciesKey, 0));
@@ -885,7 +901,8 @@ export default defineView({
           }
         }
 
-        // The slider always wins: playback carries on from wherever it is dropped.
+        // A day the view did not set is the visitor's or a bookmark's, and it wins:
+        // playback carries on from wherever the slider is dropped.
         if (nextDay !== sliderDay) {
           sliderDay = nextDay;
           playhead = nextDay;
@@ -900,7 +917,6 @@ export default defineView({
         // day's own fix, and a bookmark that sets the day lands on it whatever played before.
         if (!playing) playhead = sliderDay;
 
-        resume = { slider: sliderDay, playhead };
         render();
       },
       cleanup() {

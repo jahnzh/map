@@ -69,7 +69,7 @@ FAO_RAW = RAW / "faostat"
 NE_RAW = RAW / "naturalearth"
 VENDORED = ROOT / "pipelines" / "coffee-trade-flows"
 
-UA = "MapGlobeExplorer/1.0 (https://github.com/jahnzh/map)"
+UA = "map-pipeline/1.0"
 
 FAOSTAT_CATALOGUE = "https://bulks-faostat.fao.org/production/datasets_E.json"
 FAOSTAT_BULK = "https://bulks-faostat.fao.org/production/"

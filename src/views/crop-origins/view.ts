@@ -6,6 +6,7 @@ import type {
   MapMouseEvent,
   PointLike,
 } from 'maplibre-gl';
+import { onDarkImagery } from '../../lib/basemaps';
 import {
   dataUrl,
   defineView,
@@ -126,7 +127,7 @@ const REGIONS: [code: string, color: string, label: string][] = [
   ['SEM', '#e879f9', 'South & East Mediterranean'],
   ['EEU-N', '#f9a8d4', 'North Eastern Europe'],
   ['EEU-S', '#e11d48', 'South Eastern Europe'],
-  ['WEU-N', '#f8fafc', 'North Western Europe'],
+  ['WEU-N', '#949400', 'North Western Europe'],
   ['WEU-S', '#fdba74', 'South Western Europe'],
   ['PAC-ANZ', '#64748b', 'Australia & New Zealand'],
   ['PAC-T', '#d6d3d1', 'Tropical Pacific'],
@@ -137,6 +138,8 @@ const regionColor = (code: string) => REGION_COLOR.get(code) ?? UNKNOWN_REGION;
 
 const OPACITY_ORIGIN = 0.82;
 const OPACITY_OTHER = 0.16;
+/** On the satellite photograph a 16 % tint is lost in the ground's own colours. */
+const OPACITY_OTHER_IMAGERY = 0.36;
 
 /** Dependence ramp: the colours at 0, 25, 50, 75 and 100 per cent, blended in between. */
 const DEP_STOPS: [value: number, color: string][] = [
@@ -232,7 +235,11 @@ function hexToRgb(hex: string): [number, number, number] {
 const stripeId = (codes: string[], mask: number) => `${STRIPE_PREFIX}${codes.join('+')}-${mask}`;
 
 /** Diagonal stripes, one colour per region, strong where the mask marks the region and faint elsewhere. */
-function stripeImage(codes: string[], mask: number): { width: number; height: number; data: Uint8Array } {
+function stripeImage(
+  codes: string[],
+  mask: number,
+  faint: number
+): { width: number; height: number; data: Uint8Array } {
   const size = codes.length > 2 ? 32 : 16; // powers of two tile without a seam
   const data = new Uint8Array(size * size * 4);
   const colors = codes.map((code) => hexToRgb(regionColor(code)));
@@ -244,7 +251,7 @@ function stripeImage(codes: string[], mask: number): { width: number; height: nu
       data[at] = r;
       data[at + 1] = g;
       data[at + 2] = b;
-      data[at + 3] = Math.round(255 * (mask & (1 << band) ? OPACITY_ORIGIN : OPACITY_OTHER));
+      data[at + 3] = Math.round(255 * (mask & (1 << band) ? OPACITY_ORIGIN : faint));
     }
   }
   return { width: size, height: size, data };
@@ -270,8 +277,8 @@ const REGION_MATCH = [
 
 const SINGLE_REGION = ['!', ['in', ',', ['get', 'regions']]] as unknown as ExpressionSpecification;
 
-function originOpacity(crop: Crop): ExpressionSpecification {
-  return ['case', ['in', ['get', 'regions'], ['literal', crop.regions]], OPACITY_ORIGIN, OPACITY_OTHER];
+function originOpacity(crop: Crop, faint: number): ExpressionSpecification {
+  return ['case', ['in', ['get', 'regions'], ['literal', crop.regions]], OPACITY_ORIGIN, faint];
 }
 
 function stripePattern(m: Model, crop: Crop): ExpressionSpecification {
@@ -733,6 +740,8 @@ export default defineView({
     const model = getModel(data);
     let state = readState(controls, model);
     let selection: Selection | null = null;
+    // The opacity of a region that is not one of the crop's own, for this basemap.
+    const faint = onDarkImagery(map) ? OPACITY_OTHER_IMAGERY : OPACITY_OTHER;
 
     // Every stripe image a country could need: its regions, with each subset of them marked.
     const stripeImages = new Map<string, { codes: string[]; mask: number }>();
@@ -756,7 +765,7 @@ export default defineView({
     removeAll();
 
     for (const [id, { codes, mask }] of stripeImages) {
-      map.addImage(id, stripeImage(codes, mask), { pixelRatio: 2 });
+      map.addImage(id, stripeImage(codes, mask, faint), { pixelRatio: 2 });
     }
 
     map.addSource(POLY_SRC, { type: 'geojson', data: polygons });
@@ -774,7 +783,7 @@ export default defineView({
         source: POLY_SRC,
         filter: SINGLE_REGION,
         layout: { visibility: show('origin') },
-        paint: { 'fill-color': REGION_MATCH, 'fill-opacity': originOpacity(state.crop) },
+        paint: { 'fill-color': REGION_MATCH, 'fill-opacity': originOpacity(state.crop, faint) },
       },
       under
     );
@@ -818,7 +827,7 @@ export default defineView({
       paint: {
         'circle-radius': dotRadius,
         'circle-color': REGION_MATCH,
-        'circle-opacity': originOpacity(state.crop),
+        'circle-opacity': originOpacity(state.crop, faint),
         'circle-stroke-color': CASING,
         'circle-stroke-width': 0.6,
         'circle-stroke-opacity': 0.6,
@@ -1031,8 +1040,8 @@ export default defineView({
         if (state.crop !== previous.crop) {
           (map.getSource(ARC_SRC) as GeoJSONSource | undefined)?.setData(buildArcs(model, state.crop));
           (map.getSource(NODE_SRC) as GeoJSONSource | undefined)?.setData(buildNodes(model, state.crop));
-          if (map.getLayer(FILL_LAYER)) map.setPaintProperty(FILL_LAYER, 'fill-opacity', originOpacity(state.crop));
-          if (map.getLayer(DOT_LAYER)) map.setPaintProperty(DOT_LAYER, 'circle-opacity', originOpacity(state.crop));
+          if (map.getLayer(FILL_LAYER)) map.setPaintProperty(FILL_LAYER, 'fill-opacity', originOpacity(state.crop, faint));
+          if (map.getLayer(DOT_LAYER)) map.setPaintProperty(DOT_LAYER, 'circle-opacity', originOpacity(state.crop, faint));
           if (map.getLayer(STRIPE_LAYER)) {
             map.setPaintProperty(STRIPE_LAYER, 'fill-pattern', stripePattern(model, state.crop));
           }

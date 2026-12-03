@@ -9,7 +9,7 @@ Run from the repo root:
     python3 pipelines/build_orbital_launches.py            # download the five source files, then build
     python3 pipelines/build_orbital_launches.py --cached   # rebuild from pipelines/raw/orbital-launches/
 
-Source (all retrieved 2026-12-02; GCAT Release 1.8.9 of 2026 Nov 6, data update 2026 Dec 2)
+Sources (all retrieved 2026-12-02; GCAT Release 1.8.9 of 2026 Nov 6, data update 2026 Dec 2)
   GCAT: General Catalog of Artificial Space Objects, Jonathan C. McDowell
     https://planet4589.org/space/gcat/
     Licence: CC-BY-4.0. The index page says: "GCAT is released under the Creative Commons CC-BY licence. You are
@@ -21,6 +21,9 @@ Source (all retrieved 2026-12-02; GCAT Release 1.8.9 of 2026 Nov 6, data update 
   Launch platforms   https://planet4589.org/space/gcat/tsv/tables/platforms.tsv   (0.05 MB; ship, submarine or aircraft)
   Index page         https://planet4589.org/space/gcat/index.html                 (release number for the citation)
   Column definitions: https://planet4589.org/space/gcat/web/launch/lcols.html and .../web/sites/index.html
+  Wikidata: the English label of one item, for the spelling of one place label (see the vendored input)
+    https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q177477&props=labels&languages=en&format=json
+    Licence: CC0 1.0, which Wikidata states for its structured data (https://www.wikidata.org/wiki/Wikidata:Licensing).
 
 Rules
   - An orbital row is one whose `LaunchCode` starts with `O`. The second letter is GCAT's outcome: `S` success,
@@ -34,13 +37,16 @@ Rules
   - Site codes that share coordinates and mode are one place: Plesetsk is NIIP-53, GNIIPV and GIK-1. Codes that
     GCAT puts at different coordinates stay apart: the two bases at Vandenberg, and Cape Canaveral and Kennedy.
   - A place's name is the `ShortName` of its codes in sites.tsv, in order of first use, joined with " / ".
-    Seven codes take another label, also from sites.tsv (see the vendored input).
-  - No coordinate, name or count is typed in: every value is copied or counted from the five files.
+    Ten codes take another label: seven from sites.tsv, one from orgs.tsv and two from Wikidata (see the vendored
+    input). A code's own `Name` in sites.tsv stays in the output beside the label, for the inspector.
+  - No coordinate, name or count is typed in: every value is copied or counted from the fetched files.
 
 Vendored input (pipelines/orbital-launches/)
-  site-labels.csv   Seven site codes whose `ShortName` is wrong, is only the code, or is shared with another place.
-                    Each row names the label to use instead and the sites.tsv row and column it is taken from; the
-                    pipeline stops unless the label is found, letter for letter, in that cell.
+  site-labels.csv   Ten site codes whose `ShortName` is wrong, is only the code, is shared with another place, or
+                    is spelled unlike the place's usual name (Baykonur, Andoya). Each row names the label to use
+                    instead and where it is taken from: a table (`sites` or `orgs` of GCAT, or `wikidata`), the row
+                    (a GCAT code, or a Wikidata item) and the column. The pipeline stops unless the label is found,
+                    letter for letter, in that cell.
 """
 
 from __future__ import annotations
@@ -67,12 +73,18 @@ VENDORED = ROOT / "pipelines" / "orbital-launches"
 UA = "map-pipeline/1.0"
 
 GCAT = "https://planet4589.org/space/gcat/"
+# Wikidata items whose English label a row of site-labels.csv takes a spelling from.
+WIKIDATA_ITEMS = ["Q177477"]
 SOURCES = {
     "launch.tsv": GCAT + "tsv/launch/launch.tsv",
     "sites.tsv": GCAT + "tsv/tables/sites.tsv",
     "orgs.tsv": GCAT + "tsv/tables/orgs.tsv",
     "platforms.tsv": GCAT + "tsv/tables/platforms.tsv",
     "index.html": GCAT + "index.html",
+    "wikidata-labels.json": (
+        "https://www.wikidata.org/w/api.php?action=wbgetentities"
+        f"&ids={'|'.join(WIKIDATA_ITEMS)}&props=labels&languages=en&format=json"
+    ),
 }
 CITATION = "data from GCAT (J. McDowell, planet4589.org/space/gcat)"
 LICENCE = "CC-BY-4.0"
@@ -168,16 +180,22 @@ def known(code: str) -> str:
     return code.rstrip("?")
 
 
-def site_labels(sites: dict[str, dict[str, str]]) -> dict[str, str]:
-    """The label of every site: its `ShortName`, or the vendored replacement taken from sites.tsv."""
+def wikidata_labels() -> dict[str, dict[str, str]]:
+    """The fetched Wikidata items as rows with one column, `labels.en`."""
+    entities = json.loads((RAW / "wikidata-labels.json").read_text(encoding="utf-8"))["entities"]
+    return {item: {"labels.en": entity["labels"]["en"]["value"]} for item, entity in entities.items()}
+
+
+def site_labels(sites: dict[str, dict[str, str]], tables: dict[str, dict[str, dict[str, str]]]) -> dict[str, str]:
+    """The label of every site: its `ShortName`, or the vendored replacement taken from the cell the row names."""
     labels = {code: site["ShortName"] for code, site in sites.items()}
     with (VENDORED / "site-labels.csv").open(encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
-            source = sites.get(row["source_code"])
-            if row["code"] not in sites or source is None or row["label"] not in source[row["source_column"]]:
+            source = tables.get(row["source_table"], {}).get(row["source_code"])
+            if row["code"] not in sites or source is None or row["label"] not in source.get(row["source_column"], ""):
                 raise SystemExit(
-                    f"site-labels.csv: {row['label']!r} for {row['code']!r} is not in "
-                    f"{row['source_column']} of site {row['source_code']!r}"
+                    f"site-labels.csv: {row['label']!r} for {row['code']!r} is not in {row['source_column']} "
+                    f"of {row['source_code']!r} in {row['source_table']}"
                 )
             labels[row["code"]] = row["label"]
     return labels
@@ -197,7 +215,7 @@ def load_model() -> dict[str, Any]:
     platforms = {row["Code"]: row for row in platform_rows}
     if len(sites) != len(site_rows):
         raise SystemExit("sites.tsv: a site code occurs twice")
-    labels = site_labels(sites)
+    labels = site_labels(sites, {"sites": sites, "orgs": orgs, "wikidata": wikidata_labels()})
 
     orbital = [row for row in launch_rows if row["LaunchCode"].startswith("O")]
     orbital.sort(key=lambda row: (float(row["Launch_JD"]), row["Launch_Tag"]))

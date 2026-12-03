@@ -7,6 +7,7 @@ import type {
   MapMouseEvent,
   PointLike,
 } from 'maplibre-gl';
+import { onDarkImagery } from '../../lib/basemaps';
 import {
   dataUrl,
   defineView,
@@ -96,12 +97,13 @@ interface NotesFile {
 
 const ARC_SRC = 'refugee-flows-arcs-src';
 const NODE_SRC = 'refugee-flows-nodes-src';
+const ARC_CASING_LAYER = 'refugee-flows-arcs-casing';
 const ARC_LAYER = 'refugee-flows-arcs';
 const HOST_CASING_LAYER = 'refugee-flows-hosts-casing';
 const HOST_LAYER = 'refugee-flows-hosts';
 const NODE_LAYER = 'refugee-flows-nodes';
 const LABEL_LAYER = 'refugee-flows-labels';
-const ALL_LAYERS = [LABEL_LAYER, NODE_LAYER, HOST_LAYER, HOST_CASING_LAYER, ARC_LAYER];
+const ALL_LAYERS = [LABEL_LAYER, NODE_LAYER, HOST_LAYER, HOST_CASING_LAYER, ARC_LAYER, ARC_CASING_LAYER];
 
 // ── Colours (shared by the legend and the paint expressions) ─────────────────
 
@@ -341,6 +343,26 @@ const ARC_OFFSET: ExpressionSpecification = [
   ['+', 0.4, ['*', 0.5, ['get', 'w']]],
   6,
   ['+', 0.5, ['*', 0.8, ['get', 'w']]],
+];
+
+/*
+ * On the satellite photograph the ground has every colour an arc can have, and a thin arc
+ * at 30 % sinks into desert or forest. There the arcs get a dark edge underneath and a
+ * higher opacity floor. On the other basemaps, whose ground is flat or pale, they are
+ * drawn as they are.
+ */
+const IMAGERY_ARC_FLOOR = 0.55;
+const ARC_CASING_OPACITY = 0.22;
+const ARC_CASING_WIDTH: ExpressionSpecification = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  1,
+  ['+', 1, ['*', 0.7, ['get', 'w']]],
+  3,
+  ['+', 1, ['get', 'w']],
+  6,
+  ['+', 1, ['*', 1.6, ['get', 'w']]],
 ];
 
 const arcFilter = (s: ViewState): FilterSpecification => ['>=', ['get', 'n'], s.minPeople];
@@ -664,6 +686,22 @@ export default defineView({
     map.addSource(ARC_SRC, { type: 'geojson', data: buildArcs(model, state.year, state.addOther) });
     map.addSource(NODE_SRC, { type: 'geojson', data: buildNodes(model, state.year, state.addOther) });
 
+    const imagery = onDarkImagery(map);
+    if (imagery) {
+      map.addLayer({
+        id: ARC_CASING_LAYER,
+        type: 'line',
+        source: ARC_SRC,
+        filter: arcFilter(state),
+        layout: { 'line-cap': 'round', 'line-sort-key': ['get', 'n'] },
+        paint: {
+          'line-color': COLOR.ringCasing,
+          'line-width': ARC_CASING_WIDTH,
+          'line-offset': ARC_OFFSET,
+          'line-opacity': ARC_CASING_OPACITY,
+        },
+      });
+    }
     map.addLayer({
       id: ARC_LAYER,
       type: 'line',
@@ -674,7 +712,7 @@ export default defineView({
         'line-color': ['get', 'color'],
         'line-width': ARC_WIDTH,
         'line-offset': ARC_OFFSET,
-        'line-opacity': ['get', 'op'],
+        'line-opacity': imagery ? ['max', IMAGERY_ARC_FLOOR, ['get', 'op']] : ['get', 'op'],
       },
     });
 
@@ -689,9 +727,10 @@ export default defineView({
         'circle-radius': bubbleRadius(),
         'circle-color': COLOR.ringCasing,
         'circle-opacity': 0,
+        // The white ring vanishes on white land, so the dark casing has to carry it there.
         'circle-stroke-color': COLOR.ringCasing,
-        'circle-stroke-width': 3,
-        'circle-stroke-opacity': 0.4,
+        'circle-stroke-width': 3.2,
+        'circle-stroke-opacity': 0.85,
       },
     });
     map.addLayer({
@@ -865,7 +904,9 @@ export default defineView({
             buildNodes(model, state.year, state.addOther)
           );
         }
-        if (map.getLayer(ARC_LAYER)) map.setFilter(ARC_LAYER, arcFilter(state));
+        for (const id of [ARC_CASING_LAYER, ARC_LAYER]) {
+          if (map.getLayer(id)) map.setFilter(id, arcFilter(state));
+        }
         for (const id of [HOST_CASING_LAYER, HOST_LAYER]) {
           if (!map.getLayer(id)) continue;
           map.setFilter(id, hostFilter(state));

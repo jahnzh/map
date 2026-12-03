@@ -1,4 +1,4 @@
-import type { StyleSpecification } from 'maplibre-gl';
+import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
 
 export type BasemapId =
   | 'dark-minimal'
@@ -106,6 +106,24 @@ export const BASEMAPS: Record<BasemapId, BasemapPreset> = {
 };
 
 export const BASEMAP_LIST = Object.values(BASEMAPS);
+
+/**
+ * True when the map shows a dark raster basemap, which today is the satellite photograph.
+ * Its ground has every colour in it, so a thin line or a faint tint needs more weight there
+ * than on flat vector ground. A view is not told which basemap it is mounted on, so the
+ * bundled raster styles are told apart by their sources. Read it in `mount`: a basemap
+ * switch mounts the view again.
+ *
+ * @example
+ * const faint = onDarkImagery(map) ? 0.36 : 0.16;
+ */
+export function onDarkImagery(map: MapLibreMap): boolean {
+  const sources = map.getStyle()?.sources ?? {};
+  return BASEMAP_LIST.some(
+    ({ style, theme }) =>
+      theme === 'dark' && typeof style !== 'string' && Object.keys(style.sources).every((id) => id in sources)
+  );
+}
 
 export const TERRAIN_SOURCE_ID = '__terrain-dem';
 export const HILLSHADE_LAYER_ID = '__terrain-hillshade';
