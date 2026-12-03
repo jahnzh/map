@@ -526,6 +526,8 @@ body,
   border: 1px solid var(--glass-border);
   border-radius: 10px;
   padding: 11px;
+  /* Scrolled into view by App.tsx: keep the sidebar's padding around it. */
+  scroll-margin: 15px 0;
 }
 
 .feature-box-head {

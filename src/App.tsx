@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -37,6 +37,9 @@ function getInitialViewId(): string {
   return ALL_VIEWS[0]?.id ?? '';
 }
 
+/** How long after a click on the map a filled inspector still counts as that click's answer. */
+const CLICK_TO_INSPECTOR_MS = 3000;
+
 export function App() {
   const initialView = getViewById(getInitialViewId());
 
@@ -61,6 +64,22 @@ export function App() {
 
   const activeView = getViewById(viewId);
   const isLightTheme = BASEMAPS[basemap].theme === 'light';
+
+  // The inspector sits under the legend, and under a long legend it opens below the
+  // sidebar's lower edge. When a click on the map fills it, bring it into view. An
+  // inspector that a view fills or rewrites by itself (auto-play showing the next year)
+  // does not move the sidebar, so it stays where the visitor scrolled it.
+  const featureBoxRef = useRef<HTMLElement | null>(null);
+  const mapClickAtRef = useRef(-Infinity);
+  const noteMapClick = (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as Element).closest('.maplibregl-canvas-container')) mapClickAtRef.current = performance.now();
+  };
+  useEffect(() => {
+    if (!selectedFeature || performance.now() - mapClickAtRef.current > CLICK_TO_INSPECTOR_MS) return;
+    mapClickAtRef.current = -Infinity; // one scroll for one click
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    featureBoxRef.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }, [selectedFeature]);
 
   const handleSelectView = useCallback((nextId: string) => {
     const next = getViewById(nextId);
@@ -152,7 +171,7 @@ export function App() {
   };
 
   return (
-    <div className={`app-root ${isLightTheme ? 'theme-light' : 'theme-dark'}`}>
+    <div className={`app-root ${isLightTheme ? 'theme-light' : 'theme-dark'}`} onClickCapture={noteMapClick}>
       <GlobeStage
         view={activeView}
         basemap={basemap}
@@ -403,7 +422,7 @@ export function App() {
 
             {/* Selected Feature Inspector */}
             {selectedFeature && (
-              <section className="panel-section feature-box">
+              <section ref={featureBoxRef} className="panel-section feature-box">
                 <div className="feature-box-head">
                   <div>
                     <div className="feature-title">{selectedFeature.title}</div>
