@@ -7,8 +7,8 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **45 Built-In Views**:
-  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret)
+- **46 Built-In Views**:
+  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret), Coffee Origins: the Belt, the Fields and the Mills (CROPGRIDS, OpenStreetMap, SDPT, IBGE, INEI)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site), Every Orbital Launch Since Sputnik (GCAT)
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time
@@ -52,6 +52,7 @@ python3 pipelines/build_crop_origins.py  # Crop origins, top producers and food-
 # Yarn shops: link pipelines/raw/yarn-shops to a larger disk first (220 MB of cache)
 uv run --no-project --with duckdb pipelines/yarn/fetch_overture.py  # Overture Places 2026-11-18.0, two scans of about 5 minutes
 python3 pipelines/build_yarn_shops.py  # Yarn shops (OpenStreetMap, Enhetsregisteret, Kartverket, World Bank); asks about 5,800 shop websites once, about 15 minutes; --offline rebuilds from the cache
+uv run --no-project --with rasterio==1.5.2 --with geopandas==1.2.1 python pipelines/build_coffee_origins.py all  # Coffee belt, mapped fields, places and farm counts (CROPGRIDS, OSM via QLever, SDPT, IBGE, INEI …); reuses raw copies in pipelines/raw/coffee-origins/ and needs the GeoNames dump placed there by hand
 # Curate and website-verify specialty coffee shops by region.
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
@@ -84,3 +85,14 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 - Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Brønnøysundregistrene. Enhetsregisteret, retrieved 3 December 2026, https://data.brreg.no/enhetsregisteret/api/; licence https://data.norge.no/nlod/en/2.0. The rows were filtered, merged with other sources and placed on the map.
 - © Kartverket. Address points from "Matrikkelen - Adresse" through ws.geonorge.no, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), used to place the register rows.
 - World Bank, World Development Indicators: Population, total (SP.POP.TOTL), 2023. https://data.worldbank.org/indicator/SP.POP.TOTL Licence: CC BY 4.0.
+- Tang, F.H.M., Nguyen, T.H., Conchedda, G. et al. 2024. CROPGRIDS: a global geo-referenced dataset of 173 crops. Scientific Data 11, 413. Figshare doi:10.6084/m9.figshare.22491997, v1.08 coffee layer. Licence: CC BY 4.0.
+- Coffee plots, mills and processing sites: © OpenStreetMap contributors (ODbL 1.0), queried through QLever.
+- Harris, N.L., Goldman, E.D. & Gibbes, S. 2019. Spatial Database of Planted Trees Version 1.0. World Resources Institute. Honduras coffee from the Instituto de Conservación Forestal map of 2013. Licence: CC BY 4.0.
+- Perroy, R. & Collier, E. 2021. 2020 Update to the Hawaiʻi Statewide Agricultural Land Use Baseline. Hawaii Department of Agriculture. Public domain (State of Hawaii Terms of Use).
+- GeoNames (CC BY 4.0): coffee estates and the centroids of Brazil's municípios and Peru's districts.
+- Macchiavello, R. & Morjaria, A. 2020. Replication data for "Competition and Relational Contracts in the Rwanda Coffee Chain". Harvard Dataverse, doi:10.7910/DVN/IGJFVP. Licence: CC0 1.0.
+- Fuente: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), noviembre 2026, clase 311921 "Beneficio del café". Transformed: only name, class, municipality, state and ID kept.
+- IBGE, Censo Agropecuário 2017, SIDRA table 6955 (establishments with 50 or more coffee trees and area existing, arabica and canephora).
+- INEI, IV Censo Nacional Agropecuario 2012, open microdata. Licence: Open Data Commons Attribution.
+- Wikidata (CC0 1.0): coffee estates.
+- Fundación Circuito del Café and Esri Panamá, "Fincas de café" (reuse with credit, per the item licence).
