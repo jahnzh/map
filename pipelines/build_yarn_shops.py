@@ -74,15 +74,23 @@ Rules
   - Passed: the page loaded and uses yarn words at least 3 times, at least one of them a word for yarn
     itself, a yarn maker or knitting tools. Rows that rest on Overture's category alone, or on the words
     crochet and tricot alone, need two such words.
+  - Shop test, for a shop whose names hold no yarn word but crochet or tricot: "X Crochet" is as often
+    a maker, a pattern designer or a teacher as a shop, and their pages talk about yarn too. The passing
+    page must also offer yarn or tools as goods: it names them (patterns do not count) in its title or
+    description, or in three or more of its links beside a basket or opening hours (words.py,
+    check_websites.shop_signs). Read against the 70 such rows that were kept before the test: it
+    keeps 34 of the 41 that sell yarn and leaves out 25 of the 28 that do not (one page is a yarn
+    brand's and says nothing about the shop; it passes).
   Which shops are kept
-  - Verified: the website passed.
+  - Verified: the website passed. A shop whose names say only crochet or tricot, and that
+    OpenStreetMap does not have, is kept only this way, and only when the page also passes the shop test.
   - Listed, not verified: a yarn word in the name or a yarn tag, and either no website of its own or one
     that did not answer, and the shop is in OpenStreetMap or has Overture confidence 0.7 or more. A shop
     in OpenStreetMap is also listed when its website loaded without passing.
   - Left out: everything else. Category-only rows whose website did not pass (window blinds, beds);
-    names resting on crochet or tricot alone without a passing website; rows with no website, not in
-    OpenStreetMap, below confidence 0.7; rows outside OpenStreetMap whose website loaded and does not
-    mention yarn.
+    names resting on crochet or tricot alone, outside OpenStreetMap, without a website that passes the
+    check and the shop test; rows with no website, not in OpenStreetMap, below confidence 0.7; rows
+    outside OpenStreetMap whose website loaded and does not mention yarn.
   Privacy
   - A row found only in Norway's register is kept only when the register publishes a number of
     employees for it (it does so from 5 employees up) and its address is not "c/o" a private person,
@@ -503,6 +511,13 @@ def merge(rows: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
 EVIDENCE_RANK = {"tagged": 0, "name": 1, "weak": 2, "category": 3}
 
 
+def craft_word_only(group: list[dict[str, Any]]) -> bool:
+    """True when the only yarn words in the names of a shop's rows are craft words such as crochet and tricot."""
+    weak = [words.weak_name(r["name"], r.get("country", "")) for r in group]
+    strong = [words.yarn_name(r["name"], r.get("country", "")) and not w for r, w in zip(group, weak)]
+    return any(weak) and not any(strong)
+
+
 def shop_from(group: list[dict[str, Any]]) -> dict[str, Any]:
     """One shop from the rows that describe it. Hand-kept rows first, then OpenStreetMap, Overture, register."""
     order = sorted(
@@ -530,6 +545,7 @@ def shop_from(group: list[dict[str, Any]]) -> dict[str, Any]:
         "tagged_kind": next((r["kind"] for r in order if r.get("kind")), ""),
         "osm_tagged": any(r["src"] == "o" and r["evidence"] == "tagged" for r in group),
         "yarn_category": any(r.get("category") == words.YARN_CATEGORY for r in group),
+        "craft_word_only": craft_word_only(group),
         "rows": group,
     }
 
@@ -575,6 +591,8 @@ def site_verdicts(shops: list[dict[str, Any]], offline: bool, funnel: dict[str, 
             # A page with next to no text is a shell that scripts fill in: it says nothing either way.
             shop["site"] = "pass" if passed else "fail" if s["text"] >= web.THIN_PAGE else "noanswer"
             shop["score"] = s
+            if passed and shop["craft_word_only"]:
+                shop["signs"] = web.shop_signs(host, rec.get("charset", ""))
         else:
             shop["site"] = "noanswer"
             # A server that answers "not for robots" is alive; a dead or broken one gets no link.
@@ -613,13 +631,19 @@ def decide(shop: dict[str, Any]) -> str:
         if shop["employees"]:
             return "register only: registered c/o a private person, address not on a website of its own"
         return "register only: no employees listed, no shop address on a website of its own"
+    in_osm = "o" in shop["sources"]
+    if shop["craft_word_only"] and not in_osm:
+        # "X Crochet" is as often a maker, a designer or a teacher as a shop, and their pages talk about yarn
+        # too: outside OpenStreetMap such a row stays only when its page offers yarn or tools as goods.
+        if site != "pass":
+            return "only crochet or tricot in the name: no passing website"
+        if not shop["signs"]["shop"]:
+            return "only crochet or tricot in the name: the website does not offer yarn or tools as goods"
+        return ""
     if site == "pass":
         return ""
     if shop["evidence"] == "category":
         return "category only: " + ("website loaded without yarn words" if site == "fail" else "no website to check" if site == "none" else "website did not answer")
-    if shop["evidence"] == "weak":
-        return "only crochet or tricot in the name: no passing website"
-    in_osm = "o" in shop["sources"]
     if site == "fail":
         return "" if in_osm else "website loaded and does not mention yarn"
     if in_osm or shop["conf"] >= MIN_CONFIDENCE or shop["employees"]:

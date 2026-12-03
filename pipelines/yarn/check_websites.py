@@ -15,6 +15,10 @@ are on the list, so it is deliberately gentle.
     and are never fetched.
 Every answer is cached in pipelines/raw/yarn-shops/web/ (index.jsonl and one gzip page per site), the
 failures too, so a second run fetches nothing twice. Delete that folder to check again.
+
+Two readings of a cached page, neither of which sends anything: score_text counts yarn words (the
+check every site gets), and shop_signs looks for yarn and tools offered as goods (the stricter test for
+names that say only crochet or tricot).
 """
 
 from __future__ import annotations
@@ -333,6 +337,50 @@ def score_text(text: str) -> dict[str, int]:
     craft += sum(text.count(phrase) for phrase in words.PAGE_CRAFT_PHRASES)
     visible = len(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip())
     return {"supply": supply, "craft": craft, "text": visible}
+
+
+def _plain(markup: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", markup)).strip()
+
+
+def goods_words(text: str) -> int:
+    """How often a text names yarn or tools as goods: the supply words, without patterns (words.NOT_GOODS)."""
+    for phrase in words.PAGE_NOT_SUPPLY_PHRASES:
+        text = text.replace(phrase, " ")
+    count = sum(
+        1
+        for word in re.findall(r"\w+", text)
+        if word not in words.NOT_GOODS and (words.PAGE_SUPPLY_WORD.fullmatch(word) or words.GOODS_WORD_EXTRA.fullmatch(word))
+    )
+    return count + sum(text.count(phrase) for phrase in words.PAGE_SUPPLY_PHRASES if phrase not in words.NOT_GOODS)
+
+
+def shop_signs(host: str, charset: str = "") -> dict[str, Any]:
+    """What the cached homepage shows of a shop: goods in its title and description, goods in its links,
+    a basket, opening hours. `shop` is the verdict of the stricter test for names that say only crochet
+    or tricot (see words.py): goods in the title or description, or in words.GOODS_LINKS links or more
+    beside a basket or opening hours."""
+    text = page_text(host, charset)
+    title = re.search(r"(?s)<title[^>]*>(.*?)</title>", text)
+    description = re.findall(
+        r"<meta\b[^>]*\b(?:name|property)=[\"'](?:og:)?description[\"'][^>]*>|"
+        r"<meta\b[^>]*\bcontent=[\"'][^\"']*[\"'][^>]*\b(?:name|property)=[\"'](?:og:)?description[\"'][^>]*>",
+        text,
+    )
+    said = " ".join(re.findall(r"\bcontent=[\"']([^\"']*)", " ".join(description)))
+    head = goods_words((_plain(title.group(1)) if title else "") + " . " + said)
+    links = {_plain(inner) for inner in re.findall(r"(?s)<a\b[^>]*>(.*?)</a>", text)}
+    shelves = sum(1 for link in links if link and len(link) <= words.LONG_LINK_TEXT and goods_words(link))
+    visible = _plain(text)
+    basket = bool(words.BASKET.search(visible))
+    hours = bool(words.OPENING_HOURS.search(visible))
+    return {
+        "head": head,
+        "links": shelves,
+        "basket": basket,
+        "hours": hours,
+        "shop": head >= 1 or (shelves >= words.GOODS_LINKS and (basket or hours)),
+    }
 
 
 def score_sites(results: dict[str, dict[str, Any]]) -> dict[str, dict[str, int]]:

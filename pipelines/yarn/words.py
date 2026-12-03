@@ -137,6 +137,29 @@ PAGE_CRAFT_PHRASES = ("編み物", "手編", "뜨개")
 PASS_SCORE = 3  # supply + craft words on the homepage, for a shop with a yarn word in its name
 PASS_SUPPLY_WEAK = 2  # of which supply words, for a shop that has no such word (category only, or crochet/tricot)
 
+# --- the shop test, for names that say only crochet or tricot ----------------------------------------
+
+# "X Crochet" is as often a person who crochets, designs patterns or teaches as it is a shop, and such a
+# page talks about yarn as much as a shop's does. What a shop's page does and a maker's does not: it
+# offers yarn and tools as goods. It names them in its own title or description (what the site says it
+# is), or it files them in its menu (GOODS_LINKS links or more) beside a basket or its opening hours.
+# Goods are the supply words above without the pattern phrases and the pattern exchange (a designer's
+# page says "crochet pattern" more often than any shop's), plus the plain words for yarn and needles of
+# the languages that call the craft crochet or tricot, which the general list leaves out.
+NOT_GOODS = ("knitting pattern", "crochet pattern", "ravelry")
+GOODS_WORD_EXTRA = re.compile(r"laines|hilos|agujas|haakwol")  # French, Spanish, Dutch: yarns, needles, crochet wool
+GOODS_LINKS = 3
+LONG_LINK_TEXT = 60  # characters; a longer link is a teaser or a headline, not a shelf of the menu
+BASKET = re.compile(
+    r"\bcart\b|\bbasket\b|panier|carrito|\bcesta\b|warenkorb|winkelwagen|winkelmand|carrello|varukorg|"
+    r"handlekurv|indkøbskurv|\bkurv\b|carrinho|koszyk|ostoskori"
+)
+OPENING_HOURS = re.compile(
+    r"opening hours|opening times|store hours|shop hours|business hours|trading hours|heures d[’']ouverture|"
+    r"horaires?\b|öffnungszeiten|horarios?\b|\borari\b|openingstijden|openingsuren|öppettider|åbningstider|"
+    r"åpningstider|aukioloajat|horário|godziny otwarcia"
+)
+
 # A "website" that is not the shop's own site: social profiles, market places, directories, link pages.
 NOT_OWN_SITE = re.compile(
     r"(?:^|\.)(?:facebook\.com|fb\.com|fb\.me|instagram\.com|wa\.me|whatsapp\.com|tiktok\.com|twitter\.com|x\.com|"
