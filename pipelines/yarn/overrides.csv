@@ -1,0 +1,6 @@
+record,country,kind,proof_url,note
+overture:d2de857c-19ed-4e35-83e7-57bfe0e812a2,GB,y,https://www.shetlandwoolbrokers.co.uk/,"Jamieson & Smith (Shetland Wool Brokers), Lerwick. Overture files it as a craft shop under a name with no yarn word."
+overture:14a532e7-bc7a-4733-aa4d-3de54b16b6e9,GB,y,https://www.jamiesonsofshetland.co.uk/,"Jamieson's of Shetland, the spinning mill's shop in Lerwick. Overture files it as a clothing store; its listed website is a link page, so the proof page is the website."
+osm:node/444637855,FO,y,https://www.navia.fo/,"Navia, Toftir. OpenStreetMap tags it shop=fabric under a name with no yarn word."
+overture:983b842b-4d9f-4c77-ba5f-15410eaefd7e,FO,y,https://snaldan.fo/,"Snældan, the spinning mill at Strendur. Overture files it as a clothing store at confidence 0.3 with no website."
+overture:3aca0fb4-12af-4990-a053-41cc4fc54a7b,IS,x,http://www.uppspuni.is/,"Left out, not added: Overture puts the Uppspuni mini-mill 110 km east of Hella, in the highlands. The mill's own page gives Lækjartún 2 by the Þjórsá bridge, where OpenStreetMap node 14120563401 has it; that node stays."
