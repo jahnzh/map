@@ -7,8 +7,8 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **44 Built-In Views**:
-  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT)
+- **45 Built-In Views**:
+  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,042 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site), Every Orbital Launch Since Sputnik (GCAT)
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time
@@ -49,6 +49,9 @@ python3 pipelines/build_eclipse_paths.py  # Solar eclipse paths 2001–2100 (NAS
 python3 pipelines/build_orbital_launches.py  # Every orbital launch since Sputnik (GCAT; downloads about 15 MB); --cached rebuilds without downloading
 python3 pipelines/build_refugee_flows.py --refresh  # Refugee flows 1980–2025 (UNHCR via HDX, footnotes and UNRWA figures from UNHCR's API); without --refresh it downloads only what is missing
 python3 pipelines/build_crop_origins.py  # Crop origins, top producers and food-supply dependence (Khoury et al. 2016, FAOSTAT; downloads about 62 MB)
+# Yarn shops: link pipelines/raw/yarn-shops to a larger disk first (220 MB of cache)
+uv run --no-project --with duckdb pipelines/yarn/fetch_overture.py  # Overture Places 2026-11-18.0, two scans of about 5 minutes
+python3 pipelines/build_yarn_shops.py  # Yarn shops (OpenStreetMap, Enhetsregisteret, Kartverket, World Bank); asks about 5,800 shop websites once, about 15 minutes; --offline rebuilds from the cache
 # Curate and website-verify specialty coffee shops by region.
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
@@ -76,3 +79,8 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 - UNHCR Refugee Population Statistics Database. End-year figures and mid-2026 figures, from the Humanitarian Data Exchange (https://data.humdata.org/dataset/unhcr-population-data-for-world), CC BY 3.0 IGO. Footnotes and UNRWA figures from UNHCR's API, CC BY 4.0, under UNHCR's Terms of Use for Datasets (https://www.unhcr.org/what-we-do/data-and-publications/data-and-statistics/terms-use-datasets). UNHCR has not endorsed this map.
 - Country points: Natural Earth (public domain).
 - Khoury CK, Achicanoy HA, Bjorkman AD, et al. 2016. Origins of food crops connect countries worldwide. Proc. R. Soc. B 283: 20160792. doi:10.1098/rspb.2016.0792. Data: Zenodo record 5006466, CC0.
+- © OpenStreetMap contributors. Yarn shops from OpenStreetMap, queried through QLever on 3 December 2026, under the Open Database License (https://www.openstreetmap.org/copyright). `public/data/yarn-shops.geojson` is derived from it and is offered under the ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).
+- Overture Maps Foundation, overturemaps.org. Places, release 2026-11-18.0, CDLA-Permissive-2.0. Includes Foursquare OS Places: Copyright 2024 Foursquare Labs, Inc., Apache License 2.0. Includes AllThePlaces, CC0-1.0.
+- Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Brønnøysundregistrene. Enhetsregisteret, retrieved 3 December 2026, https://data.brreg.no/enhetsregisteret/api/; licence https://data.norge.no/nlod/en/2.0. The rows were filtered, merged with other sources and placed on the map.
+- © Kartverket. Address points from "Matrikkelen - Adresse" through ws.geonorge.no, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), used to place the register rows.
+- World Bank, World Development Indicators: Population, total (SP.POP.TOTL), 2023. https://data.worldbank.org/indicator/SP.POP.TOTL Licence: CC BY 4.0.
