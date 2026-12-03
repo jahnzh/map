@@ -50,9 +50,10 @@ Vendored input (pipelines/yarn/)
                  row names a record of a source (an OpenStreetMap object or an Overture place), from
                  which name, position, town and website are read, and a page of the shop's own that
                  shows it sells yarn. A row of kind `x` leaves a record out instead: a duplicate that a
-                 source puts in the wrong place, or a place the rules keep whose own page shows it is
+                 source puts in the wrong place; a place the rules keep whose own page shows it is
                  not a shop (three such rows, all names resting on crochet alone; the page is named
-                 in `proof_url` and what it shows in `note`).
+                 in `proof_url` and what it shows in `note`); or a place that Overture alone names
+                 with a person's name and nothing else (seven rows), which may be its owner's name.
 
 Rules
   Candidates
@@ -101,10 +102,18 @@ Rules
     address are not in the output at all.
   - The output holds name, kind, town, country, website, hours, the verified flag, the sources and the
     OpenStreetMap object. No phone number, e-mail address, street address or owner: clauses naming an
-    owner ("Inh. …", "v/ …", a bracketed name) are cut from names, and a sole proprietor's own name is
-    cut from a register name. A trading name that is a person's name stays: it is the shop's sign.
-    Social-media profiles, directories, booking and meeting links are not published as websites, and
-    tracking parameters are cut from links.
+    owner ("Inh. …", "v/ …", "by <given name> <surname>", the Italian "di <surname> <given name>", a
+    bracketed name) are cut from names, and a sole proprietor's own name is cut from a register name.
+    A name that is a person's full name and nothing else stays when it comes from OpenStreetMap, where
+    the name is what the shop's sign says; from Overture alone it is left out (overrides.csv). A trade
+    word with a person's name ("Wolle und Spitze Elisabeth Höring") is the trading name and stays.
+  Websites
+  - Only a shop's own site is published and checked. Not its own: social profiles, directories and
+    listings, guilds, tourist offices and municipalities, membership, newsletter, link-page and
+    marketplace platforms, a yarn brand's or another chain's site, a shopping centre's page
+    (words.NOT_OWN_SITE); and the front page of a site that two or more shops name, for a shop whose
+    name is not the site's (check_own_sites). A chain's site is its branches' own. A shop without its
+    own site falls back to the rules for a shop with no website. Tracking parameters are cut from links.
   Kind
   - "yarn" (dedicated yarn shop): tagged as one in OpenStreetMap; or the name holds a yarn word and no
     word for another craft; or Overture's category with a passing website.
@@ -173,9 +182,17 @@ GENERIC = {
 }
 
 OSM_NO_STICK = re.compile(words.OSM_NAME_QUERY.replace("|stick|", "|stickat|"), re.I)
+# A clause that names the owner: "Inh. …", "v/ …", "c/o …", "ved <name>", "by <given name> <surname or
+# initial>" in any capitals, and the Italian legal form "di <surname> <given name>" (with "& C." and a legal
+# form for a partnership). A trading name of the same shape stays when what follows is not two names of a
+# person: "By Agathe", "Stranded By The Sea", "Knit By Buur ApS", "Torcitura di Dolzago".
+_CAP = r"[A-ZÀ-ÖØ-Þ][a-zß-öø-ÿ'’]+"
+_NOT_A_NAME = r"(?!(?:The|Me|Nature|Mail|Aps|Ltd|Inc|Llc|Gmbh|Srl|Snc|As|Ab|Oy)\b)"
 OWNER_CLAUSE = re.compile(
     r"\s*[,–-]?\s*(?:(?i:\bInh(?:aber(?:in)?)?(?:[.:]\s*|\s+)\S.*|\bv/\s?.*|\bc/o\s.*)"
-    r"|\bved\s+[A-ZÆØÅ].*|\bby\s+[A-Z][a-z]+ [A-Z][a-z]+$)",
+    rf"|\bved\s+[A-ZÆØÅ].*|(?i:\bby)\s+{_NOT_A_NAME}{_CAP}\s+{_NOT_A_NAME}(?:{_CAP}|[A-Z]\.?)$"
+    rf"|(?i:\bdi)\s+{_NOT_A_NAME}{_CAP}\s+{_NOT_A_NAME}{_CAP}"
+    r"(?:\s*&\s*C\.?(?:\s*(?i:s\.?\s?n\.?\s?c|s\.?\s?a\.?\s?s)\.?)?)?(?=\s*(?:$|[-–|,])))",
 )
 # A register address "c/o <a person>" is somebody's home; "c/o <a company or a shopping centre>" is not.
 CARE_OF = re.compile(r"\s*c/o\b", re.I)
@@ -271,7 +288,8 @@ def tidy_town(town: str) -> str:
 
 def left_out_by_hand() -> set[str]:
     """Records that overrides.csv marks with kind `x`: a duplicate that a source puts in the wrong place, or
-    a place that the rules keep and that its own page shows is not a shop."""
+    a place that the rules keep and that its own page shows is not a shop, or a place that Overture alone
+    names with a person's name and nothing else."""
     with (VENDORED / "overrides.csv").open(encoding="utf-8", newline="") as fh:
         return {row["record"] for row in csv.DictReader(fh) if row["kind"] == "x"}
 
@@ -284,7 +302,7 @@ def overture_candidates(funnel: dict[str, Any]) -> list[dict[str, Any]]:
     for r in rows:
         stats["pulled"] += 1
         if f"overture:{r['id']}" in left_out:
-            stats["dropped: left out by hand in overrides.csv (a misplaced duplicate, or not a shop)"] += 1
+            stats["dropped: left out by hand in overrides.csv (a misplaced duplicate, not a shop, or a person's name)"] += 1
             continue
         name = tidy_name(r["name"] or "")
         category = r["cat"] or ""
@@ -555,6 +573,97 @@ def shop_from(group: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+# --- whose site is it ---------------------------------------------------------------------------------
+
+# A link to a site's front page, possibly in a language or under a plain shop path.
+FRONT_PAGE = re.compile(
+    r"^/?(?:[a-z]{2}(?:[-_][a-z]{2})?/?)?(?:(?:shop|store|tienda|boutique|butik|butikk|home|startseite|accueil|"
+    r"inicio|index\.html?)/?)?$",
+    re.I,
+)
+UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "æ": "ae", "ø": "oe", "å": "aa"})
+HOST_FILLER = {"www", "co", "com", "net", "org", "shop", "store"}
+NAME_FILLER = {"the", "and", "und", "og", "och", "et", "ltd", "inc", "llc", "gmbh", "aps", "as", "ab", "oy", "srl"}
+
+
+def _name_words(name: str) -> tuple[set[str], list[str]]:
+    """(distinctive words, all words) of a name, folded, with umlauts both dropped and spelt out."""
+    distinctive, every = set(), []
+    for text in (fold(name), fold(name.lower().translate(UMLAUTS))):
+        found = re.findall(r"[a-z0-9]+|[^\x00-\x7f\W]+", text)
+        every = every or found
+        distinctive |= {w for w in found if len(w) >= 3 and w not in GENERIC and w not in NAME_FILLER}
+    return distinctive, every
+
+
+def _host_label(host: str) -> str:
+    return "".join(p for p in host.split(".")[:-1] if p not in HOST_FILLER).replace("-", "")
+
+
+def names_the_site(name: str, host: str) -> bool:
+    """True when the shop's name is that of the site: a word of the name in the host name, the name's words
+    run together in it (Oh My Garn, ohmygarn.no), a word of the name in the homepage's title, or the whole
+    name in the homepage's text. Names in a script without spaces are looked for in the title by pairs of
+    characters."""
+    label = _host_label(host)
+    distinctive, every = _name_words(name)
+    if any((len(w) >= 4 and w in label) or (len(label) >= 4 and label in w) for w in distinctive):
+        return True
+    whole_host = host.replace(".", "").replace("-", "")
+    for joined in ("".join(every), "".join(w for w in every if w not in NAME_FILLER)):
+        if len(joined) >= 3 and (joined in label or joined in whole_host):
+            return True
+    text = web.page_text(host)
+    title = re.search(r"(?s)<title[^>]*>(.*?)</title>", text)
+    title_text = fold(title.group(1)) if title else ""
+    if distinctive & _name_words(title_text)[0]:
+        return True
+    if any(not w.isascii() and any(w[i : i + 2] in title_text for i in range(len(w) - 1)) for w in distinctive):
+        return True
+    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text))
+    return len(fold(name)) >= 4 and fold(name) in fold(plain)
+
+
+def page_names_town(town: str, host: str) -> bool:
+    """True when the homepage names the shop's town: for a site that no shop's name matches."""
+    town = fold(town)
+    if len(town) < 4:
+        return False
+    return town in fold(re.sub(r"<[^>]+>", " ", web.page_text(host)))
+
+
+def check_own_sites(shops: list[dict[str, Any]], funnel: dict[str, Any]) -> None:
+    """A link to the front page of a site that two or more shops name is the shop's own only when its name
+    is the site's (names_the_site), or when it shares a word with a shop on that site whose name is, or, on a
+    site that no shop's name matches, when the homepage names the shop's town. A link to an inner page is the shop's own: it is the page a chain keeps for that branch. A shop that
+    loses its link keeps another row's own site if one has it, else none."""
+    by_host: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for shop in shops:
+        site = web.site_of(shop["website"])
+        if site:
+            by_host[site[0]].append(shop)
+    removed = []
+    for host, group in by_host.items():
+        if len(group) < 2:
+            continue
+        owners = [s for s in group if names_the_site(s["name"], host)]
+        owner_words = set().union(*(_name_words(s["name"])[0] for s in owners)) if owners else set()
+        for shop in group:
+            path = urllib.parse.urlsplit(web.site_of(shop["website"])[1]).path
+            if shop in owners or not FRONT_PAGE.match(path) or _name_words(shop["name"])[0] & owner_words:
+                continue
+            if not owners and page_names_town(shop["town"], host):
+                continue
+            others = [r["website"] for r in shop["rows"] if web.site_of(r.get("website", "")) and web.site_of(r["website"])[0] != host]
+            removed.append((shop["name"], host))
+            shop["not_own_site"] = host
+            shop["website"] = others[0] if others else ""
+    funnel["own sites"] = {
+        "links to a site that two or more shops name, not the shop's own": len(removed),
+        "rows": [f"{name} -> {host}" for name, host in sorted(removed)],
+    }
+
+
 # --- the website check and the keep rules ------------------------------------------------------------
 
 
@@ -681,6 +790,7 @@ def build(offline: bool, refresh: bool) -> dict[str, Any]:
         site = web.site_of(row.get("website", ""))
         row["host"] = site[0] if site else ""
     shops = [shop_from(group) for group in merge(rows)]
+    check_own_sites(shops, funnel)
     funnel["merge"] = {
         "candidate rows": len(rows),
         "shops after merging": len(shops),

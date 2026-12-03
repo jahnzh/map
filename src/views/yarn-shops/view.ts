@@ -65,6 +65,50 @@ const SOURCE_CREDITS: Record<string, string> = {
 };
 const OSM_TYPES: Record<string, string> = { n: 'node', w: 'way', r: 'relation' };
 
+/** Decode one Punycode label (RFC 3492), so xn--nrkleriet-l8a reads as nørkleriet. */
+function decodePunycode(label: string): string {
+  const base = 36;
+  const cut = label.lastIndexOf('-');
+  const out = cut > 0 ? Array.from(label.slice(0, cut)) : [];
+  let n = 128;
+  let i = 0;
+  let bias = 72;
+  for (let pos = cut > 0 ? cut + 1 : 0; pos < label.length; ) {
+    const oldI = i;
+    for (let w = 1, k = base; ; k += base) {
+      const c = label.charCodeAt(pos++);
+      const digit = c - 48 < 10 ? c - 22 : c - 65 < 26 ? c - 65 : c - 97 < 26 ? c - 97 : base;
+      if (!(digit >= 0 && digit < base)) return label;
+      i += digit * w;
+      const t = k <= bias ? 1 : k >= bias + 26 ? 26 : k - bias;
+      if (digit < t) break;
+      w *= base - t;
+    }
+    const len = out.length + 1;
+    let delta = oldI === 0 ? Math.floor((i - oldI) / 700) : (i - oldI) >> 1;
+    delta += Math.floor(delta / len);
+    let k = 0;
+    for (; delta > 455; k += base) delta = Math.floor(delta / 35);
+    bias = Math.floor(k + (36 * delta) / (delta + 38));
+    n += Math.floor(i / len);
+    i %= len;
+    out.splice(i++, 0, String.fromCodePoint(n));
+  }
+  return out.join('');
+}
+
+/** A website as the inspector shows it: no scheme or www., the host in its own script. */
+function readableSite(url: string): string {
+  const bare = url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  const slash = bare.indexOf('/');
+  const host = slash < 0 ? bare : bare.slice(0, slash);
+  const label = host
+    .split('.')
+    .map((part) => (/^xn--/i.test(part) ? decodePunycode(part.slice(4).toLowerCase()) : part))
+    .join('.');
+  return label + (slash < 0 ? '' : bare.slice(slash));
+}
+
 function filterShops(raw: FeatureCollection, controls: ControlValues): FeatureCollection {
   const verifiedOnly = controls.show === 'verified';
   const kind = String(controls.kind ?? 'all');
@@ -131,7 +175,7 @@ export default defineView({
   shortTitle: 'Yarn Shops',
   badge: 'OSM · Overture',
   subtitle:
-    '6,056 yarn shops in 89 countries, merged from OpenStreetMap, Overture Maps and Norway’s business register; 3,399 have a website of their own that talks about yarn. The Nordic countries glow: Denmark has 45 shops per million people, Iceland 44 and Norway 40, against 12 in Germany, 10 in the United Kingdom and 5 in the United States. Copenhagen has 39 within 15 km, about twice as many as London (19) or New York (20); Oslo has 28. Click a shop for its name, town and website.',
+    '6,042 yarn shops in 89 countries, merged from OpenStreetMap, Overture Maps and Norway’s business register; 3,349 have a website of their own that talks about yarn. The Nordic countries glow: Denmark and Iceland have 44 shops per million people and Norway 40, against 12 in Germany, 10 in the United Kingdom and 5 in the United States. Copenhagen has 39 within 15 km, about twice as many as London (19) or New York (20); Oslo has 28. Click a shop for its name, town and website.',
   tags: ['yarn', 'wool', 'knitting', 'crochet', 'shops', 'craft', 'nordic', 'norway', 'denmark', 'culture'],
   source: {
     label:
@@ -214,7 +258,7 @@ export default defineView({
     {
       label: 'Copenhagen: 39 shops within 15 km',
       description:
-        'The densest city counted, and 23 of the 39 are website-verified. Denmark leads the per-person table with 44.6 shops per million people.',
+        'The densest city counted, and 23 of the 39 are website-verified. Denmark leads the per-person table with 44.4 shops per million people.',
       camera: { center: [12.57, 55.68], zoom: 10.3, pitch: 0 },
       controls: { show: 'all', kind: 'all', perMillion: false },
     },
@@ -414,12 +458,12 @@ export default defineView({
       };
       if (p.ci) props['Town'] = String(p.ci);
       if (p.co) props['Country'] = country?.name ?? String(p.co);
-      if (p.w) props['Website'] = String(p.w).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+      if (p.w) props['Website'] = readableSite(String(p.w));
       if (p.oh) props['Opening hours (OpenStreetMap)'] = String(p.oh);
       props['Website check'] = p.v === 1 ? 'Passed: the homepage uses words for yarn' : 'Listed, not verified';
       props['Sources'] = codes.map((c) => SOURCE_NAMES[c] ?? c).join(' · ');
       const osm = typeof p.o === 'string' ? `https://www.openstreetmap.org/${OSM_TYPES[p.o[0]]}/${p.o.slice(1)}` : undefined;
-      if (osm) props['OpenStreetMap object'] = osm.replace('https://www.', '');
+      if (osm) props['OpenStreetMap object'] = `${OSM_TYPES[p.o[0]]} ${p.o.slice(1)}`;
       onSelect({
         title: String(p.n ?? 'Yarn shop'),
         subtitle: [p.ci, country?.name ?? p.co].filter(Boolean).join(', '),

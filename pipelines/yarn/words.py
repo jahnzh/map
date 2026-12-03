@@ -172,7 +172,20 @@ NOT_OWN_SITE = re.compile(
     r"pagesjaunes\.fr|gelbeseiten\.de|dasoertliche\.de|yell\.com|yellowpages\.[a-z.]+|beacons\.ai|carrd\.co|"
     r"campsite\.bio|msha\.ke|taplink\.cc|lnk\.bio|"
     # directories, booking and meeting pages, a search engine, a yarn brand's dealer list
-    r"yp\.ca|hub\.biz|eventbrite\.[a-z.]+|zoom\.us|bing\.com|squareup\.com|lana-grossa\.[a-z]+)$",
+    r"yp\.ca|hub\.biz|eventbrite\.[a-z.]+|zoom\.us|bing\.com|squareup\.com|lana-grossa\.[a-z]+|"
+    # A: directories, listings, guilds, tourist offices and municipalities that have a page about a shop
+    r"paginasamarillas\.[a-z.]+|editus\.lu|cylex\.[a-z.]+|sellwerk\.de|guia-se\.com\.br|avelgem\.be|"
+    r"bergensentrum\.no|visitbo\.no|visitharstad\.com|setesdalswiki\.no|kcguild\.org\.uk|necomps\.com|"
+    r"justserve\.org|knitspirit\.net|daytonknittingguild\.com|gov\.uk|indiamart\.com|yocomproenelcentro\.com|"
+    r"midnightknitter\.com|"
+    # B: membership, newsletter, link-page, print-on-demand and marketplace platforms
+    r"patreon\.com|ko-fi\.com|skool\.com|mailchi\.mp|olink\.ai|paa\.ge|bonfire\.com|productswithlove\.de|"
+    r"folksy\.com|etsy\.me|kasuwa\.de|facebook\.[a-z.]+|"
+    # C: a yarn brand's or another chain's site, named as the website of a shop that is not theirs
+    r"plymouthyarn\.com|bergeredefrance\.fr|sandnesgarn\.no|hobbycraft\.co\.uk|hjertegarn\.com|"
+    r"strick-und-glueck\.de|"
+    # D: a shopping centre's or market's page about one of its shops
+    r"kvadrat\.no|domuskjopesenter\.no|thetannery\.co\.nz|gardnervillage\.com|kitchenkettle\.com)$",
     re.I,
 )
 
