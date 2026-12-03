@@ -70,7 +70,9 @@ INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), sectors
   https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_31-33_csv.zip (61,903,954 bytes, Last-Modified
   2026-11-25), class 311921 "Beneficio del café". Licence: INEGI Términos de Libre Uso de la Información
   (https://www.inegi.org.mx/inegi/terminos.html). Retrieved 2026-12-02. Only the establishment name, class,
-  municipality, state and DENUE ID are kept: no phone, email, website, address or legal name.
+  municipality, state and DENUE ID are kept: no phone, email, website, address or legal name. Dropped: rows
+  whose name names another kind of premises (DENUE_PREMISES_RX: pastry shop, parking, offices, cafeteria,
+  retail outlet, head office) and rows more than 100 km from the nearest belt cell.
 IBGE, Censo Agropecuário 2017, SIDRA table 6955, https://apisidra.ibge.gov.br/values/t/6955/... (calls in
   `pull_sidra`). Variables 9504 (establishments with 50 or more trees) and 10079 (area existing on the
   reference date, ha), products 111647 (café arábica) and 111648 (café canephora). Licence: not readable at
@@ -122,7 +124,14 @@ coffee-origins-places.geojson
   source supports it, e.g. "washing station (2012 census)", "coffee processing site"), n (name, when the
   source gives one and it survives the name rules), cc (ISO 3166-1 alpha-2), u (link to the source record),
   ref (the record's id in its source), m (municipality or district), a1 (state), y (first year of operation,
-  Rwanda), own (cooperative | private, Rwanda), tag (the OpenStreetMap tags that selected it).
+  Rwanda), own (cooperative | private, Rwanda), tag (the OpenStreetMap tags that selected it, or "name"),
+  x (OpenStreetMap only: how many elements with the same name within 1 km this one point stands for).
+  OpenStreetMap labels (t): washing station, wet mill, mill (beneficio), coffee mill or factory, cooperative or
+  growers' association, farm or estate (a farm word in the name or a farm tag), named coffee plot (a coffee plot
+  or field someone named, with no farm tag of its own; kind farm), coffee processing site (industrial=coffee),
+  industrial site with a coffee name (kind processing). The rules are in `not_a_place`, `classify`, OWNER_RX,
+  GENERIC_WORDS and `merge_osm`; every row they drop, merge or relabel is written to
+  raw/places_second_pass.tsv, and every kept name-search row or named plot to raw/places_review.tsv.
 coffee-origins-counts.json
   {"meta": {...}, "fields": [...], "rows": [[lon, lat, count, ha, code, name, parent, s, ara, can, gn], ...]}
   lon, lat: GeoNames centroid; count: Brazil, establishments with 50 or more coffee trees summed over the two
@@ -416,6 +425,15 @@ def pull_osm() -> None:
             % values_block("x", nonplot[n : n + 1500]),
             raw("osm", f"osm_coffee_tags_{n // 1500:02d}.tsv"),
         )
+    # all tags of the named plots: a named plot is a farm point only when it carries a farm tag of its own
+    named_plots = sorted(i for i, e in elems.items() if e["plot"] and e["name"])
+    for n in range(0, len(named_plots), 50):  # one query for all 247 answers HTTP 500; 50 at a time works
+        sparql_tsv(
+            QLEVER_OSM,
+            "SELECT ?x ?k ?v WHERE { %s ?x ?k ?v . FILTER(STRSTARTS(STR(?k), \"https://www.openstreetmap.org/wiki/Key:\")) }"
+            % values_block("x", named_plots[n : n + 50]),
+            raw("osm", f"osm_coffee_tags_named_plots_{n // 50:02d}.tsv"),
+        )
 
 
 def pull_wikidata() -> None:
@@ -669,86 +687,252 @@ def production_tag(tags: dict[str, str]) -> bool:
     )
 
 MILL_RX = re.compile(
-    r"washing station|coffee wash|\bCWS\b|wet[ -]?mill|pulpery|station de lavage|d[ée]pulpage|despulpad|beneficio"
-    r"|coffee (factory|mill|curing|hulling|processing|works)|usine [àa] caf|pabrik kopi|nhà máy cà phê|咖啡(加工|厂)"
-    r"|trilla|secadora|beneficiamento",
+    r"washing station|coffee wash|\bCWS\b|\bwet[ -]?mill|pulpery|station de lavage|d[ée]pulpage|despulpad|beneficio"
+    r"|coffee (factory|mill|curing|hulling|processing|works)|curing works|usine [àa] caf|pabrik kopi|nhà máy cà phê"
+    r"|咖啡(加工|厂)|trilla|secadora|beneficiamento",
     re.I,
 )
 WASH_RX = re.compile(r"washing station|coffee wash|\bCWS\b|station de lavage", re.I)
-COOP_RX = re.compile(r"cooperativ|co-?op\b|union|society|growers|association|asociaci|caficultor|cafeicultor|合作社", re.I)
+# Second pass. A cooperative needs a word that says so: "caficultor" (coffee grower) alone is a monument's or a
+# statue's name as often as a cooperative's.
+COOP_RX = re.compile(
+    r"cooperativ|co-operativ|\bcoop\b|\bcoop\.|associat|asociaci|associa[cç][aã]o|\bunion\b|\buni[oó]n\b"
+    r"|\bsociety\b|koperasi|合作社",
+    re.I,
+)
+FARM_RX = re.compile(
+    r"\bfinca\b|fazenda|hacienda|\bestates?\b|plantation|plantaci[oó]n|planta[cç][aã]o|\bfarms?\b|kebun kopi"
+    r"|perkebunan|\bgranja\b|s[ií]tio\b|ch[aá]cara|\bhabitation\b|ไร่|农场|庄园|种植|shamba|kaffeeplantage"
+    r"|kaffeefarm|nông trường|đồn điền|trang trại",
+    re.I,
+)
+# Names and tags that say the element is something other than a farm, mill or cooperative.
+NOT_A_PLACE_RX = re.compile(
+    r"monument|memorial|estatua|statue|escultura|sculpture|\bmural\b|mirador|viewpoint|view from|exhibition"
+    r"|exhibici[oó]n|museum|\bmuseo\b|\bhut\b|caba[ñn]a|choza|กระท่อม|\boffices?\b|\boficinas?\b|\btaxis?\b"
+    r"|\bsacco\b|multiservicio|\bcond\.|condom[ií]ni|\bresort\b|\binn\b|\blodge\b|campsite|camping",
+    re.I,
+)
+OTHER_PRODUCT_RX = re.compile(
+    r"\bma(ize|[ií]z)\b|cassava|sorghum|poultry|av[ií]cola|tabaco|tobacco|frijol|nitrato|\bcobre\b|copper"
+    r"|\bmineral|a[cç]a[ií]|\basa[ií]\b|material de arrastre",
+    re.I,
+)
+LODGING_TAGS = {"hotel", "guest_house", "camp_site", "caravan_site", "hostel", "motel", "chalet", "apartment",
+                "alpine_hut", "resort"}
+NOT_A_PLACE_TOURISM = {"artwork", "viewpoint", "wilderness_hut", "museum", "information", "picnic_site", "gallery"}
+NOT_A_PLACE_AMENITY = BAD_AMENITY | {"sacco", "childcare", "hunting_stand", "shelter", "public_building",
+                                     "money_transfer", "bureau_de_change"}
+NOT_A_PLACE_INDUSTRIAL = {"mineral_processing", "oil_mill", "slaughterhouse", "mine", "quarry"}
+# "Beneficio" alone (no coffee word, no coffee tag) means a coffee mill in Mexico, Central America and
+# Colombia; in Chile, Peru, Ecuador and Bolivia it is just as often mineral processing.
+BENEFICIO_COUNTRIES = {"MX", "GT", "SV", "HN", "NI", "CR", "PA", "CO"}
+# An owner clause on a farm: "Finca cafetera de <first name> <surname>", "Fli. <surname>", "Don <name>".
+OWNER_RX = re.compile(
+    r"(?i:\b(?:finca|fazenda|hacienda|granja|s[ií]tio|ch[aá]cara|cafetal|caf[eé]|farm|estate)\b).*?"
+    r"\b(?i:de|do|da)\s+(?!(?i:la|el|los|las|caf[eé]|santa|san|s[aã]o|nuestra|nossa)\b)"
+    r"[A-ZÁÉÍÓÚÑÂÊÔÃÕÇ][\w'áéíóúñâêôãõç]+\.?\s+[A-ZÁÉÍÓÚÑÂÊÔÃÕÇ]"
+    r"|\b(?i:fli|flia|familia|fam[ií]lia)\.?\s+[A-ZÁÉÍÓÚÑ]"
+    r"|\b(?:Don|Doña|Dona|Pastor|Sr|Sra|Mr|Mrs)\.?\s+[A-ZÁÉÍÓÚÑ]"
+)
+# Words that say only "coffee", "farm", "mill", "cooperative" or "plot". A name made of nothing else (and
+# numbers) is a description, not a name: it is dropped as a name.
+GENERIC_WORDS = set("""
+cafe cafes coffee coffees kopi kahawa cafetal cafetales cafezal cafezais cafeeiro cafeeiros cafeeira cafetera
+cafetero cafeteros cafetalera cafetalero cafetaleras cafetaleros cafeiere caficultor caficultores cafeicultor
+cafeicultores arabica robusta conilon coffea cafeto caf finca fincas fazenda hacienda farm farms estate estates
+plantation plantations plantacion plantacao sitio chacra granja kebun perkebunan beneficio microbeneficio micro
+planta plantas centro central centre center area despulpadora factory factoria mill processing process plant
+works curing cooperativa cooperative coop productores produtores de del la el los las the of and y e do da dos
+das en a au et rural general sede ground ancienne old canteiros parcela parcelas lote lotes potrero medio bosque
+dan cengkeh kakao cacao construccion field fields orchard garden plot plots campo roca lavoura colombia brasil
+brazil peru ecuador honduras guatemala mexico kenya ethiopia uganda tanzania rwanda india indonesia vietnam
+""".split())
+COFFEE_TAG_KEYS = ("crop", "produce", "trees", "genus", "industrial", "product")
 
 
-def osm_kind(name: str, tags: dict[str, str]) -> tuple[str, str]:
-    """Group and type from the name and tags. Ethiopia's industrial=coffee sites carry no name: they are
-    'coffee processing site', because the tag says only that coffee is processed there."""
-    if name and MILL_RX.search(name):
+def plain(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.combining(c))
+
+
+def generic_name(name: str) -> bool:
+    """True when the name holds only GENERIC_WORDS and planting years ("Cafe 2009"); other numbers count
+    as a name ("Beneficio El 77")."""
+    return not [t for t in re.findall(r"[^\W_]+", plain(name))
+                if t not in GENERIC_WORDS and not re.fullmatch(r"(19|20)\d\d", t)]
+
+
+def name_key(name: str) -> str:
+    return " ".join(re.findall(r"[^\W_]+", plain(name)))
+
+
+def has_coffee_tag(tags: dict[str, str]) -> bool:
+    return any(COFFEE_WORD.search(tags.get(k, "")) or "coffea" in tags.get(k, "").lower() for k in COFFEE_TAG_KEYS)
+
+
+def farm_tag(tags: dict[str, str]) -> bool:
+    return (tags.get("place") == "farm" or tags.get("landuse") == "farmyard" or tags.get("tourism") == "farm"
+            or tags.get("building") in ("farm", "farmhouse") or tags.get("historic") == "farm")
+
+
+def field_tag(tags: dict[str, str]) -> bool:
+    return (tags.get("landuse") in ("farmland", "orchard", "plantation", "vineyard", "forest", "meadow")
+            or tags.get("natural") == "wood" or any(k in tags for k in ("crop", "produce", "trees", "genus")))
+
+
+def industrial_tag(tags: dict[str, str]) -> bool:
+    return (tags.get("landuse") == "industrial" or "industrial" in tags or tags.get("man_made") == "works"
+            or tags.get("building") in ("industrial", "warehouse", "factory"))
+
+
+def not_a_place(name: str, tags: dict[str, str]) -> str | None:
+    """Why the element is not a farm, mill or cooperative, or None. Second pass, from the review of a1de416."""
+    h = tags.get("historic")
+    if h and h != "farm":
+        return f"memorial, monument or ruin (historic={h})"
+    t = tags.get("tourism")
+    if t in NOT_A_PLACE_TOURISM:
+        return f"tourism={t}"
+    if t in LODGING_TAGS and not MILL_RX.search(name):
+        return f"lodging on or near a farm (tourism={t})"
+    a = tags.get("amenity")
+    if a in NOT_A_PLACE_AMENITY:
+        return f"amenity={a}"
+    if tags.get("leisure") in ("park", "sports_centre", "playground", "pitch", "stadium"):
+        return f"leisure={tags['leisure']}"
+    if "shop" in tags or tags.get("landuse") == "retail":
+        return "shop (shop=* or landuse=retail)"
+    if tags.get("craft") and tags["craft"] != "coffee":
+        return f"craft of another trade (craft={tags['craft']})"
+    if tags.get("building") in ("hut", "cabin"):
+        return f"hut (building={tags['building']})"
+    if tags.get("landuse") == "residential" or tags.get("residential") == "condominium":
+        return "housing (landuse=residential)"
+    if tags.get("industrial") in NOT_A_PLACE_INDUSTRIAL:
+        return f"another industry (industrial={tags['industrial']})"
+    if OTHER_PRODUCT_RX.search(" ".join((name, tags.get("description", ""), tags.get("product", "")))):
+        return "another product (maize, tobacco, beans, minerals, açaí, poultry)"
+    if NOT_A_PLACE_RX.search(name):
+        return "the name says it is a monument, viewpoint, hut, office, lodging, taxi rank or housing"
+    return None
+
+
+def classify(name: str, tags: dict[str, str], coffee_tagged: bool) -> tuple[str, str] | None:
+    """Kind and label from the words of the name or the tags, or None when neither says what the place is."""
+    coffee = coffee_tagged or has_coffee_tag(tags) or bool(COFFEE_WORD.search(name))
+    if MILL_RX.search(name):
         if WASH_RX.search(name):
             return "mill", "washing station"
-        if re.search(r"wet[ -]?mill|pulp|d[ée]pulp|despulp", name, re.I):
+        if re.search(r"\bwet[ -]?mill|pulp|d[ée]pulp|despulp", name, re.I):
             return "mill", "wet mill"
         if re.search(r"beneficio", name, re.I):
             return "mill", "mill (beneficio)"
         return "mill", "coffee mill or factory"
-    if name and COOP_RX.search(name) and COFFEE_WORD.search(name):
+    if COOP_RX.search(name) and coffee:
         return "coop", "cooperative or growers' association"
-    if tags.get("industrial") == "coffee":
-        return "processing", "coffee processing site"
-    return "farm", "farm or estate"
+    if FARM_RX.search(name) or farm_tag(tags):
+        return "farm", "farm or estate"
+    if field_tag(tags):
+        return "farm", "named coffee plot"
+    if industrial_tag(tags):
+        return "processing", "industrial site with a coffee name"
+    return None
 
 
-def osm_places(log: Counter) -> list[dict[str, Any]]:
+def osm_places(log: Counter, drops: list[tuple[str, ...]]) -> list[dict[str, Any]]:
+    """Points for OpenStreetMap estates, mills, washing stations, processing sites and cooperatives.
+
+    Each candidate keeps its tags and geometry until the end, where rows with the same name within 1 km become
+    one point. Every rule that drops, merges or relabels a row adds it to `drops`, for raw/places_second_pass.tsv."""
     elems = load_osm_elements()
-    ctags = load_tags("osm_coffee_tags_*.tsv")
-    places: dict[str, dict[str, Any]] = {}
+    ctags = load_tags("osm_coffee_tags_*.tsv")  # includes osm_coffee_tags_named_plots_*.tsv
+    cands: list[dict[str, Any]] = []
+    seen: set[str] = set()
 
-    def add(x: str, name: str | None, tags: dict[str, str], wkt: str, ccs: list[str], how: str) -> bool:
+    def drop(rule: str, x: str, name: str | None, cc: str) -> None:
+        log[f"osm dropped: {rule}"] += 1
+        drops.append((rule, osm_ref(x), name or "", cc))
+
+    def keep(x: str, name: str | None, orig: str | None, kind: str, label: str, tags: dict[str, str], wkt: str,
+             ccs: list[str], how: str, plot: bool) -> None:
         pt = wkt_point(wkt)
+        cc = one_country(ccs)
         if pt is None:
             log["osm: no geometry"] += 1
-            return False
+            return
         if abs(pt[1]) > 30:
-            log["osm: outside 30°N-30°S (roasters in Europe, mis-tags)"] += 1
-            return False
-        k, t = osm_kind(name or "", tags)
-        p = {"s": "osm", "k": k, "t": t, "cc": one_country(ccs), "u": OSM + osm_ref(x), "ref": osm_ref(x), "tag": how}
-        if name:
-            p["n"] = name
-        places[x] = {"type": "Feature", "geometry": {"type": "Point", "coordinates": pt}, "properties": p}
-        return True
+            drop("outside 30°N-30°S (roasters in Europe, mis-tags)", x, orig, cc)
+            return
+        cands.append({"x": x, "n": name, "orig": orig, "k": kind, "t": label, "tags": tags, "wkt": wkt, "pt": pt,
+                      "cc": cc, "how": how, "plot": plot})
 
-    # 1. coffee-tagged elements: industrial sites and named plots or nodes
+    # 1. coffee-tagged elements: industrial sites, named plots, named points
     for x, e in elems.items():
         tags = ctags.get(x, {})
         sel = ";".join(sorted(e["tags"]))
-        name, rule = name_rule(e["name"])
-        if rule:
-            log[f"osm name rule '{rule}' (coffee-tagged)"] += 1
-        if rule == "trade":
-            continue
-        if e["plot"] and "industrial=coffee" not in e["tags"]:
-            if name:
-                if add(x, name, tags, e["wkt"], e["cc"], sel):
-                    log["osm: named plot kept as a farm point"] += 1
-            else:
+        cc = one_country(e["cc"])
+        seen.add(x)
+        if not e["name"]:
+            if "industrial=coffee" in e["tags"]:
+                keep(x, None, None, "processing", "coffee processing site", tags, e["wkt"], e["cc"], sel, False)
+            elif e["plot"]:
                 log["osm: unnamed plot (area only, no point)"] += 1
+            else:
+                log["osm: unnamed coffee-tagged point or line dropped"] += 1
             continue
-        if "industrial=coffee" in e["tags"]:
-            if add(x, name, tags, e["wkt"], e["cc"], sel):
-                log["osm: industrial=coffee site kept"] += 1
+        pt = wkt_point(e["wkt"])
+        if pt is None or abs(pt[1]) > 30:
+            log["osm: outside 30°N-30°S or no geometry (roasters in Europe, mis-tags)"] += 1
             continue
-        # a node, line or plain polygon with a crop/produce/trees tag but no plot geometry
         if tags.get("natural") in ("tree", "shrub"):
-            log["osm: a single coffee tree or shrub (natural=tree), not a farm, dropped"] += 1
+            drop("a single coffee tree or shrub (natural=tree), not a farm", x, e["name"], cc)
             continue
-        if name and not (set(tags) & set(BAD_KEYS)) and tags.get("amenity") not in BAD_AMENITY:
-            if add(x, name, tags, e["wkt"], e["cc"], sel):
-                log["osm: named coffee-tagged point kept"] += 1
+        name, rule = name_rule(e["name"])
+        if rule == "trade":
+            drop("name of another trade", x, e["name"], cc)
+            continue
+        why = not_a_place(e["name"], tags)
+        if why:
+            drop(why, x, e["name"], cc)
+            continue
+        if name and OWNER_RX.search(name):
+            log["osm name withheld: owner clause"] += 1
+            drops.append(("owner clause in the name: name withheld" + (", plot kept as an area only" if e["plot"] else ""), osm_ref(x), "(withheld)", cc))
+            name = None
+        elif name and generic_name(name):
+            log["osm name dropped: generic words only"] += 1
+            drops.append(("generic words only: name dropped" + (", plot kept as an area only" if e["plot"] else ""), osm_ref(x), e["name"], cc))
+            name = None
+        elif rule:
+            log[f"osm name rule '{rule}' (coffee-tagged)"] += 1  # first-pass rule: counted, not listed
+        if "industrial=coffee" in e["tags"]:
+            c = classify(name or "", tags, True) if name else None
+            kind, label = c if c and c[0] == "mill" else ("processing", "coffee processing site")
+            keep(x, name, e["name"], kind, label, tags, e["wkt"], e["cc"], sel, False)
+            continue
+        if not name:
+            if e["plot"]:
+                log["osm: unnamed plot (area only, no point)"] += 1
+            else:
+                log["osm: unnamed coffee-tagged point or line dropped"] += 1
+            continue
+        if e["plot"]:
+            # a plot someone named: a farm point only with a farm tag of its own; the kind stays farm for the select
+            # (a plot whose name says mill or cooperative takes that kind from its name)
+            c = classify(name, tags, True)
+            if c and c[0] in ("mill", "coop"):
+                kind, label = c
+            else:
+                kind, label = "farm", "farm or estate" if farm_tag(tags) else "named coffee plot"
+            keep(x, name, e["name"], kind, label, tags, e["wkt"], e["cc"], sel, True)
         else:
-            log["osm: unnamed coffee-tagged point or line dropped"] += 1
+            c = classify(name, tags, True)
+            kind, label = c if c else ("farm", "named place with a coffee tag")
+            keep(x, name, e["name"], kind, label, tags, e["wkt"], e["cc"], sel, False)
 
     # 2. elements found by name
     ntags = load_tags("osm_named_tags_*.tsv")
-    nwkt = {}
+    nwkt: dict[str, str] = {}
     for p in sorted(RAW.joinpath("osm").glob("osm_named_wkt_*.tsv")):
         for x, w in read_tsv(p):
             nwkt.setdefault(x, w)
@@ -757,9 +941,11 @@ def osm_places(log: Counter) -> list[dict[str, Any]]:
         for x, c in read_tsv(p):
             ncc[x].add(c)
     for x, tags in ntags.items():
-        if x in places or (x in elems and elems[x]["plot"]):
+        if x in seen:
             continue  # already handled as a coffee-tagged element
         nm = tags.get("name", "")
+        ccs = sorted(ncc.get(x, ()))
+        cc = one_country(ccs)
         why = None
         if tags.get("product") == "coffee" and not any(tags.get(k) == "coffee" for k in ("crop", "produce", "industrial")):
             why = "product=coffee"
@@ -767,9 +953,7 @@ def osm_places(log: Counter) -> list[dict[str, Any]]:
             why = "road, water, place or shop"
         elif tags.get("amenity") in BAD_AMENITY:
             why = "amenity " + tags["amenity"]
-        elif tags.get("tourism") in LODGING and not re.search(r"estate|plantation|finca|hacienda|fazenda", nm, re.I):
-            why = "tourism " + tags["tourism"]
-        elif ROAST.search(nm) or ROAST.search(tags.get("operator", "")):
+        elif ROAST.search(nm) or ROAST.search(tags.get("operator", "")) or re.search(r"white coffee", nm, re.I):
             why = "roaster or café"
         elif NEG_WASH.search(nm):
             why = "washing of something else"
@@ -778,19 +962,109 @@ def osm_places(log: Counter) -> list[dict[str, Any]]:
         elif not EXPLICIT_NAME.search(nm) and not production_tag(tags):
             why = "generic word (cafetal, kahawa, beneficio) without a farm or works tag"
         if why:
-            log[f"osm name search dropped: {why}"] += 1
+            log[f"osm name search dropped: {why}"] += 1  # first-pass rules: counted, not listed row by row
+            continue
+        pt = wkt_point(nwkt.get(x, ""))
+        if pt is None or abs(pt[1]) > 30:
+            log["osm: outside 30°N-30°S or no geometry (roasters in Europe, mis-tags)"] += 1
             continue
         name, rule = name_rule(nm)
+        if rule == "trade":
+            drop("name of another trade", x, nm, cc)
+            continue
         if rule:
             log[f"osm name rule '{rule}' (name search)"] += 1
             continue
-        pt = wkt_point(nwkt.get(x, ""))
-        if pt is None:
+        why = not_a_place(nm, tags)
+        if why:
+            drop(why, x, nm, cc)
+            continue
+        if re.search(r"\bCWS\b", nm) and not COFFEE_WORD.search(nm):
+            drop("CWS without a coffee word (Church World Service and others)", x, nm, cc)
+            continue
+        if (re.search(r"beneficio", nm, re.I) and not COFFEE_WORD.search(nm) and not has_coffee_tag(tags)
+                and cc not in BENEFICIO_COUNTRIES):
+            drop("beneficio with no coffee word or tag outside Mexico, Central America and Colombia", x, nm, cc)
+            continue
+        c = classify(nm, tags, False)
+        if c is None:
+            drop("the name says coffee but neither name nor tags say what kind of place", x, nm, cc)
+            continue
+        kind, label = c
+        if kind == "farm" and OWNER_RX.search(nm):
+            drop("owner clause in a farm name (a person's name)", x, "(withheld)", cc)
+            continue
+        if generic_name(nm):
+            area = nwkt.get(x, "").startswith(("POLYGON", "MULTIPOLYGON")) and field_tag(tags)
+            if area:
+                drop("generic words only, on a field: no point", x, nm, cc)
+                continue
+            log["osm name dropped: generic words only (name search)"] += 1
+            drops.append(("generic words only: name dropped, point kept", osm_ref(x), nm, cc))
+            name = None
+        if x not in nwkt:
             log["osm: no geometry"] += 1
             continue
-        if add(x, name, tags, nwkt[x], sorted(ncc.get(x, ())), "name"):
-            log["osm: kept from name search"] += 1
-    return list(places.values())
+        keep(x, name, nm, kind, label, tags, nwkt[x], ccs, "name", False)
+
+    # 3. merges: the same name within 1 km is one place; named plots that adjoin are one place
+    return merge_osm(cands, log, drops)
+
+
+def _km(a: list[float], b: list[float]) -> float:
+    dy = (a[1] - b[1]) * 111.2
+    dx = (a[0] - b[0]) * 111.2 * math.cos(math.radians((a[1] + b[1]) / 2))
+    return math.hypot(dx, dy)
+
+
+def merge_osm(cands: list[dict[str, Any]], log: Counter, drops: list[tuple[str, ...]]) -> list[dict[str, Any]]:
+    parent = list(range(len(cands)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(i: int, j: int, why: str) -> None:
+        a, b = find(i), find(j)
+        if a != b:
+            parent[max(a, b)] = min(a, b)
+            reasons[min(a, b)].add(why)
+
+    reasons: dict[int, set[str]] = defaultdict(set)
+    by_name: dict[str, list[int]] = defaultdict(list)
+    for i, c in enumerate(cands):
+        if c["orig"]:
+            by_name[name_key(c["orig"])].append(i)
+    for idx in by_name.values():
+        for a in range(len(idx)):
+            for b in range(a + 1, len(idx)):
+                if _km(cands[idx[a]]["pt"], cands[idx[b]]["pt"]) <= 1.0:
+                    union(idx[a], idx[b], "same name within 1 km")
+    groups: dict[int, list[int]] = defaultdict(list)
+    for i in range(len(cands)):
+        groups[find(i)].append(i)
+    feats = []
+    for root, members in groups.items():
+        members.sort(key=lambda i: (cands[i]["k"] != "mill", cands[i]["x"]))
+        c = cands[members[0]]
+        p = {"s": "osm", "k": c["k"], "t": c["t"], "cc": c["cc"], "u": OSM + osm_ref(c["x"]), "ref": osm_ref(c["x"]),
+             "tag": c["how"]}
+        names = []
+        for i in members:
+            if cands[i]["n"] and cands[i]["n"] not in names:
+                names.append(cands[i]["n"])
+        if names:
+            p["n"] = " · ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
+        if len(members) > 1:
+            p["x"] = len(members)
+            log["osm merged: elements folded into another point"] += len(members) - 1
+            drops.append((" and ".join(sorted(reasons[root])) + f": {len(members)} elements, one point",
+                          ", ".join(osm_ref(cands[i]["x"]) for i in members), p.get("n", ""), c["cc"]))
+        p["review"] = c["how"] == "name" or any(cands[i]["plot"] for i in members) or c["t"].startswith("named")
+        feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": c["pt"]}, "properties": p})
+    return feats
 
 
 def wkt_point(wkt: str) -> list[float] | None:
@@ -905,7 +1179,35 @@ def rwanda_places() -> list[dict[str, Any]]:
     return feats
 
 
-def denue_places() -> list[dict[str, Any]]:
+# Second pass: a DENUE row whose name names another kind of premises, or that lies far from any coffee.
+DENUE_PREMISES_RX = re.compile(
+    r"pasteler|estacionamiento|oficinas?\b|cafeter[ií]a|expendio|^venta de|\bmatriz\b|restaurante?|tienda"
+    r"|abarrote|farmacia|panader|hotel",
+    re.I,
+)
+DENUE_MAX_KM_FROM_BELT = 100
+
+
+def belt_distance():
+    """Distance in km from a point to the nearest shipped belt cell (CROPGRIDS, 0.1 degree, 25 ha or more)."""
+    belt = json.loads((OUT / "coffee-origins-belt.json").read_text(encoding="utf-8"))["rows"]
+    cells: dict[tuple[int, int], list[tuple[float, float]]] = defaultdict(list)
+    for lon, lat, _ha, _s in belt:
+        cells[(math.floor(lon), math.floor(lat))].append((lon, lat))
+
+    def dist(lon: float, lat: float) -> float:
+        best = math.inf
+        for dx in (-2, -1, 0, 1, 2):
+            for dy in (-2, -1, 0, 1, 2):
+                for c in cells.get((math.floor(lon) + dx, math.floor(lat) + dy), ()):
+                    best = min(best, _km([lon, lat], list(c)))
+        return best  # inf: no cell within about 2 degrees
+
+    return dist
+
+
+def denue_places(log: Counter, drops: list[tuple[str, ...]]) -> list[dict[str, Any]]:
+    dist = belt_distance()
     feats = []
     with zipfile.ZipFile(raw("denue", "denue_00_31-33_csv.zip")) as zf:
         member = next(n for n in zf.namelist() if n.startswith("conjunto_de_datos/") and n.endswith(".csv"))
@@ -914,7 +1216,20 @@ def denue_places() -> list[dict[str, Any]]:
                 if row["CODIGO_ACT"] != "311921":
                     continue
                 name = " ".join(row["NOM_ESTAB"].split())
-                feats.append(pt_feature(float(row["LONGITUD"]), float(row["LATITUD"]), {
+                lon, lat = float(row["LONGITUD"]), float(row["LATITUD"])
+                place = f"{row['MUNICIPIO'].strip().title()}, {row['ENTIDAD'].strip().title()}"
+                if DENUE_PREMISES_RX.search(name):
+                    log["denue dropped: the name names another kind of premises"] += 1
+                    shown = "(withheld: a person's name)" if re.search(r"(?i:oficinas? administrativas?) [A-ZÁÉÍÓÚÑ]+ [A-ZÁÉÍÓÚÑ]+$", name) and "GRUPO" not in name else name
+                    drops.append(("DENUE: the name names another kind of premises", row["ID"], f"{shown} ({place})", "MX"))
+                    continue
+                d = dist(lon, lat)
+                if d > DENUE_MAX_KM_FROM_BELT:
+                    log[f"denue dropped: more than {DENUE_MAX_KM_FROM_BELT} km from the nearest belt cell"] += 1
+                    drops.append((f"DENUE: more than {DENUE_MAX_KM_FROM_BELT} km from the nearest belt cell "
+                                  f"({'over 200' if d == math.inf else round(d)} km)", row["ID"], f"{name} ({place})", "MX"))
+                    continue
+                feats.append(pt_feature(lon, lat, {
                     "s": "denue", "k": "mill", "t": "coffee mill (DENUE: Beneficio del café)", "n": name or None,
                     "cc": "MX", "m": row["MUNICIPIO"].strip().title(), "a1": row["ENTIDAD"].strip().title(),
                     "ref": row["ID"], "u": f"https://www.inegi.org.mx/app/mapa/denue/default.aspx?idee={row['ID']}",
@@ -966,21 +1281,37 @@ def panama_places() -> list[dict[str, Any]]:
 
 def build_places() -> None:
     log: Counter = Counter()
+    drops: list[tuple[str, ...]] = []
     parts = {
-        "osm": osm_places(log),
+        "osm": osm_places(log, drops),
         "geonames": geonames_places(log),
         "rwanda": rwanda_places(),
-        "denue": denue_places(),
+        "denue": denue_places(log, drops),
         "wikidata": wikidata_places(log),
         "panama": panama_places(),
     }
     feats = [f for fs in parts.values() for f in fs]
+    review = []
+    for f in feats:
+        p = f["properties"]
+        if p.pop("review", False):
+            review.append((p["ref"], p["k"], p["t"], p.get("n", ""), p["cc"], p["tag"]))
     for k, v in sorted(log.items()):
         print(f"    {v:6,}  {k}")
     for k, fs in parts.items():
         print(f"    {k:9} {len(fs):5,}  {dict(Counter(f['properties']['k'] for f in fs))}")
     write_geojson(OUT / "coffee-origins-places.geojson", feats)
     (RAW / "places_log.json").write_text(json.dumps(log, indent=1, ensure_ascii=False))
+    # every row a second-pass rule dropped, merged or relabelled, and every kept name-search row or named plot
+    with open(RAW / "places_second_pass.tsv", "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(["rule", "source id", "name (place)", "country"])
+        w.writerows(sorted(drops))
+    with open(RAW / "places_review.tsv", "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(["source id", "kind", "label", "name", "country", "selected by"])
+        w.writerows(sorted(review, key=lambda r: (r[4], r[1], r[3])))
+    print(f"    second pass: {len(drops)} rows listed in raw/places_second_pass.tsv; {len(review)} rows to review")
 
 
 # ── farm counts: vendored tables and the circles ────────────────────────────────────────────────────────

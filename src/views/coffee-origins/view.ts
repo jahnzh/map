@@ -168,10 +168,12 @@ function placeSelection(p: Record<string, unknown>): SelectedFeature {
   if (p.tag) props['Selected by'] = p.tag === 'name' ? 'its name (name search)' : `tag ${String(p.tag)}`;
   if (p.ref) props['Record'] = String(p.ref);
   if (s === 'rwanda') props.Note = 'The census gives no names and no stated coordinate precision.';
-  if (p.k === 'processing') props.Note = 'Tagged industrial=coffee: coffee is processed here. The tag does not say how.';
+  if (p.t === 'coffee processing site') props.Note = 'Tagged industrial=coffee: coffee is processed here. The tag does not say how.';
+  if (p.t === 'named coffee plot') props.Note = 'A coffee plot someone named on OpenStreetMap. The name is the plot’s; it may or may not be a farm’s.';
+  if (p.x) props['OpenStreetMap elements'] = `${String(p.x)} with this name within 1 km, shown as one point`;
   return {
     title: p.n ? String(p.n) : String(p.t).replace(/^./, (c) => c.toUpperCase()),
-    subtitle: `${KIND_LABEL[String(p.k)] ?? ''}${p.cc ? ` · ${String(p.cc)}` : ''}`,
+    subtitle: `${p.t === 'named coffee plot' ? 'Named coffee plot (OpenStreetMap)' : (KIND_LABEL[String(p.k)] ?? '')}${p.cc ? ` · ${String(p.cc)}` : ''}`,
     properties: props,
     citation: SOURCE_LABEL[s] ?? s,
     url: p.u ? String(p.u) : undefined,
@@ -287,7 +289,7 @@ export default defineView({
   shortTitle: 'Coffee Origins',
   badge: 'CROPGRIDS · OSM · IBGE',
   subtitle:
-    'Where coffee grows, down to the field. A modelled band of 10.9 million harvested hectares circles the globe, 99 % of it between the tropics. Zoom in and it breaks into what open maps really hold: 60,254 coffee plots traced on OpenStreetMap (55,573 of them in one Brazilian state, Espírito Santo), Honduras’s 30,912 coffee patches, and 1,643 estates, mills, washing stations and processing sites in 53 countries, each linked to its record.',
+    'Where coffee grows, down to the field. A modelled band of 10.9 million harvested hectares circles the globe, 99 % of it between the tropics. Zoom in and it breaks into what open maps really hold: 60,254 coffee plots traced on OpenStreetMap (55,573 of them in one Brazilian state, Espírito Santo), Honduras’s 30,912 coffee patches, and 1,487 estates, mills, washing stations, processing sites and named plots in 50 countries, each linked to its record.',
   tags: ['coffee', 'farms', 'agriculture', 'cropgrids', 'openstreetmap', 'heatmap', 'grid', 'census'],
   source: {
     label:
@@ -310,11 +312,11 @@ export default defineView({
       type: 'select',
       label: 'Places',
       options: [
-        { value: 'all', label: 'All places' },
-        { value: 'farm', label: 'Farms and estates' },
-        { value: 'mill', label: 'Mills and washing stations' },
-        { value: 'processing', label: 'Coffee processing sites (OpenStreetMap)' },
-        { value: 'coop', label: 'Cooperatives' },
+        { value: 'all', label: 'All places (1,487)' },
+        { value: 'farm', label: 'Farms, estates and named plots (529)' },
+        { value: 'mill', label: 'Mills and washing stations (586)' },
+        { value: 'processing', label: 'Coffee processing sites, OpenStreetMap (320)' },
+        { value: 'coop', label: 'Cooperatives (52)' },
       ],
       defaultValue: 'all',
     },
@@ -356,14 +358,14 @@ export default defineView({
         label:
           'An empty mapped layer says nothing about coffee being absent: it is empty wherever nobody traced fields. Minas Gerais, Brazil’s largest coffee state, has 14,803 ha traced in OpenStreetMap against more than a million hectares in the 2017 census.',
       },
-      { color: KIND_COLOR.farm, label: 'Farm or estate (OpenStreetMap, GeoNames, Wikidata, Circuito del Café)' },
+      { color: KIND_COLOR.farm, label: 'Farm or estate (OpenStreetMap, GeoNames, Wikidata, Circuito del Café), and named coffee plots: plots someone named on OpenStreetMap, one point per name within 1 km' },
       { color: KIND_COLOR.mill, label: 'Mill or washing station (OpenStreetMap, INEGI DENUE, the Rwanda 2012 census)' },
-      { color: KIND_COLOR.processing, label: 'Coffee processing site: OpenStreetMap industrial=coffee, most in southern Ethiopia, none named' },
+      { color: KIND_COLOR.processing, label: 'Coffee processing site: OpenStreetMap industrial=coffee, most in southern Ethiopia, none named; and a few industrial sites with a coffee name' },
       { color: KIND_COLOR.coop, label: 'Cooperative or growers’ association (OpenStreetMap)' },
       {
         color: 'var(--fg-muted)',
         label:
-          'A place is an estate, mill or station a source names or registers. The traced plots are fields, not farms, and are never drawn as places.',
+          'A place is an estate, mill or station a source names or registers, or a coffee plot someone named on OpenStreetMap. A named plot is a field, not necessarily a farm; unnamed traced plots are never drawn as places.',
       },
       {
         color: `radial-gradient(circle, ${COUNT_COLOR}55 0 55%, ${COUNT_COLOR} 60% 70%, transparent 72%)`,
