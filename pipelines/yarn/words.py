@@ -177,10 +177,10 @@ NOT_OWN_SITE = re.compile(
     r"paginasamarillas\.[a-z.]+|editus\.lu|cylex\.[a-z.]+|sellwerk\.de|guia-se\.com\.br|avelgem\.be|"
     r"bergensentrum\.no|visitbo\.no|visitharstad\.com|setesdalswiki\.no|kcguild\.org\.uk|necomps\.com|"
     r"justserve\.org|knitspirit\.net|daytonknittingguild\.com|gov\.uk|indiamart\.com|yocomproenelcentro\.com|"
-    r"midnightknitter\.com|"
+    r"midnightknitter\.com|initiative-handarbeit\.de|regionalinfo\.app|"
     # B: membership, newsletter, link-page, print-on-demand and marketplace platforms
     r"patreon\.com|ko-fi\.com|skool\.com|mailchi\.mp|olink\.ai|paa\.ge|bonfire\.com|productswithlove\.de|"
-    r"folksy\.com|etsy\.me|kasuwa\.de|facebook\.[a-z.]+|"
+    r"folksy\.com|etsy\.me|kasuwa\.de|facebook\.[a-z.]+|faire\.com|printify\.me|"
     # C: a yarn brand's or another chain's site, named as the website of a shop that is not theirs
     r"plymouthyarn\.com|bergeredefrance\.fr|sandnesgarn\.no|hobbycraft\.co\.uk|hjertegarn\.com|"
     r"strick-und-glueck\.de|"

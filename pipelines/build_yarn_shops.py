@@ -112,7 +112,8 @@ Rules
     listings, guilds, tourist offices and municipalities, membership, newsletter, link-page and
     marketplace platforms, a yarn brand's or another chain's site, a shopping centre's page
     (words.NOT_OWN_SITE); and the front page of a site that two or more shops name, for a shop whose
-    name is not the site's (check_own_sites). A chain's site is its branches' own. A shop without its
+    name is not the site's (check_own_sites), or the namesake's in another town (NAMESAKE_SITES, read
+    by hand). A chain's site is its branches' own. A shop without its
     own site falls back to the rules for a shop with no website. Tracking parameters are cut from links.
   Kind
   - "yarn" (dedicated yarn shop): tagged as one in OpenStreetMap; or the name holds a yarn word and no
@@ -632,6 +633,14 @@ def page_names_town(town: str, host: str) -> bool:
     return town in fold(re.sub(r"<[^>]+>", " ", web.page_text(host)))
 
 
+# Namesakes that the rule below cannot tell apart, because both names match the host: the shop in this
+# town is not the site's. Read from the cached homepage, 3 December 2026.
+NAMESAKE_SITES = {
+    "cottageyarns.com": {"mint hill"},  # the page is Cottage Yarns, 607 W. Orange Ave., South San Francisco
+    "wollstudio.com": {"essen"},  # the page's geo metadata and phone number are Homberg (Efze), Lana Moda
+}
+
+
 def check_own_sites(shops: list[dict[str, Any]], funnel: dict[str, Any]) -> None:
     """A link to the front page of a site that two or more shops name is the shop's own only when its name
     is the site's (names_the_site), or when it shares a word with a shop on that site whose name is, or, on a
@@ -650,9 +659,11 @@ def check_own_sites(shops: list[dict[str, Any]], funnel: dict[str, Any]) -> None
         owner_words = set().union(*(_name_words(s["name"])[0] for s in owners)) if owners else set()
         for shop in group:
             path = urllib.parse.urlsplit(web.site_of(shop["website"])[1]).path
-            if shop in owners or not FRONT_PAGE.match(path) or _name_words(shop["name"])[0] & owner_words:
+            if fold(shop["town"]) in NAMESAKE_SITES.get(host, ()):
+                pass  # a namesake's site, see NAMESAKE_SITES
+            elif shop in owners or not FRONT_PAGE.match(path) or _name_words(shop["name"])[0] & owner_words:
                 continue
-            if not owners and page_names_town(shop["town"], host):
+            elif not owners and page_names_town(shop["town"], host):
                 continue
             others = [r["website"] for r in shop["rows"] if web.site_of(r.get("website", "")) and web.site_of(r["website"])[0] != host]
             removed.append((shop["name"], host))
