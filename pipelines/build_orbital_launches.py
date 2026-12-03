@@ -6,12 +6,13 @@ Reproducible data pipeline for the `orbital-launches` view — Every Orbital Lau
                                               state, agency, platform and runway names the rows refer to)
 
 Run from the repo root:
-    python3 pipelines/build_orbital_launches.py            # download the five source files, then build
+    python3 pipelines/build_orbital_launches.py            # download the six source files, then build
     python3 pipelines/build_orbital_launches.py --cached   # rebuild from pipelines/raw/orbital-launches/
 
-Sources (all retrieved 2026-12-02; GCAT Release 1.8.9 of 2026 Nov 6, data update 2026 Dec 2)
+Sources (each with its own retrieval date; GCAT Release 1.8.9 of 2026 Nov 6, data update 2026 Dec 2)
   GCAT: General Catalog of Artificial Space Objects, Jonathan C. McDowell
     https://planet4589.org/space/gcat/
+    Retrieved 2026-12-02 (the five files below).
     Licence: CC-BY-4.0. The index page says: "GCAT is released under the Creative Commons CC-BY licence. You are
     free to use the data in GCAT as long as you include a citation to it. A suitable short citation is
     'data from GCAT (J. McDowell, planet4589.org/space/gcat)'." Both outputs carry that citation in `meta`.
@@ -21,8 +22,11 @@ Sources (all retrieved 2026-12-02; GCAT Release 1.8.9 of 2026 Nov 6, data update
   Launch platforms   https://planet4589.org/space/gcat/tsv/tables/platforms.tsv   (0.05 MB; ship, submarine or aircraft)
   Index page         https://planet4589.org/space/gcat/index.html                 (release number for the citation)
   Column definitions: https://planet4589.org/space/gcat/web/launch/lcols.html and .../web/sites/index.html
-  Wikidata: the English label of one item, for the spelling of one place label (see the vendored input)
+  Wikidata: the English label of item Q177477, which reads "Baikonur Cosmodrome"
     https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q177477&props=labels&languages=en&format=json
+    Retrieved 2026-12-02, at 23:37 UTC: the same day as the GCAT files.
+    The map label "Baikonur" follows this English label. GCAT writes "Baykonur" in the four name columns of the
+    place's two site codes (NIIP-5 and GIK-5), and "Baikonur" in none of its five files above.
     Licence: CC0 1.0, which Wikidata states for its structured data (https://www.wikidata.org/wiki/Wikidata:Licensing).
 
 Rules
@@ -37,16 +41,20 @@ Rules
   - Site codes that share coordinates and mode are one place: Plesetsk is NIIP-53, GNIIPV and GIK-1. Codes that
     GCAT puts at different coordinates stay apart: the two bases at Vandenberg, and Cape Canaveral and Kennedy.
   - A place's name is the `ShortName` of its codes in sites.tsv, in order of first use, joined with " / ".
-    Ten codes take another label: seven from sites.tsv, one from orgs.tsv and two from Wikidata (see the vendored
-    input). A code's own `Name` in sites.tsv stays in the output beside the label, for the inspector.
+    Ten codes take another label: seven from sites.tsv, one from orgs.tsv and two from Wikidata (NIIP-5 and GIK-5,
+    both labelled "Baikonur"; see the vendored input). A code's own `Name` in sites.tsv stays in the output beside
+    the label, for the inspector.
   - No coordinate, name or count is typed in: every value is copied or counted from the fetched files.
 
 Vendored input (pipelines/orbital-launches/)
   site-labels.csv   Ten site codes whose `ShortName` is wrong, is only the code, is shared with another place, or
                     is spelled unlike the place's usual name (Baykonur, Andoya). Each row names the label to use
                     instead and where it is taken from: a table (`sites` or `orgs` of GCAT, or `wikidata`), the row
-                    (a GCAT code, or a Wikidata item) and the column. The pipeline stops unless the label is found,
-                    letter for letter, in that cell.
+                    (a GCAT code, or a Wikidata item) and the column. The pipeline stops unless that cell contains
+                    the label, with the same letters and capitals. It does not test that the label is the whole
+                    cell, and none of the ten is: "Baikonur" is the first word of Wikidata's "Baikonur Cosmodrome",
+                    and "Andøya" the first word of "Andøya Rakettskytefelt" in orgs.tsv. The pipeline also stops
+                    when a listed code is not in sites.tsv.
 """
 
 from __future__ import annotations
