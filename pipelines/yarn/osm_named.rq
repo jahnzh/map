@@ -1,0 +1,18 @@
+# Craft, sewing, fabric, haberdashery and hobby shops whose name holds a yarn word.
+# Run on https://qlever.dev/api/osm-planet (see sources.py). "stick" also matches German embroidery
+# shops (Stickerei); build_yarn_shops.py drops the rows that rest on that word alone.
+PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX ogc: <http://www.opengis.net/rdf#>
+SELECT ?x ?shop ?name ?wkt ?website ?cwebsite ?oh ?city ?iso WHERE {
+  { ?x osmkey:shop "craft" } UNION { ?x osmkey:shop "sewing" } UNION { ?x osmkey:shop "fabric" } UNION { ?x osmkey:shop "haberdashery" } UNION { ?x osmkey:shop "hobby" }
+  ?x osmkey:shop ?shop .
+  ?x osmkey:name ?name .
+  FILTER REGEX(LCASE(?name), "yarn|garn|wolle|woll|wool|laine|lanas|laner|knit|strik|stick|tricot|crochet|häkel|haekel|neule|lanka|filati|gomitol|breien|breiwinkel|pleten|włóczk|пряж|毛糸|毛线|毛線")
+  ?x geo:hasGeometry/geo:asWKT ?wkt .
+  OPTIONAL { ?x osmkey:website ?website }
+  OPTIONAL { ?x <https://www.openstreetmap.org/wiki/Key:contact:website> ?cwebsite }
+  OPTIONAL { ?x osmkey:opening_hours ?oh }
+  OPTIONAL { ?x <https://www.openstreetmap.org/wiki/Key:addr:city> ?city }
+  OPTIONAL { ?x ogc:sfIntersects ?c . ?c osmkey:boundary "administrative" ; osmkey:admin_level 2 ; <https://www.openstreetmap.org/wiki/Key:ISO3166-1> ?iso }
+}

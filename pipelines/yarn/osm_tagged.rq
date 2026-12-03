@@ -1,0 +1,16 @@
+# Shops that OpenStreetMap tags as yarn shops. Run on https://qlever.dev/api/osm-planet (see sources.py).
+PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX ogc: <http://www.opengis.net/rdf#>
+SELECT ?x ?shop ?craft ?name ?wkt ?website ?cwebsite ?oh ?city ?iso WHERE {
+  { ?x osmkey:shop "wool" } UNION { ?x osmkey:shop "yarn" } UNION { ?x osmkey:shop "knitting" } UNION { ?x osmkey:shop "yarn_shop" } UNION { ?x osmkey:craft "knitting" }
+  ?x geo:hasGeometry/geo:asWKT ?wkt .
+  OPTIONAL { ?x osmkey:shop ?shop }
+  OPTIONAL { ?x osmkey:craft ?craft }
+  OPTIONAL { ?x osmkey:name ?name }
+  OPTIONAL { ?x osmkey:website ?website }
+  OPTIONAL { ?x <https://www.openstreetmap.org/wiki/Key:contact:website> ?cwebsite }
+  OPTIONAL { ?x osmkey:opening_hours ?oh }
+  OPTIONAL { ?x <https://www.openstreetmap.org/wiki/Key:addr:city> ?city }
+  OPTIONAL { ?x ogc:sfIntersects ?c . ?c osmkey:boundary "administrative" ; osmkey:admin_level 2 ; <https://www.openstreetmap.org/wiki/Key:ISO3166-1> ?iso }
+}
