@@ -117,7 +117,7 @@ coffee-origins-fields.json
 coffee-origins-plots.geojson
   Polygon/MultiPolygon features. Properties: s (osm | hawaii), id (OpenStreetMap element "way/123" or
   "relation/123"; Hawaii objectid), ha (area, EPSG:6933, 0.1 ha), cc (ISO country from OpenStreetMap; "US" for
-  Hawaii), tag (the coffee tag of an OpenStreetMap plot), n (cleaned OpenStreetMap name, when any),
+  Hawaii), tag (the coffee tag of an OpenStreetMap plot), n (the OpenStreetMap name when it passes `clean_osm_name`, the gate the places use, and the plot lies within 30°N-30°S; otherwise none),
   isl (Hawaii island). Outlines are simplified at 0.00003 degrees (about 3 m) and rounded to 5 decimals; ha is
   the area before simplification. US OpenStreetMap plots that overlap Hawaii's survey are dropped.
 coffee-origins-places.geojson
@@ -242,8 +242,19 @@ def download(url: str, path: Path, timeout: int = 600) -> None:
     print(f"  ↓ {path.relative_to(ROOT)} ({path.stat().st_size:,} bytes)")
 
 
+def strip_strings(o: Any) -> Any:
+    """Every string in an output file, links included, loses leading and trailing whitespace."""
+    if isinstance(o, str):
+        return o.strip()
+    if isinstance(o, list):
+        return [strip_strings(v) for v in o]
+    if isinstance(o, dict):
+        return {k: strip_strings(v) for k, v in o.items()}
+    return o
+
+
 def write_geojson(path: Path, features: list[dict[str, Any]]) -> None:
-    fc = {"type": "FeatureCollection", "features": features}
+    fc = strip_strings({"type": "FeatureCollection", "features": features})
     text = json.dumps(fc, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     path.write_text(text, encoding="utf-8")
     kb = path.stat().st_size / 1024
@@ -251,6 +262,7 @@ def write_geojson(path: Path, features: list[dict[str, Any]]) -> None:
 
 
 def write_json(path: Path, payload: dict[str, Any], summary: str) -> None:
+    payload = strip_strings(payload)
     path.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False, allow_nan=False), encoding="utf-8")
     print(f"  ✓ {path.relative_to(ROOT)} ({summary}, {path.stat().st_size / 1024:.1f} KB)")
 
@@ -731,7 +743,7 @@ BENEFICIO_COUNTRIES = {"MX", "GT", "SV", "HN", "NI", "CR", "PA", "CO"}
 # An owner clause on a farm: "Finca cafetera de <first name> <surname>", "Fli. <surname>", "Don <name>".
 OWNER_RX = re.compile(
     r"(?i:\b(?:finca|fazenda|hacienda|granja|s[ií]tio|ch[aá]cara|cafetal|caf[eé]|farm|estate)\b).*?"
-    r"\b(?i:de|do|da)\s+(?!(?i:la|el|los|las|caf[eé]|santa|san|s[aã]o|nuestra|nossa)\b)"
+    r"\b(?i:de|do|da)\s+(?!(?i:la|el|los|las|caf[eé]|santa|san|s[aã]o|nuestra|nossa|norte|sur|sul|leste|oeste|este|vale|valle|monte|alto|alta|r[ií]o|serra|sierra|cerro|campo|lago|planalto)\b)"
     r"[A-ZÁÉÍÓÚÑÂÊÔÃÕÇ][\w'áéíóúñâêôãõç]+\.?\s+[A-ZÁÉÍÓÚÑÂÊÔÃÕÇ]"
     r"|\b(?i:fli|flia|familia|fam[ií]lia)\.?\s+[A-ZÁÉÍÓÚÑ]"
     r"|\b(?:Don|Doña|Dona|Pastor|Sr|Sra|Mr|Mrs)\.?\s+[A-ZÁÉÍÓÚÑ]"
@@ -840,6 +852,32 @@ def classify(name: str, tags: dict[str, str], coffee_tagged: bool) -> tuple[str,
     return None
 
 
+def clean_osm_name(raw_name: str | None, tags: dict[str, str]) -> tuple[str | None, str | None]:
+    """The one gate for an OpenStreetMap name, used for the points (places) and the outlines (plots).
+
+    Returns (name to ship or None, rule or None). Rules: "trade" (the name is another trade's), "not a place:
+    <why>" (`not_a_place` on the name and tags), "single tree", "owner clause" (OWNER_RX), "generic words",
+    and the first-pass "number" and "common noun". A points file drops the whole row for the first three; an
+    outline keeps its shape and ships no name for any of them."""
+    if not raw_name:
+        return None, None
+    if tags.get("natural") in ("tree", "shrub"):
+        return None, "single tree"
+    name, rule = name_rule(raw_name)
+    if rule == "trade":
+        return None, "trade"
+    why = not_a_place(raw_name, tags)
+    if why:
+        return None, f"not a place: {why}"
+    if rule:
+        return None, rule
+    if OWNER_RX.search(name):
+        return None, "owner clause"
+    if generic_name(name):
+        return None, "generic words"
+    return name, None
+
+
 def osm_places(log: Counter, drops: list[tuple[str, ...]]) -> list[dict[str, Any]]:
     """Points for OpenStreetMap estates, mills, washing stations, processing sites and cooperatives.
 
@@ -885,25 +923,22 @@ def osm_places(log: Counter, drops: list[tuple[str, ...]]) -> list[dict[str, Any
         if pt is None or abs(pt[1]) > 30:
             log["osm: outside 30°N-30°S or no geometry (roasters in Europe, mis-tags)"] += 1
             continue
-        if tags.get("natural") in ("tree", "shrub"):
+        name, rule = clean_osm_name(e["name"], tags)
+        if rule == "single tree":
             drop("a single coffee tree or shrub (natural=tree), not a farm", x, e["name"], cc)
             continue
-        name, rule = name_rule(e["name"])
         if rule == "trade":
             drop("name of another trade", x, e["name"], cc)
             continue
-        why = not_a_place(e["name"], tags)
-        if why:
-            drop(why, x, e["name"], cc)
+        if rule and rule.startswith("not a place: "):
+            drop(rule.removeprefix("not a place: "), x, e["name"], cc)
             continue
-        if name and OWNER_RX.search(name):
+        if rule == "owner clause":
             log["osm name withheld: owner clause"] += 1
             drops.append(("owner clause in the name: name withheld" + (", plot kept as an area only" if e["plot"] else ""), osm_ref(x), "(withheld)", cc))
-            name = None
-        elif name and generic_name(name):
+        elif rule == "generic words":
             log["osm name dropped: generic words only"] += 1
             drops.append(("generic words only: name dropped" + (", plot kept as an area only" if e["plot"] else ""), osm_ref(x), e["name"], cc))
-            name = None
         elif rule:
             log[f"osm name rule '{rule}' (coffee-tagged)"] += 1  # first-pass rule: counted, not listed
         if "industrial=coffee" in e["tags"]:
@@ -995,6 +1030,12 @@ def osm_places(log: Counter, drops: list[tuple[str, ...]]) -> list[dict[str, Any
         if kind == "farm" and OWNER_RX.search(nm):
             drop("owner clause in a farm name (a person's name)", x, "(withheld)", cc)
             continue
+        name, rule = clean_osm_name(nm, tags)
+        if rule == "owner clause":  # a business name that is not a farm's: the row stays, the name does not
+            log["osm name withheld: owner clause (name search, not a farm)"] += 1
+            drops.append(("owner clause in the name: name withheld, point kept", osm_ref(x), "(withheld)", cc))
+        elif rule and rule != "generic words":
+            raise AssertionError(f"{x}: {rule} should have been caught above")
         if generic_name(nm):
             area = nwkt.get(x, "").startswith(("POLYGON", "MULTIPOLYGON")) and field_tag(tags)
             if area:
@@ -1502,12 +1543,13 @@ def osm_plots_gdf():
     from shapely.validation import make_valid
 
     elems = load_osm_elements()
+    ptags = load_tags("osm_coffee_tags_*.tsv")  # includes the tags of every named plot
     recs = [(x, e) for x, e in elems.items() if e["plot"]]
     geoms = [make_valid(W.loads(e["wkt"])) for _, e in recs]
     gdf = gpd.GeoDataFrame({
         "id": [osm_ref(x) for x, _ in recs],
         "tag": [sorted(e["tags"] & PLOT_TAGS)[0] for _, e in recs],
-        "name": [name_rule(e["name"])[0] for _, e in recs],
+        "name": [clean_osm_name(e["name"], ptags.get(x, {}))[0] for x, e in recs],
         "cc": [one_country(e["cc"]) for _, e in recs],
         "all_cc": [",".join(e["cc"]) for _, e in recs],
         "es": ["BR-ES" in e["br_state"] for _, e in recs],
@@ -1640,7 +1682,8 @@ def build_plots() -> None:
         if r.g2 is None or r.g2.is_empty:
             continue
         p = {"s": "osm", "id": r.id, "ha": round(r.ha, 1), "cc": r.cc, "tag": r.tag}
-        if isinstance(r.name, str) and r.name:
+        # the name already passed clean_osm_name; like a point, it also needs to lie within 30°N-30°S
+        if isinstance(r.name, str) and r.name and abs(r.g2.representative_point().y) <= 30:
             p["n"] = r.name
         feats.append({"type": "Feature", "geometry": shapely.geometry.mapping(r.g2), "properties": p})
     hw["g2"] = simplify(hw.geometry).to_numpy()

@@ -219,7 +219,8 @@ function countSelection(r: CountRow, meta: CountsFile['meta']): SelectedFeature 
         'IBGE code': r[4],
         Centroid: `GeoNames ${r[10]}`,
       },
-      citation: 'IBGE, Censo Agropecuário 2017, SIDRA table 6955. Centroid: GeoNames (CC BY 4.0).',
+      citation:
+        'IBGE, Censo Agropecuário 2017, credited to IBGE. Reused with the source cited on the strength of an IBGE statement of 2009; IBGE’s own terms page could not be read. SIDRA table 6955. Centroid: GeoNames (CC BY 4.0).',
       url: SIDRA_CALL(r[4]),
       links: [{ label: `Centroid in GeoNames (${r[10]})`, url: `https://www.geonames.org/${r[10]}` }],
     };
@@ -370,7 +371,7 @@ export default defineView({
       {
         color: `radial-gradient(circle, ${COUNT_COLOR}55 0 55%, ${COUNT_COLOR} 60% 70%, transparent 72%)`,
         label:
-          'Farm counts, circle area = value. Brazil 2017 (IBGE): establishments with 50 or more coffee trees, counted per species, so a farm growing both counts twice. Peru 2012 (INEI): census farm units with coffee',
+          'Farm counts, circle area = value. Brazil 2017 (IBGE): establishments with 50 or more coffee trees, counted per species, so a farm growing both counts twice. Peru 2012 (INEI): census farm units with coffee. IBGE, Censo Agropecuário 2017, credited to IBGE. Reused with the source cited on the strength of an IBGE statement of 2009; IBGE’s own terms page could not be read.',
       },
       {
         color: 'var(--fg-muted)',
@@ -593,7 +594,7 @@ export default defineView({
         parts.push(`${fmt(n)} places`);
       }
       if (state.counts) {
-        const n = counts.rows.filter((r) => (String(state.countMetric) === 'ha' ? r[3] !== null : true)).length;
+        const n = countFeatures(counts, String(state.countMetric)).features.length; // the circles drawn
         parts.push(`${fmt(n)} count circles`);
       }
       onStatus(parts.length ? parts.join(' · ') : 'All layers off');
