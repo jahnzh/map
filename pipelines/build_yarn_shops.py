@@ -50,7 +50,9 @@ Vendored input (pipelines/yarn/)
                  row names a record of a source (an OpenStreetMap object or an Overture place), from
                  which name, position, town and website are read, and a page of the shop's own that
                  shows it sells yarn. A row of kind `x` leaves a record out instead: a duplicate that a
-                 source puts in the wrong place.
+                 source puts in the wrong place, or a place the rules keep whose own page shows it is
+                 not a shop (three such rows, all names resting on crochet alone; the page is named
+                 in `proof_url` and what it shows in `note`).
 
 Rules
   Candidates
@@ -80,7 +82,8 @@ Rules
     description, or in three or more of its links beside a basket or opening hours (words.py,
     check_websites.shop_signs). Read against the 70 such rows that were kept before the test: it
     keeps 34 of the 41 that sell yarn and leaves out 25 of the 28 that do not (one page is a yarn
-    brand's and says nothing about the shop; it passes).
+    brand's and says nothing about the shop; it passes). The three it lets through that are not
+    shops are left out by hand in overrides.csv.
   Which shops are kept
   - Verified: the website passed. A shop whose names say only crochet or tricot, and that
     OpenStreetMap does not have, is kept only this way, and only when the page also passes the shop test.
@@ -267,7 +270,8 @@ def tidy_town(town: str) -> str:
 
 
 def left_out_by_hand() -> set[str]:
-    """Records that overrides.csv marks with kind `x`: a duplicate that a source puts in the wrong place."""
+    """Records that overrides.csv marks with kind `x`: a duplicate that a source puts in the wrong place, or
+    a place that the rules keep and that its own page shows is not a shop."""
     with (VENDORED / "overrides.csv").open(encoding="utf-8", newline="") as fh:
         return {row["record"] for row in csv.DictReader(fh) if row["kind"] == "x"}
 
@@ -280,7 +284,7 @@ def overture_candidates(funnel: dict[str, Any]) -> list[dict[str, Any]]:
     for r in rows:
         stats["pulled"] += 1
         if f"overture:{r['id']}" in left_out:
-            stats["dropped: left out by hand in overrides.csv (duplicate in the wrong place)"] += 1
+            stats["dropped: left out by hand in overrides.csv (a misplaced duplicate, or not a shop)"] += 1
             continue
         name = tidy_name(r["name"] or "")
         category = r["cat"] or ""
@@ -401,7 +405,8 @@ def override_candidates(funnel: dict[str, Any]) -> list[dict[str, Any]]:
     `kind` is y (yarn shop) or c (craft shop with yarn) for a shop to add, x for a record to leave out.
     `record` is `osm:node/<id>` (read from the OpenStreetMap API) or `overture:<id>` (read from
     overture_overrides.ndjson, which fetch_overture.py writes). `proof_url` is a page of the shop's own
-    that shows it sells yarn; it is also the shop's website when the record has none of its own.
+    that shows it sells yarn; it is also the shop's website when the record has none of its own. For a
+    row of kind x it is the page that shows why the record is left out.
     """
     path = VENDORED / "overrides.csv"
     overture: dict[str, dict[str, Any]] = {}
