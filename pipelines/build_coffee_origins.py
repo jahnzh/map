@@ -75,8 +75,9 @@ INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), sectors
   retail outlet, head office) and rows more than 100 km from the nearest belt cell.
 IBGE, Censo Agropecuário 2017, SIDRA table 6955, https://apisidra.ibge.gov.br/values/t/6955/... (calls in
   `pull_sidra`). Variables 9504 (establishments with 50 or more trees) and 10079 (area existing on the
-  reference date, ha), products 111647 (café arábica) and 111648 (café canephora). Licence: not readable at
-  IBGE's own site (ibge.gov.br answers 403); the reuse statement on record is IBGE Atendimento, 2009, "os
+  reference date, ha), products 111647 (café arábica) and 111648 (café canephora). Licence (the line shipped in
+  coffee-origins-counts.json): "reuse with the source cited, per an IBGE statement of 2009; IBGE's own terms
+  page could not be read when this file was built (HTTP 403)". The 2009 statement is IBGE Atendimento's: "os
   conteúdos inseridos no nosso Portal, são de domínio público ... condicionada à citação da fonte", quoted at
   https://lists.openstreetmap.org/pipermail/talk-br/2013-July/003687.html. Retrieved 2026-12-02.
 INEI, IV Censo Nacional Agropecuario 2012, open microdata,
@@ -210,7 +211,7 @@ SOURCES: dict[str, dict[str, str]] = {
     },
     "ibge": {
         "label": "IBGE, Censo Agropecuário 2017 (SIDRA table 6955)",
-        "licence": "public domain with the source cited (IBGE statement of 2009; open question)",
+        "licence": "reuse with the source cited, per an IBGE statement of 2009; IBGE's own terms page could not be read when this file was built (HTTP 403)",
         "url": "https://sidra.ibge.gov.br/tabela/6955",
     },
     "inei": {
