@@ -175,7 +175,7 @@ export default defineView({
   shortTitle: 'Yarn Shops',
   badge: 'OSM · Overture',
   subtitle:
-    '6,042 yarn shops in 89 countries, merged from OpenStreetMap, Overture Maps and Norway’s business register; 3,349 have a website of their own that talks about yarn. The Nordic countries glow: Denmark and Iceland have 44 shops per million people and Norway 40, against 12 in Germany, 10 in the United Kingdom and 5 in the United States. Copenhagen has 39 within 15 km, about twice as many as London (19) or New York (20); Oslo has 28. Click a shop for its name, town and website.',
+    '6,037 yarn shops in 89 countries, merged from OpenStreetMap, Overture Maps and Norway’s business register; 3,345 have a website of their own that talks about yarn. The Nordic countries glow: Denmark and Iceland have 44 shops per million people and Norway 40, against 12 in Germany, 10 in the United Kingdom and 5 in the United States. Copenhagen has 39 within 15 km, about twice as many as London (19) or New York (20); Oslo has 27. Click a shop for its name, town and website.',
   tags: ['yarn', 'wool', 'knitting', 'crochet', 'shops', 'craft', 'nordic', 'norway', 'denmark', 'culture'],
   source: {
     label:
@@ -263,9 +263,9 @@ export default defineView({
       controls: { show: 'all', kind: 'all', perMillion: false },
     },
     {
-      label: 'Oslo: 28 shops within 15 km',
+      label: 'Oslo: 27 shops within 15 km',
       description:
-        'More than London (19) or New York (20) around a far smaller city. 23 of the 28 are website-verified.',
+        'More than London (19) or New York (20) around a far smaller city. 22 of the 27 are website-verified.',
       camera: { center: [10.75, 59.91], zoom: 10.3, pitch: 0 },
       controls: { show: 'all', kind: 'all', perMillion: false },
     },
