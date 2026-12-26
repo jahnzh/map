@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { startPlayback } from '../../src/views/invisible-ocean/playback.ts';
 import { connected, dayOf, frame, leg } from '../../src/views/invisible-ocean/tracks.ts';
 
 const floats = JSON.parse(readFileSync('public/data/invisible-ocean.json', 'utf8'));
@@ -35,4 +36,115 @@ test('dateline legs touch both edges, never run across the map', () => {
   const track = floats.find(f => f.wmo === '5906176');
   assert.equal(frame(track, 619).prev.cycle, 91);
   assert(Math.abs(frame(track, 619).xy[0]) > 179);
+});
+
+// Drive timers and paints separately. A busy renderer can service many timers
+// before the next frame or the MediaQueryList change notification.
+function replay(day = 517) {
+  const motion = Object.assign(new EventTarget(), { matches: false });
+  const updates = [];
+  const frames = new Map();
+  let interval, period, id = 0;
+  const clock = {
+    document: { hidden: false },
+    setInterval(callback, ms) {
+      assert.equal(interval, undefined);
+      interval = callback;
+      period = ms;
+      return ++id;
+    },
+    clearInterval() { interval = undefined; },
+    requestAnimationFrame(callback) { frames.set(++id, callback); return id; },
+    cancelAnimationFrame(handle) { frames.delete(handle); },
+  };
+  return {
+    motion, updates, frames,
+    play: () => startPlayback(motion, () => day, values => {
+      day = values.day ?? day;
+      updates.push(values);
+    }, clock),
+    tick(ms) {
+      if (interval) {
+        assert.equal(period, ms);
+        interval();
+      }
+    },
+    paint() {
+      for (const [key, callback] of frames) {
+        frames.delete(key);
+        callback();
+      }
+    },
+    running: () => !!interval,
+  };
+}
+
+test('reduced motion takes effect on the first mismatched tick even with a delayed event', () => {
+  const r = replay();
+  r.play();
+  r.tick(140); // the previous step is still waiting for a frame
+  r.motion.matches = true;
+  r.tick(140);
+  assert.equal(r.running(), false);
+  assert.equal(r.frames.size, 0);
+  for (let i = 0; i < 6; i++) r.tick(140);
+  r.paint();
+  r.motion.dispatchEvent(new Event('change'));
+  assert.deepEqual(r.updates, [{ playing: false }]); // no 517 → 587 jump
+});
+
+test('a preference change between the timer and paint cancels the pending step', () => {
+  const r = replay();
+  r.play();
+  r.tick(140);
+  r.motion.matches = true;
+  r.paint();
+  assert.deepEqual(r.updates, [{ playing: false }]);
+  assert.equal(r.running(), false);
+});
+
+test('late frames coalesce, manual pause cancels a frame and resume continues from the last day', () => {
+  const r = replay();
+  const stop = r.play();
+  for (let i = 0; i < 15; i++) r.tick(140);
+  assert.equal(r.frames.size, 1);
+  assert.equal(r.updates.length, 0);
+  r.paint();
+  r.tick(140);
+  stop();
+  r.paint();
+  assert.deepEqual(r.updates, [{ day: 519, playing: true }]);
+  r.play();
+  r.tick(140);
+  r.paint();
+  assert.deepEqual(r.updates.at(-1), { day: 521, playing: true });
+});
+
+test('change event stops immediately, explicit reduced play uses 10-day steps and stops at the end', () => {
+  const r = replay(718);
+  r.play();
+  r.motion.matches = true;
+  r.motion.dispatchEvent(new Event('change'));
+  assert.equal(r.running(), false);
+  r.play();
+  r.tick(1000);
+  r.paint();
+  r.tick(1000);
+  r.paint();
+  assert.deepEqual(r.updates, [
+    { playing: false }, { day: 728, playing: true }, { day: 729, playing: false },
+  ]);
+  assert.equal(r.running(), false);
+});
+
+test('a delayed event from the previous session does not cancel explicit reduced play', () => {
+  const r = replay();
+  r.play();
+  r.motion.matches = true;
+  r.tick(140);
+  r.play();
+  r.motion.dispatchEvent(new Event('change'));
+  r.tick(1000);
+  r.paint();
+  assert.deepEqual(r.updates, [{ playing: false }, { day: 527, playing: true }]);
 });
