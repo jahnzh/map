@@ -1,6 +1,7 @@
 import type { Feature, LineString, Point } from 'geojson';
 import type { GeoJSONSource, MapMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues } from '../../lib/view-types';
+import { startPlayback } from './playback';
 import { ControlPanel } from './ControlPanel';
 import { connected, dateLabel, dayOf, frame, lastDay, leg, loadTracks } from './tracks';
 
@@ -35,7 +36,7 @@ export default defineView({
   legend: {
     title: 'Surface positions',
     stops: [
-      { color: cyan, label: 'Observed fixes · larger on the day' },
+      { color: cyan, label: 'Observed fixes · larger on the profile day' },
       { color: gold, label: 'Interpolated position · dashed travel' },
       { color: white, label: 'Selected float · ring and brighter trail' },
     ],
@@ -87,30 +88,29 @@ export default defineView({
     } });
 
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let timer: number | undefined;
+    let stopPlayback: (() => void) | undefined;
     let current: ControlValues | undefined;
     function update(values: ControlValues) {
       const day = Number(values.day);
       const wmo = String(values.wmo);
       if (current?.playing !== values.playing) {
-        window.clearInterval(timer);
-        if (values.playing) {
-          timer = window.setInterval(() => {
-            if (document.hidden) return;
-            const next = Math.min(lastDay, Number(current?.day) + (motion.matches ? 10 : 2));
-            setControls({ day: next, playing: next < lastDay });
-          }, motion.matches ? 1000 : 140);
-        }
+        stopPlayback?.();
+        stopPlayback = values.playing
+          ? startPlayback(motion, () => Number(current?.day), setControls)
+          : undefined;
       }
       if (current?.wmo !== wmo) {
         map.setPaintProperty(lines, 'line-opacity', ['case', ['==', ['get', 'wmo'], wmo], 1, 0.8]);
         map.setPaintProperty(dots, 'circle-opacity', ['case', ['==', ['get', 'wmo'], wmo], 1, 0.8]);
       }
-      const unchanged = current?.day === day && current?.wmo === wmo;
+      const sameDay = current?.day === day;
+      const unchanged = sameDay && current?.wmo === wmo;
       current = values;
       if (unchanged) return;
-      map.setFilter(lines, ['all', ['==', '$type', 'LineString'], ['<=', 'day', day]]);
-      map.setFilter(dots, ['all', ['==', '$type', 'Point'], ['<=', 'day', day]]);
+      if (!sameDay) {
+        map.setFilter(lines, ['all', ['==', '$type', 'LineString'], ['<=', 'day', day]]);
+        map.setFilter(dots, ['all', ['==', '$type', 'Point'], ['<=', 'day', day]]);
+      }
       const markers: Feature<Point | LineString>[] = [];
       for (const track of tracks) {
         const { xy, part, prev, state } = frame(track, day);
@@ -158,13 +158,10 @@ export default defineView({
       }
       setControls({ wmo: hit.properties.wmo, day, playing: false });
     }
-    const pause = () => setControls({ playing: false });
-    motion.addEventListener('change', pause);
     map.on('click', click);
     update(controls);
     return { update, cleanup() {
-      window.clearInterval(timer);
-      motion.removeEventListener('change', pause);
+      stopPlayback?.();
       map.off('click', click);
       for (const id of layers) if (map.getLayer(id)) map.removeLayer(id);
       for (const id of [live, history]) if (map.getSource(id)) map.removeSource(id);
