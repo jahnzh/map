@@ -322,8 +322,8 @@ export function GlobeStage({
       zoom: camera.zoom,
       pitch: camera.pitch ?? 0,
       bearing: camera.bearing ?? 0,
-      duration: 1400,
-      essential: true,
+      duration: latestRef.current.controls.pauseMotion ? 0 : 1400,
+      essential: !('pauseMotion' in latestRef.current.controls),
     });
   }, [flyToRequest]);
 

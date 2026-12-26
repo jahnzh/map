@@ -77,9 +77,9 @@ export function App() {
   useEffect(() => {
     if (!selectedFeature || performance.now() - mapClickAtRef.current > CLICK_TO_INSPECTOR_MS) return;
     mapClickAtRef.current = -Infinity; // one scroll for one click
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const calm = controls.pauseMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     featureBoxRef.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  }, [selectedFeature]);
+  }, [selectedFeature, controls.pauseMotion]);
 
   const handleSelectView = useCallback((nextId: string) => {
     const next = getViewById(nextId);
@@ -171,7 +171,7 @@ export function App() {
   };
 
   return (
-    <div className={`app-root ${isLightTheme ? 'theme-light' : 'theme-dark'}`} onClickCapture={noteMapClick}>
+    <div data-view={viewId} className={`app-root ${isLightTheme ? 'theme-light' : 'theme-dark'}`} onClickCapture={noteMapClick}>
       <GlobeStage
         view={activeView}
         basemap={basemap}

@@ -7,10 +7,10 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **46 Built-In Views**:
+- **47 Built-In Views**:
   - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret), Coffee Origins: the Belt, the Fields and the Mills (CROPGRIDS, OpenStreetMap, SDPT, IBGE, INEI)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site), Every Orbital Launch Since Sputnik (GCAT)
-  - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints
+  - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints, [A Thousand Lighthouses](?view=a-thousand-lighthouses)
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time
   - **Society & History**: Global Population Density & Megacities, Historical Borders, World Languages, Ancient World Gazetteer, UNESCO World Heritage, Solar Time Offset, Border Oddities, Antipodes & Poles of Inaccessibility, Every Nuclear Detonation 1945–2017, Refugee Flows 1980–2025 (UNHCR)
   - **Nature & Bio**: Global Biodiversity & Migration, River Drainage Basins, Tracked Animal Migrations
@@ -35,6 +35,7 @@ python3 pipelines/build_datasets.py
 python3 pipelines/build_group1.py  # Orbital and atmospheric
 python3 pipelines/build_group2.py  # Rivers, impacts, volcanoes, wrecks and dams
 python3 pipelines/build_group4.py  # Internet infrastructure and maritime traffic
+python3 pipelines/build_a_thousand_lighthouses.py  # OSM lighthouse signals via QLever. Use --cached to replay the saved extract.
 python3 pipelines/build_group5.py  # Ancient places, heritage and civil time
 python3 pipelines/build_group6.py  # Trails, passes and dark skies
 python3 pipelines/build_coffee_trade_flows.py  # Green coffee trade flows and production (FAOSTAT; downloads about 480 MB)
@@ -64,6 +65,14 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 - [Dataset & View Ideas](docs/dataset-ideas.md)
 
 ## Data Attribution
+
+**A Thousand Lighthouses** uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [downloadable GeoJSON](public/data/a-thousand-lighthouses.geojson) is a derivative database offered under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Retrieved 2026-12-26 via [QLever](https://qlever.dev/api/osm-planet?cmd=stats), with OSM updates through 2026-12-25 23:00 UTC.
+
+The worldwide sample includes 3,918 lighthouse features with a single mapped light. Of 4,499 candidates tagged `man_made=lighthouse` with an unnumbered [light character](https://wiki.openstreetmap.org/wiki/Seamarks/Lights), 229 failed type or status checks, 348 had complex or unknown signals and four were likely duplicates. Coverage depends on local mapping. Numbered sectors are outside this sample. Unnumbered sector limits are shown where present, without modelling beam directions. Small footprints use bounding-box centres. Every record links to OSM.
+
+All 3,918 have colours, 3,619 have numeric periods and 3,230 have numeric ranges. Playback uses 1,774 matching sequences, 213 equal light/dark cycles and 1,608 inferred timings within a mapped period. Another 220 are fixed and 103 unresolved lights stay steady. Starting phases and fades are artistic. Halo size suggests [nominal range](https://www.iala.int/wiki/dictionary/index.php/Nominal_Range) at 10 NM meteorological visibility. Unknown ranges use small halos. Weather, elevation and obstacles affect actual visibility. **Art only. Operation unverified. Unsuitable for navigation.**
+
+Run `node --test src/views/a-thousand-lighthouses/signal.test.mjs` on Node 24 to check the snapshot and signal playback.
 
 - FAO. 2025. FAOSTAT: Detailed trade matrix. [Accessed on 2 December 2026]. https://www.fao.org/faostat/en/#data/TM Licence: CC-BY-4.0.
 - FAO. 2025. FAOSTAT: Crops and livestock products. [Accessed on 2 December 2026]. https://www.fao.org/faostat/en/#data/QCL Licence: CC-BY-4.0.
