@@ -43,7 +43,6 @@ function intervals(sequence: string, period: number) {
 // and leave a longer rest before the next cycle. All widths here are artistic.
 function approximate({ character, group }: Station, period: number) {
   if (character === 'Iso') return [period / 2, period / 2];
-  if (group && !/^[1-9](\+[1-9])*$/.test(group)) return;
   const groups = (group || '1').split('+').map(Number);
   const weights: number[] = groups.flatMap(n => Array.from({ length: n }, (_, i) => i === n - 1 ? 2 : 1));
   weights[weights.length - 1] = 4;
@@ -53,21 +52,38 @@ function approximate({ character, group }: Station, period: number) {
   return weights.flatMap(w => character === 'Oc' ? [w * unit - pulse, pulse] : [pulse, w * unit - pulse]);
 }
 
+// Check both recorded and inferred cycles against the mapped characteristic.
+// For occulting lights the repeating event is the eclipse, not the lit span.
+function consistent({ character, group }: Station, durations: number[], period: number) {
+  const count = durations.length / 2;
+  if (count > period * 1.5) return false;
+  if (group && group.split('+').reduce((sum, n) => sum + Number(n), 0) !== count) return false;
+  if (character === 'Iso') return count === 1 && durations[0] === durations[1];
+  const occulting = character === 'Oc';
+  const pulse = durations[occulting ? 1 : 0];
+  if (character === 'LFl' && pulse < 2) return false;
+  for (let i = occulting ? 1 : 0; i < durations.length; i += 2) {
+    if (durations[i] !== pulse) return false;
+  }
+  return pulse * count < period / 2;
+}
+
 export function makeSignal(station: Station): Signal {
-  const { period, sequence, sourceUrl, character } = station;
-  if (character === 'F') return { timing: 'Fixed', brightness: () => 1 };
+  const { period, sequence, sourceUrl, character, group } = station;
   const steady = { timing: 'Timing unresolved · held steady', brightness: () => 0.65 };
-  if (!period) return steady;
-  const recorded = sequence && intervals(sequence, period);
-  if (sequence && !recorded) return steady;
-  const durations = recorded || approximate(station, period);
-  if (!durations || durations.length / 2 > period * 1.5) return steady;
+  if (character === 'F') {
+    if (group || sequence?.includes('(')) return steady;
+    return { timing: 'Fixed', brightness: () => 1 };
+  }
+  if (!period || period <= 0 || (group && !/^[1-9](\+[1-9])*$/.test(group))) return steady;
+  const durations = sequence ? intervals(sequence, period) : approximate(station, period);
+  if (!durations || !consistent(station, durations, period)) return steady;
   // Deterministic, independent start phases, with soft shoulders around
   // each lit interval so even a tenth-second blink reads as a gentle pulse.
   const hash = [...sourceUrl].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
   const phase = (hash >>> 0) / 2 ** 32 * period;
   return {
-    timing: recorded ? 'Recorded sequence' : character === 'Iso' ? 'Equal light & dark' : 'Inferred spacing',
+    timing: sequence ? 'Recorded sequence' : character === 'Iso' ? 'Equal light & dark' : 'Inferred spacing',
     brightness(seconds) {
       let t = (seconds + phase) % period;
       for (let i = 0; i < durations.length; i++) {

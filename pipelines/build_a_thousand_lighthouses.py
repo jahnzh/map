@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""A Thousand Lighthouses — OSM single-light snapshot, fetched 2026-12-26.
+"""A Thousand Lighthouses — OSM lighthouse snapshot, fetched 2026-12-26.
 
 © OpenStreetMap contributors, https://www.openstreetmap.org/copyright
 ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/ (also for the derivative).
 https://qlever.dev/api/osm-planet (see ?cmd=stats for planet date and updates).
-Index updated to 2026-12-25 23:00 UTC. Sorted raw stations.json SHA-256:
-4fb44d909a9e9964c85aa17ff646e95b3ca04f75daa83f7e73c74e72cda5bd75
+Index updated to 2026-12-25 23:00 UTC. The release extract is pinned below.
+Use --cached for exact replay. A fresh fetch writes a new content-addressed
+cache. Review any changes before updating RELEASE_SHA256 and README counts.
 Tag definitions: https://wiki.openstreetmap.org/wiki/Seamarks/Lights
 
 Select man_made=lighthouse with an unnumbered character. Exclude numbered
@@ -30,13 +31,11 @@ RAW = ROOT / "pipelines" / "raw" / SLUG
 OUT = ROOT / "public" / "data"
 API = "https://qlever.dev/api/osm-planet"
 UA = "MapGlobeExplorer/1.0 (https://github.com/jahnzh/map)"
+RELEASE_SHA256 = "867378c16c23f1892997bd0462e0e1fbb968d5ce3e05b75577bd65beb343d1fb"
 FIELDS = {
     "name": "name", "station": "seamark:name", "type": "seamark:type",
-    "status": "seamark:status", "lightStatus": "seamark:light:status",
-    "disused": "disused", "abandoned": "abandoned", "ruins": "ruins",
-    "end": "end_date", "operational": "operational_status", "building": "building",
-    "first": "seamark:light:1:colour", "second": "seamark:light:2:colour",
-    "indexed": "seamark:light:1:character",
+    "stationStatus": "seamark:status", "lightStatus": "seamark:light:status",
+    "end": "end_date", "operational_status": "operational_status", "building": "building",
     **{k: "seamark:light:" + k for k in (
         "colour", "period", "sequence", "group", "range", "sector_start", "sector_end",
     )},
@@ -68,14 +67,58 @@ def write_geojson(path, features, snapshot):
     print(f"{path.relative_to(ROOT)} ({len(features):,} features, {path.stat().st_size:,} bytes)")
 
 
+KEY = "https://www.openstreetmap.org/wiki/Key:"
+CANDIDATES = f"""PREFIX k: <{KEY}>
+SELECT %s WHERE {{
+  ?x k:man_made "lighthouse" ; k:seamark:light:character ?c ; ?p ?v .
+  %s
+}}"""
+# Discover all indexed fields, including sectors with no indexed colour or
+# character. Do not cap the number of sectors or rely on consecutive indices.
+INDEXED = re.compile(r"^seamark:light:[0-9]+(?::|$)")
+LIFECYCLE = re.compile(
+    r"^(?:abandoned|disused|ruins|ruined|demolished|destroyed|removed|razed|"
+    r"dismantled|decommissioned|proposed|construction|planned|historic:man_made)(?::|$)"
+)
+
+
+def relevant(key):
+    return (LIFECYCLE.match(key) or INDEXED.match(key)
+            or key in {"seamark:light:category", "seamark:light:multiple",
+                       "seamark:light:exhibition", "seamark:light:emergency:character",
+                       "active", "operational", "status", "seamark:landmark:status",
+                       "lighthouse:status", "light:status", "seamark:light:condition"})
+
+
+def bindings(query):
+    result = fetch_json(API + "?" + urllib.parse.urlencode({"query": query}))
+    return [{k: v["value"] for k, v in row.items()} for row in result["results"]["bindings"]]
+
+
 def download():
     before = fetch_json(API + "?cmd=stats")["name-index"]
-    rows = fetch_json(API + "?" + urllib.parse.urlencode({"query": QUERY}))["results"]["bindings"]
+    records = sorted(bindings(QUERY), key=lambda r: r["x"])
+    by_url = {r["x"]: r for r in records}
+    if len(by_url) != len(records):
+        raise ValueError("Ambiguous records for one or more station URLs")
+    keys = sorted(row["p"] for row in bindings(CANDIDATES % ("DISTINCT ?p", ""))
+                  if row["p"].startswith(KEY) and relevant(row["p"][len(KEY):]))
+    if KEY + "seamark:light:category" not in keys:
+        raise ValueError("Missing light eligibility keys")
+    for i in range(0, len(keys), 32):
+        values = " ".join(f"<{key}>" for key in keys[i:i + 32])
+        query = CANDIDATES % ("?x ?p ?v", "VALUES ?p { " + values + " }")
+        for row in bindings(query):
+            by_url[row["x"]][row["p"][len(KEY):]] = row["v"]
     if before != fetch_json(API + "?cmd=stats")["name-index"]:
         raise ValueError("QLever changed snapshots, retry")
-    records = sorted(({k: v["value"] for k, v in row.items()} for row in rows), key=lambda r: r["x"])
+    raw = json.dumps([before, records], sort_keys=True).encode()
+    digest = hashlib.sha256(raw).hexdigest()
     RAW.mkdir(exist_ok=True, parents=True)
-    (RAW / "stations.json").write_text(json.dumps([before, records], sort_keys=True), encoding="utf-8")
+    path = RAW / f"stations-{digest}.json"
+    if not path.exists():
+        path.write_bytes(raw)
+    return digest
 
 
 def location(wkt):
@@ -123,12 +166,43 @@ def duplicate(coords, colour, nearby):
     return False
 
 
+def exclusion(r):
+    if r.get("type") not in (None, "light_major", "light_minor", "landmark"):
+        return "structure"
+    # A construction year can coexist with an active lighthouse.
+    if (any(LIFECYCLE.match(k) and not (k == "construction" and re.fullmatch(r"[0-9]{4}", v))
+            for k, v in r.items())
+            or "end" in r or r.get("building") in ("ruins", "construction")
+            or r.get("active") not in (None, "yes")
+            or r.get("operational") not in (None, "yes")
+            or r.get("operational_status") not in (None, "operational")
+            or any(r.get(k) not in (None, "permanent") for k in (
+                "stationStatus", "lightStatus", "status", "lighthouse:status", "light:status",
+                "seamark:landmark:status", "seamark:light:condition"))):
+        return "lifecycle or status"
+    if any(INDEXED.match(k) for k in r):
+        return "indexed light"
+    categories = set(r.get("seamark:light:category", "").split(";")) - {""}
+    if (r.get("seamark:light:multiple") not in (None, "1")
+            or categories & {"horizontal", "vertical"}):
+        return "multiple lamps"
+    if categories - {"front", "rear", "leading", "upper", "lower", "directional"}:
+        return "unsupported category"
+    if ("seamark:light:emergency:character" in r
+            or r.get("seamark:light:exhibition") not in (None, "night", "24h")):
+        return "emergency or conditional"
+    if (r.get("colour") not in ("white", "red", "green", "yellow")
+            or r["character"] not in ("F", "Fl", "LFl", "Iso", "Oc")):
+        return "complex or unknown signal"
+
+
 def build_lighthouses(cached=False):
-    if not cached:
-        download()
-    raw = (RAW / "stations.json").read_bytes()
+    digest = RELEASE_SHA256 if cached else download()
+    raw = (RAW / f"stations-{digest}.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("Cached station extract failed SHA-256 verification")
     snapshot, records = json.loads(raw)
-    print(snapshot, hashlib.sha256(raw).hexdigest(), len(records), "candidates")
+    print(snapshot, digest, len(records), "candidates")
     dropped = Counter()
     features = []
     seen = set()
@@ -137,16 +211,8 @@ def build_lighthouses(cached=False):
         coords = location(r["w"])
         if not coords:
             dropped["geometry"] += 1
-        elif (r.get("type") not in (None, "light_major", "light_minor", "landmark")
-              or any(k in r for k in ("abandoned", "disused", "ruins", "end"))
-              or r.get("building") in ("ruins", "construction")
-              or r.get("operational") not in (None, "operational")
-              or any(r.get(k) not in (None, "permanent") for k in ("status", "lightStatus"))):
-            dropped["type or status"] += 1
-        elif (any(k in r for k in ("first", "second", "indexed"))
-              or r.get("colour") not in ("white", "red", "green", "yellow")
-              or r["character"] not in ("F", "Fl", "LFl", "Iso", "Oc")):
-            dropped["complex or unknown signal"] += 1
+        elif reason := exclusion(r):
+            dropped[reason] += 1
         elif r["x"] in seen or duplicate(coords, r["colour"], nearby):
             dropped["duplicate"] += 1
         else:
@@ -161,5 +227,5 @@ def build_lighthouses(cached=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cached", action="store_true", help="reuse the last download")
+    parser.add_argument("--cached", action="store_true", help="replay the pinned release extract")
     build_lighthouses(parser.parse_args().cached)

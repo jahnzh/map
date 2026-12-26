@@ -55,9 +55,9 @@
     .basemap-picker select { width: 31vw; }
     .view-switcher, .catalog-trigger { flex: 1; justify-content: space-between; }
     .sidebar { inset: auto 8px 6px; height: 36dvh; max-width: none; width: auto; }
-    .globe-canvas { top: 88px; height: calc(100% - 88px); }
-    &:has(.sidebar) .globe-canvas { height: calc(64dvh - 92px); }
-    .light-credit { left: 8px; bottom: auto; top: 2px; font-size: 10px; padding: 4px; }
+    .globe-canvas { top: 144px; height: calc(100% - 144px); }
+    &:has(.sidebar) .globe-canvas { height: calc(64dvh - 148px); }
+    .light-credit { position: fixed; left: 8px; bottom: auto; top: 88px; font-size: 10px; padding: 4px; }
     .sidebar-scroll { scrollbar-width: thin; scrollbar-color: #63708955 transparent; padding: 12px; gap: 12px; }
     .view-header h1 { font-size: 22px; }
     .view-cat-line { display: none; }

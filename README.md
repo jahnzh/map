@@ -35,7 +35,7 @@ python3 pipelines/build_datasets.py
 python3 pipelines/build_group1.py  # Orbital and atmospheric
 python3 pipelines/build_group2.py  # Rivers, impacts, volcanoes, wrecks and dams
 python3 pipelines/build_group4.py  # Internet infrastructure and maritime traffic
-python3 pipelines/build_a_thousand_lighthouses.py  # OSM lighthouse signals via QLever. Use --cached to replay the saved extract.
+python3 pipelines/build_a_thousand_lighthouses.py  # OSM lighthouse signals via QLever. Use --cached to verify and replay the pinned release extract.
 python3 pipelines/build_group5.py  # Ancient places, heritage and civil time
 # Argo: link pipelines/raw/invisible-ocean to external storage first (~203 MB).
 python3 pipelines/build_invisible_ocean.py  # Verify frozen files or fetch missing files. --refresh accepts upstream changes and updates hashes.
@@ -78,11 +78,13 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 
 **A Thousand Lighthouses** uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [downloadable GeoJSON](public/data/a-thousand-lighthouses.geojson) is a derivative database offered under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Retrieved 2026-12-26 via [QLever](https://qlever.dev/api/osm-planet?cmd=stats), with OSM updates through 2026-12-25 23:00 UTC.
 
-The worldwide sample includes 3,918 lighthouse features with a single mapped light. Of 4,499 candidates tagged `man_made=lighthouse` with an unnumbered [light character](https://wiki.openstreetmap.org/wiki/Seamarks/Lights), 229 failed type or status checks, 348 had complex or unknown signals and four were likely duplicates. Coverage depends on local mapping. Numbered sectors are outside this sample. Unnumbered sector limits are shown where present, without modelling beam directions. Small footprints use bounding-box centres. Every record links to OSM.
+The worldwide sample contains 3,880 stations with one usable unnumbered [light characteristic](https://wiki.openstreetmap.org/wiki/Seamarks/Lights). The extract starts with 4,499 OSM features tagged `man_made=lighthouse` with an unnumbered character. In order, exclusions cover 201 other structures, 32 lifecycle or status conflicts, 34 indexed lights, 25 multiple-lamp arrangements, four unsupported categories, five emergency or conditional signals, 315 complex or unknown signals and three probable duplicates. The pipeline checks all numbered light keys found in this extract, including sector limits and sequences. Unnumbered sector limits appear in the inspector. The globe does not simulate directions or operating schedules.
 
-All 3,918 have colours, 3,619 have numeric periods and 3,230 have numeric ranges. Playback uses 1,774 matching sequences, 213 equal light/dark cycles and 1,608 inferred timings within a mapped period. Another 220 are fixed and 103 unresolved lights stay steady. Starting phases and fades are artistic. Halo size suggests [nominal range](https://www.iala.int/wiki/dictionary/index.php/Nominal_Range) at 10 NM meteorological visibility. Unknown ranges use small halos. Weather, elevation and obstacles affect actual visibility. **Art only. Operation unverified. Unsuitable for navigation.**
+Coverage depends on local mapping. A station represents an OSM record. The physical lamp count and current operation are unverified. Small footprints use bounding-box centres, coordinates are rounded to four decimals and the same-colour 25 m duplicate check may combine nearby stations. Each record links to OSM. A fresh download saves a separate file by SHA-256. Exact replay requires the matching cached file in `pipelines/raw/a-thousand-lighthouses/`, with its hash pinned in the pipeline.
 
-Run `node --test src/views/a-thousand-lighthouses/signal.test.mjs` on Node 24 to check the snapshot and signal playback.
+All 3,880 stations have colours, 3,605 have numeric periods and 3,198 have numeric ranges. Playback uses 1,752 sequences consistent with the recorded period and characteristic, 213 equal light/dark cycles and 1,594 inferred rhythms. Another 196 are fixed and 125 unresolved lights stay steady. Conflicting groups, durations or character tags remain visible in the inspector. Starting phases and fades are artistic. Slow displays can miss brief flashes. Halo size suggests [nominal range](https://www.iala.int/wiki/dictionary/index.php/Nominal_Range) at 10 NM meteorological visibility. Unknown ranges use small halos. Weather, elevation and obstacles affect actual visibility. **Art only. Unsuitable for navigation.**
+
+Run `python3 -m unittest pipelines.test_a_thousand_lighthouses` and `node --test src/views/a-thousand-lighthouses/signal.test.mjs` (Node 24) to check eligibility, the snapshot and playback.
 
 - FAO. 2025. FAOSTAT: Detailed trade matrix. [Accessed on 2 December 2026]. https://www.fao.org/faostat/en/#data/TM Licence: CC-BY-4.0.
 - FAO. 2025. FAOSTAT: Crops and livestock products. [Accessed on 2 December 2026]. https://www.fao.org/faostat/en/#data/QCL Licence: CC-BY-4.0.
