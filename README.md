@@ -7,11 +7,11 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **46 Built-In Views**:
+- **47 Built-In Views**:
   - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret), Coffee Origins: the Belt, the Fields and the Mills (CROPGRIDS, OpenStreetMap, SDPT, IBGE, INEI)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site), Every Orbital Launch Since Sputnik (GCAT)
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints
-  - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time
+  - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time, The Invisible Ocean (Argo, 2021–22)
   - **Society & History**: Global Population Density & Megacities, Historical Borders, World Languages, Ancient World Gazetteer, UNESCO World Heritage, Solar Time Offset, Border Oddities, Antipodes & Poles of Inaccessibility, Every Nuclear Detonation 1945–2017, Refugee Flows 1980–2025 (UNHCR)
   - **Nature & Bio**: Global Biodiversity & Migration, River Drainage Basins, Tracked Animal Migrations
   - **Outdoors & Terrain**: Thru-Hikes & Mountain Passes, Dark-Sky Places & Observatories, Ski Atlas (OpenSkiData)
@@ -36,6 +36,8 @@ python3 pipelines/build_group1.py  # Orbital and atmospheric
 python3 pipelines/build_group2.py  # Rivers, impacts, volcanoes, wrecks and dams
 python3 pipelines/build_group4.py  # Internet infrastructure and maritime traffic
 python3 pipelines/build_group5.py  # Ancient places, heritage and civil time
+# Argo: link pipelines/raw/invisible-ocean to external storage first (~203 MB).
+python3 pipelines/build_invisible_ocean.py  # Verify frozen files or fetch missing files. --refresh accepts upstream changes and updates hashes.
 python3 pipelines/build_group6.py  # Trails, passes and dark skies
 python3 pipelines/build_coffee_trade_flows.py  # Green coffee trade flows and production (FAOSTAT; downloads about 480 MB)
 python3 pipelines/build_animal_migrations.py  # Tracked animal migrations (Movebank)
@@ -56,6 +58,14 @@ uv run --no-project --with rasterio==1.5.2 --with geopandas==1.2.1 python pipeli
 # Curate and website-verify specialty coffee shops by region.
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
+
+### The Invisible Ocean
+
+[Explore the replay](https://map.pecori.no/?view=invisible-ocean). These data were collected and made freely available by the international Argo project and the national programs that contribute to it. [Argo (2000), Argo float data and metadata from Global Data Assembly Centre (Argo GDAC), SEANOE](https://doi.org/10.17882/42182). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Argo acknowledgement](https://argo.ucsd.edu/data/acknowledging-argo/).
+
+- Retrieved 26 December 2026 from the [Ifremer GDAC](https://data-argo.ifremer.fr/dac/). The [manifest](pipelines/invisible-ocean/floats.csv) pins 21 floats with sustained tracks in the Atlantic, Indian, Pacific and southern waters. This curated sample favours moving floats with usable profiles. The source files change as quality control continues. Keep the original cache to reproduce the snapshot.
+- 1 January 2021 through 31 December 2022 UTC. The [pipeline](pipelines/build_invisible_ocean.py) kept 1,526 of 1,531 stations, dropping five for position or time. One delayed-mode ascent per float and cycle, station time and position QC 1. Positions are rounded to four decimals and shown on the UTC station day. The replay estimates travel linearly across consecutive fixes up to 15 days apart, splitting at 180°. Ten gaps remain open. A float's actual underwater route is unknown.
+- [Adjusted values and QC](https://argo.ucsd.edu/data/how-to-use-argo-files/) must pass together at the same level. All three flags must be 1. This view caps reported adjustment errors at 5 dbar, 0.02 °C and 0.05 on the practical salinity scale. It retains the shallowest qualifying sample per 10 dbar above 200 dbar and per 50 dbar below, down to 2,100 dbar. This leaves 79,346 triples from 1,065,981 qualifying levels across 1,425 profiles. The other 101 fixes have no qualifying pairs. Charts show the latest fix at or before the replay day. Pressure is rounded to 0.1 dbar, in-situ temperature and practical salinity to 0.001. The [standard-ocean conversion](https://data.ngdc.noaa.gov/platforms/ocean/nos/DAPRs/OPR-O167-FA-04.pdf#page=94) estimates depth from pressure and latitude.
 
 ## Design Docs
 

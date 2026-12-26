@@ -134,6 +134,12 @@ export interface ViewHandle {
  */
 export type SetViewControls = (values: ControlValues) => void;
 
+export interface ControlPanelProps {
+  values: ControlValues;
+  setControls: SetViewControls;
+  flyTo: (camera: CameraPreset) => void;
+}
+
 export interface MapViewDefinition {
   id: string;
   category: ViewCategory;
@@ -154,6 +160,8 @@ export interface MapViewDefinition {
     camera: CameraPreset;
   };
   controls: ViewControl[];
+  /** Custom presentation for views with linked charts and controls. */
+  ControlPanel?: import('react').ComponentType<ControlPanelProps>;
   legend: {
     title: string;
     gradient?: string;
