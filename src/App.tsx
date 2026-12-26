@@ -77,9 +77,9 @@ export function App() {
   useEffect(() => {
     if (!selectedFeature || performance.now() - mapClickAtRef.current > CLICK_TO_INSPECTOR_MS) return;
     mapClickAtRef.current = -Infinity; // one scroll for one click
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const calm = controls.pauseMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     featureBoxRef.current?.scrollIntoView({ block: activeView.ControlPanel ? 'start' : 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  }, [selectedFeature, activeView.ControlPanel]);
+  }, [selectedFeature, controls.pauseMotion, activeView.ControlPanel]);
 
   const handleSelectView = useCallback((nextId: string) => {
     const next = getViewById(nextId);

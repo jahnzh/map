@@ -322,7 +322,8 @@ export function GlobeStage({
       zoom: camera.zoom,
       pitch: camera.pitch ?? 0,
       bearing: camera.bearing ?? 0,
-      duration: 1400,
+      duration: latestRef.current.controls.pauseMotion ? 0 : 1400,
+      essential: latestRef.current.view.stage.essentialFlights ?? true,
     });
   }, [flyToRequest]);
 

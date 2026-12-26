@@ -157,6 +157,8 @@ export interface MapViewDefinition {
     basemap: BasemapId;
     projection: ProjectionMode;
     terrain?: boolean;
+    /** Set false to let MapLibre skip camera animations under reduced motion. */
+    essentialFlights?: boolean;
     camera: CameraPreset;
   };
   controls: ViewControl[];

@@ -25,7 +25,7 @@ export default defineView({
   subtitle: 'Follow 21 Argo floats. Pick a dot to sample the water column. Dashed links estimate travel between fixes. The underwater path is unknown.',
   tags: ['oceanography', 'salinity', 'temperature', 'Argo', 'profiling floats', 'depth', 'drift'],
   source: { label: 'Argo GDAC · SEANOE · CC BY 4.0', url: 'https://doi.org/10.17882/42182' },
-  stage: { basemap: 'dark-nolabels', projection: 'globe', camera: { center: [-56, 39], zoom: 3.1 } },
+  stage: { essentialFlights: false, basemap: 'dark-nolabels', projection: 'globe', camera: { center: [-56, 39], zoom: 3.1 } },
   ControlPanel,
   controls: [
     { type: 'range', id: 'day', label: 'UTC day', min: 0, max: lastDay, step: 1, defaultValue: start, format: dateLabel },
