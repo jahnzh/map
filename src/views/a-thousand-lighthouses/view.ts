@@ -16,7 +16,7 @@ const world = {
   get zoom() {
     const mobile = window.innerWidth <= 800;
     const diameter = Math.min(window.innerWidth - (mobile ? 32 : 380),
-      window.innerHeight * (mobile ? 0.64 : 1) - 160);
+      mobile ? window.innerHeight * 0.64 - 200 : window.innerHeight - 160);
     return Math.max(0, Math.log2(Math.max(1, diameter) / 165));
   },
 };
@@ -28,7 +28,7 @@ export default defineView({
   title: 'A Thousand Lighthouses',
   shortTitle: 'Lighthouses',
   badge: 'Dec 2026 · Art',
-  subtitle: 'Follow the rhythm of coastal lights. Select a station to read its signal. Phases and fades are artistic. Unknown timing stays steady. Unsuitable for navigation.',
+  subtitle: 'Follow the rhythm of coastal lights. Select a station to read its signal. Phases and fades are artistic. Missing or conflicting rhythms stay steady. Unsuitable for navigation.',
   tags: ['lighthouse', 'maritime', 'coasts', 'beacons', 'night', 'seamark', 'flashes'],
   source: { label: '© OpenStreetMap contributors · ODbL', url: credit },
   stage: { basemap: 'dark-nolabels', projection: 'globe', camera: world },
@@ -95,6 +95,16 @@ export default defineView({
     let last = 0;
     const media = window.matchMedia(motionQuery);
     const ratio = map.getPixelRatio();
+    // Keep both credits clear of the globe when the viewport shrinks.
+    // Leave a station or a manually zoomed camera where the visitor put it.
+    let overviewZoom = world.zoom;
+    function resize() {
+      const next = world.zoom;
+      if (next !== overviewZoom && Math.abs(map.getZoom() - overviewZoom) < 0.01) {
+        map.setZoom(next);
+      }
+      overviewZoom = next;
+    }
     // Limit fill cost on high-density phones while the globe is moving.
     if (ratio > 1.5) map.setPixelRatio(1.5);
     const banner = document.createElement('div');
@@ -196,6 +206,7 @@ export default defineView({
     const reduce = () => { if (media.matches) setControls({ pauseMotion: true }); };
     document.addEventListener('visibilitychange', schedule);
     media.addEventListener('change', reduce);
+    map.on('resize', resize);
     map.on('click', select);
     map.on('mouseenter', core, enter);
     map.on('mouseleave', core, leave);
@@ -207,6 +218,7 @@ export default defineView({
         cancelAnimationFrame(frame);
         document.removeEventListener('visibilitychange', schedule);
         media.removeEventListener('change', reduce);
+        map.off('resize', resize);
         banner.remove();
         map.off('click', select);
         map.off('mouseenter', core, enter);

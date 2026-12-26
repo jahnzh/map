@@ -50,3 +50,33 @@ test('snapshot has distinct sourced stations and bounded cyclic light levels', (
     }
   }
 });
+
+test('contradictory source records keep their tags and never pulse', () => {
+  const fixtures = [
+    ['way/234494769', 'Fl', '4', 20, '0.2+(4.8)+0.2+(14.8)'],
+    ['node/778613562', 'Fl', '2', 20, '1.2+(18.8)'],
+    ['node/5890466285', 'Fl', '3+1', 10, '1+(3)+1+(1)+1+(3)'],
+    ['way/206724555', 'Oc', '2', 5, '0.5+(1)+0.5+(3)'],
+  ];
+  for (const [path, character, group, period, sequence] of fixtures) {
+    const url = 'https://www.openstreetmap.org/' + path;
+    const p = data.features.find(f => f.properties.sourceUrl === url)?.properties;
+    assert.deepEqual([p?.character, p?.group, p?.period, p?.sequence], [character, group, period, sequence]);
+    const signal = makeSignal(p);
+    assert.match(signal.timing, /unresolved/);
+    for (let i = 0; i < period * 10; i++) assert.equal(signal.brightness(i / 10), signal.brightness(0));
+  }
+});
+
+test('reject inconsistent character, eclipse widths and groups without guessing', () => {
+  for (const change of [
+    { sequence: '5+(5)' }, { sequence: '1+(3)+2+(4)' },
+    { character: 'Oc', sequence: '3+(1)+4+(2)' },
+    { character: 'Iso', sequence: '4+(6)' }, { character: 'Iso', group: '2' },
+    { character: 'LFl', sequence: '1+(9)' }, { character: 'LFl', period: 3 },
+    { group: 'invalid', sequence: '1+(9)' }, { group: '1+2', sequence: '1+(1)+1+(7)' },
+  ]) assert.match(makeSignal({ ...base, ...change }).timing, /unresolved/);
+  for (const [character, sequence] of [['Iso', '5+(5)'], ['Oc', '(2)+8'], ['LFl', '2+(8)']]) {
+    assert.equal(makeSignal({ ...base, character, sequence }).timing, 'Recorded sequence');
+  }
+});
