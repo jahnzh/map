@@ -78,8 +78,8 @@ export function App() {
     if (!selectedFeature || performance.now() - mapClickAtRef.current > CLICK_TO_INSPECTOR_MS) return;
     mapClickAtRef.current = -Infinity; // one scroll for one click
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    featureBoxRef.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  }, [selectedFeature]);
+    featureBoxRef.current?.scrollIntoView({ block: activeView.ControlPanel ? 'start' : 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }, [selectedFeature, activeView.ControlPanel]);
 
   const handleSelectView = useCallback((nextId: string) => {
     const next = getViewById(nextId);
@@ -168,10 +168,11 @@ export function App() {
   const handlePickBookmark = (bookmark: ViewBookmark) => {
     if (bookmark.controls) applyControlValues(bookmark.controls);
     handleFlyTo(bookmark.camera);
+    if (activeView.ControlPanel) featureBoxRef.current?.scrollIntoView({ block: 'start' });
   };
 
   return (
-    <div className={`app-root ${isLightTheme ? 'theme-light' : 'theme-dark'}`} onClickCapture={noteMapClick}>
+    <div data-view={viewId} className={`app-root ${isLightTheme ? 'theme-light' : 'theme-dark'}`} onClickCapture={noteMapClick}>
       <GlobeStage
         view={activeView}
         basemap={basemap}
@@ -353,7 +354,11 @@ export function App() {
             </div>
 
             {/* Auto-Generated View Controls */}
-            {activeView.controls.length > 0 && (
+            {activeView.ControlPanel ? (
+              <section ref={featureBoxRef}>
+                <activeView.ControlPanel values={controls} setControls={applyControlValues} flyTo={handleFlyTo} />
+              </section>
+            ) : activeView.controls.length > 0 && (
               <section className="panel-section">
                 <h2>Controls</h2>
                 {activeView.controls.map((ctrl) =>
@@ -422,7 +427,7 @@ export function App() {
 
             {/* Selected Feature Inspector */}
             {selectedFeature && (
-              <section ref={featureBoxRef} className="panel-section feature-box">
+              <section ref={activeView.ControlPanel ? undefined : featureBoxRef} className="panel-section feature-box">
                 <div className="feature-box-head">
                   <div>
                     <div className="feature-title">{selectedFeature.title}</div>

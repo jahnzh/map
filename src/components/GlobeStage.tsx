@@ -323,7 +323,6 @@ export function GlobeStage({
       pitch: camera.pitch ?? 0,
       bearing: camera.bearing ?? 0,
       duration: 1400,
-      essential: true,
     });
   }, [flyToRequest]);
 
