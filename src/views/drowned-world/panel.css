@@ -59,3 +59,30 @@
   width: 100%;
   color: var(--accent-text);
 }
+
+/* Keep the navigation stack and attribution inside the map on short screens. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 850px) {
+  [data-view=drowned-world] {
+    --dw-header: 84px;
+    --dw-panel: clamp(282px, 38vw, 316px);
+  }
+  [data-view=drowned-world] .sidebar {
+    top: var(--dw-header);
+    height: auto;
+    width: var(--dw-panel);
+  }
+  [data-view=drowned-world]:has(.sidebar) .globe-canvas {
+    top: var(--dw-header);
+    left: calc(var(--dw-panel) + 12px);
+    width: calc(100% - var(--dw-panel) - 12px);
+    height: calc(100dvh - var(--dw-header));
+  }
+  [data-view=drowned-world] .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group {
+    position: absolute;
+    bottom: 30px;
+    right: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 600px) and (max-width: 850px) {
+  [data-view=drowned-world] { --dw-header: 52px; }
+}

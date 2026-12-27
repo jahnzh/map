@@ -22,12 +22,18 @@ export function Panel({ values, setControls }: ControlPanelProps) {
   const water = data && Math.round(data.water(level) * 100) / 100;
   const frame = useRef(0);
   useEffect(() => {
-    // A bookmark picked during a preset transition takes precedence.
-    const stop = () => cancelAnimationFrame(frame.current);
-    window.addEventListener('click', stop, true);
+    // Only bookmarks set the level outside move(). Listen on their container
+    // so the coast, shading, map and inspector can be used mid-transition.
+    const bookmarks = panel.current?.closest('.sidebar-scroll')?.querySelector('.bookmarks');
+    const interrupt = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('.bookmark-btn')) {
+        cancelAnimationFrame(frame.current);
+      }
+    };
+    bookmarks?.addEventListener('click', interrupt, true);
     return () => {
-      stop();
-      window.removeEventListener('click', stop, true);
+      cancelAnimationFrame(frame.current);
+      bookmarks?.removeEventListener('click', interrupt, true);
     };
   }, []);
   function move(m: number, animate = false) {
@@ -78,6 +84,6 @@ export function Panel({ values, setControls }: ControlPanelProps) {
     <label className="dw-row">Relief shading ×{Number(values.relief).toFixed(1)}
       <input type="range" min={0} max={2} step={0.1} value={+values.relief} onChange={e => setControls({ relief: +e.target.value })} />
     </label>
-    <p>Water covers every sample at or below the slider, even isolated basins. Areas use latitude weights. The map smooths between samples spaced 10′ apart. Tap for the nearest reading.</p>
+    <p>Water covers every sample at or below the slider, even isolated basins. Areas use latitude weights. The map smooths between samples spaced 10′ apart. Tap to inspect the sample in that cell.</p>
   </div>;
 }
