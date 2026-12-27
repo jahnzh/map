@@ -1,5 +1,6 @@
 import type { MapMouseEvent } from 'maplibre-gl';
 import { defineView } from '../../lib/view-types';
+import { hideBasemap } from './basemap';
 import { indexAt, maximum, minimum, width } from './model';
 import { relief } from './data';
 import { layerId, terrainLayer } from './layer';
@@ -45,10 +46,14 @@ export default defineView({
     { label: 'Mid-Atlantic Ridge', description: 'Lower the surface to −4,000 m to reveal a spine of peaks.', camera: { center: [-44, 26], zoom: 2.6 }, controls: { level: -4000, coast: false } },
   ],
   async mount(map, controls, onSelect, onStatus) {
+    const style = map.style;
+    const base = map.getStyle().layers;
     onStatus('Loading global relief…');
     const { grid } = await relief();
+    if (map.style !== style) return { cleanup() {} };
     const state = { level: +controls.level, relief: +controls.relief, coast: !!controls.coast };
     map.addLayer(terrainLayer(grid, state));
+    const restoreBasemap = hideBasemap(map, base);
     onStatus('');
     const inspect = ({ lngLat, point }: MapMouseEvent) => {
       if (map.project(lngLat).dist(point) > 3) return;
@@ -80,6 +85,7 @@ export default defineView({
       },
       cleanup() {
         map.off('click', inspect);
+        restoreBasemap();
         if (map.getLayer(layerId)) map.removeLayer(layerId);
       },
     };
