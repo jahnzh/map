@@ -1,0 +1,25 @@
+key,name,group,alias,aliasPmc
+ac,Acetobacter,Bacterium,,
+ao,Aspergillus oryzae,Mold,Yellow koji mold,8307815
+bs,Bacillus subtilis,Bacterium,,
+ka,Kazachstania,Yeast,,
+kr,Komagataeibacter rhaeticus,Bacterium,,
+lc,Lactococcus cremoris,Bacterium,,
+db,Lactobacillus delbrueckii subsp. bulgaricus,Bacterium,Lactobacillus bulgaricus,9858186
+lp,Lactiplantibacillus plantarum,Bacterium,Lactobacillus plantarum,10187570
+lk,Leuconostoc kimchii,Bacterium,,
+le,Leuconostoc,Bacterium,,
+lm,Leuconostoc mesenteroides,Bacterium,,
+lb,Levilactobacillus brevis,Bacterium,Lactobacillus brevis,10187570
+lim,Limosilactobacillus,Bacterium,,
+pa,Pediococcus acidilactici,Bacterium,,
+pf,Pichia fermentans,Yeast,,
+ra,Rhizopus arrhizus,Mold,,
+rd,Rhizopus delemar,Mold,,
+rm,Rhizopus microsporus,Mold,,
+sc,Saccharomyces cerevisiae,Yeast,,
+ss,Streptococcus,Bacterium,,
+st,Streptococcus thermophilus,Bacterium,Streptococcus salivarius subsp. thermophilus,9858186
+th,Tetragenococcus halophilus,Bacterium,Pediococcus halophilus,8307815
+we,Weissella,Bacterium,,
+zl,Zygosaccharomyces lentus,Yeast,,

@@ -7,8 +7,8 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **48 Built-In Views**:
-  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret), Coffee Origins: the Belt, the Fields and the Mills (CROPGRIDS, OpenStreetMap, SDPT, IBGE, INEI)
+- **49 Built-In Views**:
+  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret), Coffee Origins: the Belt, the Fields and the Mills (CROPGRIDS, OpenStreetMap, SDPT, IBGE, INEI), [The Microbial World of Food](https://map.pecori.no/?view=microbial-world-of-food)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site), Every Orbital Launch Since Sputnik (GCAT)
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints, [A Thousand Lighthouses](https://map.pecori.no/?view=a-thousand-lighthouses)
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time, The Invisible Ocean (Argo, 2021–22)
@@ -31,6 +31,7 @@ Open **http://localhost:5173/** and press **`Cmd+K`** or **`Ctrl+K`** to open th
 The site ships with snapshots in `public/data/`. Refresh the datasets for the views you are working on.
 
 ```bash
+python3 pipelines/build_microbial_world_of_food.py  # Offline from the curated evidence, taxa, studies and places CSVs
 python3 pipelines/build_datasets.py
 python3 pipelines/build_group1.py  # Orbital and atmospheric
 python3 pipelines/build_group2.py  # Rivers, impacts, volcanoes, wrecks and dams
@@ -75,6 +76,8 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 - [Dataset & View Ideas](docs/dataset-ideas.md)
 
 ## Data Attribution
+
+**The Microbial World of Food** connects 24 taxa with 23 foods through 55 associations in 33 records. The [20 open papers](pipelines/microbial-world-of-food/studies.csv) are credited by author, date and title in the explorer. Summaries and name cross-references are adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 24 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) country labels are public domain. See [the pipeline](pipelines/build_microbial_world_of_food.py) for source URLs. To refresh, check each paper’s license, evidence and geographic scope, update the [curated CSVs](pipelines/microbial-world-of-food/) and verification dates, rebuild and run `python3 -m unittest pipelines.test_microbial_world_of_food`. Each row in the pipe-delimited evidence CSV cites the finding for all taxa on that row. Country labels may refer to food practice, a collection, or material provenance. They do not pinpoint study sites.
 
 **A Thousand Lighthouses** uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [downloadable GeoJSON](public/data/a-thousand-lighthouses.geojson) is a derivative database offered under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Retrieved 2026-12-26 via [QLever](https://qlever.dev/api/osm-planet?cmd=stats), with OSM updates through 2026-12-25 23:00 UTC.
 
