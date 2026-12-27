@@ -1,5 +1,5 @@
 import type { Feature, Point } from 'geojson';
-import { dataUrl, fetchCachedJson, type ControlValues } from '../../lib/view-types';
+import { dataUrl, fetchCachedJson, type ControlValues } from '../../lib/view-types.ts';
 
 export const slug = 'microbial-world-of-food';
 export const colors = {
@@ -47,14 +47,32 @@ export function matches(entries: Entry[], values: ControlValues) {
     (!values.organism || p.organisms.some(t => t.name === values.organism)));
 }
 
-export function related(food: string) {
-  const links = [];
-  const url = new URL(import.meta.env.BASE_URL, location.origin);
-  if (['injera', 'rye-sourdough', 'sourdough'].includes(food)) {
-    links.push({ label: 'Bread atlas', url: url + '?view=bread-atlas&food=' + food });
-  }
-  if (['injera', 'sourdough', 'rye-sourdough', 'kimchi', 'tempeh', 'kefir', 'yogurt', 'miso'].includes(food)) {
-    links.push({ label: 'Fermentation atlas', url: url + '?view=fermentation-atlas&food=' + food });
-  }
-  return links;
+// Views are registered eagerly. Only the page's original URL can request a
+// record. Later mounts (style changes and catalog visits) use live controls.
+export function entryFood(search: string) {
+  const params = new URLSearchParams(search);
+  let pending = params.get('view') === slug ? params.get('food') : null;
+  return (entries: Entry[], current: string) => {
+    const food = pending;
+    pending = null;
+    if (!food || current !== search) return;
+    return entries.find(f => f.properties.foodId === food);
+  };
+}
+
+// Explicit intersections keep this view independent of sibling downloads.
+const breads = ['injera', 'kisra', 'rye-sourdough', 'sourdough'];
+const destinations = [
+  { view: 'bread-atlas', label: 'Bread atlas', foods: breads },
+  { view: 'fermentation-atlas', label: 'Fermentation atlas', foods: [
+    ...breads, 'chicha-de-jora', 'kefir', 'kimchi', 'kinema', 'miso', 'pozol', 'tempeh', 'yogurt',
+  ] },
+];
+
+export function related(food: string, base = new URL(import.meta.env.BASE_URL, location.origin)) {
+  return destinations.filter(d => d.foods.includes(food)).map(({ view, label }) => {
+    const url = new URL(base);
+    url.search = new URLSearchParams({ view, food }).toString();
+    return { label, url: url.href };
+  });
 }
