@@ -1,3 +1,4 @@
+import { viewSwitchUrl } from './lib/view-navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import {
   ChevronDown,
@@ -83,6 +84,7 @@ export function App() {
 
   const handleSelectView = useCallback((nextId: string) => {
     const next = getViewById(nextId);
+    window.history.replaceState(window.history.state, '', viewSwitchUrl(window.location.href, next.id));
     setViewId(next.id);
     setBasemap(next.stage.basemap);
     setProjection(next.stage.projection);
@@ -91,9 +93,6 @@ export function App() {
     setSelectedFeature(null);
     setCatalogOpen(false);
     setFlyToRequest({ camera: next.stage.camera, nonce: Date.now() });
-    const url = new URL(window.location.href);
-    url.searchParams.set('view', next.id);
-    window.history.replaceState({}, '', url);
   }, []);
 
   const handleStepView = useCallback(

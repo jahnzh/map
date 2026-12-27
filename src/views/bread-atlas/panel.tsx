@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FeatureCollection, Point } from 'geojson';
 import { dataUrl, fetchCachedJson, type ControlPanelProps, type ControlValues } from '../../lib/view-types';
+import { peers } from './peers';
 import './bread.css';
 
 export const slug = 'bread-atlas';
@@ -31,13 +32,15 @@ export function matches(row: Bread, controls: ControlValues, except?: Facet) {
     && keys.every(k => k === except || !controls[k] || value(row, k) === controls[k]);
 }
 
+const views = import.meta.glob(['../fermentation-atlas/view.ts', '../microbial-world-of-food/view.ts'], { eager: true });
+const installed = peers.filter(peer => `../${peer.slug}/view.ts` in views);
+
 export function related(row: Bread) {
-  if (!['injera', 'sourdough', 'rye-sourdough'].includes(row.foodId)) return [];
-  return [['fermentation-atlas', 'Fermentation Atlas'], ['microbial-world-of-food', 'Microbial World of Food']]
-    .map(([view, label]) => {
+  return installed.filter(peer => peer.foods.includes(row.foodId))
+    .map(({ slug: view, title }) => {
       const url = new URL(import.meta.env.BASE_URL, location.origin);
       url.search = new URLSearchParams({ view, food: row.foodId }).toString();
-      return { label: row.foodName + ' · ' + label, url: url.href };
+      return { label: row.foodName + ' · ' + title, url: url.href };
     });
 }
 
