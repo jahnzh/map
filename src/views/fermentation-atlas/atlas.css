@@ -1,0 +1,49 @@
+.fa-panel { display: grid; gap: 9px; font-size: 12px; line-height: 1.45; }
+.fa-panel :is(button, input, select) {
+  font: inherit;
+  background: var(--pill-bg);
+  color: var(--fg);
+  border: 1px solid var(--glass-border);
+  border-radius: 9px;
+  min-height: 36px;
+  min-width: 0;
+  padding: 5px 8px;
+}
+.fa-panel select, .fa-panel button { cursor: pointer; }
+.fa-panel option { background: #152132; color: white; }
+.fa-panel button:hover { background: var(--pill-hover); }
+.fa-panel button[aria-pressed=true] { background: var(--accent-bg); border-color: var(--accent); }
+.fa-panel :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fa-panel input::placeholder, .fa-panel small, .fa-panel label, .fa-related span { color: var(--fg-muted); font-size: 11.5px; }
+.fa-panel strong, .fa-panel a { color: var(--accent-text); }
+.fa-line, .fa-nav, .fa-related, .fa-neighbours { display: flex; gap: 5px; align-items: center; }
+.fa-line { justify-content: space-between; }
+.fa-nav select, .fa-filters select { width: 100%; }
+.fa-nav button { font-size: 17px; min-width: 38px; }
+.fa-chips, .fa-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.fa-chips button { text-align: left; padding: 4px; }
+.fa-chips i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 5px; }
+.fa-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fa-filters select { display: block; margin-top: 3px; padding: 4px; font-size: 12px; }
+.fa-panel article { background: var(--pill-bg); padding: 12px; border-radius: 10px; border-left: 4px solid; overflow-wrap: anywhere; }
+.fa-panel article b { font: bold 19px Georgia, serif; }
+.fa-panel article .fa-line span { text-align: right; }
+.fa-panel article p { margin: 7px 0; }
+.fa-panel article > button { margin-left: 12px; }
+.fa-related, .fa-neighbours { flex-wrap: wrap; gap: 4px 12px; margin: 8px 0; }
+.fa-related span { width: 100%; text-align: left; }
+.sidebar:has(.fa-panel) .citation-badge { overflow-wrap: anywhere; }
+.sidebar:has(.fa-panel) .feature-box { scroll-margin: 12px; }
+@media (max-width: 730px) {
+  .sidebar:has(.fa-panel) { top: auto; bottom: 46px; width: auto; max-width: none; height: 39dvh; left: 7px; right: 7px; }
+  .app-root[data-view=fermentation-atlas] :is(.trigger-cat, .catalog-trigger .pill-badge) { display: none; }
+  .app-root[data-view=fermentation-atlas] .topbar { gap: 4px; left: 8px; right: 8px; }
+  .app-root[data-view=fermentation-atlas] .topbar-left { max-width: 100%; gap: 4px; }
+  .fa-panel :is(button, input, select), .fa-panel a { min-height: 42px; }
+  .fa-panel a { display: inline-flex; align-items: center; }
+  .app-root.theme-dark:has(.fa-panel) { background: #090e19; }
+  .app-root.theme-light:has(.fa-panel) { background: #e6edf3; }
+  .app-root:has(.fa-panel) .globe-canvas { inset: min(110px, 14dvh) 0 auto; height: calc(61dvh - 46px - min(110px, 14dvh)); }
+  .app-root[data-view=fermentation-atlas] .topbar-right { gap: 3px; max-width: 100%; }
+  .fa-panel input { font-size: 16px; }
+}

@@ -7,8 +7,8 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **50 Built-In Views**:
-  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret), Coffee Origins: the Belt, the Fields and the Mills (CROPGRIDS, OpenStreetMap, SDPT, IBGE, INEI), Bread Atlas (50 breads, 53 regional and bakery records), [The Microbial World of Food](https://map.pecori.no/?view=microbial-world-of-food)
+- **51 Built-In Views**:
+  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret), Coffee Origins: the Belt, the Fields and the Mills (CROPGRIDS, OpenStreetMap, SDPT, IBGE, INEI), [Fermentation Atlas](https://map.pecori.no/?view=fermentation-atlas) (100 regional traditions), Bread Atlas (50 breads, 53 regional and bakery records), [The Microbial World of Food](https://map.pecori.no/?view=microbial-world-of-food)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site), Every Orbital Launch Since Sputnik (GCAT)
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints, [A Thousand Lighthouses](https://map.pecori.no/?view=a-thousand-lighthouses)
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time, The Invisible Ocean (Argo, 2021–22)
@@ -58,6 +58,8 @@ python3 pipelines/build_crop_origins.py  # Crop origins, top producers and food-
 uv run --no-project --with duckdb pipelines/yarn/fetch_overture.py  # Overture Places 2026-11-18.0, two scans of about 5 minutes
 python3 pipelines/build_yarn_shops.py  # Yarn shops (OpenStreetMap, Enhetsregisteret, Kartverket, World Bank); asks about 5,800 shop websites once, about 15 minutes; --offline rebuilds from the cache
 uv run --no-project --with rasterio==1.5.2 --with geopandas==1.2.1 python pipelines/build_coffee_origins.py all  # Coffee belt, mapped fields, places and farm counts (CROPGRIDS, OSM via QLever, SDPT, IBGE, INEI …); reuses raw copies in pipelines/raw/coffee-origins/ and needs the GeoNames dump placed there by hand
+python3 pipelines/build_fermentation_atlas.py  # 100 curated records, offline
+python3 -m unittest pipelines.test_fermentation_atlas
 # Curate and website-verify specialty coffee shops by region.
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
@@ -69,6 +71,16 @@ python3 pipelines/coffee/curate_region.py oslo nuremberg
 The [curated tables](pipelines/bread-atlas) and derived snapshot adapt facts from Wikipedia and Wikibooks contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each record links its article and any separate recipe. Notes, classifications and calculations are original. City coordinates are rounded from [Natural Earth populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) (public domain). Bakery websites are corroborating links only. Sources checked 27 December 2026.
 
 To refresh, review each article, formula and bakery link, update the CSV rows and checked dates, then rerun the command above and `python3 -m unittest discover -s pipelines -p test_bread_atlas.py`. Keep the food ID stable across views and give each example a distinct record ID.
+
+### Fermentation Atlas
+
+[Explore the atlas](https://map.pecori.no/?view=fermentation-atlas) or [compare injera records](https://map.pecori.no/?view=fermentation-atlas&food=injera). The snapshot covers 91 foods in 100 tradition records at 82 reference points. A place marks one documented association. A country or region reference may coincide with its capital. These points establish neither a birthplace nor a production boundary. Five records name documented producers as context. No venue locations or operating statuses are verified.
+
+The [food register](pipelines/fermentation-atlas/traditions.csv) cites an article for each name, place association, ingredient, cultural note, producer and time where given. An additional reference supplies producer evidence for Boudin Bakery, Japanese accounts for three foods and research context for kimchi and kinema. Main substrates and process families are editorial groupings of those accounts. The time filter indexes the units in 47 reported examples, ranges or bounds, including named stages such as cave aging. The other 53 lack an unambiguous duration in this selection. Times may describe a broader style than the local example. The [place register](pipelines/fermentation-atlas/places.csv) separately records each linked place article’s displayed coordinate. The pipeline rounds to four decimals at most and reverses the latitude and longitude for GeoJSON.
+
+Checked 27 December 2026. Food and place sources are individually linked in the inspector. Summaries, classifications, CSVs and derived snapshot are adaptations credited to English and Japanese Wikipedia contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ([Wikimedia terms §7](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en)). Supplementary sources under CC BY include [Kharnaior and Tamang, Frontiers in Microbiology 13 (2022), 868383](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2022.868383/full) and [Mukherjee et al., Frontiers in Nutrition 9 (2022), 902642](https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2022.902642/full).
+
+To refresh, revisit each article and its terms. Edit both registers by hand, retaining stable food IDs across views and unique record IDs per variant. Update the verification date in the [builder](pipelines/build_fermentation_atlas.py) after rechecking the whole edition. Run the two commands above and reconcile tests, counts and bookmarks if coverage changes. Rebuilding is offline and does not renew the verification date.
 
 ### The Invisible Ocean
 
