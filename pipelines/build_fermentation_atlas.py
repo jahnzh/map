@@ -4,7 +4,8 @@
 Retrieved 2026-12-27. English Wikipedia contributors, https://en.wikipedia.org/wiki/
 + article in each CSV (food facts and place header coordinates respectively).
 Additional ja: entries use Japanese Wikipedia, https://ja.wikipedia.org/wiki/ + title.
-Original summaries and classifications, rounded coordinates. Data CC BY-SA 4.0,
+Máfil local label: Spanish Wikipedia contributors, https://es.wikipedia.org/wiki/Sidra
+(Chile, 2026-12-27). Original summaries and classifications, rounded coordinates. Data CC BY-SA 4.0,
 https://creativecommons.org/licenses/by-sa/4.0/ under section 7 of
 https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en. No media reused.
 Frontiers papers (full URLs in PAPERS, also checked 2026-12-27) are CC BY.
@@ -42,8 +43,11 @@ def rows(name):
 
 
 def wiki(article):
-    lang = 'ja' if article.startswith('ja:') else 'en'
-    page = unquote(article.removeprefix('ja:'))
+    lang, _, page = article.rpartition(':')
+    lang = lang or 'en'
+    if lang not in ('en', 'ja', 'es'):
+        raise ValueError(article)
+    page = unquote(page)
     return page.replace('_', ' '), f'https://{lang}.wikipedia.org/wiki/{quote(page, safe="(),")}'
 
 
@@ -80,7 +84,8 @@ def records():
                 label, url = PAPERS[extra]
             else:
                 name, url = wiki(extra)
-                label = ('Japanese account' if extra.startswith('ja:') else 'Producer') + ' · ' + name
+                credit = {'ja': 'Japanese account', 'es': 'Local name · Spanish Wikipedia contributors'}
+                label = credit.get(extra.rpartition(':')[0], 'Producer') + ' · ' + name
             row.update(extraLabel=label, extraUrl=url)
         row.update(kind='tradition', verified='2026-12-27', place=place['place'],
                    precision=place['precision'], coordinateUrl=wiki(place['article'])[1],

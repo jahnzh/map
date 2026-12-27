@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection, Point } from 'geojson';
-import { dataUrl, fetchCachedJson, type ControlValues } from '../../lib/view-types';
+import { dataUrl, fetchCachedJson, type ControlValues } from '../../lib/view-types.ts';
 
 export const slug = 'fermentation-atlas';
 export const palette = {
@@ -39,10 +39,43 @@ export function link(view: string, food: string) {
   return url.href;
 }
 
-export function deepLink(entries: Entry[]) {
-  const params = new URLSearchParams(location.search);
-  const id = params.get('view') === slug && params.get('food');
-  return entries.find(e => e.properties.foodId === id);
+export function requestedFood(params: URLSearchParams) {
+  return params.get('view') === slug && params.getAll('food').length === 1 ? params.get('food') : null;
+}
+
+// A style reload belongs to the same view. On exit only remove our own
+// outstanding filter, as a different view may already have updated the URL.
+export function clearFood(outgoing?: string) {
+  const url = new URL(location.href);
+  const params = url.searchParams;
+  const here = params.get('view') === slug;
+  if (!params.has('food')) return;
+  if (outgoing === undefined && !here) return;
+  if (outgoing !== undefined && (here || params.get('food') !== outgoing)) return;
+  params.delete('food');
+  history.replaceState(history.state, '', url);
+}
+
+export function deepLink(entries: Entry[], initialFood: string | null) {
+  const id = requestedFood(new URLSearchParams(location.search));
+  const focus = id && id === initialFood ? entries.find(e => e.properties.foodId === id) : undefined;
+  if (!focus) clearFood();
+  return focus;
+}
+
+type Food = Pick<Tradition, 'foodId' | 'foodName'>;
+export function relatedFoods(view: string, entry: Tradition, records: { properties: Food }[]) {
+  // Bread catalogues these two variants individually as well as the wider family.
+  const variants: Record<string, string> = {
+    'rye-sourdough-westphalia': 'pumpernickel',
+    'rye-sourdough-moscow': 'borodinsky',
+  };
+  const ids = [entry.foodId];
+  if (view === 'bread-atlas' && variants[entry.recordId]) ids.push(variants[entry.recordId]);
+  return ids.flatMap(id => {
+    const target = records.find(r => r.properties.foodId === id);
+    return target ? [{ view, foodId: id, foodName: target.properties.foodName }] : [];
+  });
 }
 
 function fold(text: string) {

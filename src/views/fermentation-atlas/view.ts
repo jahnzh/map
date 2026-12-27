@@ -1,9 +1,12 @@
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues } from '../../lib/view-types';
-import { camera, deepLink, load, matches, palette, reset, slug, type Entry } from './atlas';
+import { camera, clearFood, deepLink, load, matches, palette, requestedFood, reset, slug, type Entry } from './atlas';
 import { Panel } from './Panel';
 
+// The public registry loads all views on page entry. Ordinary catalog changes
+// must not import a URL filter left by a different atlas.
+let initialFood = requestedFood(new URLSearchParams(typeof location === 'undefined' ? '' : location.search));
 const pins = slug + '-rings';
 const labels = slug + '-labels';
 const world = { center: [31, 24] as [number, number], zoom: 1.96 };
@@ -127,7 +130,7 @@ export default defineView({
       return data;
     }
 
-    const focus = deepLink(features);
+    const focus = deepLink(features, initialFood);
     if (focus && !controls.food) {
       controls = { ...reset, food: focus.properties.foodId, selection: focus.properties.recordId };
       setControls(controls);
@@ -173,14 +176,15 @@ export default defineView({
     map.on('mouseleave', pins, leave);
     return {
       update(values) {
-        const url = new URL(location.href);
-        if (!values.food && url.searchParams.get('view') === slug && url.searchParams.has('food')) {
-          url.searchParams.delete('food');
-          history.replaceState(history.state, '', url);
-        }
+        if (!values.food) clearFood();
         (map.getSource(slug) as GeoJSONSource | undefined)?.setData(render(values));
       },
       cleanup() {
+        if (new URLSearchParams(location.search).get('view') !== slug) {
+          // Do not re-apply the entry ID on a later ordinary catalog return.
+          initialFood = null;
+          if (focus) clearFood(focus.properties.foodId);
+        }
         map.off('click', pins, click);
         map.off('mouseenter', pins, enter);
         map.off('mouseleave', pins, leave);
