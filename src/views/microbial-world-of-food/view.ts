@@ -1,12 +1,12 @@
 import { Popup, type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues } from '../../lib/view-types';
-import { center, colors, count, defaults, overview, load, matches, related, roles, slug, type Entry } from './atlas';
+import { center, colors, count, defaults, entryFood, overview, load, matches, related, roles, slug, type Entry } from './atlas';
 import { Explorer } from './Explorer';
 
 const dots = slug + '-dots';
 const ring = slug + '-ring';
 const glow = slug + '-glow';
-
+const takeEntryFood = entryFood(location.search);
 
 export default defineView({
   id: slug, order: 52, category: 'coffee',
@@ -41,16 +41,12 @@ export default defineView({
   ],
   async mount(map, initial, onSelect, onStatus, setControls) {
     const { features } = await load();
-    const url = new URL(location.href);
-    const requested = url.searchParams.get('food');
+    const target = takeEntryFood(features, location.search);
     let values = initial;
-    if (requested && !initial.record && !initial.food && !initial.organism) {
-      const target = features.find(f => f.properties.foodId === requested);
-      if (target) {
-        values = { ...defaults, food: requested, record: target.properties.id };
-        setControls(values);
-        map.jumpTo({ center: center(target), zoom: 3 });
-      }
+    if (target && !initial.record && !initial.food && !initial.organism) {
+      values = { ...defaults, food: target.properties.foodId, record: target.properties.id };
+      setControls(values);
+      map.jumpTo({ center: center(target), zoom: 3 });
     }
     map.addSource(slug, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: glow, source: slug, type: 'circle', paint: {
