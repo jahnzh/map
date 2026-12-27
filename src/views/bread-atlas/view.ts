@@ -3,9 +3,6 @@ import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues, type SelectedFeature } from '../../lib/view-types';
 import { home, loadAtlas, matches, Panel, related, reset, slug, type Bread } from './panel';
 
-// The catalog changes only ?view=. A leftover ?food= from another view
-// must not narrow this atlas when the visitor arrives through the catalog.
-const entry = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
 const dots = slug + '-dots';
 const halo = slug + '-focus';
 const colors = { starter: '#5eead4', yeast: '#ffbd61', plain: '#fd96ab', other: '#bec7df', bakery: '#ffffff' };
@@ -127,7 +124,7 @@ export default defineView({
     }
 
     const query = new URLSearchParams(location.search);
-    const food = entry.get('view') === slug && query.get('view') === slug && query.get('food');
+    const food = query.get('view') === slug && query.get('food');
     const match = data.features.find(f => f.properties.foodId === food);
     if (match && !controls.food) {
       const focus = { food: match.properties.foodId, record: match.properties.id };

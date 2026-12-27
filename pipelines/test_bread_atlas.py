@@ -18,6 +18,8 @@ class BreadAtlas(unittest.TestCase):
 
     def test_evidence(self):
         rows = [f["properties"] for f in atlas.features()]
+        # The ingredient list in the linked Simit article flags a missing citation.
+        self.assertNotIn("leaven", next(r for r in rows if r["foodId"] == "simit"))
         self.assertEqual(len(rows), 53)
         self.assertEqual(len({r["foodId"] for r in rows}), 50)
         for shared in ("injera", "sourdough", "rye-sourdough"):
