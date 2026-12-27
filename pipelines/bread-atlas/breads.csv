@@ -1,0 +1,54 @@
+id,foodId,foodName,localName,city,country,lng,lat,article,grain,leaven,heat,shape,note,checked
+injera-eth,injera,Injera,እንጀራ,Addis Ababa,ETH,38.698,9.035,Injera,Teff,Starter,Griddle,Batter,A spiral pour spreads the batter across a mitad. Ersho from a previous ferment starts this example. Grain blends vary.,2026-12-27
+injera-eri,injera,Injera,Taita · ጣይታ,Asmara,ERI,38.933,15.333,Injera,Teff,Fermented,Griddle,Batter,Eritrea shares this porous flatbread with Ethiopia. Teff is one option among several grains.,2026-12-27
+kisra-sdn,kisra,Kisra,Kisra rhaheefa,Khartoum,SDN,32.532,15.59,Kisra,Wheat,Fermented,,Sheet,The thin sheets are distinct from the porridge that shares their name. Wheat is an alternative to durra.,2026-12-27
+lahoh-som,lahoh,Lahoh,Laxoox,Mogadishu,SOM,45.365,2.069,Lahoh,Sorghum,Yeast,,Batter,A thick batter rests overnight in this account. Sorghum is a preferred base for the spongy bread.,2026-12-27
+agege-bread-nga,agege-bread,Agege bread,,Lagos,NGA,3.39,6.445,Agege_bread,Wheat,Yeast,Tin,Loaf,A lid keeps this sweet white loaf rectangular as it rises in a metal pan.,2026-12-27
+msemen-mar,msemen,Msemen,مسمن,Casablanca,MAR,-7.618,33.602,Msemen,Wheat,Yeast,Griddle,Layers,Folds turn a sheet into a square with many layers. This version includes durum semolina and dry yeast.,2026-12-27
+vetkoek-zaf,vetkoek,Vetkoek,Igwinya,Cape Town,ZAF,18.433,-33.918,Vetkoek,,Yeast,Fried,Round,The dough fries as a solid round with no centre hole.,2026-12-27
+flatbrod-nor,flatbrod,Flatbrød,,Oslo,NOR,10.748,59.919,Flatbrød,Barley,Unleavened,Griddle,Sheet,Thin rolling and a broad griddle give this barley version a dry finish that keeps well.,2026-12-27
+rugbraud-isl,rugbraud,Rúgbrauð,Hverabrauð,Reykjavík,ISL,-21.95,64.15,Rúgbrauð,Rye,,Steam,Loaf,"In one method, steam cooks the rye in a buried wooden vessel near a geyser. The city stands for Iceland.",2026-12-27
+tunnbrod-swe,tunnbrod,Tunnbröd,,Stockholm,SWE,18.095,59.353,Tunnbröd,Barley,,,Sheet,One Swedish version pairs barley with milk. Other doughs use rye or wheat and the bread can be soft or crisp.,2026-12-27
+rye-sourdough-fin,rye-sourdough,Rye sourdough,Ruisleipä,Helsinki,FIN,24.932,60.178,Rye_bread,Rye,Starter,,,"Rye flour, salt, water and wild yeast make up a particularly spare Finnish version.",2026-12-27
+rye-sourdough-dnk,rye-sourdough,Rye sourdough,Rugbrød,København,DNK,12.562,55.681,Rugbrød,Rye,Starter,Tin,Loaf,A bread pan defines the long rectangular Danish loaf. Cracked grains can break up the even crumb.,2026-12-27
+borodinsky-rus,borodinsky,Borodinsky bread,Бородинский хлеб,Moscow,RUS,37.614,55.754,Borodinsky_bread,Rye,Starter,,,Dark rye sourdough meets sweet molasses and aromatic coriander and caraway.,2026-12-27
+pumpernickel-deu,pumpernickel,Pumpernickel,,Dortmund,DEU,7.45,51.53,Pumpernickel,Rye,Starter,,,Coarse rye meal and sourdough make a dense bread. Some versions also incorporate whole kernels.,2026-12-27
+obwarzanek-krakowski-pol,obwarzanek-krakowski,Obwarzanek krakowski,,Kraków,POL,19.958,50.062,Obwarzanek_krakowski,,,,Ring,The name preserves a step that comes before baking. The dough ring takes a brief bath in boiling water.,2026-12-27
+bara-brith-gbr,bara-brith,Bara brith,,Cardiff,GBR,-3.225,51.5,Bara_brith,,Yeast,,,Dried fruit can steep in tea before mixing. Some versions use self-raising flour in place of yeast.,2026-12-27
+soda-bread-irl,soda-bread,Soda bread,Soda farl,Dublin,IRL,-6.251,53.335,Soda_bread,,Chemical,,Round,Soda replaces yeast. Cutting a flattened round into quarters gives the farls their distinctive shape.,2026-12-27
+lagana-grc,lagana,Lagana,Λαγάνα,Athens,GRC,23.731,37.985,Lagana_(bread),,Unleavened,,Dimpled,Fingertips mark the oval for Clean Monday. This older unleavened form now shares the table with risen versions.,2026-12-27
+simit-tur,simit,Simit,,Istanbul,TUR,29.008,41.107,Simit,,Yeast,,Ring,A crust of sesame often covers the loop. Poppy and sunflower seeds offer alternatives.,2026-12-27
+focaccia-ita,focaccia,Focaccia,Focaccia genovese,Genoa,ITA,8.93,44.41,Focaccia,,Leavened,Oven,Dimpled,Finger-sized hollows mark the surface of the Genoese bread. The separate formula is for generic focaccia.,2026-12-27
+ciabatta-ita,ciabatta,Ciabatta,,Venice,ITA,12.335,45.439,Ciabatta,Wheat,Yeast,,Loaf,"The broad, low loaf takes its name from a slipper. Venice represents Veneto, where the account locates its creation in Adria.",2026-12-27
+baguette-fra,baguette,Baguette,,Lyon,FRA,4.828,45.772,Baguette,,Yeast,,Loaf,Length and a crisp crust set this slim French bread apart.,2026-12-27
+sourdough-fra,sourdough,Sourdough,Miche Poilâne,Paris,FRA,2.331,48.869,Poilâne,Wheat,Starter,Wood oven,Round,Stone-ground flour and a wood fire are part of this bakery’s practice. Its signature country bread is round.,2026-12-27
+montreal-bagel-can,montreal-bagel,Montréal bagel,,Montréal,CAN,-73.585,45.502,St-Viateur_Bagel,,,Wood oven,Ring,The hand-shaped rings simmer in honey water before baking in a wood-fired oven.,2026-12-27
+sourdough-usa,sourdough,Sourdough,San Francisco sourdough,San Francisco,USA,-122.417,37.769,Boudin_Bakery,,Starter,,,This San Francisco bakery carries a sourdough culture from one batch to the next.,2026-12-27
+bammy-jam,bammy,Bammy,,Kingston,JAM,-76.767,17.977,Bammy,Cassava,,,Sheet,Jamaica’s cassava flatbread traces a connection to Taíno casabe.,2026-12-27
+corn-tortilla-mex,corn-tortilla,Corn tortilla,,Oaxaca,MEX,-96.67,17.083,Corn_tortilla,Maize,Unleavened,,Sheet,"An alkaline treatment changes the whole kernels before grinding. White, yellow and blue maize give different colours.",2026-12-27
+pan-de-muerto-mex,pan-de-muerto,Pan de muerto,,Puebla,MEX,-98.202,19.052,Pan_de_muerto,,,,Round,Small pieces of dough shaped like bones decorate a sweet dome for Día de Muertos.,2026-12-27
+pupusa-slv,pupusa,Pupusa,,San Salvador,SLV,-89.205,13.712,Pupusa,Maize,,Griddle,Filled,Cheese or beans can sit inside this thick griddle bread. Rice flour is another option.,2026-12-27
+cornbread-usa,cornbread,Cornbread,Skillet cornbread,Atlanta,USA,-84.402,33.832,Cornbread,Maize,Chemical,Skillet,Batter,"In a southern US version, a hot skillet receives cornmeal batter raised with baking powder or soda.",2026-12-27
+arepa-ven,arepa,Arepa,,Caracas,VEN,-66.919,10.503,Arepa,Maize,,,Filled,Ground maize dough can hold a filling. The tradition extends across Venezuela and Colombia.,2026-12-27
+marraqueta-chl,marraqueta,Marraqueta,,Santiago,CHL,-70.669,-33.448,Marraqueta,Wheat,Yeast,,Roll,A short ingredient list produces a crusty roll eaten throughout the day in Chile.,2026-12-27
+pao-de-queijo-bra,pao-de-queijo,Pão de queijo,,Belo Horizonte,BRA,-43.917,-19.913,Pão_de_queijo,Cassava,,,Roll,Cassava gives these small cheese rolls from Minas Gerais their distinctive texture.,2026-12-27
+chipa-pry,chipa,Chipa,Chipita,Asunción,PRY,-57.643,-25.294,Chipa,Cassava,,,Ring,Cheese and starch come together in small rings or buns. The account describes a dough without yeast.,2026-12-27
+damper-aus,damper,Damper,,Sydney,AUS,151.183,-33.918,Damper_(food),Wheat,Unleavened,Coals,,"In this Australian settler tradition, campfire coals can bake the dough directly or heat a camp oven.",2026-12-27
+rewena-nzl,rewena,Rēwena bread,,Wellington,NZL,174.783,-41.3,Rēwena_bread,,Starter,,,A Māori starter known as a bug ferments mashed potato with flour and sugar. Kūmara can also supply the base.,2026-12-27
+lavash-arm,lavash,Lavash,,Yerevan,ARM,44.512,40.183,Lavash,Wheat,Variable,Clay oven,Sheet,A cushion helps transfer the thin sheet to the oven wall. Other versions cook on a saj and leavening varies.,2026-12-27
+shoti-geo,shoti,Shoti,შოთი · Shotis puri,Tbilisi,GEO,44.789,41.727,Shotis_puri,,,Clay oven,Boat,Long strips cling to the wall of a deep tone oven. The finished loaf curves like a canoe.,2026-12-27
+khachapuri-geo,khachapuri,Khachapuri,Adjaruli,Batumi,GEO,41.63,41.6,Khachapuri,,Leavened,,Boat,"The Adjarian shape leaves the centre open for cheese, butter and an egg yolk.",2026-12-27
+sangak-irn,sangak,Sangak,نانِ سَنگَگ,Tehran,IRN,51.422,35.674,Sangak,Wheat,Leavened,Pebbles,Sheet,A bed of river stones supports a triangle of whole wheat dough inside the oven.,2026-12-27
+malawach-yem,malawach,Malawach,מלוואח,Sanaa,YEM,44.205,15.357,Malawach,,,Fried,Layers,Yemenite Jewish cooks fold fat into the dough to form flaky layers before frying.,2026-12-27
+naan-pak,naan,Naan,,Lahore,PAK,74.348,31.562,Naan,Wheat,Yeast,Clay oven,Sheet,The tandoor is one route to a light flatbread. A tawa offers another.,2026-12-27
+chapati-ind,chapati,Chapati,,Delhi,IND,77.228,28.672,Chapati,Wheat,Unleavened,Griddle,Sheet,Whole wheat atta goes onto an iron tava. Direct heat can then puff the bread.,2026-12-27
+dosa-ind,dosa,Dosa,,Chennai,IND,80.278,13.092,Dosa_(food),Rice,Fermented,Griddle,Batter,The back of a ladle spreads a fermented mixture of rice and black gram across the tava.,2026-12-27
+parotta-lka,parotta,Parotta,Porotta,Colombo,LKA,79.858,6.932,Parotta,,,,Layers,Oil and refined flour form flaky layers in this bread shared by Sri Lanka and southern India.,2026-12-27
+roti-canai-mys,roti-canai,Roti canai,,Kuala Lumpur,MYS,101.698,3.169,Roti_canai,,Unleavened,,Layers,"The dough stretches thin enough to gather into a rope, coil and flatten again.",2026-12-27
+banh-mi-vnm,banh-mi,Bánh mì,,Hanoi,VNM,105.848,21.035,Bánh_mì,Wheat,,,Loaf,A short baguette pairs a brittle crust with an airy interior. Some doughs combine wheat and rice flour.,2026-12-27
+mantou-chn,mantou,Mantou,馒头,Beijing,CHN,116.386,39.931,Mantou,Wheat,Leavened,Steam,Roll,Steam cooks the wheat buns of northern China. They range from small and fluffy to large and firm.,2026-12-27
+jianbing-chn,jianbing,Jianbing,,Tianjin,CHN,117.198,39.132,Jianbing,Wheat,,Griddle,Batter,A thin sweep of batter cooks quickly on a hotplate with egg and sauces.,2026-12-27
+shokupan-jpn,shokupan,Shokupan,食パン,Tokyo,JPN,139.749,35.687,Japanese_milk_bread,Wheat,Yeast,Tin,Loaf,Milk and wheat feature in this soft Japanese loaf. One method packs rolls crosswise in a pan after mixing in cooled yudane.,2026-12-27
+pandesal-phl,pandesal,Pandesal,Pan de sal,Manila,PHL,120.98,14.606,Pandesal,,Yeast,,Roll,The long bastón picks up fine crumbs before division into breakfast rolls.,2026-12-27
+pita-lbn,pita,Pita,Khubz ʿarabī,Beirut,LBN,35.508,33.874,Pita,Wheat,Yeast,,Round,Round wheat breads under this name span the Mediterranean and Middle East. Lebanese bread is one name in use.,2026-12-27
+tandyr-nan-uzb,tandyr-nan,Tandyr nan,,Tashkent,UZB,69.293,41.314,Tandyr_nan,,Starter,Clay oven,Round,A stamp presses patterns into the dough before wall baking. Some bakers use yeast in place of the traditional starter.,2026-12-27

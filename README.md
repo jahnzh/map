@@ -7,8 +7,8 @@ An explorable 3D globe web application for visualizing and investigating an evol
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).
 - **Standardized Drop-In View System**: Drop a `src/views/<slug>/view.ts` file exporting `defineView({ ... })` and it auto-registers into the searchable View Catalog (`Cmd+K`), category filters, URL routing (`?view=<slug>`), inspector sidebar, controls, and fly-to bookmarks.
 - **Private/Local View Lane**: `src/views.local/` is gitignored so licensed or personal datasets can use the exact same View Spec locally without ever entering the public repo.
-- **48 Built-In Views**:
-  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret), Coffee Origins: the Belt, the Fields and the Mills (CROPGRIDS, OpenStreetMap, SDPT, IBGE, INEI)
+- **49 Built-In Views**:
+  - **Coffee & Culture**: Global Specialty Coffee Shops & Micro-Roasters (OpenStreetMap), Green Coffee Trade Flows 1986–2024 (FAOSTAT), Where Your Food Came From: Crop Origins and Today's Growers (Khoury et al. 2016, FAOSTAT), Yarn Shop Atlas: 6,037 Yarn Shops in 89 Countries (OpenStreetMap, Overture Maps, Enhetsregisteret), Coffee Origins: the Belt, the Fields and the Mills (CROPGRIDS, OpenStreetMap, SDPT, IBGE, INEI), Bread Atlas (50 breads, 53 regional and bakery records)
   - **Space & Sky**: Live Satellites, Aurora Oval, Solar Terminator, Solar Eclipse Paths 2001–2100 (NASA Eclipse Web Site), Every Orbital Launch Since Sputnik (GCAT)
   - **Infrastructure**: Submarine Cables, Power Plants, Aviation Network, Railways, 3D Buildings, Dams & Reservoirs, Internet Exchanges & Root DNS, Maritime Chokepoints, [A Thousand Lighthouses](https://map.pecori.no/?view=a-thousand-lighthouses)
   - **Earth & Live**: Earthquakes, Wildfires, Earth at Night, Weather Radar, Elevation & Bathymetry, Air Quality & Plumes, Impact Craters & Meteorites, Volcanoes & Shipwrecks, Tropical Cyclone Tracks, Continents Through Deep Time, The Invisible Ocean (Argo, 2021–22)
@@ -32,6 +32,7 @@ The site ships with snapshots in `public/data/`. Refresh the datasets for the vi
 
 ```bash
 python3 pipelines/build_datasets.py
+python3 pipelines/build_bread_atlas.py  # Offline replay of 53 hand-curated regional and bakery examples
 python3 pipelines/build_group1.py  # Orbital and atmospheric
 python3 pipelines/build_group2.py  # Rivers, impacts, volcanoes, wrecks and dams
 python3 pipelines/build_group4.py  # Internet infrastructure and maritime traffic
@@ -59,6 +60,14 @@ uv run --no-project --with rasterio==1.5.2 --with geopandas==1.2.1 python pipeli
 # Curate and website-verify specialty coffee shops by region.
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
+
+### Bread Atlas
+
+[Explore injera](https://map.pecori.no/?view=bread-atlas&food=injera) or use Clear all to browse 50 breads across 46 countries. Of 53 records, 50 use representative cities and three identify bakeries by city only. Pins imply neither birthplace nor exact premises. A grain or method describes one documented example. Unknowns are omitted from the snapshot and available as filters. Hydration is water divided by flour by mass for a separate example recipe, excluding other liquids and fats.
+
+The [curated tables](pipelines/bread-atlas) and derived snapshot adapt facts from Wikipedia and Wikibooks contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each record links its article and any separate recipe. Notes, classifications and calculations are original. City coordinates are rounded from [Natural Earth populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) (public domain). Bakery websites are corroborating links only. Sources checked 27 December 2026.
+
+To refresh, review each article, formula and bakery link, update the CSV rows and checked dates, then rerun the command above and `python3 -m unittest discover -s pipelines -p test_bread_atlas.py`. Keep the food ID stable across views and give each example a distinct record ID.
 
 ### The Invisible Ocean
 
