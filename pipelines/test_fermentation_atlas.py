@@ -65,6 +65,14 @@ class FermentationAtlas(unittest.TestCase):
                 if key.endswith('Url'):
                     self.assertTrue(re.fullmatch(r'https://[^\s]+', value))
 
+    def test_mafil_spanish_name_and_place_have_distinct_sources(self):
+        row = next(p for p in self.rows if p['recordId'] == 'chicha-mafil')
+        self.assertEqual(row['localName'], 'Chicha de manzana')
+        self.assertEqual(row['extraUrl'], 'https://es.wikipedia.org/wiki/Sidra')
+        self.assertIn('Spanish Wikipedia', row['extraLabel'])
+        self.assertEqual(row['sourceUrl'], 'https://en.wikipedia.org/wiki/Chicha')
+        self.assertEqual(row['coordinateUrl'], 'https://en.wikipedia.org/wiki/M%C3%A1fil')
+
     def test_reported_units(self):
         self.assertEqual(atlas.time_group(''), 'Unknown')
         self.assertEqual(atlas.time_group('Batter · overnight'), 'Hours / overnight')

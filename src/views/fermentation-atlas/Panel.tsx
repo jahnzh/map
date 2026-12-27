@@ -1,33 +1,33 @@
 import { useEffect, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
-import { camera, link, load, matches, palette, reset, slug, type Entry, type Tradition } from './atlas';
+import { camera, link, load, matches, palette, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
 import './atlas.css';
 
 // Only offer sibling links when the build contains the view AND its snapshot
 // confirms the same food ID. No network probes for absent views.
 const siblings = import.meta.glob(['../bread-atlas/view.ts', '../microbial-world-of-food/view.ts'], { eager: true });
 function Related({ entry, entries }: { entry: Tradition; entries: Entry[] }) {
-  const [targets, setTargets] = useState<string[]>([]);
+  const [targets, setTargets] = useState<ReturnType<typeof relatedFoods>>([]);
   useEffect(() => {
     let active = true;
     Promise.all(Object.keys(siblings).map(async path => {
       const id = path.split('/')[1];
       try {
-        const data = await fetchCachedJson<{ features: { properties: { foodId: string } }[] }>(dataUrl(id + '.geojson'));
-        return data.features.some(f => f.properties.foodId === entry.foodId) ? id : '';
+        const data = await fetchCachedJson<{ features: { properties: { foodId: string; foodName: string } }[] }>(dataUrl(id + '.geojson'));
+        return relatedFoods(id, entry, data.features);
       } catch {
-        return '';
+        return [];
       }
-    })).then(ids => { if (active) setTargets(ids.filter(Boolean)); });
+    })).then(ids => { if (active) setTargets(ids.flat()); });
     return () => { active = false; };
-  }, [entry.foodId]);
+  }, [entry]);
 
   const peers = new Map(entries.map(e => e.properties)
     .filter(p => p.foodId !== entry.foodId && p.process === entry.process)
     .sort((a, b) => Number(b.substrate === entry.substrate) - Number(a.substrate === entry.substrate))
     .map(p => [p.foodId, p.foodName]));
   return <div className="fa-related">
-    {targets.map(id => <a key={id} href={link(id, entry.foodId)}>{entry.foodName} in {id === 'bread-atlas' ? 'Bread Atlas' : 'Microbial World of Food'} ↗</a>)}
+    {targets.map(({ view, foodId, foodName }) => <a key={view + foodId} href={link(view, foodId)}>{foodName} in {view === 'bread-atlas' ? 'Bread Atlas' : 'Microbial World of Food'} ↗</a>)}
     <span>Also in {entry.process.toLowerCase()}</span>
     {[...peers].slice(0, 2).map(([id, name]) => <a key={id} href={link(slug, id)}>{name} ↗</a>)}
   </div>;
@@ -71,7 +71,7 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
       {p.producer && <p>Documented maker · {p.producer}</p>}
       {nearby.length > 1 && <div className="fa-neighbours">{nearby.map(e =>
         <button key={e.id} aria-pressed={e === selected} onClick={() => visit(e)}>{e.properties.foodName}</button>)}</div>}
-      <Related key={p.foodId} entry={p} entries={entries} />
+      <Related key={p.recordId} entry={p} entries={entries} />
       {!values.food && <a href={link(slug, p.foodId)}>Focus this food</a>}
       <button onClick={e => {
         const box = e.currentTarget.closest('aside')?.querySelector('.feature-box');
