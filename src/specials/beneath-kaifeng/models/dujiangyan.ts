@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { type XYZ, type Label, grid, workshop, mix, ease, wood, ink, red, tile } from './stage.ts'
 
-// Looking downstream, the left bank is on screen right. Plan relationships
+// Looking upstream from downstream, the current runs toward +Z. Plan relationships
 // follow Zheng et al. fig. 2. Scene units and flow traces are illustrative.
 export function dujiangyan(low: boolean) {
   const s = workshop(low, 0xefd9aa, 0.026, 22)
@@ -15,7 +15,9 @@ export function dujiangyan(low: boolean) {
   }
   function bank(sign: number, z: number) {
     const bend = Math.sin((z + 7) * 0.255)
-    return sign === 1 ? 5.28 + bend * 1.43 + ease(7, 16, z) * 3.82 : -6.5 + bend * 0.93
+    // Keep the narrow intake continuous between the crag and the bank.
+    const cut = 0.87 * Math.exp(-(((z - 8.1) / 2.55) ** 2))
+    return sign === 1 ? 5.28 + bend * 1.43 + cut + ease(7, 16, z) * 3.82 : -6.5 + bend * 0.93
   }
   for (const sign of [-1, 1]) {
     const slope = (d: number, z: number): XYZ => {
@@ -65,10 +67,11 @@ export function dujiangyan(low: boolean) {
       rod(0xd2b780, rim(0.5 + sign * 0.328, j / 40), rim(0.5 + sign * 0.328, (j + 1) / 40), 0.107)
   }
   box(0x847154, 0.21, 0.1, 2.88, 3.29, 0.84, 0.29)
+  const sillHeight = 0.085
   // Low overflow sill connecting the end of the divider to the isolated rock.
   for (let i = 0; i < 24; i++) {
     const t = i / 23
-    box(pick(rocks), 1.83 + 0.96 * t, -0.12, 2.86 + 2.81 * t, 0.39, 0.41, 0.142, 0, 0.3)
+    box(pick(rocks), 1.83 + 0.96 * t, sillHeight - 0.41 / 2, 2.86 + 2.81 * t, 0.39, 0.41, 0.142, 0, 0.3)
   }
   const crag = (u: number, t: number): XYZ => {
     const a = u * Math.PI * 2,
@@ -124,8 +127,8 @@ export function dujiangyan(low: boolean) {
             [2.57 + u * 3.81, -2.03],
             [2.93 + u * 3.08, 1],
             [3.6 + u * 1.74, 4],
-            [4.21 + u * 0.77, 7.72],
-            [3.93 + u * 2.31, 10],
+            [4.31 + u * 0.65, 7.72],
+            [3.72 + u * 1.7, 10],
             [3.4 + u * 4.6, 19],
           ]
         : [
@@ -152,6 +155,50 @@ export function dujiangyan(low: boolean) {
   foam.frustumCulled = false
   scene.add(foam)
   s.flush()
+  // Direction marks sit on the water so the split and transverse spill also
+  // read in a paused frame. Shaft endpoints are in the same plan as the foam.
+  function current(name: string, x: number, z: number, dx: number, dz: number) {
+    const arrow = new T.Group()
+    arrow.name = name
+    arrow.rotation.y = Math.atan2(dx, dz)
+    arrow.position.set(x, 0, z)
+    const length = Math.hypot(dx, dz)
+    for (const outline of [true, false]) {
+      const margin = outline ? 0.043 : 0
+      const head = 0.33 + margin * 1.5
+      const stem = 0.055 + margin
+      const tail = -length / 2 - margin
+      const tip = length / 2 + margin * 2
+      const neck = length / 2 - 0.58 - margin
+      const shape = new T.Shape()
+      shape.moveTo(-stem, tail)
+      for (const [u, v] of [
+        [stem, tail],
+        [stem, neck],
+        [head, neck],
+        [0, tip],
+        [-head, neck],
+        [-stem, neck],
+      ])
+        shape.lineTo(u, v)
+      const mesh = new T.Mesh(
+        new T.ShapeGeometry(shape),
+        new T.MeshBasicMaterial({
+          color: outline ? 0x17403b : 0xffedbf,
+          side: T.DoubleSide,
+        }),
+      )
+      mesh.rotation.x = Math.PI / 2
+      mesh.position.y = outline ? 0.034 : 0.051
+      arrow.add(mesh)
+    }
+    scene.add(arrow)
+    return arrow
+  }
+  const inner = current('Inner River', 4.33, -1.81, 0.54, 2.57)
+  const outer = current('Outer River', -2.54, -2.22, 0.1, 2.63)
+  const spill = current('Feishayan', 1.43, 4.8, -2.35, 0.91)
+  const intake = current('Baopingkou', 4.6, 8.27, -0.14, 1.55)
   const matrix = new T.Matrix4()
   const a = new T.Vector3(),
     b = new T.Vector3(),
@@ -169,9 +216,12 @@ export function dujiangyan(low: boolean) {
     const rise = ease(0.48, 0.64, p)
     water.surface.position.y = 0.16 * rise
     water.time.value = p * 21
+    for (const marker of [inner, outer, spill, intake]) marker.position.y = water.surface.position.y
+    const overflow = ease(sillHeight, 0.16, water.surface.position.y)
+    spill.visible = overflow > 0
     breaks.forEach(([u, h], i) => {
       const t = (h + p * 9) % 1
-      const r = 0.093 * rise * (1 - t * t)
+      const r = 0.093 * overflow * (1 - t * t)
       whitewater.setMatrixAt(
         i,
         matrix
@@ -184,7 +234,7 @@ export function dujiangyan(low: boolean) {
       const t = (phase + p * speed * (spill ? 2.1 : 1)) % 1
       curve.getPoint(t, a)
       curve.getPoint(Math.min(t + 0.01, 1), b).sub(a)
-      const size = spill ? rise : 1
+      const size = spill ? overflow : 1
       matrix
         .makeRotationY(Math.atan2(b.x, b.z))
         .scale(sizeVector.set(0.073, 0.034, 0.41 * speed).multiplyScalar(size))
@@ -209,8 +259,8 @@ export function dujiangyan(low: boolean) {
       ? [{ text: 'Fish Mouth', world: [0.29, 0.83, -6.34] }]
       : p < 0.57
         ? [
-            { text: 'Inner River', world: [4.58, 0.19, 0.2] },
-            { text: 'Outer River', world: [-3.1, 0.19, -0.66] },
+            { text: 'Inner River', world: [4.04, 0.19, -3.28] },
+            { text: 'Outer River', world: [-2.6, 0.19, -3.72] },
           ]
         : p < 0.75
           ? [{ text: 'Feishayan · overflow', world: [2.19, 0.41, 4.4] }]
@@ -221,6 +271,6 @@ export function dujiangyan(low: boolean) {
     dispose,
     update,
     labels,
-    note: 'Dujiangyan · downstream view. Schematic headworks and high water overflow. Channel widths, terrain and flow traces are illustrative.',
+    note: 'Oblique view from downstream, looking upstream. The Min flows toward us. The Inner River on the right feeds the intake. At high water Feishayan spills toward the Outer River on the left. Terrain, channel widths and flow traces are schematic.',
   }
 }

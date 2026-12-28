@@ -336,6 +336,11 @@ function section(s: Studio, siege: boolean) {
     )
   }
   if (siege) {
+    // Break the line of paving with dividers between adjacent exhibits.
+    for (const x of [1.25, 3.42, 4.69, 5.86]) {
+      box(ink, x, -4.56, 0.87, 0.084, 0.12, 1.65)
+      box(gold, x, -4.49, 0.87, 0.014, 0.024, 1.65)
+    }
     // A comparative display of finds. The spacing carries no geographic meaning.
     for (let j = 0; j < 38; j++)
       stone(pick(bricks), 4.78 + rnd() * 0.94, -4.52, 0.5 + rnd(), 0.31, 0.18, 0.29, rnd(), rnd())
@@ -476,7 +481,7 @@ export function kaifeng(id: string, low: boolean) {
     const raw = id === 'return' ? 1 - progress : progress
     const p = reduced
       ? siege
-        ? raw < 0.39
+        ? raw < 0.38
           ? 0.26
           : raw < 0.57
             ? 0.465
@@ -498,42 +503,50 @@ export function kaifeng(id: string, low: boolean) {
     let ty = 0.94 - 5.38 * t - 0.16 * close,
       tz = -3.8 + 4.6 * ease(0.01, 0.39, p)
     if (siege && flood && cut) {
-      const down = ease(0.305, 0.456, p)
-      const pot = ease(0.706, 0.875, p)
+      const down = ease(0.266, 0.38, p)
+      const porcelain = ease(0.55, 0.63, p)
+      const pot = ease(0.73, 0.84, p)
       flood.surface.position.y = 0.34 + 2 * ease(-0.04, 0.37, p)
       cut.position.set(0, flood.surface.position.y / 2 - 0.06, -1.82)
       cut.scale.y = flood.surface.position.y + 0.1
       flood.time.value = p * 13
-      x = mix(-1.94 + 3.17 * p, 5.36, down) - 2.68 * ease(0.474, 0.611, p) - 2.28 * pot
-      y = mix(3.92, -3.34, down) - 0.49 * pot
-      ty = mix(3.66, -4.49, down) + 0.25 * pot
+      x = mix(-1.94 + 3.17 * p, 5.42, down) - 2.62 * porcelain - 2.4 * pot
+      y = mix(3.92, -3.11, down) - 0.23 * porcelain - 0.49 * pot
+      ty = mix(3.66, -4.42, down) - 0.07 * porcelain + 0.25 * pot
       z =
-        5.64 +
-        1.12 * (1 - down) +
-        0.98 * portrait -
-        1.96 * ease(0.44, 0.66, p) -
+        mix(6.76, 4.93, down) +
+        portrait * (0.98 + 1.87 * down * (1 - porcelain)) -
+        1.25 * porcelain -
         0.84 * ease(0.74, 1, p)
       tz = mix(-2, 0.85, down) + 0.37 * pot
-      light.position.x = x - 1.52
+      light.position.x = x - 0.35 - 1.17 * porcelain
     }
     light.intensity = siege
-      ? ease(0.33, 0.47, p) * (12 - 5 * ease(0.75, 1, p))
+      ? ease(0.28, 0.38, p) * (18 - 6 * ease(0.55, 0.63, p) - 5 * ease(0.75, 1, p))
       : ease(0.22, 0.63, p) * 13
     look(aspect, [x, y, z], [siege ? x - 0.16 : 0.19, ty, tz], 48 + 9 * portrait)
   }
   const labels = (p: number): Label[] => {
     if (siege) {
-      const center = camera.position.x - 0.16
-      if (p < 0.32) return [{ text: 'Kaifeng · 1642', world: [-1.4, 3.82, -3] }]
-      if (p < 0.427) return []
-      if (p < 0.57)
-        return [
-          { text: 'Xinzhengmen · ~8 m trench', world: [center, -3.23, 0.64], priority: 2 },
-          { text: 'Xinjiekou · plaque', world: [center - 0.62, -3.76, 1] },
-          { text: 'Yulongwan · coins', world: [center + 0.62, -4.19, 1] },
-        ]
-      if (p < 0.84) return [{ text: 'Yongning Wangfu', world: [center, -3.75, 0.86] }]
-      return [{ text: 'Dichen Xiyuan', world: [0.1, -3.77, 1.15] }]
+      if (p < 0.266) return [{ text: 'Kaifeng · 1642', world: [-1.4, 3.82, -3] }]
+      // The player positions text at the projected point itself. Keep the
+      // anchors just above the finds, and remove them during camera travel.
+      if (p < 0.38 || (p >= 0.55 && p < 0.63) || (p >= 0.73 && p < 0.84)) return []
+      const sites: Label[] =
+        p < 0.55
+          ? [
+              { text: 'Separate excavations', world: [5.25, -3.04, 1], priority: 3 },
+              { text: 'Xinzhengmen · ~8 m trench', world: [5.25, -3.48, 1], priority: 2 },
+              { text: 'Xinjiekou · plaque', world: [4.1, -3.9, 1.03] },
+              { text: 'Yulongwan · coins', world: [6.47, -4.04, 1.06] },
+            ]
+          : p < 0.73
+            ? [{ text: 'Yongning Wangfu', world: [2.7, -3.96, 1.1] }]
+            : [{ text: 'Dichen Xiyuan', world: [0.13, -3.82, 1.35] }]
+      return sites.filter(({ world }) => {
+        const ndc = new T.Vector3(...world).project(camera)
+        return Math.abs(ndc.x) < 0.97 && Math.abs(ndc.y) < 1 && Math.abs(ndc.z) < 1
+      })
     }
     return id === 'street' && p >= 0.58
       ? [{ text: '1642', world: [0.24, -3.73, 1.06], priority: 10 }]
@@ -546,7 +559,7 @@ export function kaifeng(id: string, low: boolean) {
     update,
     labels,
     note: siege
-      ? 'Illustrative wall and comparative display of finds from five excavations. The ~8 m trench reached Song remains. Deposit thickness is distinct from burial depth.'
+      ? 'Illustrative wall. Finds from five separate excavations are shown side by side. The ~8 m trench reached Song remains. Deposit thickness is distinct from burial depth.'
       : 'Composite lane and section. The arrangement of paving, sediment and porcelain is illustrative.',
   }
 }
