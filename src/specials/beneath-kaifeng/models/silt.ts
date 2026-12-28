@@ -60,6 +60,11 @@ export function silt(low: boolean) {
       box(0x737a44, 13 * sign, 0.032, z, 14, 0.062, 0.088)
     }
   }
+  // A dashed datum at the field surface stays fixed throughout the build-up.
+  for (let i = -23; i <= 23; i++) {
+    box(ink, i * 0.41, 0, 0.111, 0.29, 0.066, 0.012)
+    box(0xffedc1, i * 0.41, 0, 0.121, 0.27, 0.035, 0.01)
+  }
   // Keep bank toes fixed. Added silt lifts the channel floor and water.
   // Crest construction follows in two distinct courses.
   const crest = (p: number) => 1.19 + 1.08 * ease(0.19, 0.44, p) + 1.12 * ease(0.56, 0.82, p)
@@ -156,14 +161,9 @@ export function silt(low: boolean) {
       )
     })
     cloud.instanceMatrix.needsUpdate = true
-    look(
-      aspect,
-      [mix(-3.4, 2.31, p), 5.3 - p * 0.4 + flat * 3, 14 + flat * 7],
-      [0, 0.13 + p * 0.76, -1],
-      45 + 10 * flat,
-    )
+    look(aspect, [0, 5.1 + flat * 3, 14 + flat * 15], [0, 0.22, -1], 45 + 10 * flat)
   }
-  const labels = (p: number): Label[] =>
+  const features = (p: number): Label[] =>
     p < 0.35
       ? [{ text: 'Suspended silt', world: [0, water.surface.position.y - 0.44, 0.06] }]
       : p < 0.69
@@ -172,12 +172,16 @@ export function silt(low: boolean) {
             { text: 'Raised dike', world: [-4.23, crest(p) + 0.2, -1.43] },
             { text: 'Riverbed', world: [0.69, water.surface.position.y - 1.41, 0.1] },
           ]
+  const labels = (p: number): Label[] => [
+    ...features(p),
+    { text: 'Field level', world: [6.6, 0, 0.14] },
+  ]
   return {
     scene,
     camera,
     dispose,
     update,
     labels,
-    note: 'Lower Yellow River · schematic section. Vertical relief, grains and time exaggerated. No measured profile.',
+    note: 'Lower Yellow River · schematic section. The dashed line marks field level. Vertical relief, grains and time exaggerated. No measured profile.',
   }
 }

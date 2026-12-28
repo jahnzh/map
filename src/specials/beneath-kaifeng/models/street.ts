@@ -440,10 +440,10 @@ export function kaifeng(id: string, low: boolean) {
   let cut: T.Mesh | undefined
   let flood: ReturnType<Studio['water']> | undefined
   if (siege) {
-    flood = s.water(0xa1693d, 30, 16)
+    flood = s.water(0xbb8448, 96, 16)
     flood.surface.position.z = -8
-    cut = s.solid(new T.BoxGeometry(30, 1, 3.6), 0x8f592d)
-    s.box(ink, 0, -0.08, -4, 26, 0.24, 8)
+    cut = s.solid(new T.BoxGeometry(96, 1, 3.6), 0x8f592d)
+    s.box(ink, 0, -0.08, -4, 96, 0.24, 8)
     // Parapet and gatehouse silhouetted against the flood haze.
     for (let k = 0; k < 2; k++) {
       const h = 3.54 + 1.69 * k
@@ -461,8 +461,12 @@ export function kaifeng(id: string, low: boolean) {
         )
       }
     }
-    s.box(0x63564a, 0, 1.7, -4, 15, 3.4, 1.1)
-    for (let i = -16; i <= 16; i++) {
+    // Carry the masonry through the side planes, including ultrawide
+    // screens. A continuous coping closes the seams under the parapet.
+    s.box(0x52473e, 0, 1.74, -4, 96, 3.5, 1.14)
+    s.box(0x75614d, 0, 3.46, -3.95, 96, 0.16, 1.3)
+    s.box(0x382921, -1, 3.54, -3.8, 5.02, 0.21, 2.22)
+    for (let i = -42; i <= 42; i++) {
       s.box(0x665445, i * 0.6, 3.68, -3.93, 0.42, 0.57, 0.92)
       for (let j = 0; j < 14; j++)
         s.box(
@@ -506,15 +510,15 @@ export function kaifeng(id: string, low: boolean) {
       const down = ease(0.266, 0.38, p)
       const porcelain = ease(0.55, 0.63, p)
       const pot = ease(0.73, 0.84, p)
-      flood.surface.position.y = 0.34 + 2 * ease(-0.04, 0.37, p)
+      flood.surface.position.y = 0.65 + 2.05 * ease(-0.04, 0.35, p)
       cut.position.set(0, flood.surface.position.y / 2 - 0.06, -1.82)
       cut.scale.y = flood.surface.position.y + 0.1
       flood.time.value = p * 13
       x = mix(-1.94 + 3.17 * p, 5.42, down) - 2.62 * porcelain - 2.4 * pot
-      y = mix(3.92, -3.11, down) - 0.23 * porcelain - 0.49 * pot
-      ty = mix(3.66, -4.42, down) - 0.07 * porcelain + 0.25 * pot
+      y = mix(5.85, -3.11, down) - 0.23 * porcelain - 0.49 * pot
+      ty = mix(2.88 - 0.43 * ease(0, 0.26, p), -4.42, down) - 0.07 * porcelain + 0.25 * pot
       z =
-        mix(6.76, 4.93, down) +
+        mix(10.28, 4.93, down) +
         portrait * (0.98 + 1.87 * down * (1 - porcelain)) -
         1.25 * porcelain -
         0.84 * ease(0.74, 1, p)

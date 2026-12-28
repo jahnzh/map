@@ -259,7 +259,7 @@ export function dujiangyan(low: boolean) {
       ? [{ text: 'Fish Mouth', world: [0.29, 0.83, -6.34] }]
       : p < 0.57
         ? [
-            { text: 'Inner River', world: [4.04, 0.19, -3.28] },
+            { text: 'Inner · irrigation', world: [4.04, 0.19, -3.28] },
             { text: 'Outer River', world: [-2.6, 0.19, -3.72] },
           ]
         : p < 0.75

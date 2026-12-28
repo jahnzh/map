@@ -1,6 +1,12 @@
+import { readFileSync } from 'node:fs'
+import {
+  stillOverrides,
+  stillNotes,
+  stillCaptions,
+} from '../src/specials/beneath-kaifeng/models/stills.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3 } from 'three'
+import { Raycaster, Vector2, Vector3 } from 'three'
 import { createShot } from '../src/specials/beneath-kaifeng/models/index.ts'
 
 const ids = ['street', 'siege', 'silt', 'dujiangyan', 'wuhan', 'return']
@@ -171,4 +177,72 @@ test('label anchors stay in frame including during camera travel', () => {
       }
     shot.dispose()
   }
+})
+
+test('every still cue resolves independently of WebGL, including the pot and the return', () => {
+  const counts = { street: 4, silt: 3, dujiangyan: 3, siege: 4, wuhan: 3, return: 2 }
+  for (const [id, count] of Object.entries(counts)) {
+    assert.equal(stillOverrides[id].length, count)
+    assert.equal(stillCaptions[id].length, count)
+    assert(stillNotes[id].length > 0)
+    for (const [index, name] of stillOverrides[id].entries()) {
+      assert(
+        name === id + '-cue' + (index + 1) + '.webp' ||
+          ['street.webp', 'return.webp', 'wuhan.webp'].includes(name),
+      )
+      const data = readFileSync(new URL('../public/beneath-kaifeng/stills/' + name, import.meta.url))
+      assert.equal(data.toString('ascii', 8, 12), 'WEBP')
+      assert(data.length < 200000)
+    }
+  }
+  assert.equal(stillOverrides.siege[3], 'siege-cue4.webp')
+  assert.match(stillCaptions.siege[3], /Dichen Xiyuan/)
+  assert.match(stillCaptions.siege[1], /Separate excavations/)
+  assert.equal(stillOverrides.return[1], stillOverrides.street[0])
+  assert.equal(stillOverrides.return[1], 'street.webp')
+})
+
+test('the masonry backs both frame edges and the rising water clears the captions', () => {
+  const shot = createShot('siege', false)
+  for (const aspect of [360 / 710, 800 / 450, 21 / 9, 32 / 9]) {
+    for (const p of [0, 0.25]) {
+      shot.update(p, aspect, false)
+      shot.scene.updateMatrixWorld()
+      // Probe the brick courses and the joint under the parapet.
+      for (const height of [2.98, 3.42]) {
+        const y = new Vector3(0, height, -3.4).project(shot.camera).y
+        for (const x of [-0.99, 0.99]) {
+          const ray = new Raycaster()
+          ray.setFromCamera(new Vector2(x, y), shot.camera)
+          assert(
+            ray
+              .intersectObjects(shot.scene.children)
+              .some((hit) => hit.point.z < -3.2 && hit.point.z > -4.6),
+          )
+        }
+      }
+      if (p === 0.25) {
+        const surface = shot.scene.children.find((node) => node.material?.isMeshPhongMaterial)
+        const line = new Vector3(0, surface.position.y, -3.32).project(shot.camera)
+        assert((1 - line.y) / 2 < 0.55)
+      }
+    }
+  }
+  shot.dispose()
+})
+
+test('field level stays in frame at the same projected height while the river rises', () => {
+  const shot = createShot('silt', true)
+  for (const aspect of [360 / 710, 800 / 450]) {
+    let height
+    for (const p of [0, 0.35, 0.53, 0.69, 1]) {
+      shot.update(p, aspect, false)
+      const field = shot.labels(p).find((l) => l.text === 'Field level')
+      const ndc = new Vector3(...field.world).project(shot.camera)
+      height ??= ndc.y
+      assert(Math.abs(ndc.x) < 1)
+      assert.equal(ndc.y, height)
+    }
+  }
+  shot.dispose()
 })
