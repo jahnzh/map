@@ -68,8 +68,10 @@ function Samples({ rows }: { rows: Archive['sedimentary'] }) {
         </div>
       </div>
       <p>
-        ± gives the reported error. OSL ages count back from the year of measurement. The radiocarbon ages
-        count back from 1950 and require calibration before comparison with calendar dates.
+        ± gives the reported error. OSL measures a mineral signal that builds after burial, when sunlight no
+        longer resets it. Ages count back from the year of measurement. The radiocarbon ages count back from
+        1950 and require calibration before comparison with calendar dates. Preservation and sampling affect
+        which deposits enter this record.
       </p>
     </details>
   );
@@ -114,8 +116,14 @@ export function RecordPanel({
     <>
       <p>
         <strong>{years.length} documentary years</strong> · {yearText(years[0])} to {yearText(last)}
-        <br />
-        Bars count listed years per 25 years. Gaps can reflect missing records.
+        <small>
+          Yellow River only. Bars count years in the data file in 25-year groups, ending with 1974–82. A year
+          gives no location or event count. Gaps can reflect selection or missing records.
+        </small>
+        <small>
+          The study selected natural June–August breaches and overtops. Its tables include years missing from
+          the file and omit some years the file lists.
+        </small>
       </p>
       <div className="readout">
         <button aria-label="Previous recorded year" disabled={!prior} onClick={() => select(prior!)}>
@@ -165,7 +173,7 @@ export function RecordPanel({
       </div>
       <div className="axis">
         <span>{yearText(yearAt(lo))}</span>
-        <span>Peak {max}</span>
+        <span>Peak {max} years</span>
         <span>{yearText(yearAt(hi))}</span>
       </div>
       <div className="year-step">
@@ -197,13 +205,18 @@ export function RecordPanel({
       </div>
       {[1642, 1931, 1951].includes(year) && (
         <p>
-          The data file lists {year}. The paper’s summer tables omit it. A year alone cannot identify a
-          particular flood.
+          For example, the file lists {year} and the paper’s summer tables omit it.
+          {year === 1931
+            ? ' The Yellow River file cannot identify the Yangtze flood in Wuhan.'
+            : ' A year alone cannot identify a particular flood.'}
         </p>
       )}
-      {[1938, 1947].includes(year) && (
-        <p>The file omits 1938 and 1947. The study excludes deliberate military cuts.</p>
+      {year === 1938 && (
+        <p>
+          The file omits 1938. The study excludes military cuts such as the deliberate breach at Huayuankou.
+        </p>
       )}
+      {year === 1947 && <p>The file omits 1947. This chapter date marks restoration of the channel.</p>}
       <h3>Chapter dates</h3>
       <p>
         Diamonds mark dates from both rivers. Select a date to compare it with the file, or a title to visit

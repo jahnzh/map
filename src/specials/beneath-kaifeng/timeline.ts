@@ -64,3 +64,8 @@ export function chapterDates(chapters: readonly Chapter[]) {
     return dates;
   });
 }
+
+// The fixed image pair and the animated masks change at the same instant.
+// June 2003 is the filling milestone in the narrative, not an image date.
+export const reservoirObservation = (p: number) =>
+  p < 0.32 ? { image: 'reservoir-1993', date: '24 Sep 1993' } : { image: 'reservoir', date: '15 Sep 2013' };

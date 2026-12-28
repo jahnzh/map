@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { archiveBins, chapterDates, clock, sequence, tick, yearAt, yearText } from './timeline.ts';
+import {
+  archiveBins,
+  chapterDates,
+  clock,
+  reservoirObservation,
+  sequence,
+  tick,
+  yearAt,
+  yearText,
+} from './timeline.ts';
 
 test('random access starts chapters on their exact boundaries and clamps the ending', () => {
   const film = sequence([{ duration: 23 }, { duration: 18 }, { duration: 22 }]);
@@ -56,8 +65,24 @@ test('film dates and table differences do not change the released years', () => 
   );
   const { i, offset } = anchors.find((a) => a.year === 1947);
   const restored = film.at(film.shots[i].start + offset);
+  assert.equal(offset, 21.25);
+  assert.equal(film.shots[i].start + offset, 188.25);
   assert.equal(restored.shot.id, 'breach');
   assert.equal(restored.p, 0.85);
   for (const year of [1642, 1931, 1951]) assert.ok(archive.years.includes(year));
   for (const year of [1938, 1947, 2003]) assert.ok(!archive.years.includes(year));
+});
+
+test('reservoir still and caption cross the same boundary in both directions', () => {
+  const film = sequence(chapters);
+  const reservoir = film.shots.find((s) => s.id === 'reservoir');
+  for (const seconds of [0, 7.99, 8, 24, 8, 7.99]) {
+    const { p } = film.at(reservoir.start + seconds);
+    assert.deepEqual(
+      reservoirObservation(p),
+      seconds < 8
+        ? { image: 'reservoir-1993', date: '24 Sep 1993' }
+        : { image: 'reservoir', date: '15 Sep 2013' },
+    );
+  }
 });

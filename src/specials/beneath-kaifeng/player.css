@@ -31,7 +31,7 @@ body {
   height: 100%;
   object-fit: cover;
 }
-.stage,
+.stage canvas,
 .still {
   z-index: -2;
   position: absolute;
@@ -43,6 +43,7 @@ body {
   background: linear-gradient(#040e0ee6, transparent 21%, transparent 51%, #03100fdb 81%, #030f0ff7);
 }
 .annotations {
+  z-index: -1;
   height: 68%;
   pointer-events: none;
 }
@@ -255,6 +256,7 @@ body {
   position: absolute;
   top: 72px;
   right: 5%;
+  max-width: 90%;
   background: var(--ink);
   padding: 10px;
 }
@@ -574,4 +576,30 @@ body {
     height: min(56%, 90vw);
     mask-image: linear-gradient(transparent, black 13% 86%, transparent);
   }
+}
+
+.annotations .pointer[data-below]::before {
+  top: auto;
+  bottom: 100%;
+}
+.annotations .pointer[data-below]::after {
+  top: auto;
+  bottom: calc(100% + var(--stem) - 2px);
+}
+.annotations .pointer[data-river='yangtze'] {
+  border-color: #46eddb;
+}
+@media (max-aspect-ratio: 1/1) {
+  .still[data-map] {
+    top: 40%;
+    transform: translateY(-50%);
+    height: min(54%, 70vw);
+    mask-image: linear-gradient(transparent, black 9% 91%, transparent);
+  }
+}
+.film .edition {
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+  color: var(--gold);
+  width: 100%;
 }

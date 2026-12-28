@@ -12,8 +12,8 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
-import { film } from './film';
-import { clock } from './timeline';
+import { film, bridgeSeconds, isMap } from './film';
+import { clock, reservoirObservation } from './timeline';
 import { RecordPanel, Sources } from './Record';
 import type { Evidence, buildStage } from './stage';
 import './player.css';
@@ -26,6 +26,34 @@ const initial = shots.find((s) => s.id === new URLSearchParams(location.search).
 const folio = (i: number) => String(i + 1).padStart(2, '0');
 const still = (id: string) => import.meta.env.BASE_URL + 'beneath-kaifeng/stills/' + id;
 
+function sceneCaption(shot: (typeof shots)[number], p: number, still: boolean) {
+  switch (shot.id) {
+    case 'street':
+      return shot.place + ' · ' + (p < shot.cues[2].at ? 'Today' : 'Below the street');
+    case 'rivers':
+      return 'Yellow River and Yangtze · Modern courses';
+    case 'canal':
+      return 'Ming grain corridor · 15th century · Approximate';
+    case 'siege':
+      if (still) return 'Kaifeng · 1642 · City wall';
+      return p >= 0.55 ? 'Kaifeng · Separate excavations' : 'Kaifeng · 1642';
+    case 'avulsion':
+      return still || p >= 0.57
+        ? 'Yellow River · Northern course by 1900'
+        : 'Yellow River · 1855 course change';
+    case 'breach':
+      return (
+        'Huayuankou · ' +
+        (still ? '1938 diversion' : p >= 0.85 ? '1947 return' : 'June 1938') +
+        ' · Schematic'
+      );
+    case 'reservoir':
+      return 'Three Gorges · Landsat · Near dam · ' + reservoirObservation(p).date;
+    default:
+      return shot.place + ' · ' + shot.date;
+  }
+}
+
 function Drawer({
   panel,
   elapsed,
@@ -33,6 +61,8 @@ function Drawer({
   index,
   jump,
   evidence,
+  stillMode,
+  changeEdition,
 }: {
   panel: Panel;
   elapsed: number;
@@ -40,6 +70,8 @@ function Drawer({
   index: number;
   jump: (i: number, offset?: number) => void;
   evidence?: Evidence;
+  stillMode: boolean;
+  changeEdition: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [extra, setExtra] = useState(evidence);
@@ -72,9 +104,12 @@ function Drawer({
       {panel === 'chapters' ? (
         <>
           <p>
-            Silent · {clock(total)} · Space to play or pause. Use ← and → to seek five seconds, Page Up and
-            Page Down to change chapters.
+            Silent · {clock(total)} · Scroll to scrub. Space to play or pause. Use ← and → to seek five
+            seconds, Page Up and Page Down to change chapters.
           </p>
+          <button className="edition" onClick={changeEdition}>
+            {stillMode ? 'Try animated edition' : 'Switch to still edition'}
+          </button>
           {shots.map((s, i) => (
             <button
               key={s.id}
@@ -138,16 +173,22 @@ export function Player() {
   const [panel, open] = useState<Panel>();
   const [status, setStatus] = useState<'loading' | 'ready' | 'still'>(motion.matches ? 'still' : 'loading');
   const [message, notify] = useState('');
+  const [atlasReady, setAtlasReady] = useState(false);
   const [size, resize] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const blend = useRef<HTMLCanvasElement>(null);
   const subtitle = useRef<HTMLDivElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const stage = useRef<ReturnType<typeof buildStage> | null>(null);
+  const preferAnimation = useRef(false);
   const credits = useRef<Partial<Record<string, Evidence>>>({});
   const { index, shot, p } = film.at(time);
+  const imageId = shot.id === 'reservoir' ? reservoirObservation(p).image : shot.id;
   const done = time >= total;
-  const running = playing && !done && !panel && status !== 'loading';
+  const needsAtlas =
+    isMap(shot.id) || (shot.end - time < bridgeSeconds(shot.id) && isMap(shots[index + 1]?.id));
+  const ready = status === 'ready' && (!needsAtlas || atlasReady);
+  const running = playing && !done && !panel && (ready || status === 'still');
   const cue = shot.cues.reduce((current, c) => (c.at <= p + 1e-12 ? c : current));
   const intro = index === 0 && time < 5.5;
   function toggle() {
@@ -183,11 +224,11 @@ export function Player() {
     };
     const changed = () => {
       play(false);
-      setStatus(motion.matches ? 'still' : 'loading');
+      setStatus((current) => (motion.matches ? 'still' : current === 'still' ? 'loading' : current));
     };
     const el = canvas.current!;
     const observer = new ResizeObserver(() => resize((s) => s + 1));
-    observer.observe(el);
+    observer.observe(el.closest('main')!);
     el.addEventListener('webglcontextlost', lost);
     motion.addEventListener('change', changed);
     return () => {
@@ -198,6 +239,19 @@ export function Player() {
   }, []);
   const stillMode = status === 'still';
   useEffect(() => {
+    if (!stillMode) return;
+    const next = shots[index + 1];
+    if (!next) return;
+    const upcoming =
+      shot.id === 'reservoir'
+        ? ['reservoir-1993', 'reservoir', next.id]
+        : [next.id === 'reservoir' ? 'reservoir-1993' : next.id];
+    for (const id of upcoming) {
+      const image = new Image();
+      image.src = still(id) + '.webp';
+    }
+  }, [stillMode, index, shot]);
+  useEffect(() => {
     if (stillMode) return;
     let live = true;
     void import('./stage')
@@ -205,6 +259,9 @@ export function Player() {
         if (!live) return;
         stage.current = m.buildStage(canvas.current!, blend.current!, labels.current!);
         setStatus('ready');
+        return m.prepareMaps().then(() => {
+          if (live) setAtlasReady(true);
+        });
       })
       .catch((error) => {
         console.warn(error);
@@ -217,12 +274,12 @@ export function Player() {
     };
   }, [stillMode]);
   useLayoutEffect(() => {
-    if (status === 'ready' && labels.current && subtitle.current) {
+    if (ready && labels.current && subtitle.current) {
       labels.current.style.maxHeight = subtitle.current.offsetTop + 'px';
     }
-  }, [cue, status, size]);
+  }, [cue, ready, size]);
   useLayoutEffect(() => {
-    if (status !== 'ready' || !stage.current) return;
+    if (!ready || !stage.current) return;
     try {
       const { note, sources } = stage.current.render(time, running);
       credits.current[shot.id] = { note, sources };
@@ -230,15 +287,33 @@ export function Player() {
       console.warn(error);
       setStatus('still');
     }
-  }, [status, time, size, shot, running]);
+  }, [ready, time, size, shot, running]);
   useEffect(() => {
     if (!running) return;
     let frame = 0;
     let last = performance.now();
-    function advance(now: number) {
+    let stalls = 0;
+    function advance() {
+      const now = performance.now();
       if (document.hidden) last = now;
+      // Don't queue more GPU work while the previous frame is in flight.
+      // The controls remain available and a slow frame can't skip a cue.
+      if (stage.current?.busy() && now - last < 1500) {
+        frame = requestAnimationFrame(advance);
+        return;
+      }
+      // A slow first shader compile alone should never opt a viewer out.
+      // Preserve the current cue on a prolonged stall and allow a manual retry.
+      if (!stillMode && !preferAnimation.current && now - last >= 1000 / 32) {
+        stalls = now - last > 700 ? stalls + 1 : 0;
+        if (stalls >= 2) {
+          setStatus('still');
+          notify('Slow playback · Stills on. Retry animation in Chapters.');
+          return;
+        }
+      }
       if (now - last >= 1000 / 32) {
-        const elapsed = Math.min(0.25, (now - last) / 1000);
+        const elapsed = Math.min(0.5, (now - last) / 1000);
         seek((t) => Math.min(total, t + elapsed));
         last = now;
       }
@@ -246,7 +321,7 @@ export function Player() {
     }
     frame = requestAnimationFrame(advance);
     return () => cancelAnimationFrame(frame);
-  }, [running]);
+  }, [running, stillMode]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (panel || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -266,22 +341,31 @@ export function Player() {
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   });
+  useEffect(() => {
+    if (panel) return;
+    function scroll(e: WheelEvent) {
+      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      play(false);
+      seek((t) => Math.min(total, Math.max(0, t + pixels / 65)));
+    }
+    window.addEventListener('wheel', scroll, { passive: true });
+    return () => window.removeEventListener('wheel', scroll);
+  }, [panel]);
   const title = done ? 'Replay' : playing ? 'Pause' : 'Play';
   return (
     <main className="film" aria-label="Beneath Kaifeng">
-      {status !== 'ready' && (
+      {!ready && (
         <img
-          key={shot.id}
+          key={imageId}
           className="still"
           data-shot={shot.id}
+          data-map={isMap(shot.id) ? '' : undefined}
           alt=""
-          src={still(shot.id) + '.webp'}
-          onError={(e) => {
-            if (e.currentTarget.src.endsWith('.webp')) e.currentTarget.src = still(shot.id) + '.svg';
-          }}
+          src={still(imageId) + '.webp'}
         />
       )}
-      <div className="stage" hidden={status !== 'ready'} aria-hidden="true">
+      <div className="stage" hidden={!ready} aria-hidden="true">
         <canvas ref={canvas} />
         <canvas ref={blend} />
         <div className="annotations" ref={labels} />
@@ -314,8 +398,7 @@ export function Player() {
       )}
       <div ref={subtitle} className="subtitle">
         <div className="slug">
-          {shot.place} ·{' '}
-          {shot.id === 'street' ? (cue.at < shot.cues[2].at ? 'Today' : 'Below the street') : shot.date}
+          {sceneCaption(shot, p, !ready)}
           {stillMode && ' · Still edition'}
         </div>
         <p aria-live="polite" aria-atomic="true">
@@ -379,6 +462,13 @@ export function Player() {
           jump={jump}
           index={index}
           evidence={credits.current[shot.id]}
+          stillMode={stillMode}
+          changeEdition={() => {
+            play(false);
+            preferAnimation.current = stillMode;
+            setStatus(stillMode ? 'loading' : 'still');
+            open(undefined);
+          }}
         />
       )}
     </main>

@@ -6,19 +6,24 @@ An explorable 3D globe web application for visualizing and investigating an evol
 
 [China and the rivers that shaped power](https://map.pecori.no/?view=beneath-kaifeng) is a silent interactive documentary alongside the 52 globe views. It runs for 3 minutes and 52 seconds. Open the feature in the View Catalog or visit `/map/?view=beneath-kaifeng` on a Pages build. Add `&chapter=siege` to start at a chapter. The link button copies the current chapter. **Catalog** returns to the map picker.
 
-- Use Space to play or pause, the arrow keys to seek five seconds, Page Up / Page Down to move between chapters and Home / End to jump to either end. Drag the playback line to stop on a frame. Open the chapter list to jump directly.
-- **Sources** pauses the film for the current transcript, reconstruction notes and citations. Select a line in the transcript to jump to that cue. Reduced motion starts paused with still illustrations. If WebGL fails, the same playback controls work with stills.
-- **River record** opens the Yellow River archive. Drag across the chart, step one year at a time or skip between listed years. Bars count 563 distinct documentary years from 602 BCE to 1982 CE in 25-year intervals, ending with 1974–1982. Diamonds mark independent film dates across both rivers. The downloaded file and the [paper’s tables](https://doi.org/10.1126/sciadv.adf8576) differ. A year alone cannot identify a location or an event.
+- Use Space to play or pause, the arrow keys to seek five seconds, Page Up / Page Down to move between chapters and Home / End to jump to either end. Scroll or drag the playback line to stop on a frame. Open the chapter list to jump directly or switch to stills on slower devices.
+- **Sources** pauses the film for the current transcript, reconstruction notes and citations. Select a line in the transcript to jump to that cue. Reduced motion starts paused with still illustrations. The player switches to stills if WebGL fails or animation repeatedly stalls. Choose either edition in **Chapters**.
+- **River record** opens the Yellow River archive. Drag across the chart, step one year at a time or skip between listed years. Bars count 563 distinct documentary years from 602 BCE to 1982 CE in 25-year intervals, ending with 1974–1982. Diamonds mark independent film dates across both rivers. The archive provides no locations or event counts. The downloaded file and the [paper’s tables](https://doi.org/10.1126/sciadv.adf8576) differ. A year alone cannot identify a location or an event.
 - **Laboratory ages** shows all 137 samples in source order, with their original estimates, errors and units. The first 112 use optically stimulated luminescence and the last 25 are uncalibrated radiocarbon ages. These samples have no marks on the calendar chart.
 
 The archive adapts [Yu, Jiangsu Normal University (2022), *Human disturbances dominated the unprecedentedly high frequency of Yellow River flood over the last millennium*](https://doi.org/10.5281/zenodo.7062395) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We reformatted selected fields, retained lab order and added labels and notes. See [story sources and archive methods](docs/kaifeng-story.md) for table discrepancies, sample units and checks. The catalog illustration is an original abstract line drawing. Rendering uses [Three.js](public/three-license.txt) under the MIT license.
+
+The [original models and illustrations](docs/kaifeng-models.md) interpret the evidence. The [map ledger](pipelines/kaifeng-maps/README.md) documents the modern reference relief, approximate historical corridors and image processing. Public-domain inputs include USGS SRTM and GMTED2010 and NOAA ETOPO1 via Mapzen, Natural Earth river and place data, the China Inland Mission map of 1900 (Library of Congress 2006459040) and USGS Landsat 5 and 8 imagery. The Three Gorges comparison uses the same short reach near the dam on 24 September 1993 and 15 September 2013. Filling began in June 2003. The observations cannot establish a total flooded area.
 
 The entry point loads the film and globe separately. To regenerate the archive and check the Pages build, run these commands from the repository root with Python 3.10+ and Node 24. The pipeline checks the pinned Zenodo ZIP and caches it under `pipelines/raw/kaifeng-story/`. To download again, remove only the cached `Yellow_River_flood_hazard.zip` first.
 
 ```sh
 python3 pipelines/build_kaifeng_floods.py
 python3 -m unittest pipelines.test_kaifeng_floods
-node --test pipelines/test_kaifeng_story.mjs src/lib/view-navigation.test.mjs src/specials/beneath-kaifeng/timeline.test.mjs
+python3 pipelines/build_kaifeng_maps.py
+python3 pipelines/kaifeng-maps/test_maps.py
+node pipelines/kaifeng-maps/test_shots.mjs
+node --test pipelines/test_kaifeng_models.mjs pipelines/test_kaifeng_story.mjs src/lib/view-navigation.test.mjs src/specials/beneath-kaifeng/timeline.test.mjs
 VITE_BASE=/map/ npm run build
 ```
 
