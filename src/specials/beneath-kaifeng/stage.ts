@@ -169,7 +169,7 @@ export function buildStage(canvas: OffscreenCanvas, low: boolean) {
       cache.forEach((shot) => shot.dispose());
       cache.clear();
       renderer.dispose();
-      renderer.forceContextLoss();
+      if (!gl.isContextLost()) renderer.forceContextLoss();
     },
   };
 }

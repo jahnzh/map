@@ -106,7 +106,7 @@ export function useProjection(
       // the worker returns quickly. Measure the whole frame interval.
       const measuring = latest.current.running && !document.hidden;
       const gap = measuring && lastFrame ? now - lastFrame : 0;
-      slowFrames = gap > 700 ? slowFrames + 3 : gap > 180 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      slowFrames = gap > 700 ? slowFrames + 4 : gap > 180 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
       lastFrame = measuring ? now : 0;
       present(canvas.current!, data.image);
       if (data.outgoing) present(blend.current!, data.outgoing);
@@ -146,7 +146,6 @@ export function useProjection(
         if (list.getEntriesByName('first-contentful-paint').length) start();
       });
       paint.observe({ type: 'paint', buffered: true });
-      timeout = window.setTimeout(start, 5000);
     } else start();
     return () => {
       stopped = true;
