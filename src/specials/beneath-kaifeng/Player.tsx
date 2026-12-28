@@ -28,15 +28,17 @@ const still = (id: string) => import.meta.env.BASE_URL + 'beneath-kaifeng/stills
 
 function Drawer({
   panel,
+  elapsed,
   close,
   index,
   jump,
   evidence,
 }: {
   panel: Panel;
+  elapsed: number;
   close: () => void;
   index: number;
-  jump: (i: number) => void;
+  jump: (i: number, offset?: number) => void;
   evidence?: Evidence;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -92,7 +94,7 @@ function Drawer({
           ))}
         </>
       ) : panel === 'record' ? (
-        <RecordPanel index={index} jump={jump} />
+        <RecordPanel index={index} elapsed={elapsed} jump={jump} />
       ) : (
         <>
           <h3>
@@ -106,7 +108,10 @@ function Drawer({
           <details>
             <summary>Chapter transcript</summary>
             {shot.cues.map((c) => (
-              <p key={c.at}>{c.text}</p>
+              <button className="cue" key={c.at} onClick={() => jump(index, c.at * shot.duration)}>
+                <time>{clock(shot.start + c.at * shot.duration)}</time>
+                {c.text}
+              </button>
             ))}
           </details>
           <Sources items={[...shot.sources, ...(extra?.sources ?? [])]} />
@@ -131,20 +136,21 @@ export function Player() {
   const [size, resize] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const blend = useRef<HTMLCanvasElement>(null);
+  const subtitle = useRef<HTMLDivElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const stage = useRef<ReturnType<typeof buildStage> | null>(null);
   const credits = useRef<Partial<Record<string, Evidence>>>({});
   const { index, shot, p } = film.at(time);
   const done = time >= total;
   const running = playing && !done && !panel && status !== 'loading';
-  const cue = shot.cues.reduce((current, c) => (c.at <= p ? c : current));
+  const cue = shot.cues.reduce((current, c) => (c.at <= p + 1e-12 ? c : current));
   const intro = index === 0 && time < 5.5;
   function toggle() {
     if (done) seek(0);
     play(done || !playing);
   }
-  function jump(i: number) {
-    seek(shots[Math.min(shots.length - 1, Math.max(0, i))].start);
+  function jump(i: number, offset = 0) {
+    seek(shots[Math.min(shots.length - 1, Math.max(0, i))].start + offset);
     open(undefined);
   }
   function share() {
@@ -205,6 +211,11 @@ export function Player() {
       stage.current = null;
     };
   }, [stillMode]);
+  useLayoutEffect(() => {
+    if (status === 'ready' && labels.current && subtitle.current) {
+      labels.current.style.maxHeight = subtitle.current.offsetTop + 'px';
+    }
+  }, [cue, status, size]);
   useLayoutEffect(() => {
     if (status !== 'ready' || !stage.current) return;
     try {
@@ -295,9 +306,9 @@ export function Player() {
           <div>China and the rivers that shaped power</div>
         </div>
       )}
-      <div className="subtitle">
+      <div ref={subtitle} className="subtitle">
         <div className="slug">
-          {shot.place} · {shot.date}
+          {shot.place} · {shot.id === 'street' && cue.at < shot.cues[2].at ? 'Today' : shot.date}
           {stillMode && ' · Still edition'}
         </div>
         <p aria-live="polite" aria-atomic="true">
@@ -356,6 +367,7 @@ export function Player() {
       {panel && (
         <Drawer
           panel={panel}
+          elapsed={time - shot.start}
           close={() => open(undefined)}
           jump={jump}
           index={index}

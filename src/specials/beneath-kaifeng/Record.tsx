@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { dataUrl, fetchCachedJson } from '../../lib/view-types';
 import { film } from './film';
-import { tick, yearAt, yearText, type Source } from './timeline';
+import { archiveBins, chapterDates, tick, yearAt, yearText, type Source } from './timeline';
 
 interface Archive {
   years: number[];
@@ -26,44 +26,104 @@ export function Sources({ items }: { items: readonly Source[] }) {
   );
 }
 
-export function RecordPanel({ index, jump }: { index: number; jump: (index: number) => void }) {
+const anchors = chapterDates(film.shots);
+
+function Samples({ rows }: { rows: Archive['sedimentary'] }) {
+  const [n, set] = useState(1);
+  const { estimate, uncertainty, unit } = rows[n - 1];
+  const id = 'Lab-' + String(n).padStart(3, '0');
+  const method = unit.startsWith('OSL') ? 'Optically stimulated luminescence' : 'Radiocarbon';
+  return (
+    <details>
+      <summary>{rows.length} laboratory ages</summary>
+      <p>
+        Flood deposits and nearby material can help date a flood. Each sample has its own uncertainty. These
+        ages are separate from the documentary years.
+      </p>
+      <div className="samples">
+        <div className="readout">
+          <button disabled={n === 1} aria-label="Previous sample" onClick={() => set(n - 1)}>
+            <ChevronLeft />
+          </button>
+          <div>{id}</div>
+          <button disabled={n === rows.length} aria-label="Next sample" onClick={() => set(n + 1)}>
+            <ChevronRight />
+          </button>
+        </div>
+        <input
+          type="range"
+          min={1}
+          max={rows.length}
+          aria-label="Laboratory sample"
+          value={n}
+          aria-valuetext={id}
+          onChange={(e) => set(e.target.valueAsNumber)}
+        />
+        <div aria-live="polite" aria-atomic="true">
+          <small>{method}</small>
+          <strong>
+            {estimate} ± {uncertainty}
+          </strong>
+          <div>{unit}</div>
+        </div>
+      </div>
+      <p>
+        ± gives the reported error. OSL ages count back from the year of measurement. The radiocarbon ages
+        count back from 1950 and require calibration before comparison with calendar dates.
+      </p>
+    </details>
+  );
+}
+
+export function RecordPanel({
+  index,
+  elapsed,
+  jump,
+}: {
+  index: number;
+  elapsed: number;
+  jump: (index: number, offset?: number) => void;
+}) {
+  const slider = useRef<HTMLInputElement>(null);
   const [data, setData] = useState<Archive | null>();
   useEffect(() => {
     fetchCachedJson<Archive>(dataUrl('beneath-kaifeng/floods.json')).then(setData, () => setData(null));
   }, []);
-  const [chosen, select] = useState(film.shots[index].year);
+  const [chosen, select] = useState(
+    () => anchors.filter((a) => a.i === index && a.offset <= elapsed).pop()?.year,
+  );
   if (!data)
     return <p>{data === null ? 'The record could not load. Reopen to retry.' : 'Reading the record…'}</p>;
-  const anchors = film.shots.flatMap((c, i) => (c.year ? [{ year: c.year, i }] : []));
   const years = data.years;
   const year = chosen ?? years[0];
-  const lo = tick(Math.min(...years, ...anchors.map((a) => a.year)));
-  const hi = tick(Math.max(...years, ...anchors.map((a) => a.year)));
+  const lo = tick(years[0]);
+  const last = years[years.length - 1];
+  const hi = tick(Math.max(last, ...anchors.map((a) => a.year)));
   const x = (y: number) => (100 * (tick(y) - lo)) / (hi - lo);
   const prior = years.filter((y) => y < year).pop();
   const next = years.find((y) => y > year);
-  const counts = Array<number>(Math.ceil((hi - lo + 1) / 25)).fill(0);
-  for (const y of years) counts[Math.floor((tick(y) - lo) / 25)]++;
-  const max = Math.max(...counts);
+  const bins = archiveBins(years);
+  const selected = bins.find((b) => year >= b.start && year <= b.end);
+  const max = Math.max(...bins.map((b) => b.count));
+  const status = years.includes(year)
+    ? 'Listed in the archive'
+    : year > last
+      ? 'Beyond the archive'
+      : 'No entry in the archive';
   return (
     <>
       <p>
-        Yellow River · documentary entries per 25 years, starting in {yearText(yearAt(lo))}. The last interval
-        may be partial. Gaps can reflect missing records.
+        <strong>{years.length} documentary years</strong> · {yearText(years[0])} to {yearText(last)}
+        <br />
+        Bars count listed years per 25 years. Gaps can reflect missing records.
       </p>
       <div className="readout">
         <button aria-label="Previous recorded year" disabled={!prior} onClick={() => select(prior!)}>
           <ChevronLeft />
         </button>
-        <div>
+        <div aria-live="polite" aria-atomic="true">
           {yearText(year)}
-          <small>
-            {years.includes(year)
-              ? 'Recorded'
-              : year < years[0] || year > years[years.length - 1]
-                ? 'Outside record'
-                : 'No entry'}
-          </small>
+          <small>{status}</small>
         </div>
         <button aria-label="Next recorded year" disabled={!next} onClick={() => select(next!)}>
           <ChevronRight />
@@ -77,21 +137,29 @@ export function RecordPanel({ index, jump }: { index: number; jump: (index: numb
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {counts.map((count, i) => (
-            <rect key={i} x={i * 25} width={23} y={max - count} height={count} />
+          {bins.map((b) => (
+            <rect
+              key={b.start}
+              x={tick(b.start) - lo}
+              width={(tick(b.end) - tick(b.start) + 1) * 0.92}
+              y={max - b.count}
+              height={b.count}
+              fill={selected === b ? '#fff7e6' : undefined}
+            />
           ))}
         </svg>
         {anchors.map((a) => (
-          <i key={a.i} style={{ left: x(a.year) + '%' }} />
+          <i key={a.year + '-' + a.i} style={{ left: x(a.year) + '%' }} />
         ))}
         <b style={{ left: x(year) + '%' }} />
         <input
-          aria-label="Explore year"
           type="range"
+          ref={slider}
+          aria-label="Explore year"
           min={lo}
           max={hi}
           value={tick(year)}
-          aria-valuetext={yearText(year)}
+          aria-valuetext={yearText(year) + ', ' + status}
           onChange={(e) => select(yearAt(e.target.valueAsNumber))}
         />
       </div>
@@ -100,29 +168,69 @@ export function RecordPanel({ index, jump }: { index: number; jump: (index: numb
         <span>Peak {max}</span>
         <span>{yearText(yearAt(hi))}</span>
       </div>
-      <h3>Chapter anchors</h3>
-      <p>Diamonds mark story dates across both river systems. They needn’t coincide with an entry.</p>
-      {anchors.map(({ year: y, i }) => (
-        <div key={i} className="anchor">
-          <button aria-pressed={year === y} onClick={() => select(y)}>
+      <div className="year-step">
+        <button
+          aria-label="One year earlier"
+          disabled={tick(year) === lo}
+          onClick={() => select(yearAt(tick(year) - 1))}
+        >
+          −1
+        </button>
+        <small>
+          {selected ? (
+            <>
+              {yearText(selected.start)} – {yearText(selected.end)}
+              <br />
+              {selected.count} listed {selected.count === 1 ? 'year' : 'years'}
+            </>
+          ) : (
+            'File ends in ' + yearText(last)
+          )}
+        </small>
+        <button
+          aria-label="One year later"
+          disabled={tick(year) === hi}
+          onClick={() => select(yearAt(tick(year) + 1))}
+        >
+          +1
+        </button>
+      </div>
+      {[1642, 1931, 1951].includes(year) && (
+        <p>
+          The data file lists {year}. The paper’s summer tables omit it. A year alone cannot identify a
+          particular flood.
+        </p>
+      )}
+      {[1938, 1947].includes(year) && (
+        <p>The file omits 1938 and 1947. The study excludes deliberate military cuts.</p>
+      )}
+      <h3>Chapter dates</h3>
+      <p>
+        Diamonds mark dates from both rivers. Select a date to compare it with the file, or a title to visit
+        the film.
+      </p>
+      {anchors.map(({ year: y, i, offset, title }) => (
+        <div key={i + '-' + y} className="anchor">
+          <button
+            aria-pressed={year === y}
+            onClick={(e) => {
+              select(y);
+              slider.current?.focus({ preventScroll: true });
+              e.currentTarget.closest('dialog')?.scrollTo(0, 0);
+            }}
+          >
             ◇ {yearText(y)}
           </button>
-          <button onClick={() => jump(i)}>{film.shots[i].title} ↗</button>
+          <button onClick={() => jump(i, offset)}>{title} ↗</button>
         </div>
       ))}
-      <details>
-        <summary>Sedimentary evidence · {data.sedimentary.length} dates</summary>
-        <p>Laboratory estimates and reported uncertainties, kept off the calendar axis.</p>
-        <ol>
-          {data.sedimentary.map(({ estimate, uncertainty, unit }, i) => (
-            <li key={i}>
-              {estimate} ± {uncertainty} {unit}
-            </li>
-          ))}
-        </ol>
-      </details>
-      <h3>How to read this record</h3>
+      <Samples rows={data.sedimentary} />
+      <h3>Reading the archive</h3>
       <p>{data.note}</p>
+      <p>
+        The downloadable file lists one row per year. The paper’s tables can list multiple records for a year,
+        including two for 1982. The bars count years in the file, regardless of the number of breaches.
+      </p>
       <Sources items={data.sources} />
     </>
   );

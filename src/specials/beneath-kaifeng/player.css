@@ -360,9 +360,10 @@ body {
   fill: #e6ad65;
 }
 .histogram input {
+  height: 125px;
   left: -8px;
   width: calc(100% + 16px);
-  bottom: -30px;
+  bottom: -25px;
 }
 .histogram b,
 .histogram i {
@@ -448,7 +449,7 @@ body {
     display: inline;
   }
   .subtitle {
-    bottom: 84px;
+    bottom: 104px;
   }
   .subtitle p {
     font-size: 17px;
@@ -483,4 +484,52 @@ body {
   .subtitle p {
     font-size: 16px;
   }
+}
+.film .cue,
+.year-step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0;
+  gap: 16px;
+}
+.film .cue {
+  text-align: left;
+  justify-content: flex-start;
+  align-items: baseline;
+}
+.cue time,
+.year-step button {
+  color: var(--gold);
+}
+.year-step,
+.samples {
+  text-align: center;
+}
+.samples {
+  border: 1px solid var(--line);
+  padding: 10px 12px 18px;
+}
+.samples strong {
+  display: block;
+  font:
+    30px Georgia,
+    serif;
+  color: var(--gold);
+  margin: 10px 0;
+}
+.samples input {
+  position: relative;
+  background: linear-gradient(var(--gold), var(--gold)) center / 100% 2px no-repeat;
+}
+.film dialog button,
+.film dialog summary {
+  scroll-margin-top: 90px;
+}
+.histogram input::-webkit-slider-thumb {
+  transform: translateY(45px);
+}
+.histogram input::-moz-range-thumb {
+  transform: translateY(45px);
 }

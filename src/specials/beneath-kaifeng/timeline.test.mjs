@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clock, sequence, tick, yearAt, yearText } from './timeline.ts';
+import { archiveBins, chapterDates, clock, sequence, tick, yearAt, yearText } from './timeline.ts';
 
 test('random access starts chapters on their exact boundaries and clamps the ending', () => {
   const film = sequence([{ duration: 23 }, { duration: 18 }, { duration: 22 }]);
@@ -28,4 +28,36 @@ test('one step crosses the era boundary, never producing a year zero', () => {
     assert.notEqual(yearAt(i), 0);
     assert.equal(tick(yearAt(i)), i);
   }
+});
+
+import { chapters } from './story.ts';
+import archive from '../../../public/data/beneath-kaifeng/floods.json' with { type: 'json' };
+
+test('the histogram counts released years once and stops at the end of the file', () => {
+  const bins = archiveBins(archive.years);
+  assert.equal(bins.length, 104);
+  assert.deepEqual(bins[24], { start: -2, end: 23, count: 2 });
+  assert.deepEqual(bins.at(-1), { start: 1974, end: 1982, count: 1 });
+  assert.equal(
+    bins.reduce((n, b) => n + b.count, 0),
+    563,
+  );
+  for (const bin of bins)
+    assert.equal(bin.count, archive.years.filter((y) => y >= bin.start && y <= bin.end).length);
+});
+
+test('film dates and table differences do not change the released years', () => {
+  const film = sequence(chapters);
+  assert.equal(clock(film.total), '3:52');
+  const anchors = chapterDates(film.shots);
+  assert.deepEqual(
+    anchors.map((a) => a.year),
+    [1642, 1471, 1642, 1855, 1931, 1938, 1947, 2003],
+  );
+  const { i, offset } = anchors.find((a) => a.year === 1947);
+  const restored = film.at(film.shots[i].start + offset);
+  assert.equal(restored.shot.id, 'breach');
+  assert.equal(restored.p, 0.85);
+  for (const year of [1642, 1931, 1951]) assert.ok(archive.years.includes(year));
+  for (const year of [1938, 1947, 2003]) assert.ok(!archive.years.includes(year));
 });
