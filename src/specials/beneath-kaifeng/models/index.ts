@@ -25,10 +25,10 @@ export function createShot(id: string, lowPower: boolean): Shot {
         ...wuhan(lowPower),
         sources: [
           {
-            title: 'Treadle platen press',
+            title: 'Platen press, estimated 1930s',
             url: 'https://collections.museumsvictoria.com.au/items/715289',
             credit:
-              'Museums Victoria, HT 15172, 1930s. Mechanical reference only. No specific Wuhan machine identified.',
+              'Museums Victoria, HT 15172. Date and drive mechanism uncertain. Mechanical reference only. No specific Wuhan machine identified.',
           },
         ],
       }

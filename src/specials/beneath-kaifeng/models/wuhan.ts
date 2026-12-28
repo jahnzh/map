@@ -2,7 +2,7 @@ import * as T from 'three'
 import { type Studio, workshop, ink, wood, gold, tile, mix, ease } from './stage.ts'
 import { lane } from './street.ts'
 
-// A generic treadle press. The mechanism and surrounding room are illustrative.
+// An imagined platen press. The mechanism and surrounding room are illustrative.
 function press(s: Studio) {
   const { box, rod, hoop, post, shadow } = s
   const iron = 0x283533,
