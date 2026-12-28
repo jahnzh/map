@@ -116,7 +116,7 @@ export function createShot(id: string, lowPower: boolean) {
   let draw: Frame
   let mask: T.Texture | undefined
   if (id === 'reservoir') {
-    const { mesh, place, texture } = gorge(lowPower)
+    const { mesh, place, texture } = gorge()
     scene.add(mesh)
     mask = texture
     const wall = symbol(dam(), 0.255, 0.09)
@@ -143,6 +143,8 @@ export function createShot(id: string, lowPower: boolean) {
       )
       if (after && upstream < 0.27) tag('Three Gorges Dam', wall.position, 7)
       else if (!after) tag('Yangtze', place(440, 253), 5)
+      // Both masks include the pixel at (465, 256) in the Earthshots image.
+      if (after && upstream > 0.58) tag('Water on both dates', place(465, 256), 8)
     }
   } else {
     const globe = id === 'rivers'
@@ -195,25 +197,26 @@ export function createShot(id: string, lowPower: boolean) {
           reach = ease(t, 0.13, 0.92)
         const k = 1 + reach * (canal.length - 2)
         const onWater = point(canal[Math.floor(k)]).lerp(point(canal[Math.ceil(k)]), k % 1)
-        const scale = mix(0.28, 0.42, pull) * Math.min(1, a * 1.3)
+        const scale = mix(0.28, 0.77, pull) * Math.min(1, a * 1.3)
         boat.position.copy(onWater)
         boat.position.y += 0.044
         boat.scale.setScalar(scale)
         boat.rotation.y = 0.5 + 0.52 * pull
-        trace(1, 0.83)
-        route(k / (canal.length - 1))
+        trace(1, 0.92, 1 + pull * 0.55)
+        route(k / (canal.length - 1), 1, 1 + pull * 0.34)
 
         chang(1, 0.9)
         const center = onWater.clone().lerp(place(117.38, 36.05), pull * 0.94)
         center.y += scale * 0.62 * (1 - pull)
         const arrival = ease(t, 0.81, 1)
+        const overview = pull * (1 - arrival) * ease(a, 0.72, 1.4)
         center.lerp(point(canal.at(-1)!), arrival)
         frame(
           center,
-          mix(mix(0.99 + approach * 0.14, Math.max(11.6, 5.65 / a), pull), 2.6, arrival),
+          mix(mix(0.99 + approach * 0.14, Math.max(12.5, 5.65 / a), pull), 2.6, arrival),
           mix(1.05, 0.43, pull) + 0.32 * arrival,
-          -0.34 + 0.38 * pull - approach * 0.2,
-          0.082,
+          -0.34 + 0.38 * pull - approach * 0.2 - 0.47 * overview,
+          0.082 + 0.042 * overview,
         )
         if (!reduced && p > 0.17 && p < 0.31) tag('Yangzhou', point(canal[2]), 7)
         if (p >= 0.31 && p < (reduced ? 0.81 : 0.86)) {
@@ -221,7 +224,7 @@ export function createShot(id: string, lowPower: boolean) {
           tag('Linqing', point(canal[40]), 3)
           tag('Yangzhou', point(canal[2]), 3)
         }
-        if (p > 0.38) tag('Tongzhou', point(canal.at(-1)!), 8)
+        if (p > 0.38) tag('Tongzhou · grain for Beijing', point(canal.at(-1)!), 8)
       }
     } else if (id === 'avulsion') {
       const upstream = stroke(scene, west, place, yellow, 5, 4)
@@ -240,13 +243,15 @@ export function createShot(id: string, lowPower: boolean) {
           .lerp(point(north[25]), 0.42 * shift)
         frame(
           target,
-          mix(Math.max(3.6, 6.5 / a), Math.max(6.8, 7.2 / a), pull),
+          mix(Math.max(4.8, 6.5 / a), Math.max(8.8, 7.2 / a), pull),
           0.62 - 0.24 * pull,
           0.21 - 0.33 * shift,
+          0.085 + 0.06 * ease(a, 0.72, 1.4),
         )
         tag('1855 · Tongwaxiang', junction, 7)
         tag('Before 1855', point(old[21]), p < 0.5 ? 8 : 3)
         if (p > 0.57) tag('By 1900 · Bohai', point(north.at(-1)!), 9)
+        if (p >= 0.69) tag('Shandong', point(north[25]), 5)
         if (p < 0.4) tag('Yellow Sea', point(old.at(-1)!), 3)
       }
     } else {
@@ -263,32 +268,33 @@ export function createShot(id: string, lowPower: boolean) {
       draw = (p, a, reduced) => {
         const t = reduced ? (p < 0.25 ? 0 : p < 0.85 ? 0.56 : 1) : p
         const approach = reduced ? 0 : 1 - ease(t, 0, 0.24)
-        const pull = ease(t, 0.22, 0.46),
-          turn = ease(t, 0.68, 0.98),
-          restore = ease(p, 0.85, 0.95)
+        const landscape = ease(a, 0.72, 1.4)
+        const pull = ease(t, 0.33, 0.54),
+          turn = ease(t, 0.85, 0.98),
+          restore = p >= 0.85 ? 1 : 0
         const flood = ease(p, 0.25, 0.61)
         trunk()
         main(1, 1 - 0.69 * ease(p, 0.25, 0.44) * (1 - restore))
         diverted(flood, 1 - 0.85 * restore)
         scar(flood, 0.67 * (1 - restore))
-        field.scale.setScalar(0.38 * (1 - ease(t, 0.27, 0.46)))
-        field.visible = field.scale.x > 0.001
+        field.scale.setScalar(0.38 + 0.22 * pull)
+        field.visible = t < 0.39
         const target = field.position
           .clone()
-          .lerp(place(115, 33.94), pull)
+          .lerp(place(115, 33.94 - 0.28 * landscape), pull)
           .lerp(place(115.76 - 0.68 * (1 - ease(a, 0.65, 1.25)), 35.58), turn)
         target.y += 0.07 * (1 - pull)
         frame(
           target,
-          mix(0.59 * Math.max(1, 1.02 / a), Math.max(4.1, 3.54 / a), pull) +
+          mix(0.59 * Math.max(1, 1.02 / a), Math.max(4.1 + landscape * 2.25, 3.54 / a), pull) +
             turn * Math.max(1.2, 2.18 / a),
-          1.1 - 0.61 * pull + 0.12 * approach,
-          0.32 * pull - 0.53 * turn - 0.31 * approach,
-          0.09,
+          1.1 - 0.61 * pull + 0.12 * approach + 0.11 * landscape * pull * (1 - turn),
+          (0.32 - 0.12 * ease(t, 0.54, 0.85)) * pull - 0.41 * turn - 0.31 * approach,
+          0.09 + 0.055 * landscape * pull * (1 - turn),
         )
         if (p > 0.35) tag(p >= 0.85 ? '1947 · Return' : 'June 1938 · Huayuankou', breach, 9)
         if (p > 0.44 && p < 0.84) tag('Jialu', point(jialu[11]), 5)
-        if (p > 0.54 && p < 0.83) tag('Toward the Huai', point(jialu[26]), 6)
+        if (p > 0.56 && p < 0.85) tag('Toward the Huai', point(jialu.at(-1)!), 6)
         if (p > 0.85) tag('Yellow River', point(north[29]), 6)
       }
     }

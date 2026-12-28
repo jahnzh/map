@@ -39,7 +39,7 @@ Historical writing is used for facts only. No modern map artwork, translations, 
 
 Import the named `createShot` from `maps/index.ts`. Call `update(p, aspect, reduced)` before rendering and reading `labels(p)`. Project the returned world points and apply player collision rules. Include the scene note and source list in addition to the editorial narrative, especially the date distinctions and modern relief disclosure. Dispose on chapter change.
 
-Each WebP is an original model render with no interface text, at 1600 × 1000, high quality, antialiasing, sRGB, no tone mapping, no shadow map, reduced motion off. Capture the canvas after one update and render. In chapter order the normalized positions are 0.72, 0.09, 0.83, 0.61 and 0.53. Encode at WebP quality 89. Different GPUs and codecs can produce different pixels.
+The original chapter-name WebPs are model renders captured at dca0764 with no interface text, at 1600 × 1000, high quality, antialiasing, sRGB, no tone mapping, no shadow map, reduced motion off. Capture the canvas after one update and render. In chapter order the normalized positions are 0.72, 0.09, 0.83, 0.61 and 0.53. Encode at WebP quality 89. Different GPUs and codecs can produce different pixels.
 
 
 ### Matched reservoir stills
@@ -52,3 +52,20 @@ Both files use the identical 1600 × 1000 framing, exaggerated relief and ripple
 | p ≥ 0.32 | Near dam · 15 Sep 2013 | `reservoir.webp` | Green channel only for extent, dark jade for overlap, illustrated dam |
 
 To reproduce, import `reservoirStill` from `pipelines/kaifeng-maps/reservoir_still.mjs` in a local Vite preview alongside the map module. Create `const shot = createShot('reservoir', false)`. For each year (1993 and 2013), run `reservoirStill(shot, year)` then `renderer.render(shot.scene, shot.camera)`. Save the canvas as lossless PNG with no interface overlays, then encode each with Pillow `Image.open(path).save(output, quality=89)`. The helper uses the live 1993 state from p = 0.20 and restores the 2013 camera and ripple phase for the comparison. The scene test checks the selected texture, counts, dam visibility, camera and phase. The offline test pins the approved WebP pair. Renew its digests only after reviewing both renders.
+
+
+### Cue-specific map stills
+
+The lightweight `maps/stills.ts` exports the filenames in cue order and short text descriptions. It imports neither Three.js nor the atlas. Keep each frame uncropped, including the baked labels. The player owns the acquisition date and the separate reservoir switch at p = 0.32. The cue list gives only the images at cue starts for this chapter.
+
+| Chapter | Cue starts in film seconds | Content |
+| --- | --- | --- |
+| Rivers | 23, 30.13, 38.18 | Named main stems, globe, Kaifeng on the plain |
+| Canal | 82, 89.04, 96.08 | Existing boat detail, full corridor, Tongzhou arrival for Beijing |
+| Avulsion | 128, 133.70, 141.11 | Pre-1855, both courses with northern channel by 1900, Shandong detail |
+| Breach | 167, 173.25, 181.50, 188.25 | Pre-cut course at Huayuankou, wheat, one schematic diversion, restored direction |
+| Reservoir | 192, 198.25, 206, 211.50 | The matched image changes at film second 200, independently of cue boundaries |
+
+For the twelve new images, use `frames` and `paintStill` from `pipelines/kaifeng-maps/cue_stills.mjs` in a Vite preview with the map module. Make an antialiased Three.js WebGL renderer with preserved drawing buffer, sRGB, no tone mapping or shadow maps. For each key in `frames`, create a fresh high-quality shot with `createShot(key.split('-')[0], false)`, call `paintStill(renderer, shot, key)`, save the returned canvas as lossless PNG, then dispose the shot. Encode the PNG to `public/beneath-kaifeng/stills/<key>.webp` at 1200 × 750 with Pillow quality 85. Captures used Chromium with DejaVu Sans. The original models supply the scene and the projected world positions for the label leaders. The still recipe adjusts projection, line weights and text placement for small screens. The canal overview places the completed journey in the regional camera. Huayuankou cue 1 uses the pre-cut river in the regional view without the enlarged field. Cue images show selected states, not real-time simulations.
+
+The animated map keeps the wartime diversion visible through p < 0.85. The active line and pin switch together at 0.85, and the camera follows the restored course. The near-dam mesh now uses the full 250 × 150 relief sampling in both modes. The animated common-water label refers to pixel (465, 256) in the original Earthshots pair, verified in both masks. Dark jade shows overlap, never estimated depth. The two original reservoir stills and their framing are unchanged.
