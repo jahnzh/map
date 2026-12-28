@@ -16,18 +16,16 @@ const observations = {
   credit:
     'Public-domain Landsat 5 and 8, path 125 row 39. Blue channel classification of the same 500 × 300 image crop on 24 Sep 1993 and 15 Sep 2013. Mixed pixels, shadows and different sensors limit comparison.',
 }
+const rivers = {
+  title: 'Natural Earth · river centerlines',
+  url: 'https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/',
+  credit:
+    'Public domain. 1:10m places and rivers with the 1:110m Yangtze estuary. The Yangtze on the Ming map is a modern reference.',
+}
 export const evidence = {
   rivers: {
     note: 'Modern rivers and selected tributaries for orientation. Relief and river widths exaggerated.',
-    sources: [
-      terrain,
-      {
-        title: 'Natural Earth · river centerlines',
-        url: 'https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/',
-        credit:
-          'Public domain. 1:10m places and selected rivers with the 1:110m Yangtze estuary. Heights sampled from modern terrain.',
-      },
-    ],
+    sources: [terrain, rivers],
   },
   canal: {
     note: '15th-century Ming grain corridor via Xuzhou. Links between documented stops are approximate. The enlarged grain boat is illustrative.',
@@ -50,6 +48,13 @@ export const evidence = {
         credit:
           'Huai’an local history. Choe Bu’s account of the northbound itinerary through Yangzhou and Huai’an.',
       },
+      {
+        title: 'Ming canal paintings and travel accounts',
+        url: 'https://see.org.tw/wp-content/uploads/2023/11/21-kdsh-book-21.pdf#page=42',
+        credit:
+          'Jian Jinsong and colleagues, PDF p. 42. Choe Bu (1488) and Yan Song (1516) describe the earlier route near Chacheng and Jingshan.',
+      },
+      rivers,
       historic,
       terrain,
     ],
@@ -60,9 +65,9 @@ export const evidence = {
       historic,
       {
         title: 'Vulnerability assessment of the Yellow River delta',
-        url: 'https://www.agriculture.gov.au/sites/default/files/documents/ssr149-part1.pdf',
+        url: 'https://www.agriculture.gov.au/sites/default/files/documents/ssr149-web.pdf#page=23',
         credit:
-          'Supervising Scientist Report 149. Tongwaxiang and the 1855 shift into the Daqing system. Used for chronology in place of the atlas’s inconsistent 1852 mouth caption.',
+          'Supervising Scientist Report 149, PDF p. 23. Tongwaxiang and the 1855 shift into the Daqing system. Used for chronology in place of the atlas’s inconsistent 1852 mouth caption.',
       },
       terrain,
     ],
@@ -75,6 +80,12 @@ export const evidence = {
         url: 'https://disasterhistory.org/yellow-river-flood-1938-47',
         credit:
           'Micah Muscolino. Nationalist breach, ripe wheat, displacement and the 1947 return. Historical account only.',
+      },
+      {
+        title: 'The southern diversion, 1938–47',
+        url: 'https://www.geog.com.cn/CN/10.11821/xb195302008',
+        credit:
+          'Luo Laixing (1953), section I (3). The map follows the Jialu via Zhongmu, Fugou and Xihua to Zhoukou, then the Sha and Ying toward the Huai. The Guo branch is omitted.',
       },
       {
         title: 'Huayuankou · station location',
@@ -93,7 +104,7 @@ export const evidence = {
     ],
   },
   reservoir: {
-    note: 'Near the dam only. Two satellite observations, not a simulated filling. In 2013, dark jade marks water also detected in 1993. Dam enlarged.',
+    note: 'Near the dam, Landsat observed the Yangtze on 24 Sep 1993 and 15 Sep 2013. Filling began in June 2003. Dark jade in 2013 marks water detected on both dates. Dam enlarged.',
     sources: [observations, terrain],
   },
 }

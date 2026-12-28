@@ -2,6 +2,16 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import { Vector3 } from 'three'
+import { reservoirStill } from './reservoir_still.mjs'
+
+function observation(shot, after) {
+  const surface = shot.scene.children.find(obj => obj.material?.uniforms?.epoch)
+  const dam = shot.scene.children.find(obj => obj.isGroup)
+  const { epoch, time, water } = surface.material.uniforms
+  assert.equal(epoch.value, Number(after))
+  assert.equal(dam.visible, after)
+  return { time: time.value, pixels: water.value.image.data }
+}
 
 const vite = await createServer({
   configFile: false,
@@ -16,21 +26,39 @@ try {
       const shot = createShot(id, low)
       assert.ok(shot.sources.every(s => s.title && s.credit && new URL(s.url).protocol === 'https:'))
       assert.ok(shot.note.length)
-      for (const aspect of [16/9, 390/844]) {
+      if (id === 'reservoir' && !low) {
+        const cameras = []
+        for (const year of [2013, 1993, 2013]) {
+          reservoirStill(shot, year)
+          const { time, pixels } = observation(shot, year === 2013)
+          cameras.push([shot.camera.matrixWorld.toArray(), shot.camera.projectionMatrix.toArray(), time])
+          const channel = Number(year === 2013)
+          let count = 0
+          for (let i = channel; i < pixels.length; i += 4) count += pixels[i] / 255
+          assert.equal(count, year === 2013 ? 10618 : 5648)
+        }
+        assert.deepEqual(cameras[0], cameras[1])
+        assert.deepEqual(cameras[1], cameras[2])
+      }
+      for (const aspect of [16/9, 390/844, 320/844]) {
         for (const reduced of [false, true]) {
           function read(p) {
             shot.update(p, aspect, reduced)
             shot.scene.updateMatrixWorld()
             const labels = shot.labels(p)
-            if (id === 'reservoir') assert.ok(labels.some(l => l.text.includes('Sep')))
+            if (id === 'reservoir') {
+              observation(shot, p >= 8/25)
+              // Player captions persist independently of geographic labels.
+              assert.ok(!labels.some(l => /1993|2003|2013/.test(l.text)))
+            }
+            if (id === 'breach' && p >= .8) {
+              const pins = labels.filter(l => /1938|1947/.test(l.text))
+              assert.deepEqual(pins.map(l => l.text), [p >= 21.25/25 ? '1947 · Return' : 'June 1938 · Huayuankou'])
+            }
             for (const l of labels) {
               const v = new Vector3(...l.world).project(shot.camera)
               assert.ok(v.toArray().every(Number.isFinite))
               assert.ok(Math.abs(v.x) <= .88 && Math.abs(v.y) <= .74)
-              if (id === 'reservoir' && l.text.includes('Sep')) {
-                assert.ok(Math.abs(v.x) < .72 && Math.abs(v.y) < .72)
-                assert.match(l.text, p < .32 ? /1993/ : /2013/)
-              }
             }
             const objects = []
             shot.scene.traverse(obj => {
@@ -42,7 +70,7 @@ try {
             return [shot.camera.matrixWorld.toArray(), labels, objects]
           }
           const reference = read(.473)
-          for (const p of [1, 0, .31, .32, .38, .64, .91, .88, .1]) read(p)
+          for (const p of [1, 0, .319999, .32, .38, .64, .849999, .85, .91, .935, .88, .1]) read(p)
           assert.deepEqual(read(.473), reference)
         }
       }
