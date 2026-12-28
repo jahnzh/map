@@ -165,7 +165,7 @@ export function earth(global: boolean, low: boolean) {
   return { mesh, place }
 }
 
-export function gorge(low: boolean) {
+export function gorge() {
   const sample = grid(atlas.reservoir)
   const bits = atob(atlas.reservoir.masks),
     data = new Uint8Array(500 * 300 * 4)
@@ -183,13 +183,13 @@ export function gorge(low: boolean) {
     new T.Vector3((x - 450) / 100, Math.max(0, e - 65) * 0.00043, (y - 250) / 100)
   const coords = (start: number, count: number) =>
     Array.from({ length: count + 1 }, (_, i) => start + i).filter(
-      (i) => (i - start) % (low ? 4 : 2) === 0,
+      (i) => (i - start) % 2 === 0,
     )
   // Set the bed of the relief model beneath the two observed masks to
   // one display plane. The fragment shader alone determines water extent.
   const height = (x: number, y: number) => {
     const e = sample((x - 200) / 2, (y - 100) / 2)
-    const r = low ? 4 : 2
+    const r = 2
     for (let j = Math.max(y - r, 100); j <= Math.min(399, y + r); j++)
       for (let i = Math.max(x - r, 200); i <= Math.min(699, x + r); i++) {
         const k = 4 * ((j - 100) * 500 + i - 200)
