@@ -254,6 +254,7 @@ body,
 }
 
 .catalog-grid {
+  grid-auto-rows: max-content;
   padding: 14px;
   overflow-y: auto;
   display: grid;
@@ -674,4 +675,44 @@ body,
 
 .telemetry .sep {
   opacity: 0.45;
+}
+
+.kaifeng-feature {
+  min-height: max-content;
+  grid-column: 1 / -1;
+  position: relative;
+  padding: 20px 52px 20px 22px;
+  border-radius: 11px;
+  color: #fff7e3;
+  text-decoration: none;
+  background: linear-gradient(100deg, #0b211f 15%, #112624df 45%, transparent),
+              url('./kaifeng.svg') right center / cover;
+}
+.kaifeng-feature small {
+  color: #efc381;
+  font: 600 10px system-ui;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.kaifeng-feature strong {
+  display: block;
+  margin: 6px 0;
+  font: 400 clamp(25px, 5vw, 38px)/1 Georgia, serif;
+  letter-spacing: -.04em;
+}
+.kaifeng-feature span {font: italic 16px Georgia, serif}
+.kaifeng-feature svg {
+  position: absolute;
+  top: calc(50% - 20px);
+  right: 12px;
+  padding: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #a63d27;
+}
+.kaifeng-feature:hover svg {background:#d74d2e}
+@media(max-width:600px) {
+  .kaifeng-feature {background-position:center; background-color:#0b211f; background-blend-mode:normal,soft-light}
+  .catalog-grid {grid-template-columns: minmax(0, 1fr)}
 }

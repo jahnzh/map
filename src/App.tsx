@@ -28,6 +28,7 @@ import {
   type ViewBookmark,
   type ViewCategory,
 } from './lib/view-types';
+import './styles.css';
 
 function getInitialViewId(): string {
   const params = new URLSearchParams(window.location.search);
@@ -52,9 +53,18 @@ export function App() {
   const [selectedFeature, setSelectedFeature] = useState<SelectedFeature | null>(null);
   const [status, setStatus] = useState<string>('');
   const [panelOpen, setPanelOpen] = useState<boolean>(true);
-  const [catalogOpen, setCatalogOpen] = useState<boolean>(false);
+  const [catalogOpen, setCatalogOpen] = useState(() => new URLSearchParams(location.search).get('catalog') === 'open');
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (url.searchParams.get('catalog') === 'open') {
+      url.searchParams.delete('catalog');
+      history.replaceState(history.state, '', url);
+    }
+  }, []);
   const [catalogQuery, setCatalogQuery] = useState<string>('');
   const [catalogCategory, setCatalogCategory] = useState<ViewCategory | 'all'>('all');
+  const showFilm = (catalogCategory === 'all' || catalogCategory === 'society') &&
+    'beneath kaifeng china and the rivers that shaped power yellow river yangtze flood documentary history'.includes(catalogQuery.trim().toLowerCase());
   const [flyToRequest, setFlyToRequest] = useState<{ camera: CameraPreset; nonce: number } | null>(null);
   const [telemetry, setTelemetry] = useState<CameraTelemetry>({
     lng: initialView.stage.camera.center[0],
@@ -316,6 +326,14 @@ export function App() {
             </div>
 
             <div className="catalog-grid">
+              {showFilm && (
+                <a className="kaifeng-feature" href="?view=beneath-kaifeng">
+                  <small>Interactive documentary</small>
+                  <strong>Beneath Kaifeng</strong>
+                  <span>China and the rivers that shaped power</span>
+                  <ChevronRight aria-hidden="true" />
+                </a>
+              )}
               {filteredCatalogViews.map((v) => (
                 <button
                   key={v.id}
@@ -330,7 +348,7 @@ export function App() {
                   <div className="cc-sub">{v.subtitle}</div>
                 </button>
               ))}
-              {filteredCatalogViews.length === 0 && (
+              {!showFilm && filteredCatalogViews.length === 0 && (
                 <div className="catalog-empty">No matching views found.</div>
               )}
             </div>

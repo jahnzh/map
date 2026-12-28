@@ -1,0 +1,486 @@
+body {
+  margin: 0;
+}
+.film,
+.film * {
+  box-sizing: border-box;
+}
+.film {
+  --paper: #fff7e6;
+  --gold: #f5c883;
+  --ink: #0d1917;
+  --line: #fff4d633;
+  --gutter: clamp(16px, 4vw, 88px);
+  position: fixed;
+  inset: 0;
+  color: var(--paper);
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  background: radial-gradient(ellipse at 72% 30%, #88623f, #173c35 52%, #061210);
+  isolation: isolate;
+  font-variant-numeric: tabular-nums;
+}
+.stage canvas,
+.still,
+.film::before,
+.annotations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage,
+.still {
+  z-index: -2;
+  position: absolute;
+  inset: 0;
+}
+.film::before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(#040e0ee6, transparent 21%, transparent 51%, #03100fdb 81%, #030f0ff7);
+}
+.annotations {
+  height: 68%;
+  pointer-events: none;
+}
+.annotations span {
+  position: absolute;
+  white-space: nowrap;
+  font: 600 12px/1.4 system-ui;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: #081a18e8;
+  border-bottom: 2px solid var(--gold);
+}
+.film button,
+.film > header a,
+.film summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  gap: 9px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  padding: 0 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.film :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+.film button:hover,
+.film > header a:hover,
+.film summary:hover {
+  background: #fff2d81a;
+}
+.film button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.film svg.lucide {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.6;
+  flex: none;
+}
+.film header,
+.film nav,
+.axis,
+.readout,
+.anchor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.film > header {
+  padding: max(12px, env(safe-area-inset-top)) var(--gutter);
+  gap: 1vw;
+  font-weight: 500;
+  text-shadow: 0 1px 5px black;
+}
+.mast {
+  margin-right: auto;
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+  font:
+    italic 21px Georgia,
+    serif;
+}
+.opening {
+  position: absolute;
+  top: 19%;
+  left: 7%;
+  font:
+    italic clamp(16px, 2vw, 29px) / 1.2 Georgia,
+    serif;
+  text-shadow: 0 2px 16px #000;
+  pointer-events: none;
+  max-width: 85%;
+}
+.opening::before {
+  position: absolute;
+  content: '';
+  inset: -50% -25% -45% -80%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #071512bd, transparent 70%);
+}
+.opening h1 {
+  font:
+    normal min(9vw, 14vh) / 0.86 Georgia,
+    serif;
+  letter-spacing: -0.06em;
+  margin: 0 0 0.26em;
+}
+.opening em {
+  display: block;
+  color: var(--gold);
+  font-weight: normal;
+}
+.subtitle {
+  position: absolute;
+  bottom: calc(124px + env(safe-area-inset-bottom));
+  width: 100%;
+  padding: 0 var(--gutter);
+  text-align: center;
+  text-shadow:
+    0 2px 5px #000,
+    0 0 20px #000;
+}
+.slug {
+  color: var(--gold);
+  font: bold clamp(11px, 1vw, 14px) system-ui;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.subtitle p {
+  margin: 0.45em auto 0;
+  font:
+    clamp(20px, 2.1vw, 34px) / 1.24 Georgia,
+    serif;
+  text-wrap: balance;
+  max-width: 48ch;
+}
+.film footer {
+  position: absolute;
+  bottom: 0;
+  inset-inline: var(--gutter);
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+.rail {
+  position: relative;
+  height: 44px;
+  display: flex;
+  align-items: center;
+}
+.rail::before,
+.rail div {
+  content: '';
+  position: absolute;
+  height: 3px;
+  width: 100%;
+  background: #fff6;
+}
+.rail div {
+  background: var(--gold);
+}
+.rail i {
+  position: absolute;
+  width: 3px;
+  height: 8px;
+  background: var(--ink);
+}
+.film input {
+  position: absolute;
+  margin: 0;
+  width: 100%;
+  height: 44px;
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  touch-action: none;
+}
+.film input::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  background: var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #ed794d55;
+}
+.film input::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.film nav button:first-child {
+  border-radius: 50%;
+  background: #a43b24;
+}
+.film nav time {
+  margin: 0 auto 0 16px;
+  font-size: 13px;
+}
+.chapters {
+  max-width: 55%;
+  min-width: 0;
+}
+.chapters span,
+.entry span,
+.entry time {
+  color: var(--gold);
+  font:
+    13px ui-monospace,
+    monospace;
+}
+.chapters strong {
+  font:
+    19px Georgia,
+    serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.film output:not(:empty) {
+  position: absolute;
+  top: 72px;
+  right: 5%;
+  background: var(--ink);
+  padding: 10px;
+}
+.film dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(490px, 100%);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  background: var(--ink);
+  border: 0;
+  color: var(--paper);
+  padding: 0 24px 40px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.film dialog::backdrop {
+  background: #030c0ba8;
+}
+.film dialog header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.film h2,
+.film h3 {
+  font:
+    normal 28px/1.15 Georgia,
+    serif;
+  margin: 22px 0;
+}
+.film h3 {
+  font-size: 23px;
+  margin: 30px 0 8px;
+}
+.film dialog p {
+  color: #ebe6d9;
+  margin: 16px 0;
+}
+.film dialog ul {
+  list-style: none;
+  padding: 0;
+}
+.film dialog ul li,
+.film .entry,
+.anchor,
+.film details {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.film summary {
+  display: list-item;
+  line-height: 44px;
+}
+.film dialog a,
+.film summary,
+.film [aria-current],
+.film [aria-pressed='true'] {
+  color: var(--gold);
+}
+.film small {
+  display: block;
+  font: 14px/1.45 system-ui;
+  color: #becbc4;
+  margin-top: 4px;
+}
+.film .entry {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  gap: 16px;
+  font:
+    20px Georgia,
+    serif;
+}
+.entry time {
+  margin-left: auto;
+}
+.anchor {
+  padding: 4px 0;
+  font-size: 14px;
+}
+.anchor button:first-child {
+  flex: none;
+}
+.anchor button:last-child {
+  text-align: right;
+}
+.readout {
+  text-align: center;
+  font:
+    26px Georgia,
+    serif;
+}
+.histogram {
+  position: relative;
+  height: 100px;
+  margin: 28px 8px 32px;
+  fill: #e6ad65;
+}
+.histogram input {
+  left: -8px;
+  width: calc(100% + 16px);
+  bottom: -30px;
+}
+.histogram b,
+.histogram i {
+  position: absolute;
+  top: -8px;
+  width: 1px;
+  height: 120px;
+  background: white;
+}
+.histogram i {
+  width: 7px;
+  height: 7px;
+  background: #6cd6be;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.axis {
+  font-size: 12px;
+}
+@media (max-width: 660px) {
+  .film > header {
+    padding-inline: 8px;
+  }
+  .film > header a span,
+  .mast {
+    display: none;
+  }
+  .film > header a {
+    margin-right: auto;
+  }
+  .film > header button {
+    gap: 6px;
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  .opening h1 {
+    font-size: min(17vw, 11vh);
+  }
+  .opening {
+    top: 17%;
+    width: 75%;
+  }
+  .film footer {
+    inset-inline: 12px;
+  }
+  .film nav time {
+    font-size: 11px;
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+  .film nav .chapters {
+    min-width: 0;
+    gap: 5px;
+    padding: 0 2px;
+  }
+  .chapters strong {
+    font-size: 16px;
+  }
+  .subtitle {
+    bottom: calc(115px + env(safe-area-inset-bottom));
+  }
+  .film::before {
+    background: linear-gradient(#030c0bec, transparent 18%, transparent 44%, #041211ef 77%, #030c0b);
+  }
+  .annotations {
+    height: 58%;
+  }
+}
+@media (max-height: 580px) {
+  .film > header {
+    padding-block: 0;
+  }
+  .film footer {
+    padding: 0;
+  }
+  .opening {
+    top: 17%;
+    font-size: 15px;
+  }
+  .opening h1 {
+    font-size: 11vh;
+  }
+  .opening em {
+    display: inline;
+  }
+  .subtitle {
+    bottom: 84px;
+  }
+  .subtitle p {
+    font-size: 17px;
+    max-width: 65ch;
+    margin-top: 3px;
+  }
+  .annotations {
+    height: 53%;
+  }
+  .film::before {
+    background: linear-gradient(#030c0bec, transparent 24%, transparent 38%, #041211ef 74%, #030c0b);
+  }
+}
+
+@media (max-width: 360px) {
+  .film > header button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .chapters strong {
+    display: none;
+  }
+  .subtitle p {
+    font-size: 18px;
+  }
+}
+@media (max-height: 420px) {
+  .opening {
+    top: 15%;
+    width: 90%;
+  }
+  .subtitle p {
+    font-size: 16px;
+  }
+}

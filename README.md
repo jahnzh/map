@@ -2,6 +2,17 @@
 
 An explorable 3D globe web application for visualizing and investigating an evolving collection of GIS datasets—from live orbital phenomena down to street-level specialty coffee shops and 3D buildings.
 
+## Beneath Kaifeng
+
+[China and the rivers that shaped power](https://map.pecori.no/?view=beneath-kaifeng) is a silent interactive documentary alongside the 52 globe views. Open the feature in the View Catalog or visit `/map/?view=beneath-kaifeng` on a Pages build. Add `&chapter=siege` to start at a chapter. The link button copies the current chapter. **Catalog** returns to the map picker.
+
+- Use Space to play or pause, the arrow keys to seek five seconds, Page Up / Page Down to move between chapters and Home / End to jump to either end. Drag the playback line to stop on a frame. Open the chapter list to jump directly.
+- **Sources** pauses the film for the current transcript, reconstruction notes and citations. Reduced motion starts paused with still illustrations. If WebGL fails, the same playback controls work with stills.
+- **River record** opens a separate Yellow River chronology. Drag across the chart or step between recorded years. Each bar counts documentary entries over 25 years from the first tick, with a partial interval at the end. Diamonds refer to chapters in the film. The sedimentary dates retain their reported uncertainties outside the calendar chart.
+- The record adapts Yu’s [Yellow River data](https://zenodo.org/records/7062395) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [study](https://doi.org/10.1126/sciadv.adf8576)). The catalog illustration is an original abstract line drawing. Rendering uses [Three.js](public/three-license.txt) under the MIT license.
+
+The entry point loads the film and globe separately. Film code lives in `src/specials/beneath-kaifeng/`. Run `node --test src/lib/view-navigation.test.mjs src/specials/beneath-kaifeng/timeline.test.mjs` for routing and timeline checks, then `VITE_BASE=/map/ npm run build` to check the Pages path.
+
 ## Features
 
 - **Real High-Resolution 3D Globe**: Powered by **MapLibre GL JS v6** with native 3D globe ↔ Mercator switching, atmospheric lighting, optional 3D elevation terrain (AWS Terrarium DEM), and curated uncluttered basemap presets (*Dark Minimal*, *Dark No Labels*, *Clean Light*, *Full Vector OSM*, *Satellite*, *Ocean Bathymetry*).

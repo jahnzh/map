@@ -1,0 +1,367 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  BookOpen,
+  ChartColumn,
+  ChevronLeft,
+  ChevronRight,
+  Link2,
+  List,
+  Pause,
+  Play,
+  RotateCcw,
+  X,
+} from 'lucide-react';
+import { film } from './film';
+import { clock } from './timeline';
+import { RecordPanel, Sources } from './Record';
+import type { Evidence, buildStage } from './stage';
+import './player.css';
+
+const { shots, total } = film;
+const panels = { chapters: 'Chapters', record: 'Yellow River record', notes: 'Notes & sources' };
+type Panel = keyof typeof panels;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const initial = shots.find((s) => s.id === new URLSearchParams(location.search).get('chapter'))?.start ?? 0;
+const folio = (i: number) => String(i + 1).padStart(2, '0');
+const still = (id: string) => import.meta.env.BASE_URL + 'beneath-kaifeng/stills/' + id;
+
+function Drawer({
+  panel,
+  close,
+  index,
+  jump,
+  evidence,
+}: {
+  panel: Panel;
+  close: () => void;
+  index: number;
+  jump: (i: number) => void;
+  evidence?: Evidence;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [extra, setExtra] = useState(evidence);
+  const shot = shots[index];
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  useEffect(() => {
+    if (panel === 'notes' && !extra) {
+      void import('./stage').then((m) => setExtra(m.stillEvidence(index))).catch(console.warn);
+    }
+  }, [panel, index, extra]);
+  return (
+    <dialog
+      ref={ref}
+      onCancel={close}
+      aria-labelledby="drawer-title"
+      onClick={(e) => {
+        if (e.target === ref.current && e.clientX < ref.current!.getBoundingClientRect().left) close();
+      }}
+    >
+      <header>
+        <h2 id="drawer-title">{panels[panel]}</h2>
+        <button aria-label="Close" onClick={close}>
+          <X />
+        </button>
+      </header>
+      {panel === 'chapters' ? (
+        <>
+          <p>
+            Silent · {clock(total)} · Space to play or pause. Use ← and → to seek five seconds, Page Up and
+            Page Down to change chapters.
+          </p>
+          {shots.map((s, i) => (
+            <button
+              key={s.id}
+              className="entry"
+              aria-current={i === index ? 'step' : undefined}
+              onClick={() => jump(i)}
+            >
+              <span>{folio(i)}</span>
+              <div>
+                {s.title}
+                <small>
+                  {s.place} · {s.date}
+                </small>
+              </div>
+              <time>{clock(s.start)}</time>
+            </button>
+          ))}
+        </>
+      ) : panel === 'record' ? (
+        <RecordPanel index={index} jump={jump} />
+      ) : (
+        <>
+          <h3>
+            {folio(index)} / {shot.title}
+          </h3>
+          <p>
+            {shot.place} · {shot.date}
+          </p>
+          <p>{shot.note}</p>
+          {extra?.note && <p>{extra.note}</p>}
+          <details>
+            <summary>Chapter transcript</summary>
+            {shot.cues.map((c) => (
+              <p key={c.at}>{c.text}</p>
+            ))}
+          </details>
+          <Sources items={[...shot.sources, ...(extra?.sources ?? [])]} />
+          <p>
+            Original visual reconstruction ·{' '}
+            <a href={import.meta.env.BASE_URL + 'three-license.txt'} target="_blank" rel="noopener">
+              Three.js license
+            </a>
+          </p>
+        </>
+      )}
+    </dialog>
+  );
+}
+
+export function Player() {
+  const [time, seek] = useState(initial);
+  const [playing, play] = useState(!motion.matches);
+  const [panel, open] = useState<Panel>();
+  const [status, setStatus] = useState<'loading' | 'ready' | 'still'>(motion.matches ? 'still' : 'loading');
+  const [message, notify] = useState('');
+  const [size, resize] = useState(0);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const blend = useRef<HTMLCanvasElement>(null);
+  const labels = useRef<HTMLDivElement>(null);
+  const stage = useRef<ReturnType<typeof buildStage> | null>(null);
+  const credits = useRef<Partial<Record<string, Evidence>>>({});
+  const { index, shot, p } = film.at(time);
+  const done = time >= total;
+  const running = playing && !done && !panel && status !== 'loading';
+  const cue = shot.cues.reduce((current, c) => (c.at <= p ? c : current));
+  const intro = index === 0 && time < 5.5;
+  function toggle() {
+    if (done) seek(0);
+    play(done || !playing);
+  }
+  function jump(i: number) {
+    seek(shots[Math.min(shots.length - 1, Math.max(0, i))].start);
+    open(undefined);
+  }
+  function share() {
+    const url = location.href;
+    const fallback = () => window.prompt('Copy chapter link', url);
+    if (!navigator.clipboard) fallback();
+    else void navigator.clipboard.writeText(url).then(() => notify('Chapter link copied'), fallback);
+  }
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (index) url.searchParams.set('chapter', shot.id);
+    else url.searchParams.delete('chapter');
+    history.replaceState(history.state, '', url);
+    document.title = shot.title + ' · Beneath Kaifeng';
+  }, [index, shot]);
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => notify(''), 2200);
+    return () => clearTimeout(timer);
+  }, [message]);
+  useEffect(() => {
+    const lost = () => {
+      setStatus('still');
+      play(false);
+    };
+    const changed = () => {
+      play(false);
+      setStatus(motion.matches ? 'still' : 'loading');
+    };
+    const el = canvas.current!;
+    const observer = new ResizeObserver(() => resize((s) => s + 1));
+    observer.observe(el);
+    el.addEventListener('webglcontextlost', lost);
+    motion.addEventListener('change', changed);
+    return () => {
+      el.removeEventListener('webglcontextlost', lost);
+      motion.removeEventListener('change', changed);
+      observer.disconnect();
+    };
+  }, []);
+  const stillMode = status === 'still';
+  useEffect(() => {
+    if (stillMode) return;
+    let live = true;
+    void import('./stage')
+      .then((m) => {
+        if (!live) return;
+        stage.current = m.buildStage(canvas.current!, blend.current!, labels.current!);
+        setStatus('ready');
+      })
+      .catch((error) => {
+        console.warn(error);
+        if (live) setStatus('still');
+      });
+    return () => {
+      live = false;
+      stage.current?.dispose();
+      stage.current = null;
+    };
+  }, [stillMode]);
+  useLayoutEffect(() => {
+    if (status !== 'ready' || !stage.current) return;
+    try {
+      const { note, sources } = stage.current.render(time);
+      credits.current[shot.id] = { note, sources };
+    } catch (error) {
+      console.warn(error);
+      setStatus('still');
+    }
+  }, [status, time, size, shot]);
+  useEffect(() => {
+    if (!running) return;
+    let frame = 0;
+    let last = performance.now();
+    function advance(now: number) {
+      if (document.hidden) last = now;
+      if (now - last >= 1000 / 32) {
+        const elapsed = Math.min(0.25, (now - last) / 1000);
+        seek((t) => Math.min(total, t + elapsed));
+        last = now;
+      }
+      frame = requestAnimationFrame(advance);
+    }
+    frame = requestAnimationFrame(advance);
+    return () => cancelAnimationFrame(frame);
+  }, [running]);
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (panel || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement;
+      if (e.key === ' ' && !target.closest('button,a')) toggle();
+      else if (e.key === 'PageUp') jump(index - 1);
+      else if (e.key === 'PageDown') jump(index + 1);
+      else if (e.key === 'Home') seek(0);
+      else if (e.key === 'End') {
+        play(false);
+        seek(total);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+        seek((t) => Math.max(0, Math.min(total, t + (e.key === 'ArrowLeft' ? -5 : 5))));
+      else return;
+      e.preventDefault();
+    }
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  });
+  const title = done ? 'Replay' : playing ? 'Pause' : 'Play';
+  return (
+    <main className="film" aria-label="Beneath Kaifeng">
+      {status !== 'ready' && (
+        <img
+          key={shot.id}
+          className="still"
+          alt=""
+          src={still(shot.id) + '.webp'}
+          onError={(e) => {
+            if (e.currentTarget.src.endsWith('.webp')) e.currentTarget.src = still(shot.id) + '.svg';
+          }}
+        />
+      )}
+      <div className="stage" hidden={status !== 'ready'} aria-hidden="true">
+        <canvas ref={canvas} />
+        <canvas ref={blend} />
+        <div className="annotations" ref={labels} />
+      </div>
+      <header>
+        <a href="?catalog=open" aria-label="Return to map catalog">
+          <ArrowLeft />
+          <span>Catalog</span>
+        </a>
+        <div className="mast">Beneath Kaifeng</div>
+        <button aria-label={panels.record} onClick={() => open('record')}>
+          <ChartColumn />
+          <span>River record</span>
+        </button>
+        <button aria-label={panels.notes} onClick={() => open('notes')}>
+          <BookOpen />
+          <span>Sources</span>
+        </button>
+        <button aria-label="Copy chapter link" onClick={share}>
+          <Link2 />
+        </button>
+      </header>
+      {intro && (
+        <div className="opening" style={{ opacity: Math.min(1, 5.5 - time) }}>
+          <h1>
+            Beneath <em>Kaifeng</em>
+          </h1>
+          <div>China and the rivers that shaped power</div>
+        </div>
+      )}
+      <div className="subtitle">
+        <div className="slug">
+          {shot.place} · {shot.date}
+          {stillMode && ' · Still edition'}
+        </div>
+        <p aria-live="polite" aria-atomic="true">
+          {cue.text}
+        </p>
+      </div>
+      <footer>
+        <div className="rail">
+          <div style={{ width: (time / total) * 100 + '%' }} />
+          {shots.slice(1).map((s) => (
+            <i key={s.id} style={{ left: (s.start / total) * 100 + '%' }} />
+          ))}
+          <input
+            type="range"
+            aria-label="Film time"
+            aria-valuetext={clock(time) + ' · ' + shot.title}
+            min="0"
+            max={total}
+            step="0.01"
+            value={time}
+            onChange={(e) => {
+              play(false);
+              seek(e.target.valueAsNumber);
+            }}
+          />
+        </div>
+        <nav aria-label="Playback">
+          <button aria-label={title} title={title} onClick={toggle}>
+            {done ? <RotateCcw /> : playing ? <Pause /> : <Play />}
+          </button>
+          <time>
+            {clock(time)} / {clock(total)}
+          </time>
+          <button aria-label="Previous chapter" disabled={!index} onClick={() => jump(index - 1)}>
+            <ChevronLeft />
+          </button>
+          <button
+            className="chapters"
+            aria-label={'Chapters · ' + shot.title}
+            onClick={() => open('chapters')}
+          >
+            <List />
+            <span>{folio(index)}</span>
+            <strong>{shot.title}</strong>
+          </button>
+          <button
+            aria-label="Next chapter"
+            disabled={index === shots.length - 1}
+            onClick={() => jump(index + 1)}
+          >
+            <ChevronRight />
+          </button>
+        </nav>
+      </footer>
+      <output>{message}</output>
+      {panel && (
+        <Drawer
+          panel={panel}
+          close={() => open(undefined)}
+          jump={jump}
+          index={index}
+          evidence={credits.current[shot.id]}
+        />
+      )}
+    </main>
+  );
+}
