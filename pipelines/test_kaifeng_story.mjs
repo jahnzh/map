@@ -8,6 +8,21 @@ test('film order and duration', () => {
   assert.deepEqual(chapters.map(c => c.duration), [23, 23, 18, 18, 22, 24, 19, 20, 25, 25, 15])
 })
 
+test('historical anchors and the separate 1947 restoration cue', () => {
+  assert.deepEqual(chapters.filter(c => c.year !== null).map(c => [c.id, c.year]), [
+    ['street', 1642], ['canal', 1471], ['siege', 1642], ['avulsion', 1855],
+    ['wuhan', 1931], ['breach', 1938], ['reservoir', 2003],
+  ])
+  const index = chapters.findIndex(c => c.id === 'breach')
+  const breach = chapters[index]
+  assert.equal(breach.date, '9 June 1938 → 1947')
+  const offsets = breach.cues.filter(cue => cue.text.includes('1947'))
+    .map(cue => cue.at * breach.duration)
+  assert.deepEqual(offsets, [21.25])
+  const start = chapters.slice(0, index).reduce((sum, c) => sum + c.duration, 0)
+  assert.equal(start + offsets[0], 188.25)
+})
+
 for (const chapter of chapters) {
   test(chapter.id, () => {
     const { title, place, date, year, duration, note, sources, cues } = chapter
