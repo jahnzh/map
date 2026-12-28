@@ -1,5 +1,6 @@
 """Offline data checks. Run python pipelines/kaifeng-maps/test_maps.py."""
 import base64
+import hashlib
 import json
 import struct
 import sys
@@ -49,6 +50,18 @@ class MapEvidence(unittest.TestCase):
         self.assertEqual([sum(1 for f in flags if f & k) for k in [1, 2]], res["counts"])
         self.assertEqual(flags[130*500+100], 3)
         self.assertEqual(flags[186*500+291], 3)
+
+    def test_reservoir_stills(self):
+        stills = Path(__file__).resolve().parents[2] / "public/beneath-kaifeng/stills"
+        for name, digest in [
+            ("reservoir-1993.webp", "5ce6f194edf6983f070829447ae35db6e8bad6b823e1e4d2bea205ff77078bec"),
+            ("reservoir.webp", "04861cb8d1541b051d1d81702831e036088b0ac69a59625f15c105d56a51cffd"),
+        ]:
+            with self.subTest(name=name):
+                data = (stills / name).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+                self.assertEqual(data[8:16], b"WEBPVP8 ")
+                self.assertEqual(struct.unpack_from("<HH", data, 26), (1600, 1000))
 
     def test_grids(self):
         for name in ("world", "asia", "plain", "reservoir"):

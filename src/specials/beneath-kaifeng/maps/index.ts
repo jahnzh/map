@@ -124,6 +124,7 @@ export function createShot(id: string, lowPower: boolean) {
     wall.position.y = 0.002
     wall.rotation.y = 0.8
     draw = (p, a, reduced) => {
+      // The player captions this mask (and the paired stills) independently of map pins.
       const after = p >= 0.32
       const t = reduced ? 0.45 : ease(p, 0, 0.68)
       const u = ease(t, 0.42, 0.96)
@@ -139,11 +140,6 @@ export function createShot(id: string, lowPower: boolean) {
         (0.38 + 0.27 * u - 0.24 * upstream) * (1 - 0.55 * tall),
         0.05 - 0.3 * t + 0.31 * upstream,
         0.06,
-      )
-      tag(
-        after ? '15 Sep 2013' : '24 Sep 1993',
-        place(450 + target.x * 100, 250 + target.z * 100 - 14),
-        8,
       )
       if (after && upstream < 0.27) tag('Three Gorges Dam', wall.position, 7)
       else if (!after) tag('Yangtze', place(440, 253), 5)
@@ -280,7 +276,7 @@ export function createShot(id: string, lowPower: boolean) {
         const target = field.position
           .clone()
           .lerp(place(115, 33.94), pull)
-          .lerp(place(115.76, 35.58), turn)
+          .lerp(place(115.76 - 0.68 * (1 - ease(a, 0.65, 1.25)), 35.58), turn)
         target.y += 0.07 * (1 - pull)
         frame(
           target,
@@ -290,7 +286,7 @@ export function createShot(id: string, lowPower: boolean) {
           0.32 * pull - 0.53 * turn - 0.31 * approach,
           0.09,
         )
-        if (p > 0.35) tag(restore > 0.45 ? '1947 · Return' : 'June 1938 · Huayuankou', breach, 9)
+        if (p > 0.35) tag(p >= 0.85 ? '1947 · Return' : 'June 1938 · Huayuankou', breach, 9)
         if (p > 0.44 && p < 0.84) tag('Jialu', point(jialu[11]), 5)
         if (p > 0.54 && p < 0.83) tag('Toward the Huai', point(jialu[26]), 6)
         if (p > 0.85) tag('Yellow River', point(north[29]), 6)
