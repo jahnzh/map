@@ -27,26 +27,41 @@ export function stillEvidence(index: number): Evidence {
   return { note, sources };
 }
 
-function annotate(layer: HTMLElement, shot: Shot, p: number, w: number, h: number) {
+function annotate(layer: HTMLElement, shot: Shot, id: string, p: number, w: number, h: number) {
+  const hydraulic = id === 'silt' || id === 'dujiangyan';
+  const top = h <= 580 ? 64 : 88;
+  const bottom = layer.clientHeight - 20;
   const labels = (shot.labels?.(p) ?? []).sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
   const occupied: { x: number; y: number; half: number }[] = [];
   const limit = w < 600 ? 4 : 8;
   const pos = new Vector3();
   for (const label of labels) {
     pos.fromArray(label.world).project(shot.camera);
-    const x = Math.round(((1 + pos.x) * w) / 2);
-    const y = Math.round(((1 - pos.y) * h) / 2);
-    if (Math.abs(pos.z) > 1 || y < 82 || y > layer.clientHeight - 18) continue;
+    const anchorX = Math.round(((1 + pos.x) * w) / 2);
+    const anchorY = Math.round(((1 - pos.y) * h) / 2);
+    if (Math.abs(pos.z) > 1 || anchorX < 0 || anchorX > w || anchorY < 0 || anchorY > h) continue;
     const n = occupied.length;
     const el = (layer.children[n] as HTMLElement) ?? layer.appendChild(document.createElement('span'));
     if (el.textContent !== label.text) el.textContent = label.text;
+    const style = hydraulic ? 'pointer' : id === 'street' ? 'year' : '';
+    if (el.className !== style) el.className = style;
     const half = el.offsetWidth / 2 + 6;
+    if (half * 2 > w) continue;
+    // Keep the water and strata visible under their labels. Let the line
+    // follow the projected point when the text needs to move in from an edge.
+    const x = Math.round(Math.max(half, Math.min(w - half, anchorX)));
+    const offset = hydraulic ? Math.min(52, h * 0.085) : 0;
+    const y = Math.round(Math.min(bottom, Math.max(top, anchorY - offset)));
     if (
-      x < half ||
-      x > w - half ||
+      Math.abs(anchorX - x) > half - 5 ||
+      Math.abs(y + offset - anchorY) > 50 ||
       occupied.some((b) => Math.abs(y - b.y) < 32 && Math.abs(x - b.x) < half + b.half)
     )
       continue;
+    if (hydraulic) {
+      el.style.setProperty('--pin', anchorX - x + 'px');
+      el.style.setProperty('--stem', Math.max(0, anchorY - y - 13) + 'px');
+    }
     occupied.push({ x, y, half });
     el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
     if (occupied.length === limit) break;
@@ -74,26 +89,36 @@ export function buildStage(canvas: HTMLCanvasElement, dissolve: HTMLCanvasElemen
     active = -1;
   let budget = low ? 720000 : 2100000;
   let slow = 0;
+  let previousFrame = 0;
   function draw(index: number, p: number, zoom: number) {
     const shot = load(index);
     shot.update(p, w / h, false);
     const camera = shot.camera;
     const base = camera.zoom;
+    // Follow the water downstream. Lift the overflow and narrow intake
+    // into the clear space above the captions as they enter the foreground.
+    const id = film.shots[index].id;
+    if (id === 'dujiangyan') {
+      const u = Math.max(0, Math.min(1, (p - 0.35) / 0.4));
+      const rise = (h <= 420 ? 0.21 : 0.155) * u * u * (3 - 2 * u);
+      camera.setViewOffset(w, h, 0, h * rise, w, h);
+    }
     camera.zoom *= zoom;
     camera.updateProjectionMatrix();
     renderer.render(shot.scene, camera);
     camera.zoom = base;
-    if (zoom === 1) annotate(labels, shot, p, w, h);
+    if (zoom === 1) annotate(labels, shot, id, p, w, h);
     else camera.updateProjectionMatrix();
     return shot;
   }
-  function render(time: number): Evidence {
+  function render(time: number, running: boolean): Evidence {
     const before = performance.now();
     if (!canvas.clientWidth || !canvas.clientHeight) return {};
     const { index, shot, p } = film.at(time);
     if (active !== index) {
       clearTimeout(preload);
       active = index;
+      previousFrame = 0;
       for (const [i, old] of cache) {
         if (i !== index && i !== index + 1) {
           old.dispose();
@@ -138,8 +163,13 @@ export function buildStage(canvas: HTMLCanvasElement, dissolve: HTMLCanvasElemen
       current = draw(index, p, 1);
       dissolve.style.opacity = '0';
     }
-    if (!bridge && performance.now() - before > 40 && ++slow >= 8 && budget > 450000) {
-      budget *= 0.65;
+    // Frame intervals include GPU stalls that synchronous render timing misses.
+    // Exclude arbitrary seeks, pauses and the first frame of a new shot.
+    const interval = previousFrame ? before - previousFrame : 0;
+    previousFrame = running && !bridge ? before : 0;
+    slow = interval > 64 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow >= 8 && canvas.width * canvas.height > 260000) {
+      budget = Math.max(250000, canvas.width * canvas.height * 0.65);
       slow = 0;
       w = 0;
     }

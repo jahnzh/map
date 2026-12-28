@@ -533,3 +533,45 @@ body {
 .histogram input::-moz-range-thumb {
   transform: translateY(45px);
 }
+
+.annotations .pointer::before,
+.annotations .pointer::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + var(--pin));
+  transform: translateX(-50%);
+  background: #fff1b8;
+  box-shadow: 0 0 3px #142421;
+}
+.annotations .pointer::before {
+  top: 100%;
+  width: 1px;
+  height: var(--stem);
+}
+.annotations .pointer::after {
+  top: calc(100% + var(--stem) - 2px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.annotations .year {
+  font:
+    normal clamp(32px, 6vh, 68px) / 1 Georgia,
+    serif;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 1px 6px #251306,
+    0 0 18px #251306;
+  background: none;
+  padding: 0 0 6px 0.08em;
+  border-bottom: 1px solid var(--gold);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .still:is([data-shot='silt'], [data-shot='dujiangyan'], [data-shot='wuhan']) {
+    top: 40%;
+    transform: translateY(-50%);
+    height: min(56%, 90vw);
+    mask-image: linear-gradient(transparent, black 13% 86%, transparent);
+  }
+}

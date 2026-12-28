@@ -104,7 +104,12 @@ function Drawer({
             {shot.place} · {shot.date}
           </p>
           <p>{shot.note}</p>
-          {extra?.note && <p>{extra.note}</p>}
+          {extra?.note && (
+            <>
+              <h3>What the scene shows</h3>
+              <p>{extra.note}</p>
+            </>
+          )}
           <details>
             <summary>Chapter transcript</summary>
             {shot.cues.map((c) => (
@@ -219,13 +224,13 @@ export function Player() {
   useLayoutEffect(() => {
     if (status !== 'ready' || !stage.current) return;
     try {
-      const { note, sources } = stage.current.render(time);
+      const { note, sources } = stage.current.render(time, running);
       credits.current[shot.id] = { note, sources };
     } catch (error) {
       console.warn(error);
       setStatus('still');
     }
-  }, [status, time, size, shot]);
+  }, [status, time, size, shot, running]);
   useEffect(() => {
     if (!running) return;
     let frame = 0;
@@ -268,6 +273,7 @@ export function Player() {
         <img
           key={shot.id}
           className="still"
+          data-shot={shot.id}
           alt=""
           src={still(shot.id) + '.webp'}
           onError={(e) => {
@@ -308,7 +314,8 @@ export function Player() {
       )}
       <div ref={subtitle} className="subtitle">
         <div className="slug">
-          {shot.place} · {shot.id === 'street' && cue.at < shot.cues[2].at ? 'Today' : shot.date}
+          {shot.place} ·{' '}
+          {shot.id === 'street' ? (cue.at < shot.cues[2].at ? 'Today' : 'Below the street') : shot.date}
           {stillMode && ' · Still edition'}
         </div>
         <p aria-live="polite" aria-atomic="true">
