@@ -32,7 +32,7 @@ body {
   object-fit: cover;
 }
 .stage canvas,
-.still {
+.poster {
   z-index: -2;
   position: absolute;
   inset: 0;
@@ -562,15 +562,6 @@ body {
   border-bottom: 1px solid var(--gold);
 }
 
-@media (max-aspect-ratio: 1/1) {
-  .still:is([data-shot='silt'], [data-shot='dujiangyan'], [data-shot='wuhan']) {
-    top: 40%;
-    transform: translateY(-50%);
-    height: min(56%, 90vw);
-    mask-image: linear-gradient(transparent, black 13% 86%, transparent);
-  }
-}
-
 .annotations .pointer[data-below]::before {
   top: auto;
   bottom: 100%;
@@ -582,17 +573,65 @@ body {
 .annotations .pointer[data-river='yangtze'] {
   border-color: #46eddb;
 }
-@media (max-aspect-ratio: 1/1) {
-  .still[data-map] {
-    top: 40%;
-    transform: translateY(-50%);
-    height: min(54%, 70vw);
-    mask-image: linear-gradient(transparent, black 9% 91%, transparent);
-  }
-}
 .film .edition {
   margin: 0 0 20px;
   border: 1px solid var(--line);
   color: var(--gold);
   width: 100%;
+}
+.poster[data-framed] {
+  --top: max(69px, env(safe-area-inset-top));
+  top: var(--top);
+  bottom: auto;
+  height: calc(var(--caption, 66vh) - var(--top) - 8px);
+  z-index: -1;
+}
+.poster[data-framed] .still {
+  object-fit: contain;
+}
+.poster[data-shot='reservoir'] {
+  /* The acquisition change adds a legend. Keep both images registered. */
+  height: min(45vh, 62.5vw);
+  top: min(16vh, 110px);
+}
+@media (max-aspect-ratio: 1/1) {
+  .poster[data-shot='reservoir'] {
+    top: max(var(--top), calc(36% - 31.25vw));
+  }
+}
+@media (max-height: 580px) {
+  .poster[data-framed] {
+    --top: 46px;
+  }
+  .poster[data-shot='reservoir'] {
+    top: 46px;
+    height: min(38vh, 62.5vw);
+  }
+}
+.overlap {
+  display: block;
+  margin-top: 3px;
+  color: #b1ecda;
+}
+.loading {
+  position: absolute;
+  z-index: 1;
+  top: 39%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-width: 92%;
+  width: max-content;
+  text-align: center;
+  padding: 12px 18px;
+  background: #0a1818f5;
+  color: var(--paper);
+}
+.opening + .loading {
+  top: 52%;
+}
+.loading button {
+  color: var(--gold);
+  text-decoration: underline;
 }

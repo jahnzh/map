@@ -1,6 +1,6 @@
 import { WebGLRenderer, PCFSoftShadowMap, Vector3, type PerspectiveCamera, type Scene } from 'three';
 import { createShot as model } from './models';
-import { evidence } from './maps/evidence';
+import type { Pin } from './labels';
 import { film, bridgeSeconds, isMap } from './film';
 import type { Source } from './timeline';
 
@@ -27,76 +27,12 @@ function create(index: number, low: boolean): Shot {
   return maps.createShot(id, low);
 }
 
-export function stillEvidence(index: number): Evidence {
-  const { id } = film.shots[index];
-  if (isMap(id)) return evidence[id as keyof typeof evidence];
-  const shot = create(index, true);
-  const { note, sources } = shot;
-  shot.dispose();
-  return { note, sources };
-}
-
-function annotate(layer: HTMLElement, shot: Shot, id: string, p: number, w: number, h: number) {
-  const hydraulic = id === 'silt' || id === 'dujiangyan';
-  const top = h <= 580 ? 64 : 88;
-  const bottom = layer.clientHeight - 20;
-  const labels = (shot.labels?.(p) ?? []).sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
-  const occupied: { x: number; y: number; half: number }[] = [];
-  const limit = w < 600 ? 4 : 8;
-  const pos = new Vector3();
-  for (const label of labels) {
-    pos.fromArray(label.world).project(shot.camera);
-    const anchorX = Math.round(((1 + pos.x) * w) / 2);
-    const anchorY = Math.round(((1 - pos.y) * h) / 2);
-    if (Math.abs(pos.z) > 1 || anchorX < 0 || anchorX > w || anchorY < 0 || anchorY > h) continue;
-    const n = occupied.length;
-    const el = (layer.children[n] as HTMLElement) ?? layer.appendChild(document.createElement('span'));
-    if (el.textContent !== label.text) el.textContent = label.text;
-    const leader = hydraulic || isMap(id);
-    const style = leader ? 'pointer' : id === 'street' ? 'year' : '';
-    if (el.className !== style) el.className = style;
-    const half = el.offsetWidth / 2 + 6;
-    if (half * 2 > w) continue;
-    // Keep the water and strata visible under their labels. Let the line
-    // follow the projected point when the text needs to move in from an edge.
-    const x = Math.round(Math.max(half, Math.min(w - half, anchorX)));
-    const below =
-      (id === 'rivers' && label.text === 'Yangtze' && anchorY + 20 <= bottom) ||
-      (isMap(id) && anchorY < top + 20);
-    const offset = hydraulic ? Math.min(52, h * 0.085) : leader ? (below ? -34 : 34) : 0;
-    const y = Math.round(Math.min(bottom, Math.max(top, anchorY - offset)));
-    if (
-      Math.abs(anchorX - x) > half - 5 ||
-      Math.abs(y + offset - anchorY) > 50 ||
-      occupied.some((b) => Math.abs(y - b.y) < 32 && Math.abs(x - b.x) < half + b.half)
-    )
-      continue;
-    if (leader) {
-      const direction = anchorY < y ? -1 : 1;
-      el.toggleAttribute('data-below', direction < 0);
-      el.dataset.river = label.text === 'Yangtze' ? 'yangtze' : '';
-
-      el.style.setProperty('--pin', anchorX - x + 'px');
-      el.style.setProperty('--stem', Math.max(0, Math.abs(anchorY - y) - 13) + 'px');
-    }
-    occupied.push({ x, y, half });
-    el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
-    if (occupied.length === limit) break;
-  }
-  while (layer.children.length > occupied.length) layer.lastChild!.remove();
-}
-
-export function buildStage(canvas: HTMLCanvasElement, dissolve: HTMLCanvasElement, labels: HTMLElement) {
-  const low =
-    matchMedia('(pointer: coarse)').matches ||
-    navigator.hardwareConcurrency <= 4 ||
-    ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+export function buildStage(canvas: OffscreenCanvas, low: boolean) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = !low;
   renderer.shadowMap.type = PCFSoftShadowMap;
   const gl = renderer.getContext() as WebGL2RenderingContext;
-  let fence: WebGLSync | null = null;
-  const ctx = dissolve.getContext('2d')!;
+  let pins: Pin[] = [];
   const cache = new Map<number, Shot>();
   function load(index: number) {
     if (!cache.has(index)) cache.set(index, create(index, low));
@@ -129,15 +65,23 @@ export function buildStage(canvas: HTMLCanvasElement, dissolve: HTMLCanvasElemen
     }
     const regional = ['avulsion', 'breach', 'canal'].includes(id);
     if (regional || id === 'reservoir') {
-      const lift = id === 'reservoir' ? 0.1 : 0.048;
+      const lift = id === 'reservoir' ? 0.14 : 0.048;
       camera.setViewOffset(w, h, 0, h * lift, w, h);
     }
     camera.zoom *= zoom * (regional ? 0.87 : 1);
     camera.updateProjectionMatrix();
     renderer.render(shot.scene, camera);
     camera.zoom = base;
-    if (zoom === 1) annotate(labels, shot, id, p, w, h);
-    else camera.updateProjectionMatrix();
+    pins =
+      zoom === 1
+        ? (shot.labels?.(p) ?? [])
+            .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
+            .map(({ text, world }) => {
+              const { x, y, z } = new Vector3().fromArray(world).project(camera);
+              return { text, x, y, z };
+            })
+        : [];
+    camera.updateProjectionMatrix();
     return shot;
   }
   function warm(index: number) {
@@ -145,9 +89,8 @@ export function buildStage(canvas: HTMLCanvasElement, dissolve: HTMLCanvasElemen
     next.update(0, w / h, false);
     renderer.compile(next.scene, next.camera);
   }
-  function render(time: number, running: boolean): Evidence {
+  function render(time: number, running: boolean, width: number, height: number, ratio: number) {
     const before = performance.now();
-    if (!canvas.clientWidth || !canvas.clientHeight) return {};
     const { index, shot, p } = film.at(time);
     if (active !== index) {
       clearTimeout(preload);
@@ -160,7 +103,7 @@ export function buildStage(canvas: HTMLCanvasElement, dissolve: HTMLCanvasElemen
         }
       }
       if (film.shots[index + 1])
-        preload = window.setTimeout(() => {
+        preload = self.setTimeout(() => {
           try {
             if (isMap(film.shots[index + 1].id) && !maps) {
               void prepareMaps()
@@ -178,14 +121,12 @@ export function buildStage(canvas: HTMLCanvasElement, dissolve: HTMLCanvasElemen
     }
     // Paused frames and manual seeks can afford the original pixel budget.
     const targetBudget = running ? budget : fullBudget;
-    if (w !== canvas.clientWidth || h !== canvas.clientHeight || drawnBudget !== targetBudget) {
+    if (w !== width || h !== height || drawnBudget !== targetBudget) {
       drawnBudget = targetBudget;
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
-      const scale = Math.min(devicePixelRatio, 1.6, Math.sqrt(targetBudget / (w * h)));
+      w = width;
+      h = height;
+      const scale = Math.min(ratio, 1.6, Math.sqrt(targetBudget / (w * h)));
       renderer.setSize(Math.max(1, Math.floor(w * scale)), Math.max(1, Math.floor(h * scale)), false);
-      dissolve.width = canvas.width;
-      dissolve.height = canvas.height;
     }
     // Match the lens movement on both sides of a cut. The incoming shot
     // reaches its native composition at its first cue, including after seeks.
@@ -193,19 +134,19 @@ export function buildStage(canvas: HTMLCanvasElement, dissolve: HTMLCanvasElemen
     const duration = bridgeSeconds(shot.id);
     const bridge = remaining < duration && !!film.shots[index + 1];
     let current: Shot;
+    let outgoing: ImageBitmap | undefined;
+    let opacity = 0;
     if (bridge) {
       const u = 1 - remaining / duration;
       const mix = u * u * (3 - 2 * u);
       const pullBack = ['street', 'dujiangyan', 'siege', 'wuhan'].includes(shot.id);
       const shift = pullBack ? -0.16 : 0.16;
       current = draw(index, p, 1 + mix * shift);
-      ctx.drawImage(canvas, 0, 0);
+      outgoing = canvas.transferToImageBitmap();
       draw(index + 1, 0, 1 - (1 - mix) * shift);
-      dissolve.style.opacity = String(1 - mix);
-      labels.replaceChildren();
+      opacity = 1 - mix;
     } else {
       current = draw(index, p, 1);
-      dissolve.style.opacity = '0';
     }
     // Frame intervals include GPU stalls that synchronous render timing misses.
     // Exclude arbitrary seeks, pauses and the first frame of a new shot.
@@ -216,23 +157,19 @@ export function buildStage(canvas: HTMLCanvasElement, dissolve: HTMLCanvasElemen
       budget = Math.max(96000, canvas.width * canvas.height * (interval > 250 ? 0.4 : 0.7));
       slow = 0;
     }
-    if (fence) gl.deleteSync(fence);
-    fence = running ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
-    return current;
+    if (gl.isContextLost()) throw Error('Lost WebGL context');
+    const { note, sources } = current;
+    return { image: canvas.transferToImageBitmap(), outgoing, opacity, pins, evidence: { note, sources } };
   }
   return {
     render,
-    busy() {
-      return fence && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED;
-    },
     dispose() {
-      if (fence) gl.deleteSync(fence);
       active = -1;
       clearTimeout(preload);
       cache.forEach((shot) => shot.dispose());
       cache.clear();
       renderer.dispose();
-      labels.replaceChildren();
+      renderer.forceContextLoss();
     },
   };
 }

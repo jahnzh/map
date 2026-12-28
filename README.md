@@ -6,8 +6,10 @@ An explorable 3D globe web application for visualizing and investigating an evol
 
 [China and the rivers that shaped power](https://map.pecori.no/?view=beneath-kaifeng) is a silent interactive documentary alongside the 52 globe views. It runs for 3 minutes and 52 seconds. Open the feature in the View Catalog or visit `/map/?view=beneath-kaifeng` on a Pages build. Add `&chapter=siege` to start at a chapter. The link button copies the current chapter. **Catalog** returns to the map picker.
 
-- Use Space to play or pause, the arrow keys to seek five seconds, Page Up / Page Down to move between chapters and Home / End to jump to either end. Scroll or drag the playback line to stop on a frame. Open the chapter list to jump directly or switch to stills on slower devices.
-- **Sources** pauses the film for the current transcript, reconstruction notes and citations. Select a line in the transcript to jump to that cue. Reduced motion starts paused with still illustrations. The player switches to stills if WebGL fails or animation repeatedly stalls. Choose either edition in **Chapters**.
+- Use Space to play or pause, the arrow keys to seek five seconds, Page Up / Page Down to move between chapters and Home / End to jump to either end. Scroll or drag the playback line to stop on a frame. Open **Chapters** to jump directly or switch editions.
+- **Sources** pauses the film for the current transcript, scene descriptions, reconstruction notes and citations. Select a line in the transcript to jump to that cue.
+- **Still edition** follows the same 36 cues. It plays automatically on software renderers and starts paused for reduced motion. The player keeps the previous image and caption together until the next illustration is ready. If a request fails, choose Retry or read the transcript.
+- **Try animated edition** in Chapters requests WebGL 2 in a worker using OffscreenCanvas. Supported devices start animation automatically after the opening paint. Missing graphics support, a lost context or repeated stalls switch playback to stills.
 - **River record** opens the Yellow River archive. Drag across the chart, step one year at a time or skip between listed years. Bars count 563 distinct documentary years from 602 BCE to 1982 CE in 25-year intervals, ending with 1974–1982. Diamonds mark independent film dates across both rivers. The archive provides no locations or event counts. The downloaded file and the [paper’s tables](https://doi.org/10.1126/sciadv.adf8576) differ. A year alone cannot identify a location or an event.
 - **Laboratory ages** shows all 137 samples in source order, with their original estimates, errors and units. The first 112 use optically stimulated luminescence and the last 25 are uncalibrated radiocarbon ages. These samples have no marks on the calendar chart.
 
@@ -23,7 +25,7 @@ python3 -m unittest pipelines.test_kaifeng_floods
 python3 pipelines/build_kaifeng_maps.py
 python3 pipelines/kaifeng-maps/test_maps.py
 node pipelines/kaifeng-maps/test_shots.mjs
-node --test pipelines/test_kaifeng_models.mjs pipelines/test_kaifeng_story.mjs src/lib/view-navigation.test.mjs src/specials/beneath-kaifeng/timeline.test.mjs
+node --test pipelines/test_kaifeng_models.mjs pipelines/test_kaifeng_story.mjs src/lib/view-navigation.test.mjs src/specials/beneath-kaifeng/timeline.test.mjs src/specials/beneath-kaifeng/stills.test.mjs
 VITE_BASE=/map/ npm run build
 ```
 
