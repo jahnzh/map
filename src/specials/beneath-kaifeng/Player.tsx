@@ -188,8 +188,9 @@ export function Player() {
   const needsAtlas =
     isMap(shot.id) || (shot.end - time < bridgeSeconds(shot.id) && isMap(shots[index + 1]?.id));
   const ready = status === 'ready' && (!needsAtlas || atlasReady);
+  const caption = sceneCaption(shot, p, !ready);
   const running = playing && !done && !panel && (ready || status === 'still');
-  const cue = shot.cues.reduce((current, c) => (c.at <= p + 1e-12 ? c : current));
+  const cue = shot.cues.reduce((current, c) => (c.at <= p ? c : current));
   const intro = index === 0 && time < 5.5;
   function toggle() {
     if (done) seek(0);
@@ -277,7 +278,7 @@ export function Player() {
     if (ready && labels.current && subtitle.current) {
       labels.current.style.maxHeight = subtitle.current.offsetTop + 'px';
     }
-  }, [cue, ready, size]);
+  }, [cue, caption, ready, size]);
   useLayoutEffect(() => {
     if (!ready || !stage.current) return;
     try {
@@ -398,7 +399,7 @@ export function Player() {
       )}
       <div ref={subtitle} className="subtitle">
         <div className="slug">
-          {sceneCaption(shot, p, !ready)}
+          {caption}
           {stillMode && ' · Still edition'}
         </div>
         <p aria-live="polite" aria-atomic="true">

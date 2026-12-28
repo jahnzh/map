@@ -44,7 +44,6 @@ body {
 }
 .annotations {
   z-index: -1;
-  height: 68%;
   pointer-events: none;
 }
 .annotations span {
@@ -429,9 +428,6 @@ body {
   .film::before {
     background: linear-gradient(#030c0bec, transparent 18%, transparent 44%, #041211ef 77%, #030c0b);
   }
-  .annotations {
-    height: 58%;
-  }
 }
 @media (max-height: 580px) {
   .film > header {
@@ -457,9 +453,6 @@ body {
     font-size: 17px;
     max-width: 65ch;
     margin-top: 3px;
-  }
-  .annotations {
-    height: 53%;
   }
   .film::before {
     background: linear-gradient(#030c0bec, transparent 24%, transparent 38%, #041211ef 74%, #030c0b);

@@ -86,3 +86,14 @@ test('reservoir still and caption cross the same boundary in both directions', (
     );
   }
 });
+
+test('every transcript jump reaches the exact scene cue, including Dichen and both Min branches', () => {
+  const film = sequence(chapters);
+  for (const shot of film.shots) {
+    for (const cue of shot.cues) {
+      const t = shot.start + shot.duration * cue.at;
+      assert.equal(film.at(t).p, cue.at);
+      if (cue.at) assert.ok(film.at(t - 0.01).p < cue.at);
+    }
+  }
+});

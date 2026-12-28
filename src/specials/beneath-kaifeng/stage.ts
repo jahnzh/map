@@ -60,7 +60,9 @@ function annotate(layer: HTMLElement, shot: Shot, id: string, p: number, w: numb
     // Keep the water and strata visible under their labels. Let the line
     // follow the projected point when the text needs to move in from an edge.
     const x = Math.round(Math.max(half, Math.min(w - half, anchorX)));
-    const below = (id === 'rivers' && label.text === 'Yangtze') || (isMap(id) && anchorY < top + 20);
+    const below =
+      (id === 'rivers' && label.text === 'Yangtze' && anchorY + 20 <= bottom) ||
+      (isMap(id) && anchorY < top + 20);
     const offset = hydraulic ? Math.min(52, h * 0.085) : leader ? (below ? -34 : 34) : 0;
     const y = Math.round(Math.min(bottom, Math.max(top, anchorY - offset)));
     if (

@@ -27,7 +27,9 @@ export function sequence<T extends { duration: number }>(chapters: readonly T[])
     const index = next < 0 ? shots.length - 1 : next;
     const shot = shots[index];
     const p = Math.min(1, Math.max(0, (time - shot.start) / shot.duration));
-    return { index, shot, p };
+    // Subtracting chapter starts can turn an exact .84 cue into .839999…
+    // Give scene labels and the transcript the same normalized boundary.
+    return { index, shot, p: Math.round(p * 1e12) / 1e12 };
   }
   return { shots, total, at };
 }
