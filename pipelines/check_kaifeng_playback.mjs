@@ -50,4 +50,60 @@ export async function checkChapterAudio(page, url, { motion = false, touch = fal
     assert.equal(new URL(page.url()).searchParams.get('chapter'), shot.id)
   }
   assert.equal(audioRequests.length, 1)
+  assert.equal(new URL(audioRequests[0]).searchParams.get('cut'), '5')
+}
+
+// Hold the first 1938 picture while the narration passes the cut. The old
+// image may remain, but its date and annotations must go away immediately.
+export async function checkDelayedPicture(page, url, { motion = false, touch = false } = {}) {
+  const shot = sequence(chapters).shots.find(s => s.id === 'breach')
+  const press = selector => page.locator(selector)[touch ? 'tap' : 'click']()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(cut => {
+    window.starts = window.stops = 0
+    for (const method of ['start', 'stop']) {
+      const original = AudioBufferSourceNode.prototype[method]
+      AudioBufferSourceNode.prototype[method] = function (...args) {
+        window[method + 's']++
+        return original.apply(this, args)
+      }
+    }
+    const gate = new Promise(resolve => { window.releasePicture = resolve })
+    const decode = HTMLImageElement.prototype.decode
+    HTMLImageElement.prototype.decode = async function () {
+      if (this.src.endsWith('breach-cue1.webp')) await gate
+      return decode.call(this)
+    }
+    const send = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function (message, ...args) {
+      if (message.kind === 'draw' && message.time >= cut) {
+        window.heldDraw = true
+        gate.then(() => send.call(this, message, ...args))
+      } else send.call(this, message, ...args)
+    }
+  }, shot.start)
+  await page.goto(url + '&chapter=wuhan')
+  await page.waitForSelector('.poster img')
+  if (motion) {
+    await press('.chapters')
+    await press('.edition')
+    await page.waitForSelector('.stage:not([hidden]) canvas:first-child')
+  }
+  await page.locator('.rail input').evaluate((input, time) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, time)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }, shot.start - 0.7)
+  await page.waitForFunction(() => document.querySelector('.slug').innerText.includes('1931'))
+  await press('.speaker')
+  await page.waitForFunction(text => document.querySelector('.subtitle p').textContent === text,
+    shot.cues[0].text)
+  await page.waitForTimeout(1100)
+  assert.equal(await page.locator('.slug').isVisible(), false)
+  assert.equal(await page.locator('.annotations span').count(), 0)
+  if (motion) assert.ok(await page.evaluate(() => window.heldDraw))
+  await page.evaluate(() => window.releasePicture())
+  await page.waitForSelector('.slug:visible')
+  assert.match(await page.locator('.slug').innerText(), /1938/)
+  assert.deepEqual(await page.evaluate(() => [window.starts, window.stops]), [1, 0])
+  await press('nav [aria-label="Pause"]')
 }

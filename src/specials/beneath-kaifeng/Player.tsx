@@ -212,12 +212,15 @@ export function Player() {
   const visibleTime =
     projected && frame ? frame.time : poster.ready || !poster.hasImage ? time : poster.previousTime;
   const visible = frameAt(visibleTime);
+  // During a slow draw the previous image can outlive its chapter. Never
+  // attach its place, year or pins to the incoming narrator's words.
+  const sameChapter = visible.index === index;
   const caption = sceneCaption(visible, !projected);
   const spoken = enabled ? target : visible;
   const cue = spoken.shot.cues[spoken.cue];
   const waiting = active ? frame.time !== time : !poster.ready;
   const clockState = useRef({ advance: false, buffering: true, time });
-  const intro = visibleTime < 5.5;
+  const intro = sameChapter && visibleTime < 5.5;
   const stillMode = edition === 'still' || (edition === 'auto' && !active);
   function changeEdition() {
     change(stillMode ? 'animation' : 'still');
@@ -283,9 +286,9 @@ export function Player() {
     const bottom = subtitle.current!.offsetTop;
     layer.style.maxHeight = bottom + 'px';
     poster.container.current!.style.setProperty('--caption', bottom + 'px');
-    if (projected && frame) annotate(layer, frame.pins, visible.shot.id, innerWidth, innerHeight);
+    if (sameChapter && projected && frame) annotate(layer, frame.pins, visible.shot.id, innerWidth, innerHeight);
     else layer.replaceChildren();
-  }, [frame, projected, visible.shot, cue, caption, size, poster.container]);
+  }, [frame, projected, sameChapter, visible.shot, cue, caption, size, poster.container]);
   useLayoutEffect(() => {
     if (!running) return;
     let raf = 0;
@@ -397,7 +400,7 @@ export function Player() {
         </div>
       )}
       <div ref={subtitle} className="subtitle" aria-live="polite" aria-atomic="true">
-        <div className="slug">
+        <div className="slug" style={{ visibility: sameChapter ? 'visible' : 'hidden' }}>
           {caption}
           {!projected && ' · Still edition'}
           {visible.shot.id === 'reservoir' && visible.p >= reservoirSwitch && (

@@ -15,7 +15,7 @@ test('narration matches the recorded script and leaves breathing room at every c
   const rate = 24000
   const file = 'public/beneath-kaifeng/narration-en.mp3'
   assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),
-    '6de82f0efacb4db500a9554c0de93b4112ec6e804871ad03c2c703441cc7861f',
+    'de45fdd3f0fcdad7abb0ee1c036ffb4c27930d933dfebc987625720e4a740514',
     'The recording changed. Check the full mix against the transcript.')
   const result = spawnSync(process.env.FFMPEG || 'ffmpeg', [
     '-v', 'error', '-i', file, '-f', 'f32le', '-',

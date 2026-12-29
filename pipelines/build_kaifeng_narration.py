@@ -24,6 +24,31 @@ TAKES = [
 ]
 
 
+def finishing_filters():
+    # Film seconds, with each change in a natural gap. Keep the full breaths
+    # and the original room tone. No gating or compression between words.
+    def during(start, end, *filters):
+        return [f"{effect}:enable='between(t,{start},{end})'" for effect in filters]
+
+    return ",".join([
+        "highpass=f=55",
+        # Meet the firmer E entrance halfway from H's quieter excavation.
+        *during(143.7, 148.91, "volume=0.65dB", "equalizer=f=510:t=q:w=1.1:g=0.9"),
+        *during(149, 161.68, "equalizer=f=490:t=q:w=1:g=-2.4",
+                "equalizer=f=192:t=q:w=0.85:g=2", "equalizer=f=3500:t=q:w=0.67:g=3"),
+        *during(149, 150.35, "volume=-2.45dB"),
+        *during(150.35, 152.7, "volume=-0.85dB"),
+        *during(161.7, 170.3, "equalizer=f=500:t=q:w=1:g=-1",
+                "equalizer=f=3100:t=q:w=0.67:g=1.6"),
+        # Keep the intake before the Yangtze and the stress on “years”.
+        *during(245.27, 249.14, "volume=-1.55dB"),
+        *during(245.27, 263.99, "equalizer=f=185:t=q:w=1:g=1.35",
+                "equalizer=f=2300:t=q:w=0.75:g=-0.85"),
+        "afade=out:st=299.2:d=0.55",
+        "alimiter=limit=0.76:level=false:latency=true",
+    ])
+
+
 def mix(directory):
     track = bytearray()
     for name, digest, gain, intervals in TAKES:
@@ -42,7 +67,7 @@ def mix(directory):
         raise ValueError("Unexpected master length")
     subprocess.run([
         FFMPEG, "-v", "error", "-y", "-f", "f32le", "-ar", "48000", "-ac", "1", "-i", "-",
-        "-af", "highpass=f=55,afade=out:st=299.2:d=0.55,alimiter=limit=0.76:level=false:latency=true",
+        "-af", finishing_filters(),
         "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "80k", str(OUT),
     ], input=track, check=True)
 
