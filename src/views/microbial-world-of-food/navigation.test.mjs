@@ -60,7 +60,7 @@ test('return links replace stale filters and preserve the base', () => {
   }
 });
 
-test('each new return link resolves to one matching Fermentation food', () => {
+test('each new return link preserves the canonical name and includes the evidence country', () => {
   const traditions = rows('fermentation-atlas');
   for (const [id, [name, country]] of Object.entries(additions)) {
     const initial = '?view=' + slug + '&food=' + id;
@@ -71,6 +71,9 @@ test('each new return link resolves to one matching Fermentation food', () => {
     assert.equal(params.get('view'), 'fermentation-atlas');
     assert.deepEqual(params.getAll('food'), [id]);
     const hits = traditions.filter(({properties: p}) => p.foodId === params.get('food'));
-    assert.deepEqual(hits.map(({properties: p}) => p.foodName), [name], id);
+    assert.ok(hits.length, `Missing Fermentation food: ${id}`);
+    assert.deepEqual(new Set(hits.map(({properties: p}) => p.foodName)), new Set([name]), id);
+    assert.ok(hits.some(({properties: p}) => p.place === source.country),
+      `Missing Fermentation destination for ${id} in ${source.country}`);
   }
 });
