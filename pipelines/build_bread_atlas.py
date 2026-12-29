@@ -249,6 +249,91 @@ def load_release(file, prefix, licenses, places, rules, items):
                 items.append(result)
 
 
+COLLECTIONS = ("next", "south")
+SWISS = "west-wiki-bread-ch-walliser-roggenbrot"
+
+
+def wiki_citation(source):
+    revision = re.fullmatch(r"https://([a-z-]+)\.wikipedia\.org/w/index\.php\?oldid=([0-9]+)",
+                            source["revisionUrl"])
+    if (not revision or revision[1] != source["language"] or source["licenseUrl"] != WIKI
+            or source["license"] != "CC BY-SA 4.0" or not all(source.values())):
+        raise ValueError(source["id"])
+    for key in ("articleUrl", "sourceUrl"):
+        if urlsplit(web(source[key])).hostname != revision[1] + ".wikipedia.org":
+            raise ValueError(source[key])
+    date.fromisoformat(source["checked"])
+    return {**{k: v for k, v in source.items() if k not in {"id", "role", "checked"}},
+            "roles": [source["role"]], "revision": revision[2], "verifiedOn": source["checked"]}
+
+
+def add_collection(prefix, items, places, lookup):
+    root = INPUT / prefix
+
+    def rows(name):
+        with (root / (name + ".csv")).open(encoding="utf8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    citations = {}
+    for source in rows("sources"):
+        citations.setdefault(source["id"], []).append(wiki_citation(source))
+    for link in rows("links"):
+        # Corroboration only. No text or media from these sites enters the adaptation.
+        url = web(link["url"])
+        citations[link["id"]].append(dict(
+            roles=["corroboration"], articleUrl=url, sourceUrl=url, credit=link["title"], title="",
+            revision="", revisionUrl="", license="Link only", licenseUrl="",
+            changes="No material reproduced.", termsUrl=web(link["terms"]) if link["terms"] else "",
+            verifiedOn=link["checked"]))
+    parents = {s["id"]: s for s in rows("parents")} if prefix == "next" else {}
+    rules = json.loads((root / "identities.json").read_text()) if prefix == "south" else {}
+    if prefix == "next":
+        # The French spelling already belongs to the Valais association.
+        extra, = citations.pop(SWISS)
+        extra["rights"] = "wiki-cc-by-sa-4"
+        for item in items:
+            if item["id"] == SWISS:
+                item["properties"]["west"]["citations"].append(extra)
+    for row in rows("bread"):
+        key = row["id"]
+        if list(row) != FIELDS or row["lat"] or row["lon"]:
+            raise ValueError(key)
+        entry = record(row, prefix, {"wiki": WIKI}, places[row["country"]])
+        review_identity(row, entry, rules, {})
+        refs = citations.pop(key)
+        main, = [s for s in refs if "primary" in s["roles"]]
+        if main["sourceUrl"] != row["sourceUrl"] or main["verifiedOn"] != row["verifiedOn"]:
+            raise ValueError(key)
+        attrs = json.loads(row["attributes"])
+        attrs["locator"] = main["locator"]
+        evidence = atlas_regions.asia.evidence(
+            dict(row, attributes=json.dumps(attrs)), {s["sourceUrl"]: s for s in refs}, lookup)
+        for cited in evidence["citations"]:
+            source, = [s for s in refs if s["sourceUrl"] == cited["sourceUrl"]]
+            source["roles"].extend(cited["roles"])
+        evidence["citations"] = refs
+        if prefix == "next" and row["parentId"]:
+            parent = parents.pop(key)
+            if parent["parent"] != row["parentId"] or parent["revision"] != main["revisionUrl"]:
+                raise ValueError(key)
+            evidence["parentEvidence"] = parent
+        props = entry["properties"]
+        props.update(breadWiki=evidence, precision=row["precision"])
+        props.pop("flatBreadReference", None)
+        props.pop("coordinateUrl")
+        entry["geometry"] = None
+        if point := evidence.get("display"):
+            if row["precision"] == "country" or point["country"] != row["country"]:
+                raise ValueError(key)
+            entry["geometry"] = dict(type="Point", coordinates=[
+                float(point[k]) for k in ("displayLon", "displayLat")])
+            props.update(coordinateUrl=point["sourceUrl"], coordinateCredit=point["attribution"],
+                         displayPrecision=point["displayPrecision"])
+        items.append(entry)
+    if citations or parents:
+        raise ValueError(f"Unmatched credits in {prefix}")
+
+
 def features(releases=None, identities=None):
     places = read_table("places")
     countries = {p["iso3"]: p for p in places.values()}
@@ -269,6 +354,10 @@ def features(releases=None, identities=None):
     for prefix, (file, licenses) in (REGIONAL_RELEASES if releases is None else releases).items():
         load_release(file, prefix, licenses, places, rules, items)
     atlas_regions.apply("bread", items, places)
+    geo = atlas_regions.asia.geo
+    lookup = geo.Lookup("bread94") if (geo.HERE / "bread94").is_dir() else geo.Lookup()
+    for prefix in COLLECTIONS:
+        add_collection(prefix, items, places, lookup)
     ids, names, locations, canonical = set(), {}, set(), {}
     families = {f["properties"]["foodId"] for f in items if f["properties"]["entry"] == "family"}
     families.update(p["foodId"] for p in (r["properties"] for r in items) if p["entry"] in {"regional example", "venue"})
@@ -326,6 +415,12 @@ def write_geojson(path: Path, features: list[dict[str, Any]]) -> None:
 def build_bread_atlas():
     items = list(features())
     atlas_regions.downloads("bread", items, OUTPUT.parent)
+    for prefix in COLLECTIONS:
+        records = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=f["properties"]["breadWiki"])
+                   for f in items if f["id"].startswith(prefix + "-")]
+        path = OUTPUT.with_name(f"bread-atlas-{prefix}-wiki.json")
+        path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
+                                   separators=(",", ":")) + "\n", encoding="utf8")
     groups = list(chunks(items))
     for index, group in enumerate(groups):
         path = OUTPUT if not index else OUTPUT.with_name(f"bread-atlas-{index}.geojson")

@@ -1,0 +1,16 @@
+country,url,retrieved,sha256
+BO,https://download.geonames.org/export/dump/BO.zip,2026-12-29,960bca3b44a21631cb367737ab67c5dc01b3f7ab8384f9bfed7c72aec470cdf8
+CA,https://download.geonames.org/export/dump/CA.zip,2026-12-29,7d522d7d4d18421d2d79fed6aafe6ed213087006c95b83f7dfaee87c43e60ae6
+CO,https://download.geonames.org/export/dump/CO.zip,2026-12-29,58143db5dcae03d7f01aba4e67dc91de3190e484c12ba3d8216bb6371e03f134
+DZ,https://download.geonames.org/export/dump/DZ.zip,2026-12-29,0dc4ea63080fc9d2809c630f43818c39cdd573fb41e0342b8011e3b628800d2c
+FR,https://download.geonames.org/export/dump/FR.zip,2026-12-29,ad64bb4b7243ef5a7c61040fd1bc153ef1b91f50e543735f1399bd411cb08822
+GB,https://download.geonames.org/export/dump/GB.zip,2026-12-29,5b06cea9753d9491776bc8cff984b9ecb23a3cb74e4d353a85aa761e7d2c46ed
+MA,https://download.geonames.org/export/dump/MA.zip,2026-12-29,f78bb52dc5afda79174ca7ac2d25b9231ea2dc840288d4a21bc8dab9b273cce7
+MG,https://download.geonames.org/export/dump/MG.zip,2026-12-29,55adcc7ee8cdb2f54db9905ff35b8245a30318e2b01b09f0ad923190acab8fdc
+MX,https://download.geonames.org/export/dump/MX.zip,2026-12-29,bb898b44e541fb2c5ca8fbd0144b3bf65646a63b0caf6cc38f151bbf974de328
+NG,https://download.geonames.org/export/dump/NG.zip,2026-12-29,9c8d5869649c9095b03259b5f97562e4897c9cdf70c9cb6a194da2ed3a71ff2b
+PE,https://download.geonames.org/export/dump/PE.zip,2026-12-29,8da7c86121dbee98ec74a8e5141da5152349d7fcbfd111c5eb8fb0a2453d4acb
+TZ,https://download.geonames.org/export/dump/TZ.zip,2026-12-29,472000fb96c6a4414ec348d61607d876ec78470c87f51751822305ba91e31518
+US,https://download.geonames.org/export/dump/US.zip,2026-12-29,eb0e284e9e019e2302839dea45bc6bc16298939a74ff7f486de0a69223533db9
+VE,https://download.geonames.org/export/dump/VE.zip,2026-12-29,fc72ae63252b0fad86be1d4727846a6d53004e1478ecdc3ff249a57e146ab595
+ZA,https://download.geonames.org/export/dump/ZA.zip,2026-12-29,2117732a75260c87a35bf17b6c02033a3ca31ab5861828792da06c012e754be3

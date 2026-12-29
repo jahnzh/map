@@ -47,7 +47,7 @@ class BreadAtlas(unittest.TestCase):
                 self.assertEqual(r["precision"], "country · label point")
                 self.assertIn("countryName", r)
                 self.assertIn("language", r)
-            elif "asia" not in r and "west" not in r:
+            elif "breadWiki" not in r and "asia" not in r and "west" not in r:
                 self.assertIn("city", r["precision"])
 
     def test_contract(self):

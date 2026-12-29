@@ -16,9 +16,19 @@ def read_csv(name):
 
 
 class Lookup:
-    def __init__(self):
-        self.places = {p['placeId']: p for p in read_csv('places.csv')}
-        self.matches = {key(m): m for m in read_csv('matches.csv')}
+    def __init__(self, *supplements):
+        self.supplements = supplements
+        self.places = self.index('places.csv', lambda p: p['placeId'])
+        self.matches = self.index('matches.csv', key)
+
+    def index(self, name, identify):
+        result = {}
+        for folder in ('', *self.supplements):
+            for row in read_csv(Path(folder) / name):
+                identity = identify(row)
+                if result.setdefault(identity, row) != row:
+                    raise ValueError(f'Conflicting {name} record for {identity}')
+        return result
 
     def resolve(self, row):
         """Return (tuple of representative records, reason). Never overwrite input."""
@@ -30,9 +40,9 @@ class Lookup:
         return tuple(self.places[i] for i in match['placeIds'].split('|') if i), match['reason']
 
 
-def report(stream):
+def report(stream, *supplements):
     from collections import Counter
-    lookup = Lookup()
+    lookup = Lookup(*supplements)
     counts = Counter()
     matched = set()
     places = set()
@@ -47,4 +57,4 @@ def report(stream):
 
 if __name__ == '__main__':
     import sys
-    report(sys.stdin)
+    report(sys.stdin, *sys.argv[1:])

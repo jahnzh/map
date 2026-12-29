@@ -94,9 +94,9 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
     </div>
     {current && <article aria-live="polite">
       <strong>{current.bakery || current.foodName}</strong> · {current.city}
-      {current.localName && current.localName !== current.foodName && current.id !== current.west?.id && <div dir="auto">{current.localName}</div>}
+      {current.localName && current.localName !== current.foodName && !current.breadWiki && current.id !== current.west?.id && <div dir="auto">{current.localName}</div>}
       <p>{current.note}</p>
-      <RegionalNotes evidence={current.asia ?? current.west} id={current.id} />
+      <RegionalNotes evidence={current.asia ?? current.west ?? current.breadWiki} id={current.id} />
       {here && here.length > 1 && here.length < results.length &&
         <button onClick={() => setControls({ group: here.map(r => r.id).join(',') })}>
           Browse this pin · {here.length}

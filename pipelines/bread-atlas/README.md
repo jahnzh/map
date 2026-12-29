@@ -1,6 +1,14 @@
 # Bread Atlas review, 29 December 2026
 
-The current build includes 485 associations including 81 text-only records, plus a separate glossary. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+The current build includes 579 associations including 130 text-only records, plus a separate glossary. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+
+## World breads and regional practices
+
+[World breads](next) adds 43 associations. [Africa and the Americas](south) adds 51. Each bread.csv records food evidence and named geography. Each sources.csv credits Wikipedia contributors by article, edition, revision, check date and changes. The English source for the French name of Walliser Roggenbrot supplements the existing western record. The six links in next/parents.csv document relationships to previously catalogued families. The other 13 parent links use the cited regional passages. Family links express classification, without implying identical ingredients or a place of origin. Haitian Kasav shares the Casabe key. Luruaco records a festival only.
+
+Both adaptations are available separately under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Retain credits, revision URLs, changes and share-alike terms with each adaptation. See [Wikimedia terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en). The links.csv references are corroboration only. Their content and images are outside these adaptations. Keep any representative coordinates and their [own attribution](../atlas-regions/place-matches) separate. Country evidence and unresolved places stay searchable without a point.
+
+Replay after changing the tables. Verify any changed family links, aliases or locations against the individual sources. Recheck the local-name decision in south/identities.json if its input changes. The regional downloads use the suffixes next-wiki and south-wiki. The additional Swiss credit travels with west-wiki.
 
 ## Original collection
 

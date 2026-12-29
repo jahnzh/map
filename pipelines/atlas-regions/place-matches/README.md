@@ -88,3 +88,22 @@ The twelve unresolved keys account for sixteen rows. Partial ranges, surrounding
 All sixteen Polish province names resolve to distinct ADM1 records. Göppingen uses Landkreis 08117, and the [former Schwäbisch Gmünd district](https://www.wikidata.org/wiki/Q1803457) is explicitly historical. The regional [source wording](https://de.wikipedia.org/wiki/Seele_%28Geb%C3%A4ck%29) distinguishes those scopes. Salento uses the Apulian peninsula (PEN). The Campanian municipality is a homonym. Südtirol uses autonomous province BZ. San Cristovo de Cea and Valpaços use the municipal scopes described in [section 4.3](https://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=OJ%3AC%3A2004%3A098%3A0029%3A0033%3AES%3APDF#page=2) and [section 4](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52016XC1018%2803%29). These scope checks confer no designation status.
 
 When exporting a join, retain the association key, its basis or unresolved reason, and all returned place fields. The original association has its own evidence and credits. Keep them separate from the geographic attribution and link. Wikidata asciiName uses a decomposed ASCII rendering of its English label. The original name and local variants remain available.
+
+## Bread additions reviewed 2026-12-29
+
+Use `Lookup("bread94")` or `python lookup.py bread94 < approved.csv` for this opt-in addition. The original four base CSVs stay unchanged. The [supplement](bread94/) follows the same schemas and rejects conflicting definitions. Add `bread94` after the directory argument to gazetteer.py and wikidata_places.py to verify both sets of sources.
+
+Join the approved inventory IDs in [bread_decisions.csv](bread_decisions.csv) after checking all four key fields. Each row records the geographic decision, including every omission. Keep the inventory’s Wikipedia revision credits, CC BY-SA 4.0 notices, changes, supplements and locators with its association text. The geographic lookup supplements those credits. The 41 new points use 29 GeoNames CC BY 4.0 records and 12 Wikidata CC0 entities. Carry the credits and URLs in places.csv with every display join.
+
+| Batch | Rows | Country only | Unresolved regions | Region joins | Locality joins | Distinct points |
+|---|---:|---:|---:|---:|---:|---:|
+| Corrected |43|14|5|19|5|20|
+| South |51|22|8|15|6|21|
+
+Preserve language and evidence scope. Luruaco documents a festival. West Yorkshire concerns dialect usage. Chelsea is a district. The metropolitan examples are regional representatives, including one in New Jersey for the New York City area. The containing unit is a polygon check on a point and does not restrict the association to that unit. Use the former region for Nord-Pas-de-Calais. No inference of a venue, origin, certification, producer or current administrative extent follows.
+
+Optional offline replay from this directory uses the two approved exports or their frozen source files, selecting only listed IDs. Save the two [boundary downloads](bread_boundaries.csv) under their listed filenames. Natural Earth Admin 1 (public domain) supplies the independent containment check except at coastal Dellys, where the generalized shoreline misses the settlement. The detailed geoBoundaries gbOpen Algeria layer (© OpenStreetMap contributors via Wambacher, ODbL 1.0) confirms Boumerdès. These validation layers supply no display geometry. Checks performed 2026-12-29.
+
+```sh
+python bread_check.py --inventory /path/to/corrected/bread.csv /path/to/south/bread.csv --boundaries /path/to/boundaries
+```

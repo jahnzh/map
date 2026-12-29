@@ -1,0 +1,95 @@
+id,country,region,locality,precision,placeId,file,containingUnit,decision
+next-adobe-bread,US,Southwest,,region,wikidata:Q858847,10m_admin_1_states_provinces_lakes.json,Arizona,Southwestern United States region only. No Pueblo settlement selected
+next-piki,US,,,country,,,,Country only
+next-puftaloon,AU,,,country,,,,Country only
+next-mosbolletjies,ZA,Western Cape,,region,geonames:1085599,10m_admin_1_states_provinces_lakes.json,Western Cape,Western Cape province
+next-finger-bun,AU,,,country,,,,Country only
+next-boston-bun,AU,,,country,,,,Country only
+next-touton,CA,Newfoundland,,region,geonames:9062329,10m_admin_1_states_provinces_lakes.json,Newfoundland and Labrador,Newfoundland island within Newfoundland and Labrador. Excludes Saskatchewan namesake
+next-pebete,AR,,,country,,,,Country only
+next-scali-bread,US,"Greater Boston, Massachusetts",,region,wikidata:Q1190137,10m_admin_1_states_provinces_lakes.json,Massachusetts,Greater Boston metropolitan region represented in Massachusetts. No city origin
+next-parker-house-roll,US,Massachusetts,Boston,locality,geonames:4930956,10m_admin_1_states_provinces_lakes.json,Massachusetts,Boston in Massachusetts. No hotel location
+next-pepperoni-roll,US,West Virginia,,region,geonames:4826850,10m_admin_1_states_provinces_lakes.json,West Virginia,West Virginia state
+next-beaten-biscuit,US,Southern United States,,region,wikidata:Q49042,10m_admin_1_states_provinces_lakes.json,Mississippi,Southern US cultural region
+next-garlic-knot,US,New York City area,,region,wikidata:Q683705,10m_admin_1_states_provinces_lakes.json,New Jersey,New York metropolitan region spans state lines. Representative falls in New Jersey
+next-hot-water-cornbread,US,Southern United States,,region,wikidata:Q49042,10m_admin_1_states_provinces_lakes.json,Mississippi,Southern US cultural region
+next-bulkie-roll,US,New England,,region,wikidata:Q18389,10m_admin_1_states_provinces_lakes.json,Maine,New England region
+next-cloverleaf-roll,US,,,country,,,,Country only
+next-qrashel,MA,,,country,,,,Country only
+next-eish-shamsi,EG,Upper Egypt,,region,,,,Gazetteer representatives fall west of the Nile corridor. No reliable regional display point
+next-jamaican-spiced-bun,JM,,,country,,,,Country only
+next-bon-bread,NI,Caribbean coast,,region,,,,Coastal usage spans Nicaragua’s Caribbean side without a single verified area
+next-houska,CZ,,,country,,,,Country only
+next-kummelweck,US,"Buffalo area, New York",,region,,,,Buffalo area lacks defined extent. City and county substitutes excluded
+next-hot-cross-bun,GB,,,country,,,,Country only
+next-new-england-hot-dog-bun,US,New England,,region,wikidata:Q18389,10m_admin_1_states_provinces_lakes.json,Maine,New England region
+next-muffuletta,IT,Sicily,,region,geonames:2523119,10m_admin_1_states_provinces_lakes.json,Palermo,Sicilia regional record. No town claim
+next-gata,AM,,,country,,,,Country only
+next-pan-de-yema,MX,Oaxaca,,region,geonames:3522509,10m_admin_1_states_provinces_lakes.json,Oaxaca,Oaxacan cuisine at state scale. Excludes Oaxaca city
+next-burebrot,CH,,,country,,,,Country only
+next-basler-brot,CH,Basel-Stadt and Basel-Landschaft,,region,,,,Composite association across two Basel cantons. No single representative
+next-faluche,FR,Nord-Pas-de-Calais,,region,geonames:2990119,10m_admin_1_states_provinces_lakes.json,Pas-de-Calais,Former administrative region preserved at historical scope
+next-stollen,DE,,,country,,,,Country only
+next-stottie-cake,GB,North East England,,region,wikidata:Q47983,10m_admin_1_states_provinces_lakes.json,Northumberland,English region. No Newcastle substitution
+next-staffordshire-oatcake,GB,North Staffordshire,,region,,,,Northern part of Staffordshire only. No county or city substitute
+next-scuffler,GB,West Yorkshire,,region,geonames:2634219,10m_admin_1_states_provinces_lakes.json,Kirklees,West Yorkshire area of dialect usage
+next-tattie-scone,GB,Scotland,,region,geonames:2638360,10m_admin_1_states_provinces_lakes.json,North Lanarkshire,Scotland at constituent country level
+next-singing-hinny,GB,Northumberland,,region,geonames:11609026,10m_admin_1_states_provinces_lakes.json,Northumberland,Northumberland region without restricting the custom to a council boundary
+next-bath-bun,GB,Somerset,Bath,locality,geonames:2656173,10m_admin_1_states_provinces_lakes.json,Bath and North East Somerset,Bath in Bath and North East Somerset within ceremonial Somerset
+next-plain-loaf,GB,Scotland,,region,geonames:2638360,10m_admin_1_states_provinces_lakes.json,North Lanarkshire,Scotland at constituent country level
+next-morning-roll,GB,Scotland,,region,geonames:2638360,10m_admin_1_states_provinces_lakes.json,North Lanarkshire,Scotland at constituent country level
+next-belfast-bap,GB,Northern Ireland,Belfast,locality,geonames:2655984,10m_admin_1_states_provinces_lakes.json,Belfast,Belfast settlement in Northern Ireland
+next-colston-bun,GB,England,Bristol,locality,geonames:2654675,10m_admin_1_states_provinces_lakes.json,Bristol,Bristol city in England
+next-chelsea-bun,GB,London,Chelsea,locality,geonames:2653265,10m_admin_1_states_provinces_lakes.json,Kensington and Chelsea,Chelsea district in London within Kensington and Chelsea. No bakery location
+next-pulla,FI,,,country,,,,Country only
+south-dz-kesra,DZ,Eastern Algeria,,region,,,,Directional part of Algeria without a verified geographic unit
+south-dz-rakhsis,DZ,,,country,,,,Country only
+south-dz-aghroum-lahwal,DZ,Kabylie,,region,wikidata:Q46178,10m_admin_1_states_provinces_lakes.json,Béjaïa,Kabylie cultural region in northern Algeria
+south-dz-chouat,DZ,,Dellys,locality,geonames:2500583,DZA.geojson,Boumerdès,Dellys settlement in Boumerdès province
+south-dz-khobz-el-qoulla,DZ,Adrar,,region,,,,Adrar town and wider area remain indistinguishable
+south-dz-khobz-annour,DZ,Saoura,,region,wikidata:Q3473104,10m_admin_1_states_provinces_lakes.json,Béchar,Saoura valley in Algeria. Former French jurisdiction excluded
+south-dz-khobz-eddar,DZ,,,country,,,,Country only
+south-dz-matloue,DZ,,,country,,,,Country only
+south-dz-taguella,DZ,,,country,,,,Country only
+south-ma-harcha,MA,Middle Atlas,,region,geonames:2541692,10m_admin_1_states_provinces_lakes.json,Fès - Boulemane,Middle Atlas mountain range in Morocco
+south-ma-batbout,MA,,,country,,,,Country only
+south-tn-pain-tabouna,TN,,,country,,,,Country only
+south-tn-khobz-mbesses,TN,,,country,,,,Country only
+south-tn-khobz-talian,TN,,,country,,,,Country only
+south-mg-mofo-gasy,MG,Highlands,,region,wikidata:Q3128625,10m_admin_1_states_provinces_lakes.json,Vakinankaratra,Malagasy highlands at regional scope only
+south-mg-mokary,MG,Diana,Ambanja,locality,geonames:1083724,10m_admin_1_states_provinces_lakes.json,Diana,Ambanja settlement in Diana. Excludes other districts and namesakes
+south-ng-gurasa,NG,Kano State,,region,geonames:2335196,10m_admin_1_states_provinces_lakes.json,Kano,Kano State without Kano city substitution
+south-dj-lahoh,DJ,,,country,,,,Country only
+south-tz-mkate-wa-kumimina,TZ,Zanzibar,,region,geonames:148729,10m_admin_1_states_provinces_lakes.json,Zanzibar South and Central,Zanzibar region. Excludes city and single island records
+south-sd-gorrassa,SD,,,country,,,,Country only
+south-tz-chapati,TZ,,,country,,,,Country only
+south-pe-pan-chapla,PE,,Ayacucho,locality,geonames:3947019,10m_admin_1_states_provinces_lakes.json,Ayacucho,City of Ayacucho within Ayacucho department
+south-pe-pan-de-tres-puntas,PE,,Arequipa,locality,geonames:3947322,10m_admin_1_states_provinces_lakes.json,Arequipa,City of Arequipa within Arequipa department
+south-ec-guagua-de-pan,EC,Andes,,region,wikidata:Q2404229,10m_admin_1_states_provinces_lakes.json,Cotopaxi,Ecuadorian Sierra only. No cross-border Andes point
+south-pe-guagua-de-pan,PE,Cusco,,region,geonames:3941583,10m_admin_1_states_provinces_lakes.json,Cusco,Cusco region. Excludes city and province
+south-bo-cunape,BO,Oriente,,region,,,,Eastern Bolivia spans multiple departments without a verified regional point
+south-bo-marraqueta,BO,,La Paz,locality,geonames:3911925,10m_admin_1_states_provinces_lakes.json,La Paz,La Paz city in La Paz department
+south-cl-churrasca,CL,,,country,,,,Country only
+south-cl-tortilla-al-rescoldo,CL,,,country,,,,Country only
+south-co-arepa-de-huevo,CO,Atlántico,Luruaco,locality,geonames:3675826,10m_admin_1_states_provinces_lakes.json,Atlántico,Luruaco festival association only in Atlántico. No venue or origin
+south-co-arepa-tela,CO,Región paisa,,region,,,,Cultural region without a verified regional point. No Medellín substitution
+south-co-arepa-de-choclo,CO,Altiplano cundiboyacense,,region,wikidata:Q3362189,10m_admin_1_states_provinces_lakes.json,Boyacá,Highland plateau spanning Cundinamarca and Boyacá
+south-co-arepa-santandereana,CO,Los Santanderes,,region,,,,Composite Santanderes association. No single department selected
+south-co-arepa-valluna,CO,Valle del Cauca,,region,geonames:3666313,10m_admin_1_states_provinces_lakes.json,Valle del Cauca,Valle del Cauca department
+south-bo-arepa-camba,BO,Oriente,,region,,,,Eastern Bolivia spans multiple departments without a verified regional point
+south-pr-arepa-de-coco,PR,,,country,,,,Country only
+south-hn-casabe,HN,,,country,,,,Country only
+south-do-casabe,DO,Cibao,,region,wikidata:Q2257629,10m_admin_1_states_provinces_lakes.json,Espaillat,Dominican Cibao region
+south-ve-casabe,VE,Amazonas,,region,geonames:3649302,10m_admin_1_states_provinces_lakes.json,Amazonas,Venezuelan Amazonas state. No community selected
+south-co-casabe,CO,Guainía,,region,geonames:3681652,10m_admin_1_states_provinces_lakes.json,Guainía,Colombian Guainía department
+south-mx-rosca-de-reyes,MX,,,country,,,,Country only
+south-gt-rosca-de-reyes,GT,,,country,,,,Country only
+south-mx-pan-de-mujer,MX,Sinaloa,,region,geonames:3983035,10m_admin_1_states_provinces_lakes.json,Sinaloa,Sinaloa state. Excludes municipality
+south-mx-pan-de-fiesta,MX,Puebla and Tlaxcala,,region,,,,Composite association across Puebla and Tlaxcala. No single representative
+south-mx-pan-de-hule,MX,Michoacán,,region,geonames:3995955,10m_admin_1_states_provinces_lakes.json,Michoacán,Michoacán de Ocampo state
+south-sv-quesadilla-salvadorena,SV,,,country,,,,Country only
+south-so-malawax,SO,,,country,,,,Country only
+south-ht-casabe,HT,,,country,,,,Country only
+south-cu-casabe,CU,,,country,,,,Country only
+south-sr-casabe,SR,,,country,,,,Country only
+south-co-casabito,CO,Caribbean coast,,region,,,,Colombian Caribbean coast without a single verified coastal area

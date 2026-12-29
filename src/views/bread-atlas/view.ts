@@ -12,12 +12,12 @@ const colors = { starter: '#5eead4', yeast: '#ffbd61', plain: '#fd96ab', other: 
 const license = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 function describe(r: Bread): SelectedFeature {
-  const evidence = r.asia ?? r.west;
+  const evidence = r.asia ?? r.west ?? r.breadWiki;
   const links = [
     ...(r.evidenceUrl ? [{ label: r.bakery + ' · bakery confirmation', url: r.evidenceUrl }] : []),
     ...(r.recipeUrl ? [{ label: 'Wikibooks · ' + r.recipe + ' formula', url: r.recipeUrl }] : []),
     ...(r.coordinateUrl && !r.displayPrecision ? [{ label: r.precision.includes('city') ? 'Natural Earth · city coordinates' : 'Map position', url: r.coordinateUrl }] : []),
-    ...regionalLinks(r.asia ?? r.west),
+    ...regionalLinks(r.asia ?? r.west ?? r.breadWiki),
     { label: r.licenseUrl && r.licenseUrl !== license ? 'Source terms' : 'Adapted · CC BY-SA 4.0', url: r.licenseUrl ?? license },
     ...(r.supportUrl && r.supportTitle ? [{ label: r.supportTitle, url: r.supportUrl }] : []),
     ...(r.supportLicense ? [{ label: 'Additional source terms', url: r.supportLicense }] : []),

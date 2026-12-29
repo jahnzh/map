@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import unicodedata
 
-from lookup import Lookup, read_csv
+from lookup import Lookup
 
 
 def claim_values(entity, prop):
@@ -40,10 +40,10 @@ def display(entity, source, labels):
                 localNames='|'.join(sorted(labels)))
 
 
-def verify(directory):
-    db = Lookup()
+def verify(directory, *supplements):
+    db = Lookup(*supplements)
     remaining = {i for i in db.places if i.startswith('wikidata:')}
-    for source in read_csv('wikidata.csv'):
+    for source in db.index('wikidata.csv', lambda row: row['qid']).values():
         qid = source['qid']
         entity = json.loads((directory / (qid + '.json')).read_text(encoding='utf8'))
         place_id = 'wikidata:' + qid
@@ -57,4 +57,4 @@ def verify(directory):
 
 
 if __name__ == '__main__':
-    verify(Path(sys.argv[1]))
+    verify(Path(sys.argv[1]), *sys.argv[2:])

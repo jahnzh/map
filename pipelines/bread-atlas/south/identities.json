@@ -1,0 +1,8 @@
+{
+  "south-ht-casabe": {
+    "action": "local",
+    "target": "casabe",
+    "canonicalName": "Casabe",
+    "reviewedRowSha256": "fb3fe06eb555f95b388deb512d6ba56373403a2727491d08eb838cb4468433f7"
+  }
+}
