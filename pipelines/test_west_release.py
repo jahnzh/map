@@ -12,7 +12,7 @@ DATA = Path(__file__).resolve().parents[1] / "public/data"
 class WestRelease(unittest.TestCase):
     def test_join(self):
         for atlas, base_count, additions, attached, pins in (
-            ('bread', 344, 118, 7, 88), ('fermentation', 1304, 76, 2, 63)
+            ('bread', 344, 122, 7, 88), ('fermentation', 1304, 76, 2, 63)
         ):
             with self.subTest(atlas=atlas):
                 with patch.object(atlas_regions.west, 'apply'):
@@ -41,6 +41,25 @@ class WestRelease(unittest.TestCase):
                             self.assertEqual(r['geometry']['coordinates'],
                                              [float(ev['display'][k]) for k in ('displayLon', 'displayLat')])
                     self.assertEqual(r['properties']['foodId'], ev['foodId'])
+
+    def test_italian_bread_children(self):
+        rows = json.loads((DATA / 'bread-atlas.geojson').read_text())['features']
+        index = {r['id']: r for r in rows}
+        for food, parent, revision in (
+            ('it-crescione-romagnolo', 'west-cleared-bread-it-piadina-romagnola', '153284593'),
+            ('it-panettone-basso-pinerolese', 'world-panettone', '153981479'),
+            ('it-panina-aretino', '', '138357235'),
+            ('it-mecoulin', '', '153007551'),
+        ):
+            item = index['west-wiki-bread-' + food]
+            self.assertIsNone(item['geometry'])
+            p = item['properties']
+            self.assertEqual(p['foodId'], food)
+            self.assertEqual(p.get('parentId'), index[parent]['properties']['foodId'] if parent else None)
+            cite, = p['west']['citations']
+            self.assertEqual(cite['revision'], revision)
+            self.assertEqual(cite['license'], 'CC BY-SA 4.0')
+        self.assertEqual(index['west-cleared-bread-it-piadina-romagnola']['properties']['parentId'], 'piadina')
 
     def test_downloads(self):
         for atlas in ('bread', 'fermentation'):

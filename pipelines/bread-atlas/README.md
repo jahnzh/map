@@ -1,6 +1,6 @@
 # Bread Atlas review, 29 December 2026
 
-The current build includes 462 associations including 68 text-only records, plus a separate glossary. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+The current build includes 466 associations including 72 text-only records, plus a separate glossary. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
 
 ## Original collection
 

@@ -16,7 +16,7 @@ else:
 COLLECTIONS = ('core', 'cider', 'wiki')
 MANIFESTS = {
     'SHA256SUMS': 'f0f801d292fb8f25424e257728adb46f869baac86da75a17eeb1542d784f61f4',
-    'wiki/SHA256SUMS': 'e1e1f51a59e518259332fe1a795530c5a9b6920c4a7887f467bf024a45d902dc',
+    'wiki/SHA256SUMS': 'a20561b481eb3749baa2077ca0d9e320f40d5c6675b78ad1db30d0471b369618',
 }
 # Pass these rules to the Bread lead's fingerprint check before loading product children.
 BREAD_PARENTS = {
@@ -24,6 +24,7 @@ BREAD_PARENTS = {
     for food, digest in {
         'mollete': 'c2569d0d9abf1ac468bf79889e52036ee55d196bf9b879ecc55abc95e8791975',
         'pa-de-pages': 'c79c6a2b6c37611725f53f3366a206aee9c4a534bd1a81a8f09377dc51238901',
+        'panettone': '3b951b6be6ac6706c1dccedc897c404bda4e71a04ed241059b70335d5ee10691',
         'piadina': 'b03c685ab2defdd09f420dd6326ca2bd6b2acbdf3f23ba9a59c716ca99e88f5d',
     }.items()
 }

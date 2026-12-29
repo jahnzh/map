@@ -276,6 +276,10 @@ def features(releases=None, identities=None):
                     if rules.get(f["id"], {}).get("action") == "parent")
     families.update(f["properties"]["foodId"] for f in items
                     if f["properties"].get("asia", {}).get("kind") == "family")
+    # The regional piadina product is itself the reviewed parent of Crescione.
+    families.update(f["properties"]["foodId"] for f in items
+                    if f["id"] == "west-cleared-bread-it-piadina-romagnola"
+                    and f["properties"].get("parentId") == "piadina")
     scoped = {key for key, rule in rules.items() if rule["action"] == "scoped"}
     for f in items:
         p = f["properties"]

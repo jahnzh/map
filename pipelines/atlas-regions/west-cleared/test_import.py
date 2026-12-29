@@ -12,10 +12,10 @@ class ImportTests(unittest.TestCase):
         cls.rows = {k: r for group in cls.releases.values() for k, r in group.items()}
 
     def test_roles_and_counts(self):
-        self.assertEqual(len(self.rows), 204)
+        self.assertEqual(len(self.rows), 208)
         counts = Counter((r['atlas'], r['relation']) for r in self.rows.values())
         self.assertEqual(counts, {
-            ('bread', 'association'): 118, ('bread', 'evidence'): 7,
+            ('bread', 'association'): 122, ('bread', 'evidence'): 7,
             ('bread', 'glossary'): 1, ('fermentation', 'association'): 69,
             ('fermentation', 'evidence'): 2, ('fermentation', 'family'): 1,
             ('fermentation', 'designation'): 6,
@@ -87,7 +87,7 @@ class ImportTests(unittest.TestCase):
                 if ev['foodId'] == 'de-laugenbrezeln':
                     self.assertNotIn('parentId', props)
                     self.assertEqual(ev['parentAtlas'], 'bread')
-        self.assertEqual(counts, {'bread': 46, 'fermentation': 28})
+        self.assertEqual(counts, {'bread': 52, 'fermentation': 28})
 
     def test_attachments_fail_without_target(self):
         countries = {entry['west']['country']: dict(iso3='', countryName='', continent='')
