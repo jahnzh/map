@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1374);
+  assert.equal(foods.length, 1412);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);

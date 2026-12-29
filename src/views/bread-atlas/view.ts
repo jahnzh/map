@@ -31,7 +31,8 @@ function describe(r: Bread): SelectedFeature {
     properties: {
       ...(r.documentedPlace ? { 'Documented place': r.documentedPlace } : {}),
       Record: r.entry, Category: r.category, 'Name language': r.language === 'und' ? 'Unknown' : r.language,
-      ...(evidence ? { 'Evidence scope': scopeLabel(evidence), 'Source section': evidence.locator } : {}),
+      ...(evidence ? { 'Evidence scope': scopeLabel(evidence), 'Source section': evidence.locator,
+        'Regional evidence': evidence.description, 'Evidence limits': evidence.uncertainty } : {}),
       ...(evidence?.display ? { 'Regional reference': evidence.display.basis } : {}),
       Location: r.coordinateUrl ? r.displayPrecision ?? r.precision : 'No map point', 'Grain / base': r.grain ?? 'Unknown', Leavening: r.leaven ?? 'Unknown',
       Heat: r.heat ?? 'Unknown', Technique: r.shape ?? 'Unknown',

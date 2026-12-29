@@ -28,6 +28,49 @@ and checksums only after reviewing the diff. The source collection spans
 2026-12-28 and 2026-12-29. verifiedOn is the review date. Exact original
 request times are unknown.
 
+## Replay both views
+
+The builders first load these 244 rows through asia_release.py, then apply
+[amendments and additional associations](../asia-next/README.md) and the
+[text-only China and India packet](../asia-four/README.md). The coverage
+figures below describe the first 244 rows. Validate the other inputs with
+their own offline validators before refreshing. The manifest
+hash pins the input version. A changed attachment, geography or ledger
+requires review before updating the pin. The tests compare the import
+against a build without this batch, including all original coordinates.
+
+```sh
+python pipelines/atlas-regions/asia-next/validate.py
+python pipelines/atlas-regions/asia-four/validate.py
+python pipelines/build_bread_atlas.py
+python pipelines/build_fermentation_atlas.py
+PYTHONPATH=pipelines python -m unittest pipelines.test_asia_release pipelines.test_bread_atlas pipelines.test_fermentation_atlas pipelines.test_microbial_world_of_food
+node --test src/views/{bread-atlas,fermentation-atlas,microbial-world-of-food}/*.test.mjs
+```
+
+Each properties.asia object preserves the association and its own citations.
+A regional display match on an enhancement is additional geographic
+evidence. Its target keeps the original geometry and coordinate citation.
+The 161 matches use 124 distinct place IDs. Of these matches, 27 attach to
+existing records. Of the 83 unmatched rows, 22 also attach to existing
+records. The other 61 remain searchable with null geometry.
+
+| Atlas | Matched associations | Matched place IDs | New positioned rows | New distinct sites | New text only |
+|---|---:|---:|---:|---:|---:|
+| Bread | 81 | 60 | 74 | 58 | 38 |
+| Fermentation | 80 | 70 | 60 | 53 | 23 |
+
+New Bread categories comprise 36 pancakes, 22 flatbreads, 20 breads,
+13 steamed, 11 buns, five fried and five rolls. New Fermentation categories
+comprise 24 condiments, 22 vegetables and plants, 19 fish and seafood,
+seven beverages, five cereals, three legumes, two dairy and one meat.
+These groupings are editorial. Detailed ingredients and times stay unknown
+where the release supplies no structured evidence.
+
+## Combined downloads
+
+Each atlas includes five Asian JSON downloads. The wiki, maff, cc-by and cn-notice files each contain evidence from a single rights group. The mixed file keeps Wikimedia adaptations under CC BY-SA 4.0 with their linked supporting sources. Cite each contribution under its own terms. This file includes Commons description text, administrative facts, studies or Kimchi Town evidence where applicable. It contains no photographs. Keep the placement attribution and the evidence record ID alongside the canonical host ID.
+
 ## Credits and distribution
 
 Resolve each sourceUrl, placeSource and every attributes key ending in
@@ -91,7 +134,10 @@ a preferred spelling or independent native-speaker verification.
 * Test exact shared food keys and scopes only after both endpoints exist.
   The two inputs share amboli (Maharashtra), baursak (Kazakhstan) and
   sake-manju (Uenohara). Bread chakuli-pitha matches the separate Odisha
-  Fermentation entry chakuli-pitha-in-odisha-india. Puto is Fermentation
+  Fermentation entry chakuli-pitha-in-odisha-india. The Nepalese Bread
+  record retains its sel-roti association ID and uses canonical foodId
+  selroti for selroti-np. Only that Nepalese endpoint qualifies for the
+  reciprocal link. Puto is Fermentation
   only. Palappam stays with existing appam-kerala under appam. Neither
   creates a cross-link here. Keep vellayappam as a named appam form.
 * parentId is a food grouping, never an implicit link to a record or
@@ -117,11 +163,13 @@ boundaries. Korean country indexes do not delimit peninsula-wide traditions.
 | Bread | 29 | 52 | 0 | 14 | 32 |
 | Fermentation | 32 | 48 | 1 | 13 | 23 |
 
-The unmatched locality is brem-madiun.
+The unmatched locality is brem-madiun. Its target keeps its existing placement.
 For a display match retain the separate placeId, displayLon, displayLat,
 displayPrecision, type, sourceUrl, attribution, modified and retrieved.
 These representative points indicate areas or settlements only.
 Credit [GeoNames](https://www.geonames.org/) under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and Wikidata under CC0 for this lookup
-and note any display changes. Recheck coverage and source-specific credits
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for its selected, relabelled geographic records. The other source is
+[Wikidata CC0](https://www.wikidata.org/wiki/Wikidata:Licensing).
+Preserve the source prefix, attribution, match basis and the
+[structured-data ledger](../place-matches/wikidata.csv). Recheck coverage and source-specific credits
 before using a different crosswalk.

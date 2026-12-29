@@ -129,7 +129,8 @@ export default defineView({
         title: p.foodName, subtitle: [p.localName, p.place].filter(Boolean).join(' · '),
         properties: {
           'Map point': selected?.geometry ? (p.displayPrecision ?? p.precision) + ' reference only' : 'No map point',
-          ...(evidence ? { 'Evidence scope': scopeLabel(evidence), 'Source section': evidence.locator } : {}),
+          ...(evidence ? { 'Evidence scope': scopeLabel(evidence), 'Source section': evidence.locator,
+            'Regional evidence': evidence.description, 'Evidence limits': evidence.uncertainty } : {}),
           ...(evidence?.display ? { 'Regional reference': evidence.display.basis } : {}),
           'Record': p.kind + ' · ' + p.category,
           ...(selected?.geometry ? { 'At this point': groups.get(site(selected))!.length + ' matching · browse in panel' } : {}),

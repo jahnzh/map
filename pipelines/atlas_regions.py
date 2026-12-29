@@ -26,7 +26,12 @@ def downloads(atlas, items, directory):
             if not evidence:
                 continue
             if group == 'asia':
-                release = 'asia-' + evidence['citations'][0]['rights']
+                rights = {source['rights'] for source in evidence['citations']}
+                # Preserve the full credit chain, including separately licensed supplements.
+                release = 'asia-' + (next(iter(rights)) if len(rights) == 1 else 'mixed')
+                if release not in ('asia-wiki', 'asia-maff', 'asia-cc-by', 'asia-cn-notice', 'asia-mixed'):
+                    raise ValueError(f'Unreviewed evidence terms for {item["id"]}')
+                groups.setdefault(release, [])
             elif props.get('designation'):
                 release = 'west-cider'
             else:

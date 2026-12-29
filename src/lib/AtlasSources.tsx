@@ -8,6 +8,7 @@ export function RegionalNotes({ evidence, id }: { evidence?: RegionalEvidence; i
   return <>
     <small>Documented · <span dir="auto" lang={e.language}>{e.name}</span> · {scopeLabel(e)}</small>
     {!!e.aliases.length && <div>Local names · {e.aliases.join(' · ')}</div>}
+    {e.relatedName && <div>Related name · {e.relatedName} · {e.relatedScope}</div>}
     {e.id !== id && <p>{e.description} {e.uncertainty}</p>}
     <details>
       <summary>Regional evidence and credits</summary>
@@ -36,6 +37,9 @@ export function Glossary({ query }: { query: string }) {
 
 export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
   const files = {
+    'asia-cc-by': 'Asian studies · CC BY 4.0',
+    'asia-cn-notice': 'China · official annex facts',
+    'asia-mixed': 'Asian Wikimedia adaptations · CC BY-SA 4.0 with separately credited sources',
     'asia-wiki': 'Asia · CC BY-SA 4.0',
     'asia-maff': 'Japan · MAFF · PDL 1.0',
     'west-wiki': 'Western regions · CC BY-SA 4.0',
@@ -45,7 +49,7 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
   };
   return <details>
     <summary>Download regional evidence</summary>
-    <p>JSON files include sources and changes. Keep contributor credits and licence links with reused records.</p>
+    <p>JSON files include sources and changes. Keep contributor credits and licence links with reused records. Supplementary sources retain their own terms.</p>
     {Object.entries(files).map(([key, title]) => <p key={key}>
       <a download href={dataUrl(atlas + '-atlas-' + key + '.json')}>{title} ↓</a>
     </p>)}

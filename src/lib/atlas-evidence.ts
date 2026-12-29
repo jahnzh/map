@@ -2,8 +2,9 @@ export interface RegionalEvidence {
   id: string; foodId: string; name: string; aliases: string[]; language: string;
   country: string; region: string; locality: string; precision: string;
   description: string; uncertainty: string; locator: string;
+  scope?: string; placeRole?: string; relatedName?: string; relatedScope?: string;
   citations: {
-    roles: string[]; credit: string; title: string; articleUrl: string; sourceUrl: string;
+    roles: string[]; locator?: string; credit: string; title: string; articleUrl: string; sourceUrl: string;
     revision: string; revisionUrl: string; license: string; licenseUrl: string;
     changes: string; verifiedOn: string; notice?: string; edition?: string; retrievedOn?: string;
   }[];
@@ -15,17 +16,18 @@ export interface RegionalEvidence {
 
 export function regionalText(e?: RegionalEvidence) {
   return e ? [e.name, ...e.aliases, e.foodId, e.country, e.region, e.locality, e.description,
-    e.display?.name].join(' ') : '';
+    e.display?.name, e.scope, e.relatedName, e.relatedScope, e.uncertainty].join(' ') : '';
 }
 
 export function scopeLabel(e: RegionalEvidence) {
-  return [e.locality, e.region, e.country, e.precision].filter(Boolean).join(' · ');
+  const role = e.placeRole?.replaceAll('_', ' ');
+  return [e.locality, e.region, e.country, e.precision, role, e.scope].filter(Boolean).join(' · ');
 }
 
 export function regionalLinks(e?: RegionalEvidence) {
   if (!e) return [];
   const links = e.citations.flatMap(c => [
-    { label: [c.credit, c.title, c.roles.join(', '), c.edition, c.retrievedOn, c.verifiedOn,
+    { label: [c.credit, c.title, c.locator, c.roles.join(', '), c.edition, c.retrievedOn, c.verifiedOn,
       ...(!c.licenseUrl ? [c.license, c.changes] : [])].filter(Boolean).join(' · '), url: c.articleUrl },
     ...(c.revisionUrl ? [{ label: 'Revision ' + c.revision, url: c.revisionUrl }] : []),
     ...(c.articleUrl !== c.sourceUrl ? [{ label: 'Original reference · ' + c.title, url: c.sourceUrl }] : []),
@@ -55,6 +57,9 @@ export interface PeerFood {
 }
 
 const scopes: Record<string, string[]> = {
+  khambir: ['IN', 'Leh district', 'Sabu', 'locality'],
+  bhatooru: ['IN', 'Chamba', 'Dalhousie', 'locality'],
+  siddu: ['IN', 'Chamba', 'Khajjiar', 'locality'],
   selroti: ['NP', '', '', 'country'],
   amboli: ['IN', 'Maharashtra', '', 'region'],
   baursak: ['KZ', '', '', 'country'],
@@ -73,7 +78,9 @@ export function sameAssociation(bread: PeerFood, ferment: PeerFood) {
   const scope = scopes[id];
   if (!scope) return true;
   function reviewed(e: RegionalEvidence | undefined, key: string) {
-    return e?.id === key && e.foodId === (id === 'selroti' ? 'sel-roti' : id) &&
+    const role = id === 'khambir' ? 'household_presence'
+      : id === 'bhatooru' || id === 'siddu' ? 'survey_observation' : undefined;
+    return (!role || e?.placeRole === role) && e?.id === key && e.foodId === (id === 'selroti' ? 'sel-roti' : id) &&
       [e.country, e.region, e.locality, e.precision].every((v, i) => v === scope[i]);
   }
   const inputId = id === 'selroti' ? 'sel-roti' : id;

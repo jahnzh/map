@@ -12,7 +12,7 @@ DATA = Path(__file__).resolve().parents[1] / "public/data"
 class WestRelease(unittest.TestCase):
     def test_join(self):
         for atlas, base_count, additions, attached, pins in (
-            ('bread', 344, 122, 7, 88), ('fermentation', 1304, 76, 2, 63)
+            ('bread', 363, 122, 7, 88), ('fermentation', 1342, 76, 2, 63)
         ):
             with self.subTest(atlas=atlas):
                 with patch.object(atlas_regions.west, 'apply'):
@@ -72,8 +72,13 @@ class WestRelease(unittest.TestCase):
                         key = entry['recordId']
                         self.assertNotIn(key, actual)
                         actual[key] = entry['evidence']
-                        for source in actual[key]['citations']:
-                            self.assertEqual('wiki' in path.stem, source['license'] == 'CC BY-SA 4.0')
+                        sources = actual[key]['citations']
+                        rights = {s['rights'] for s in sources}
+                        if region == 'asia':
+                            suffix = 'mixed' if len(rights) > 1 else next(iter(rights))
+                            self.assertTrue(path.stem.endswith('asia-' + suffix))
+                        self.assertEqual(path.stem.endswith(('-wiki', '-mixed')),
+                                         any(s['license'] == 'CC BY-SA 4.0' for s in sources))
                 self.assertEqual(expected, actual)
         glossary = json.loads((DATA / 'bread-atlas-glossary.json').read_text())
         self.assertEqual([(e['name'], e['foodId']) for e in glossary], [('Schrippe', '')])

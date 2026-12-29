@@ -26,7 +26,7 @@ test('every Asian name, spelling and regional label finds its record even withou
       }
       const links = regionalLinks(e);
       for (const c of e.citations) {
-        assert.ok(links.some(l => l.url === c.articleUrl && l.label.includes(c.credit)));
+        assert.ok(links.some(l => l.url === c.articleUrl && l.label.includes(c.credit) && (!c.locator || l.label.includes(c.locator))));
         assert.ok(links.some(l => l.url === c.licenseUrl && l.label.includes(c.changes)));
         if (c.revision) assert.ok(links.some(l => l.url === c.revisionUrl));
       }
@@ -38,7 +38,7 @@ test('every Asian name, spelling and regional label finds its record even withou
       }
     }
   }
-  assert.equal(unmapped, 83);
+  assert.equal(unmapped, 83 + 3 + 2 + 24);
 });
 
 test('both endpoints must match the documented geography, including Nepal and Odisha', () => {
@@ -80,5 +80,21 @@ test('seven scoped food matches enrich existing records without duplicate insert
     assert.deepEqual(ferment.filter(f => f.properties.asia?.foodId === input).map(f => f.id), [target]);
     globalThis.location = new URL('https://example.org/map/?view=fermentation-atlas&food=' + input);
     assert.equal(deepLink(ferment, input).id, target);
+  }
+});
+
+test('study scope stays local and supplementary labels are searchable', () => {
+  for (const key of ['khambir', 'bhatooru', 'siddu']) {
+    const b = bread.find(f => f.properties.foodId === key).properties;
+    const p = ferment.find(f => f.properties.foodId === key).properties;
+    assert.ok(!sameAssociation(b, { ...p, asia: { ...p.asia, placeRole: 'regional' } }));
+  }
+  const siddu = bread.find(f => f.properties.foodId === 'siddu').properties;
+  assert.ok(predicate({ query: 'सिड्डू' })(siddu));
+  assert.equal(siddu.language, 'und');
+  assert.equal(siddu.asia.relatedScope, 'Kullu');
+  for (const [food, query] of [['zao', 'Zou'], ['moiya-pangsung', 'pansung']]) {
+    const f = ferment.find(r => r.properties.foodId === food);
+    assert.deepEqual(matches([f], { query }), [f]);
   }
 });

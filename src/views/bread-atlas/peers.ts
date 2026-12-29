@@ -1,5 +1,5 @@
 // Release these links only when both snapshots actually contain their shared IDs.
-export const paired = ['amboli', 'baursak', 'chakuli-pitha', 'sake-manju', 'selroti'];
+export const paired = ['amboli', 'baursak', 'bhatooru', 'chakuli-pitha', 'khambir', 'sake-manju', 'selroti', 'siddu'];
 export const optional = ['ftira', 'mantou', 'naan'];
 
 // index.test.mjs checks every installed sibling snapshot for additions and removals.
