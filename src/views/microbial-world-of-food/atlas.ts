@@ -65,7 +65,8 @@ const breads = ['injera', 'kisra', 'rye-sourdough', 'sourdough'];
 const destinations = [
   { view: 'bread-atlas', label: 'Bread atlas', foods: breads },
   { view: 'fermentation-atlas', label: 'Fermentation atlas', foods: [
-    ...breads, 'chicha-de-jora', 'kefir', 'kimchi', 'kinema', 'miso', 'pozol', 'tempeh', 'yogurt',
+    ...breads, 'agadagidi', 'bushera', 'champus', 'chicha-de-jora', 'hussuwa', 'kefir', 'kimchi',
+    'kinema', 'mahewu', 'miso', 'nunu', 'pozol', 'tempeh', 'yogurt',
   ] },
 ];
 
