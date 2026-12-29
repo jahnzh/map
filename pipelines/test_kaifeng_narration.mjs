@@ -9,13 +9,13 @@ import { chapters } from '../src/specials/beneath-kaifeng/story.ts'
 test('narration matches the recorded script and leaves breathing room at every cut', () => {
   const script = chapters.map(({ duration, cues }) => [duration, cues])
   assert.equal(createHash('sha256').update(JSON.stringify(script)).digest('hex'),
-    '3dc4e6704fbbf4481663c1407817111421e2b49bd20bf19f2032fd3ec51342d9',
+    '20994933f8aca116abfe78b4385f5503ab29dd7935c749aa01d66b3b99b0122c',
     'Script or timing changed. Review the narration before updating the recorded script hash.')
 
   const rate = 24000
   const file = 'public/beneath-kaifeng/narration-en.mp3'
   assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),
-    '5bf89bedded57e95631ddc35ecfc950217c0e19475b9d35b3063f8ee5f73deab',
+    'd2f54d0e4d2677b0e03be4c5e4b1d2702361d1fa18b4f522529f52b7758add87',
     'The recording changed. Check the full mix against the transcript.')
   const result = spawnSync(process.env.FFMPEG || 'ffmpeg', [
     '-v', 'error', '-i', file, '-f', 'f32le', '-',

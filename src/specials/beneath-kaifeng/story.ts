@@ -116,7 +116,7 @@ export const chapters: Chapter[] = [
     date: '1931', year: 1931, duration: 32,
     cues: [
       { at: 0, offset: 0, text: 'And if you have to leave your fields? In 1931, families fled flooded farms for the cities. On the Yangtze, Wuhan flooded too.' },
-      { at: 0.34, offset: 10.3, text: 'This is a printing press. It presses paper against inked type. Across the flood zone, water reached the very machines that could spread the news.' },
+      { at: 0.34, offset: 10.3, text: 'The water rose around printing presses like this one, the machines that put the news on paper. Who could tell us what it was like to be there?' },
       { at: 0.68, offset: 20.6, text: 'One refugee left us an account. Xie Qianmao, a Wuhan reporter, compiled a book about the flood in Hankou, part of his own city.' },
     ],
     note: 'Flooding disrupted printing across the disaster zone. Xie Qianmao compiled The Great 1931 Hankou Flood. The year in the title dates the disaster. The scene imagines the city, without placing him at a particular press or assigning him words.',

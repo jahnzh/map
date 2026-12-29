@@ -82,7 +82,7 @@ Wuhan, middle Yangtze · 1931
 
 **3:01.0** And if you have to leave your fields? In 1931, families fled flooded farms for the cities. On the Yangtze, Wuhan flooded too.
 
-**3:11.3** This is a printing press. It presses paper against inked type. Across the flood zone, water reached the very machines that could spread the news.
+**3:11.3** The water rose around printing presses like this one, the machines that put the news on paper. Who could tell us what it was like to be there?
 
 **3:21.6** One refugee left us an account. Xie Qianmao, a Wuhan reporter, compiled a book about the flood in Hankou, part of his own city.
 
