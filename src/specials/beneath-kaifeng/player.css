@@ -42,7 +42,8 @@ body {
   z-index: -1;
   background: linear-gradient(#040e0ee6, transparent 21%, transparent 51%, #03100fdb 81%, #030f0ff7);
 }
-.annotations {
+.film .annotations {
+  opacity: var(--pin-opacity, 1);
   z-index: -1;
   pointer-events: none;
 }
@@ -583,7 +584,9 @@ body {
   --top: max(69px, env(safe-area-inset-top));
   top: var(--top);
   bottom: auto;
-  height: calc(var(--caption, 66vh) - var(--top) - 8px);
+  /* Keep the plate steady when the text loses a line. Taller captions
+     can still move the lower edge up to protect embedded labels. */
+  height: calc(min(var(--caption, 66vh) - 8px, 100vh - 210px) - var(--top));
   z-index: -1;
 }
 .poster[data-framed] .still {
@@ -602,6 +605,7 @@ body {
 @media (max-height: 580px) {
   .poster[data-framed] {
     --top: 46px;
+    height: calc(min(var(--caption, 66vh) - 8px, 100vh - 172px) - var(--top));
   }
   .poster[data-shot='reservoir'] {
     top: 46px;

@@ -166,7 +166,7 @@ export function createShot(id: string, lowPower: boolean) {
         const t = reduced ? 0.75 : p
         const zoom = ease(t, 0.02, 0.365),
           back = ease(t, 0.38, 0.73),
-          end = ease(t, 0.79, 1)
+          end = ease(t, 0.77, 0.955)
         const size = Math.max(1, 1 / a)
         const span = mix(mix(4, 99 * size, zoom), Math.max(23, 34 / a), back)
         const target = kai.clone().lerp(place(104, 35), zoom).lerp(place(107, 33), back).lerp(kai, end)
@@ -208,7 +208,7 @@ export function createShot(id: string, lowPower: boolean) {
         chang(1, 0.9)
         const center = onWater.clone().lerp(place(117.38, 36.05), pull * 0.94)
         center.y += scale * 0.62 * (1 - pull)
-        const arrival = ease(t, 0.81, 1)
+        const arrival = ease(t, 0.81, 0.97)
         const overview = pull * (1 - arrival) * ease(a, 0.72, 1.4)
         center.lerp(point(canal.at(-1)!), arrival)
         frame(

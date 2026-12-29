@@ -110,6 +110,11 @@ export function useProjection(
       lastFrame = measuring ? now : 0;
       present(canvas.current!, data.image);
       if (data.outgoing) present(blend.current!, data.outgoing);
+      else if (blend.current!.style.opacity && blend.current!.style.opacity !== '0') {
+        // Release the last full-size dissolve bitmap during the long cuts.
+        blend.current!.width = 0;
+      }
+      canvas.current!.parentElement!.style.setProperty('--pin-opacity', String(data.labelOpacity));
       blend.current!.style.opacity = String(data.opacity);
       // Commit the date, pins and bitmap before the next browser paint.
       flushSync(() => {
