@@ -11,7 +11,7 @@ records = [r for i in range(parts)
            for r in json.loads((data / ('bread-atlas' + (f'-{i}' if i else '') + '.geojson')).read_text())['features']]
 for label, features in [('baseline', records[:53]), ('current', records)]:
     rows = [f['properties'] for f in features]
-    coords = Counter(tuple(f['geometry']['coordinates']) for f in features)
+    coords = Counter(tuple(f['geometry']['coordinates']) for f in features if f['geometry'])
     print(label, len(rows), 'records', len(set(r['foodId'] for r in rows)), 'food IDs',
           len(set(r['country'] for r in rows)), 'countries', len(coords), 'positions',
           sum(n > 1 for n in coords.values()), 'shared positions', max(coords.values()), 'max records per position')

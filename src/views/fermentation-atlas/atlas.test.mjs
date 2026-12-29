@@ -61,13 +61,13 @@ test('only link to documented sibling records, including individually catalogued
 test('default, filtered and expanded clusters conserve every association', () => {
   assert.deepEqual(matches(features, reset), features);
   const sites = groupSites(features);
-  assert.equal(sites.size, 234);
+  assert.equal(groupSites(features.filter(f => !f.id.startsWith('asia-east-') && !f.id.startsWith('west-'))).size, 234);
   const largest = [...sites.values()].sort((a,b) => b.length - a.length)[0];
   assert.equal(largest.length, 90);
   for (const [key, group] of sites) {
     assert.deepEqual(matches(features, {...reset, site:key}), group);
   }
-  const ids = features.map(f => f.id).sort();
+  const ids = features.filter(f => f.geometry).map(f => f.id).sort();
   for (const zoom of [0,1.96,2.5,4,6,10,12]) {
     const groups = clusters(sites, zoom, largest[0]);
     assert.deepEqual(groups.flatMap(g => g.entries.map(e => e.id)).sort(), ids);
@@ -112,11 +112,13 @@ test('incoming food links open the documented sibling geography and retain every
 });
 
 test('designation scope stays independent of nationwide food and method filters', () => {
-  const wine = {...features[0], properties:{...features[0].properties,kind:'product',designation:true}};
-  const records = [...features,wine];
-  assert.equal(matches(records,reset).length,records.length);
-  assert.deepEqual(matches(records,{...reset,scope:'designations'}),[wine]);
-  assert.deepEqual(matches(records,{...reset,scope:'foods'}),features);
+  const labels = matches(features, {...reset,scope:'designations'});
+  const foods = matches(features, {...reset,scope:'foods'});
+  assert.equal(labels.length, 6);
+  assert.equal(foods.length, 1374);
+  assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
+  assert.deepEqual(foods, features.filter(f => !f.properties.designation));
+  assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
 });
 
 test('Odisha evidence requires a corresponding Bread snapshot entry to enable its link', () => {
@@ -124,7 +126,9 @@ test('Odisha evidence requires a corresponding Bread snapshot entry to enable it
   assert.equal(p.place, 'Odisha, India');
   assert.equal(p.process,'Bread & batter');
   assert.deepEqual(relatedFoods('bread-atlas',p,[]),[]);
-  assert.equal(relatedFoods('bread-atlas',p,[{properties:p}])[0].foodId,'chakuli-pitha');
+  const bread = JSON.parse(readFileSync(new URL('../../../public/data/bread-atlas.geojson', import.meta.url)));
+  assert.equal(relatedFoods('bread-atlas',p,bread.features)[0].foodId,'chakuli-pitha');
+  assert.deepEqual(relatedFoods('bread-atlas',{...p,place:'Kerala'},bread.features),[]);
 });
 
 test('country-specific labels and merged names resolve without duplicate pins', () => {

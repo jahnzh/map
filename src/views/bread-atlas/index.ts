@@ -1,3 +1,4 @@
+import { regionalText, type RegionalEvidence } from '../../lib/atlas-evidence.ts';
 import type { FeatureCollection, Point } from 'geojson';
 import type { ControlValues } from '../../lib/view-types';
 
@@ -10,9 +11,9 @@ export interface Bread {
   localName?: string; bakery?: string; grain?: string; leaven?: string; heat?: string; shape?: string;
   recipe?: string; hydration?: number; flourG?: string; waterG?: string;
   precision: string; sourceUrl: string; citation: string; checked: string;
-  coordinateUrl: string; recipeUrl?: string; evidenceUrl?: string;
+  asia?: RegionalEvidence; west?: RegionalEvidence; displayPrecision?: string; coordinateUrl?: string; recipeUrl?: string; evidenceUrl?: string;
 }
-export type Atlas = FeatureCollection<Point, Bread>;
+export type Atlas = FeatureCollection<Point | null, Bread>;
 
 export const facets = {
   continent: 'Region', countryName: 'Country', category: 'Category', entry: 'Record type',
@@ -45,7 +46,7 @@ export function predicate(controls: ControlValues, except?: Facet) {
     if (!query.length) return true;
     const text = searchText.get(row) ?? fold([row.foodName, row.localName, row.city, row.country,
       row.countryName, row.documentedPlace, row.continent, row.grain, row.bakery, row.category, row.note, row.shape, row.heat,
-      row.leaven, row.alternateId, row.foodId].join(' '));
+      regionalText(row.asia), regionalText(row.west), row.leaven, row.alternateId, row.foodId].join(' '));
     searchText.set(row, text);
     return query.every(term => text.includes(term));
   };
@@ -57,6 +58,7 @@ export function markers(features: Atlas['features'], zoom: number, active?: stri
   const step = 18 * 360 / (512 * 2 ** Math.floor(zoom));
   const bins = new Map<string, Atlas['features']>();
   for (const f of features) {
+    if (!f.geometry) continue;
     const [x, y] = f.geometry.coordinates;
     const key = Math.floor(x / step) + ':' + Math.floor(y / step);
     const bin = bins.get(key);
@@ -66,7 +68,7 @@ export function markers(features: Atlas['features'], zoom: number, active?: stri
   return [...bins.values()].map(bin => {
     const first = bin.find(f => f.properties.id === active) ?? bin.find(f => f.properties.bakery) ?? bin[0];
     const { id, leaven, bakery } = first.properties;
-    return { type: 'Feature' as const, geometry: first.geometry,
+    return { type: 'Feature' as const, geometry: first.geometry!,
       properties: { id, leaven, bakery, size: bin.length, members: bin.map(f => f.properties.id).join(',') } };
   });
 }

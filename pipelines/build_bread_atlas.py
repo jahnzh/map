@@ -23,6 +23,11 @@ rounded to three decimals. No network fetch needed to replay CSVs.
 """
 from __future__ import annotations
 
+if __package__:
+    from . import atlas_regions
+else:
+    import atlas_regions
+
 import csv
 import hashlib
 import json
@@ -94,7 +99,7 @@ WIKI = "https://creativecommons.org/licenses/by-sa/4.0/"
 # Add reviewed regional releases only. Each maps a rights key to a public licence URL.
 RELEASES = {"world": {"wiki": WIKI}}
 REGIONAL_RELEASES = {}
-IDENTITIES = {}
+IDENTITIES = atlas_regions.west.BREAD_PARENTS.copy()
 # Entry category is independent of the original shape and heat filters.
 FLAT = set("injera lahoh msemen flatbrod tunnbrod lagana focaccia bammy corn-tortilla pupusa "
            "arepa lavash shoti sangak naan chapati roti-canai jianbing pita tandyr-nan".split())
@@ -263,11 +268,14 @@ def features(releases=None, identities=None):
     load_release(INPUT / "world.csv", "world", RELEASES["world"], places, rules, items)
     for prefix, (file, licenses) in (REGIONAL_RELEASES if releases is None else releases).items():
         load_release(file, prefix, licenses, places, rules, items)
+    atlas_regions.apply("bread", items, places)
     ids, names, locations, canonical = set(), {}, set(), {}
     families = {f["properties"]["foodId"] for f in items if f["properties"]["entry"] == "family"}
     families.update(p["foodId"] for p in (r["properties"] for r in items) if p["entry"] in {"regional example", "venue"})
     families.update(f["properties"]["foodId"] for f in items
                     if rules.get(f["id"], {}).get("action") == "parent")
+    families.update(f["properties"]["foodId"] for f in items
+                    if f["properties"].get("asia", {}).get("kind") == "family")
     scoped = {key for key, rule in rules.items() if rule["action"] == "scoped"}
     for f in items:
         p = f["properties"]
@@ -312,7 +320,9 @@ def write_geojson(path: Path, features: list[dict[str, Any]]) -> None:
 
 
 def build_bread_atlas():
-    groups = list(chunks(list(features())))
+    items = list(features())
+    atlas_regions.downloads("bread", items, OUTPUT.parent)
+    groups = list(chunks(items))
     for index, group in enumerate(groups):
         path = OUTPUT if not index else OUTPUT.with_name(f"bread-atlas-{index}.geojson")
         write_geojson(path, group)

@@ -15,13 +15,15 @@ class FermentationAtlas(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.snapshot = json.loads(atlas.OUT.read_text(encoding='utf-8'))
-        cls.features = cls.snapshot['features']
+        cls.all_features = cls.snapshot['features']
+        # Keep the original inventory regression checks separate from regional additions.
+        cls.features = [f for f in cls.all_features if not f['id'].startswith(('asia-east-fermentation-', 'west-'))]
         cls.rows = [f['properties'] for f in cls.features]
         cls.by_record = {p['recordId']:p for p in cls.rows}
 
     def test_snapshot_replays(self):
         self.assertEqual(self.snapshot['type'], 'FeatureCollection')
-        self.assertEqual(list(atlas.records()), self.features)
+        self.assertEqual(list(atlas.records()), self.all_features)
         self.assertLess(atlas.OUT.stat().st_size, 3_000_000)
         self.assertEqual(len(self.rows), 1221)
         self.assertEqual(len(set(p['place'] for p in self.rows)), 235)
@@ -170,9 +172,9 @@ class FermentationAtlas(unittest.TestCase):
                 list(atlas.regional(root, anchors, {'test-one':{**approval,'sha256':'stale'}}))
 
     def test_snapshot_shards_and_geography(self):
-        parts = list(atlas.chunks(self.features, 40000))
+        parts = list(atlas.chunks(self.all_features, 40000))
         self.assertGreater(len(parts), 1)
-        self.assertEqual([f for part in parts for f in part], self.features)
+        self.assertEqual([f for part in parts for f in part], self.all_features)
         for part in parts:
             data = json.dumps(part, ensure_ascii=False, separators=(',', ':'))
             self.assertLessEqual(len(data.encode()), 40001)

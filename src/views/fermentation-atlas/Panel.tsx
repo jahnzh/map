@@ -1,3 +1,4 @@
+import { RegionalNotes, AtlasDownloads } from '../../lib/AtlasSources';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
 import { camera, groupSites, site, link, load, matches, palette, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
@@ -57,7 +58,8 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   const nearby = selected ? sites.get(site(selected)) ?? [] : [];
   function visit(entry: Entry) {
     setControls({ selection: entry.properties.recordId });
-    flyTo(camera(entry));
+    const destination = camera(entry);
+    if (destination) flyTo(destination);
   }
   function step(direction: number) {
     const i = selected ? ordered.indexOf(selected) : direction > 0 ? -1 : 0;
@@ -77,7 +79,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       <button onClick={() => { setControls(reset); flyTo({ center: [31, 24], zoom: 1.96 }); }}>Clear all</button>
     </div>
     <small>{foods.size} foods {products > 0 && <>· {products} products </>}
-      {designations > 0 && <>· {designations} designations </>}· {values.site ? Number(!!results.length) : sites.size} points</small>
+      {designations > 0 && <>· {designations} designations </>}· {values.site ? Number(!!results.length) : sites.size} points · {results.filter(e => !e.geometry).length} without pins</small>
     {entries.some(e => e.properties.designation) && <select aria-label="Inventory scope" value={String(values.scope)}
       onChange={e => setControls({ ...reset, scope: e.target.value })}>
       <option value="">All records</option>
@@ -86,10 +88,11 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
     </select>}
     {p && <article style={{ borderColor: palette[p.substrate] }}>
       <div className="fa-line"><b>{p.foodName}</b><span>{p.place}</span></div>
-      {p.localName !== p.foodName && <div dir="auto" lang={p.language}>{p.localName}</div>}
-      {p.aliases && p.aliases.some(a => a !== p.localName) && <small>Search aliases · {p.aliases.filter(a => a !== p.localName).join(' · ')}</small>}
-      <small>{p.kind} · {p.category} · {p.precision} reference<br/>{p.ingredients} · {p.process}</small>
+      {p.localName && p.localName !== p.foodName && <div dir="auto" lang={p.language}>{p.localName}</div>}
+      {p.recordId !== p.west?.id && p.recordId !== p.asia?.id && p.aliases && p.aliases.some(a => a !== p.localName) && <small>Search aliases · {p.aliases.filter(a => a !== p.localName).join(' · ')}</small>}
+      <small>{p.kind} · {p.category} · {selected?.geometry ? (p.displayPrecision ?? p.precision) + ' reference' : 'No map point'}<br/>{p.ingredients} · {p.process}</small>
       <p>{p.context}</p>
+      <RegionalNotes evidence={p.asia ?? p.west} id={p.recordId} />
       <strong>{p.duration ?? 'Duration unknown'}</strong>
       {p.producer && <p>Documented maker · {p.producer}</p>}
       {nearby.length > 1 && <label className="fa-neighbours">At this point · {nearby.length}
@@ -111,8 +114,8 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
           const continent = values.continent === region ? '' : region;
           const next = { ...values, continent, site: '', selection: '' };
           setControls(next);
-          const first = matches(entries, next)[0];
-          if (first && continent) flyTo({center: camera(first).center, zoom: 2.35});
+          const first = matches(entries, next).find(e => e.geometry);
+          if (first && continent) flyTo({center: camera(first)!.center, zoom: 2.35});
         }}>{region} <b>{count}</b></button>)}
     </div>
     <input type="search" aria-label="Search foods, producers and places" placeholder="Food, local name, maker or place…" value={String(values.query)}
@@ -121,7 +124,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       const key = e.target.value;
       const first = sites.get(key)?.[0];
       setControls({ site: key, selection: first?.properties.recordId ?? '' });
-      if (first) flyTo(camera(first));
+      if (first) flyTo(camera(first)!);
     }}>
       <option value="">All matching points ({sites.size})</option>
       {[...sites].sort((a,b) => a[1][0].properties.place.localeCompare(b[1][0].properties.place))
@@ -135,8 +138,8 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         if (item) visit(item);
       }}>
         <option value="" disabled>{results.length ? 'Visit a record…' : 'No matches'}</option>
-        {ordered.map(({ properties: r }) =>
-          <option key={r.recordId} value={r.recordId}>{r.foodName} · {r.place}</option>)}
+        {ordered.map(({ properties: r, geometry }) =>
+          <option key={r.recordId} value={r.recordId}>{r.foodName} · {r.place}{geometry ? '' : ' · No pin'}</option>)}
       </select>
       <button aria-label="Next record" disabled={!results.length} onClick={() => step(1)}>→</button>
     </div>
@@ -153,6 +156,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         {[...new Set(entries.map(e => e.properties[key]))].sort().map(v => <option key={v}>{v}</option>)}
       </select>
     </label>)}</div>
-    <small>Time follows the cited stage and unit. Unknown means no clear time was recorded here. Pale rims zoom in. Select a ring or use Browse map points to visit every record.</small>
+    <AtlasDownloads atlas="fermentation" />
+    <small>Time follows the cited stage and unit. Unknown means no clear time was recorded here. Pale rims zoom in. Use Visit a record for all records, including those without pins.</small>
   </div>;
 }, (before, after) => before.values === after.values);

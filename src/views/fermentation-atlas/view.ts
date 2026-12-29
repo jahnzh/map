@@ -1,3 +1,4 @@
+import { regionalLinks, scopeLabel, uniqueLinks } from '../../lib/atlas-evidence';
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues } from '../../lib/view-types';
@@ -107,7 +108,7 @@ export default defineView({
         const first = group[0];
         const label = expand ? '' : active ? selected!.properties.foodName :
           group.length > 1 ? first.properties.place : first.properties.foodName;
-        data.features.push({ type: 'Feature', geometry: first.geometry,
+        data.features.push({ type: 'Feature', geometry: first.geometry!,
           properties: { id: site(first), label, icon, expand, active: Number(active) } });
       }
       for (const id of images) if (!needed.has(id)) {
@@ -123,26 +124,30 @@ export default defineView({
       groups = groupSites(visible);
       onStatus(visible.length ? `${visible.length} record${visible.length === 1 ? '' : 's'} · ${groups.size} point${groups.size === 1 ? '' : 's'}` : 'No matches · clear a filter');
       const p = selected?.properties;
+      const evidence = p?.asia ?? p?.west;
       onSelect(p ? {
-        title: p.foodName, subtitle: p.localName + ' · ' + p.place,
+        title: p.foodName, subtitle: [p.localName, p.place].filter(Boolean).join(' · '),
         properties: {
-          'Map point': p.precision + ' reference only',
+          'Map point': selected?.geometry ? (p.displayPrecision ?? p.precision) + ' reference only' : 'No map point',
+          ...(evidence ? { 'Evidence scope': scopeLabel(evidence), 'Source section': evidence.locator } : {}),
+          ...(evidence?.display ? { 'Regional reference': evidence.display.basis } : {}),
           'Record': p.kind + ' · ' + p.category,
-          'At this point': groups.get(site(selected!))!.length + ' matching · browse in panel',
+          ...(selected?.geometry ? { 'At this point': groups.get(site(selected))!.length + ' matching · browse in panel' } : {}),
           'Food': p.ingredients, 'Process': p.process, 'Time': p.duration ?? 'Unknown',
           ...(p.producer ? { Maker: p.producer } : {}), 'Checked': p.verified,
         },
         citation: p.citation + ' · Adapted inventory. ' + p.context,
         url: p.sourceUrl,
-        links: [
+        links: uniqueLinks([
           ...(p.extraUrl && p.extraLabel ? [{ label: p.extraLabel, url: p.extraUrl }] : []),
           ...(p.evidence ?? []).flatMap(e => [{ label: e.label, url: e.url },
             { label: 'Place · ' + e.place + ' · ' + e.verified, url: e.placeUrl },
             { label: 'Licence · ' + e.label, url: e.licence }]),
           ...(p.legacyUrl ? [{ label: 'Original place reference · ' + p.legacyPlace, url: p.legacyUrl }] : []),
-          { label: 'Coordinates · ' + p.coordinateCredit + ' · ' + p.place, url: p.coordinateUrl },
+          ...regionalLinks(p.asia ?? p.west),
+          ...(p.coordinateUrl && !p.displayPrecision ? [{ label: 'Coordinates · ' + p.coordinateCredit + ' · ' + p.place, url: p.coordinateUrl }] : []),
           { label: 'Data licence · ' + p.licence.split('/licenses/').pop(), url: p.licence },
-        ],
+        ]),
       } : null);
       return draw();
     }
@@ -152,7 +157,8 @@ export default defineView({
       controls = { ...reset, food: focus.properties.foodId, selection: focus.properties.recordId };
       setControls(controls);
       const variants = matches(features, controls);
-      map.jumpTo({ ...camera(focus), zoom: variants.length > 1 ? 2.6 : camera(focus).zoom });
+      const destination = camera(focus);
+      if (destination) map.jumpTo({ ...destination, zoom: variants.length > 1 ? 2.6 : destination.zoom });
     }
     map.addSource(slug, { type: 'geojson', data: render(controls) });
     map.addLayer({
@@ -186,7 +192,7 @@ export default defineView({
       const group = groups.get(point ?? '');
       if (!group) return;
       if (expand) {
-        map.easeTo({ center: camera(group[0]).center, zoom: expand + 0.1 });
+        map.easeTo({ center: camera(group[0])!.center, zoom: expand + 0.1 });
         return;
       }
       const next = group[(group.findIndex(f => f === selected) + 1) % group.length];

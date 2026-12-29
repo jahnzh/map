@@ -14,6 +14,11 @@ https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en. No media reused.
 Frontiers papers (full URLs in PAPERS, also checked 2026-12-27) are CC BY.
 See README for scope, attribution, editorial decisions and refresh instructions.
 """
+if __package__:
+    from . import atlas_regions
+else:
+    import atlas_regions
+
 import csv
 import hashlib
 import json
@@ -363,14 +368,15 @@ def validate(features):
                 p['substrate'] not in SUBSTRATES or p['precision'] not in ('country','region','locality','venue') or
                 not re.fullmatch('[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*',p['language']) or
                 date.fromisoformat(p['verified']) > date.today() or
-                not all(p[k].strip() for k in ('place','category','foodName','localName','citation','context')) or
+                not all(p[k].strip() for k in ('place','category','foodName','citation','context')) or
                 not all(re.fullmatch(r'https://[^\s]+',v) for k,v in p.items() if k.endswith('Url') or k=='licence')):
             raise ValueError(record)
         association = (food,p['place'],p['kind'])
         if association in associations or not isinstance(p.get('aliases',[]),list):
             raise ValueError(record)
         associations.add(association)
-        for label in [p['foodName'],p['localName'],*p.get('aliases',[])]:
+        unknown = p.get('asia', {}).get('language') == 'en' and not p['localName']
+        for label in [p['foodName'], *([] if unknown else [p['localName']]), *p.get('aliases',[])]:
             if not isinstance(label,str) or not label.strip():
                 raise ValueError(record)
             identifier = normalized(label)
@@ -393,6 +399,7 @@ def records():
     features = [*curated(anchors), *inventory(anchors), *reviews(anchors)]
     extra = list(regional(INPUT.parent/'atlas-regions',anchors,approved,features))
     features.extend(sorted(extra, key=lambda f: bool(f['properties'].get('designation'))))
+    atlas_regions.apply("fermentation", features, anchors)
     validate(features)
     return features
 
@@ -414,7 +421,9 @@ def chunks(features, budget=2_900_000):
 
 
 def build_fermentation_atlas():
-    first, *remaining = chunks(records())
+    items = records()
+    atlas_regions.downloads("fermentation", items, OUT.parent)
+    first, *remaining = chunks(items)
     parts = []
     for index, part in enumerate(remaining, start=2):
         path = OUT.with_name(f'{OUT.stem}-{index}.geojson')

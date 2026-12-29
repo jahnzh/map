@@ -1,3 +1,4 @@
+import { regionalLinks, scopeLabel, uniqueLinks } from '../../lib/atlas-evidence';
 import { Popup } from 'maplibre-gl';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues, type SelectedFeature } from '../../lib/view-types';
@@ -11,10 +12,12 @@ const colors = { starter: '#5eead4', yeast: '#ffbd61', plain: '#fd96ab', other: 
 const license = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 function describe(r: Bread): SelectedFeature {
+  const evidence = r.asia ?? r.west;
   const links = [
     ...(r.evidenceUrl ? [{ label: r.bakery + ' · bakery confirmation', url: r.evidenceUrl }] : []),
     ...(r.recipeUrl ? [{ label: 'Wikibooks · ' + r.recipe + ' formula', url: r.recipeUrl }] : []),
-    { label: r.precision.includes('city') ? 'Natural Earth · city coordinates' : 'Map position', url: r.coordinateUrl },
+    ...(r.coordinateUrl && !r.displayPrecision ? [{ label: r.precision.includes('city') ? 'Natural Earth · city coordinates' : 'Map position', url: r.coordinateUrl }] : []),
+    ...regionalLinks(r.asia ?? r.west),
     { label: r.licenseUrl && r.licenseUrl !== license ? 'Source terms' : 'Adapted · CC BY-SA 4.0', url: r.licenseUrl ?? license },
     ...(r.supportUrl && r.supportTitle ? [{ label: r.supportTitle, url: r.supportUrl }] : []),
     ...(r.supportLicense ? [{ label: 'Additional source terms', url: r.supportLicense }] : []),
@@ -28,12 +31,14 @@ function describe(r: Bread): SelectedFeature {
     properties: {
       ...(r.documentedPlace ? { 'Documented place': r.documentedPlace } : {}),
       Record: r.entry, Category: r.category, 'Name language': r.language === 'und' ? 'Unknown' : r.language,
-      Location: r.precision, 'Grain / base': r.grain ?? 'Unknown', Leavening: r.leaven ?? 'Unknown',
+      ...(evidence ? { 'Evidence scope': scopeLabel(evidence), 'Source section': evidence.locator } : {}),
+      ...(evidence?.display ? { 'Regional reference': evidence.display.basis } : {}),
+      Location: r.coordinateUrl ? r.displayPrecision ?? r.precision : 'No map point', 'Grain / base': r.grain ?? 'Unknown', Leavening: r.leaven ?? 'Unknown',
       Heat: r.heat ?? 'Unknown', Technique: r.shape ?? 'Unknown',
       'Recipe only': r.hydration ? r.hydration + '% hydration' : 'Hydration unknown',
       Checked: r.checked,
     },
-    citation: 'Bread & method · ' + r.citation.split(' · https:')[0], url: r.sourceUrl, links,
+    citation: 'Bread & method · ' + r.citation.split(' · https:')[0], url: r.sourceUrl, links: uniqueLinks(links),
   };
 }
 
@@ -47,9 +52,9 @@ function clearFood() {
 
 export default defineView({
   id: slug, order: 51, category: 'coffee', title: 'Bread Atlas', shortTitle: 'Bread Atlas',
-  badge: '232 records', tags: ['bread', 'injera', 'flatbrød', 'shoti', 'shokupan', 'sourdough', 'bakery'],
+  badge: 'Global inventory', tags: ['bread', 'injera', 'flatbrød', 'shoti', 'shokupan', 'sourdough', 'bakery'],
   subtitle: 'Choose a number to browse nearby breads. Country markers show associations. White rings mark bakery cities.',
-  source: { label: 'Wikipedia & Wikibooks contributors · CC BY-SA 4.0 · Natural Earth', url: license },
+  source: { label: 'Bread Atlas · sources and licences', url: 'https://github.com/jahnzh/map/blob/main/pipelines/bread-atlas/README.md' },
   stage: { basemap: 'dark-minimal', projection: 'globe', camera: home, essentialFlights: false },
   controls: Object.keys(reset).map(id => ({ type: 'select', id, label: id, options: [], defaultValue: '' })),
   ControlPanel: Panel,
@@ -103,8 +108,8 @@ export default defineView({
       id: dots, type: 'circle', source: slug,
       paint: {
         'circle-radius': ['case', ['>', ['get', 'size'], 1], 12, ['has', 'bakery'], 9, 6],
-        'circle-color': ['case', ['>', ['get', 'size'], 1], '#ac99ff', ['match', ['get', 'leaven'], ['Starter', 'Fermented'], colors.starter,
-          'Yeast', colors.yeast, 'Unleavened', colors.plain, colors.other]],
+        'circle-color': ['case', ['>', ['get', 'size'], 1], '#ac99ff', ['match', ['get', 'leaven'], ['Starter', 'Fermented', 'Sourdough', 'sourdough', 'Sourdough and yeast', 'Fermented dough'], colors.starter,
+          ['Yeast', 'Yeast preferment (option)'], colors.yeast, 'Unleavened', colors.plain, colors.other]],
         'circle-stroke-width': ['case', ['has', 'bakery'], 3, 1.5],
         'circle-stroke-color': ['case', ['has', 'bakery'], colors.bakery, '#2a1f1b'],
       },
@@ -126,7 +131,7 @@ export default defineView({
     });
     function annotate(id?: string, count = 1) {
       const feature = data.features.find(f => f.properties.id === id);
-      if (!feature) {
+      if (!feature?.geometry) {
         label.remove();
         return;
       }
@@ -154,7 +159,7 @@ export default defineView({
         visible.filter(f => f.properties.bakery).length + ' bakeries');
       onSelect(active ? describe(active.properties) : null);
       const target = active ?? (visible.length < data.features.length ? visible[0] : undefined);
-      if (target && (!previous || values.record !== previous.record || !active)) {
+      if (target?.geometry && (!previous || values.record !== previous.record || !active)) {
         map.easeTo({
           center: target.geometry.coordinates as [number, number], zoom: active ? 4.6 : 2.5,
           duration: previous ? 650 : 0, essential: false,
@@ -170,7 +175,7 @@ export default defineView({
 
     const query = new URLSearchParams(location.search);
     const food = query.get('view') === slug && query.getAll('food').length === 1 && query.get('food');
-    const match = data.features.find(f => f.properties.foodId === food || (!!food && f.properties.alternateId === food));
+    const match = data.features.find(f => f.properties.foodId === food || (!!food && (f.properties.alternateId === food || f.properties.asia?.foodId === food)));
     if (match && !controls.food) {
       const focus = { food: match.properties.foodId, record: match.properties.id };
       update({ ...controls, ...focus });

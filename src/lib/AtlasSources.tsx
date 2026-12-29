@@ -1,0 +1,53 @@
+import { useEffect, useState } from 'react';
+import { dataUrl, fetchCachedJson } from './view-types';
+import { regionalLinks, scopeLabel, uniqueLinks, type RegionalEvidence } from './atlas-evidence';
+
+export function RegionalNotes({ evidence, id }: { evidence?: RegionalEvidence; id: string }) {
+  if (!evidence) return null;
+  const e = evidence;
+  return <>
+    <small>Documented · <span dir="auto" lang={e.language}>{e.name}</span> · {scopeLabel(e)}</small>
+    {!!e.aliases.length && <div>Local names · {e.aliases.join(' · ')}</div>}
+    {e.id !== id && <p>{e.description} {e.uncertainty}</p>}
+    <details>
+      <summary>Regional evidence and credits</summary>
+      <p>{e.locator}</p>
+      {e.display && <p>{e.display.name} · {e.display.displayPrecision} · {e.display.basis}</p>}
+      {uniqueLinks(regionalLinks(e)).map(link => <p key={link.url}>
+        <a href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>
+      </p>)}
+      {e.citations.map(c => c.notice && <p key={c.sourceUrl}>{c.notice}</p>)}
+    </details>
+  </>;
+}
+
+export function Glossary({ query }: { query: string }) {
+  const [terms, setTerms] = useState<RegionalEvidence[]>([]);
+  useEffect(() => {
+    void fetchCachedJson<RegionalEvidence[]>(dataUrl('bread-atlas-glossary.json')).then(setTerms).catch(() => {});
+  }, []);
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  return terms.filter(term => term.name.toLowerCase().includes(q)).map(term =>
+    <article key={term.id}><strong>Glossary · {term.name}</strong>
+      <RegionalNotes evidence={term} id="" />
+    </article>);
+}
+
+export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
+  const files = {
+    'asia-wiki': 'Asia · CC BY-SA 4.0',
+    'asia-maff': 'Japan · MAFF · PDL 1.0',
+    'west-wiki': 'Western regions · CC BY-SA 4.0',
+    'west-core': 'Western regions · CC BY 4.0',
+    ...(atlas === 'bread' ? { glossary: 'Glossary · CC BY-SA 4.0' } :
+      { 'west-cider': 'Cider designations · Licence Ouverte 2.0', areas: 'Cider areas · Licence Ouverte' }),
+  };
+  return <details>
+    <summary>Download regional evidence</summary>
+    <p>JSON files include sources and changes. Keep contributor credits and licence links with reused records.</p>
+    {Object.entries(files).map(([key, title]) => <p key={key}>
+      <a download href={dataUrl(atlas + '-atlas-' + key + '.json')}>{title} ↓</a>
+    </p>)}
+  </details>;
+}

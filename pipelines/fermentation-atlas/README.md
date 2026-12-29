@@ -1,5 +1,9 @@
 # Fermentation Atlas · inventory and source ledger
 
+The current build includes 1,374 food associations including 30 text-only records, plus six unpinned cider designations. Replay with `python3 pipelines/build_fermentation_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+
+## Original collection
+
 This release describes food heritage. A point is a reference for an association. It does not assert invention, exclusivity, a factory address or a current producer. A name in a secondary inventory supports inclusion under that inventory’s classification. It cannot establish the fermentation method of every version sold under that name.
 
 ## Offline replay

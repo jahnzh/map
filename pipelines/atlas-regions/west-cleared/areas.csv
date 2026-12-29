@@ -1,0 +1,8 @@
+productId,areaId,area,departments,rights,coverageRights
+13070,1361,Pays d'Auge,"[""CALVADOS"", ""EURE"", ""ORNE""]",inao-bridge,inao-ao
+13071,1887,Pays d'Auge Cambremer,"[""CALVADOS""]",inao-bridge,inao-ao
+15024,1360,Cornouaille,"[""FINISTERE""]",inao-bridge,inao-ao
+15037,1854,Cidre Cotentin ou Cotentin,"[""MANCHE""]",inao-bridge,inao-ao
+16107,2465,Cidre du Perche ou Perche,"[""EURE-ET-LOIR"", ""ORNE"", ""SARTHE""]",inao-bridge,inao-ao
+16454,1528,Cidre de Normandie,"[""CALVADOS"", ""EURE"", ""EURE-ET-LOIR"", ""MANCHE"", ""MAYENNE"", ""OISE"", ""ORNE"", ""SARTHE"", ""SEINE-MARITIME""]",inao-bridge,inao-ig
+16455,1582,Cidre de Bretagne,"[""COTES-D'ARMOR"", ""FINISTERE"", ""ILLE-ET-VILAINE"", ""LOIRE-ATLANTIQUE"", ""MAINE-ET-LOIRE"", ""MAYENNE"", ""MORBIHAN"", ""SARTHE""]",inao-bridge,inao-ig

@@ -26,7 +26,7 @@ test('no row hidden by defaults, old facets, or zoom-dependent groups', () => {
   for (const zoom of [0, 1.6, 4.6, 12, 22]) {
     const hits = markers(features, zoom);
     const ids = hits.flatMap(f => f.properties.members.split(','));
-    assert.deepEqual(ids.sort(), rows.map(r => r.id).sort());
+    assert.deepEqual(ids.sort(), features.filter(f => f.geometry).map(f => f.id).sort());
     for (const { properties: { members, size } } of hits) {
       const group = rows.filter(predicate({ group: members }));
       assert.equal(group.length, size);

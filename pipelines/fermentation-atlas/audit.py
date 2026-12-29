@@ -13,7 +13,7 @@ for filename in snapshot.get('parts', []):
 
 def summarize(features):
     rows = [f['properties'] for f in features]
-    sites = Counter(tuple(f['geometry']['coordinates']) for f in features)
+    sites = Counter(tuple(f['geometry']['coordinates']) for f in features if f['geometry'])
     print('records',len(rows),'food IDs',len({p['foodId'] for p in rows}),
           'countries/territories',len({p['country'] for p in rows} - {''}))
     print('points', len(sites), 'shared', sum(n > 1 for n in sites.values()), 'largest', max(sites.values()))

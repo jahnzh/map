@@ -80,3 +80,5 @@
 .bread-regions button { font-size: 12px; }
 .bread-regions button[aria-pressed=true] { color: #251c11; background: var(--wheat); }
 .bread-panel { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+
+.bread-panel summary, .fa-panel summary { cursor: pointer; min-height: 32px; padding-block: 6px; }

@@ -1,5 +1,7 @@
+import { RegionalNotes, AtlasDownloads, Glossary } from '../../lib/AtlasSources';
 import { useEffect, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
+import { sameAssociation, type PeerFood } from '../../lib/atlas-evidence';
 import { peers } from './peers';
 import './bread.css';
 
@@ -28,18 +30,18 @@ const views = import.meta.glob(['../fermentation-atlas/view.ts', '../microbial-w
 const installed = peers.filter(peer => `../${peer.slug}/view.ts` in views);
 
 let links: Promise<void> | undefined;
-const enabled = new Map<string, string>();
+const enabled = new Map<string, PeerFood[]>();
 export function checkLinks() {
   return links ??= Promise.all(installed.map(async peer => {
     try {
-      const data = await fetchCachedJson<Atlas>(dataUrl(peer.slug + '.geojson'));
-      for (const f of data.features) enabled.set(peer.slug + '/' + f.properties.foodId, f.properties.foodName);
+      const data = await fetchCachedJson<{ features: { properties: PeerFood }[] }>(dataUrl(peer.slug + '.geojson'));
+      enabled.set(peer.slug, data.features.map(f => f.properties));
     } catch { /* Peer data is optional. */ }
   })).then(() => {});
 }
 
 export function related(row: Bread) {
-  return installed.filter(peer => peer.foods.includes(row.foodId) && enabled.get(peer.slug + '/' + row.foodId) === row.foodName)
+  return installed.filter(peer => peer.foods.includes(row.foodId) && enabled.get(peer.slug)?.some(p => p.foodName === row.foodName && sameAssociation(row, p)))
     .map(({ slug: view, title }) => {
       const url = new URL(import.meta.env.BASE_URL, location.origin);
       url.search = new URLSearchParams({ view, food: row.foodId }).toString();
@@ -56,7 +58,7 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
     void checkLinks().then(() => { if (active) setLinksReady(true); });
     loadAtlas().then(data => {
       if (!active) return;
-      setPoints(new Map(data.features.map(f => [f.properties.id, f.geometry.coordinates.join(',')])));
+      setPoints(new Map(data.features.flatMap(f => f.geometry ? [[f.properties.id, f.geometry.coordinates.join(',')] as const] : [])));
       setRows(data.features.map(f => f.properties)
         .sort((a, b) => a.foodName.localeCompare(b.foodName)));
     }).catch(() => {}); // Stage reports fetch failures.
@@ -66,7 +68,7 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
   const regions = countsFor(rows.filter(predicate(values, 'continent')), 'continent');
   const index = results.findIndex(row => row.id === values.record);
   const current = results[index];
-  const here = current && results.filter(r => points.get(r.id) === points.get(current.id));
+  const here = current && points.has(current.id) && results.filter(r => points.get(r.id) === points.get(current.id));
   function step(delta: number) {
     const start = index < 0 && delta < 0 ? 0 : index;
     setControls({ record: results[(start + delta + results.length) % results.length].id });
@@ -78,24 +80,28 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
     </div>
     <input type="search" aria-label="Search breads" placeholder="Name, script, place or method…"
       value={String(values.query)} onChange={e => setControls({ query: e.target.value, record: '' })} />
+    <Glossary query={String(values.query)} />
+    <small>{results.filter(r => points.has(r.id)).length} mapped · {results.filter(r => !points.has(r.id)).length} without pins</small>
     {!!values.group && <button onClick={() => setControls({ group: '', record: '' })}>Show beyond this group ({results.length})</button>}
     {!!values.food && <button onClick={() => setControls({ food: '', record: '' })}>Remove linked food · {String(values.food)}</button>}
     <div className="bread-nav">
       <button aria-label="Previous bread" disabled={!results.length} onClick={() => step(-1)}>←</button>
       <select aria-label="Find a bread" value={current?.id ?? ''} onChange={e => setControls({ record: e.target.value })}>
         <option value="">Explore a bread…</option>
-        {results.map(r => <option value={r.id} key={r.id}>{r.foodName} · {r.bakery ?? r.city}</option>)}
+        {results.map(r => <option value={r.id} key={r.id}>{r.foodName} · {r.bakery ?? r.city}{points.has(r.id) ? '' : ' · No pin'}</option>)}
       </select>
       <button aria-label="Next bread" disabled={!results.length} onClick={() => step(1)}>→</button>
     </div>
     {current && <article aria-live="polite">
-      <strong>{current.bakery ?? current.localName ?? current.foodName}</strong> · {current.city}
+      <strong>{current.bakery || current.foodName}</strong> · {current.city}
+      {current.localName && current.localName !== current.foodName && current.id !== current.west?.id && <div dir="auto">{current.localName}</div>}
       <p>{current.note}</p>
+      <RegionalNotes evidence={current.asia ?? current.west} id={current.id} />
       {here && here.length > 1 && here.length < results.length &&
         <button onClick={() => setControls({ group: here.map(r => r.id).join(',') })}>
           Browse this pin · {here.length}
         </button>}
-      <small>{current.entry} · {current.precision} · {current.category}</small>
+      <small>{current.entry} · {current.category} · {points.has(current.id) ? current.displayPrecision ?? current.precision : 'No map point'}</small>
       {current.uncertainty && <p>{current.uncertainty}</p>}
       {current.supportUrl && <a href={current.supportUrl} target="_blank" rel="noreferrer">{current.supportTitle} ↗</a>}
       {current.flatBreadReference && <a href={current.flatBreadReference} target="_blank" rel="noreferrer">Additional evidence ↗</a>}
@@ -104,7 +110,7 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
       <a href={current.sourceUrl} target="_blank" rel="noreferrer">{current.sourceTitle ?? 'Wikipedia · bread & technique'} ↗</a>
       {linksReady && related(current).map(link => <a key={link.url} href={link.url}>{link.label} →</a>)}
     </article>}
-    {!results.length && <small>No matches. Clear a filter or try another spelling.</small>}
+    {!results.length && <small>No bread records match. Clear a filter or try another spelling.</small>}
     <div className="bread-regions">
       {[...regions].sort(([a], [b]) => a.localeCompare(b)).map(([region, items]) =>
         <button key={region} aria-pressed={values.continent === region}
@@ -128,6 +134,7 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
         </label>;
       })}
     </div>
+    <AtlasDownloads atlas="bread" />
     <small>¹ Water by flour weight in one recipe. Unknown means this atlas lacks evidence. Filters describe examples, not regional rules.</small>
   </div>;
 }

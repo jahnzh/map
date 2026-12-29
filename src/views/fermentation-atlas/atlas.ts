@@ -1,3 +1,4 @@
+import { regionalText, sameAssociation, type RegionalEvidence, type PeerFood } from '../../lib/atlas-evidence.ts';
 import type { Feature, FeatureCollection, Point } from 'geojson';
 import { dataUrl, fetchCachedJson, type ControlValues } from '../../lib/view-types.ts';
 
@@ -20,7 +21,9 @@ export interface Tradition {
   continent: string;
   country: string;
   source: string;
-  coordinateCredit: string;
+  asia?: RegionalEvidence; west?: RegionalEvidence;
+  displayPrecision?: string;
+  coordinateCredit?: string;
   legacyUrl?: string;
   legacyPlace?: string;
   licence: string;
@@ -37,13 +40,13 @@ export interface Tradition {
   citation: string;
   verified: string;
   sourceUrl: string;
-  coordinateUrl: string;
+  coordinateUrl?: string;
   extraLabel?: string;
   extraUrl?: string;
 }
 
-export type Entry = Feature<Point, Tradition>;
-type Snapshot = FeatureCollection<Point, Tradition> & { parts?: string[] };
+export type Entry = Feature<Point | null, Tradition>;
+type Snapshot = FeatureCollection<Point | null, Tradition> & { parts?: string[] };
 export async function load() {
   const root = await fetchCachedJson<Snapshot>(dataUrl(slug + '.geojson'));
   if (!root.parts?.length) return root;
@@ -77,13 +80,14 @@ export function clearFood(outgoing?: string) {
 
 export function deepLink(entries: Entry[], initialFood: string | null) {
   const id = requestedFood(new URLSearchParams(location.search));
-  const focus = id && id === initialFood ? entries.find(e => e.properties.foodId === id) : undefined;
+  const focus = id && id === initialFood ? entries.find(e =>
+    id === 'selroti' ? e.properties.recordId === 'selroti-np'
+      : e.properties.foodId === id || e.properties.asia?.foodId === id) : undefined;
   if (!focus) clearFood();
   return focus;
 }
 
-type Food = Pick<Tradition, 'foodId' | 'foodName'>;
-export function relatedFoods(view: string, entry: Tradition, records: { properties: Food }[]) {
+export function relatedFoods(view: string, entry: Tradition, records: { properties: PeerFood }[]) {
   // Bread catalogues these two variants individually as well as the wider family.
   const variants: Record<string, string> = {
     'rye-sourdough-westphalia': 'pumpernickel',
@@ -92,7 +96,8 @@ export function relatedFoods(view: string, entry: Tradition, records: { properti
   const ids = [entry.foodId];
   if (view === 'bread-atlas' && variants[entry.recordId]) ids.push(variants[entry.recordId]);
   return ids.flatMap(id => {
-    const target = records.find(r => r.properties.foodId === id);
+    const target = records.find(r => r.properties.foodId === id &&
+      (view !== 'bread-atlas' || id !== entry.foodId || sameAssociation(r.properties, entry)));
     return target ? [{ view, foodId: id, foodName: target.properties.foodName }] : [];
   });
 }
@@ -101,21 +106,21 @@ function fold(text: string) {
   // Strip accents on Latin letters only. Vowel signs in Indic and Thai names
   // and voicing marks in Japanese carry meaning.
   return text.toLowerCase().normalize('NFKD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
-    .normalize('NFC').replace(/[’'‐–-]/g, ' ').trim();
+    .normalize('NFC').replaceAll('ß', 'ss').replaceAll('ł', 'l').replace(/[’'‐–-]/g, ' ').trim();
 }
 
 const index = new WeakMap<Tradition, string>();
 function searchable(p: Tradition) {
   let value = index.get(p);
   if (value === undefined) {
-    value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), p.ingredients, p.place, p.legacyPlace, p.country,
+    value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), regionalText(p.asia), regionalText(p.west), p.ingredients, p.place, p.legacyPlace, p.country,
       p.continent, p.context, p.producer, p.category, p.process, p.foodId, p.source].join(' '));
     index.set(p, value);
   }
   return value;
 }
 
-export const site = (entry: Entry) => entry.geometry.coordinates.join(',');
+export const site = (entry: Entry) => entry.geometry?.coordinates.join(',') ?? '';
 export function matches(entries: Entry[], controls: ControlValues) {
   const terms = fold(String(controls.query ?? '')).split(/\s+/).filter(Boolean);
   return entries.filter(e => {
@@ -137,6 +142,7 @@ export function matches(entries: Entry[], controls: ControlValues) {
 export function groupSites(entries: Entry[]) {
   const groups = new Map<string, Entry[]>();
   for (const e of entries) {
+    if (!e.geometry) continue;
     const id = site(e);
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id)!.push(e);
@@ -147,7 +153,7 @@ export function groupSites(entries: Entry[]) {
 // Stable Mercator cells at integer zooms. Keep the selected site independent.
 // A cluster sits on a real member and opens at the first zoom that splits it.
 function cell(entry: Entry, zoom: number) {
-  const [lon, lat] = entry.geometry.coordinates;
+  const [lon, lat] = entry.geometry!.coordinates;
   const scale = 2 ** zoom * 8;
   const x = Math.floor((lon + 180) / 360 * scale);
   const y = Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * scale);
@@ -172,6 +178,7 @@ export function clusters(sites: Map<string, Entry[]>, zoom: number, selected?: E
 }
 
 export function camera(entry: Entry) {
+  if (!entry.geometry) return undefined;
   return {
     center: entry.geometry.coordinates as [number, number],
     zoom: { locality: 5.5, region: 4, country: 3 }[entry.properties.precision] ?? 3,
