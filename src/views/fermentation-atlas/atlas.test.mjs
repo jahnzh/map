@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clearFood, deepLink, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
+import { clusters, groupSites, site, clearFood, deepLink, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
 
 const { features } = JSON.parse(readFileSync(new URL('../../../public/data/fermentation-atlas.geojson', import.meta.url)));
 function navigate(food, view = 'fermentation-atlas') {
@@ -56,4 +56,82 @@ test('only link to documented sibling records, including individually catalogued
   assert.deepEqual(links, [['rye-sourdough'], ['rye-sourdough', 'pumpernickel'], ['rye-sourdough', 'borodinsky']]);
   assert.deepEqual(relatedFoods('bread-atlas', entries[1].properties, []), []);
   assert.deepEqual(relatedFoods('microbial-world-of-food', entries[2].properties, targets).map(t => t.foodId), ['rye-sourdough']);
+});
+
+test('default, filtered and expanded clusters conserve every association', () => {
+  assert.deepEqual(matches(features, reset), features);
+  const sites = groupSites(features);
+  assert.equal(sites.size, 234);
+  const largest = [...sites.values()].sort((a,b) => b.length - a.length)[0];
+  assert.equal(largest.length, 90);
+  for (const [key, group] of sites) {
+    assert.deepEqual(matches(features, {...reset, site:key}), group);
+  }
+  const ids = features.map(f => f.id).sort();
+  for (const zoom of [0,1.96,2.5,4,6,10,12]) {
+    const groups = clusters(sites, zoom, largest[0]);
+    assert.deepEqual(groups.flatMap(g => g.entries.map(e => e.id)).sort(), ids);
+    for (const {entries, expand} of groups) {
+      if (expand) {
+        assert.ok(expand > zoom);
+        assert.ok(clusters(groupSites(entries), expand).length > 1);
+      } else assert.equal(new Set(entries.map(site)).size, 1);
+    }
+    assert.equal(groups.find(g => g.entries.includes(largest[0])).entries.length,90);
+  }
+  for (const facet of ['kind','process','substrate','precision','category','continent','timeGroup']) {
+    const options = new Set(features.map(e => e.properties[facet]));
+    const count = [...options].reduce((sum, value) => sum + matches(features,{...reset,[facet]:value}).length,0);
+    assert.equal(count,features.length,facet);
+  }
+});
+
+test('local text, diacritics, aliases, token order and filters', () => {
+  for (const [query,food] of [['馒头','mantou'],['饅頭','mantou'],['甘酒','amazake'],['막걸리','makgeolli'],
+    ['نان','naan'],['नान','naan'],['လက်ဖက်','lahpet'],['김치','kimchi'],['แก',''],['tequila missing',''],
+    ['champus ecuador','champus'],['Mageu','mahewu'],['ethiopia እንጀራ','injera'],['axone','aakhone']]) {
+    const hits = matches(features,{...reset,query});
+    if (food) assert.ok(hits.some(e=>e.properties.foodId === food),query);
+    else assert.equal(hits.length,0,query);
+  }
+  assert.equal(matches(features,{...reset,continent:'Europe',query:'馒头'}).length,0);
+});
+
+test('incoming food links open the documented sibling geography and retain every variant', () => {
+  const countries = {agadagidi:'NG', bushera:'UG', champus:'EC CO PE', hussuwa:'SD',
+    mahewu:'ZA ZW', nunu:'NG BF GH', mantou:'CN', naan:'PK AF IN IR'};
+  for (const [id, codes] of Object.entries(countries)) {
+    const focus = deepLink(features,navigate(id));
+    assert.equal(focus.properties.country,codes.split(' ')[0]);
+    assert.deepEqual(matches(features,{...reset,food:id}).map(e=>e.properties.country), codes.split(' '));
+    const view = ['mantou','naan'].includes(id) ? 'bread-atlas' : 'microbial-world-of-food';
+    const sibling = JSON.parse(readFileSync(new URL('../../../public/data/'+view+'.geojson',import.meta.url)));
+    const [result] = relatedFoods(view,focus.properties,sibling.features);
+    assert.equal(result.foodName,focus.properties.foodName);
+  }
+});
+
+test('designation scope stays independent of nationwide food and method filters', () => {
+  const wine = {...features[0], properties:{...features[0].properties,kind:'product',designation:true}};
+  const records = [...features,wine];
+  assert.equal(matches(records,reset).length,records.length);
+  assert.deepEqual(matches(records,{...reset,scope:'designations'}),[wine]);
+  assert.deepEqual(matches(records,{...reset,scope:'foods'}),features);
+});
+
+test('Odisha evidence requires a corresponding Bread snapshot entry to enable its link', () => {
+  const p = features.find(f=>f.properties.foodId==='chakuli-pitha').properties;
+  assert.equal(p.place, 'Odisha, India');
+  assert.equal(p.process,'Bread & batter');
+  assert.deepEqual(relatedFoods('bread-atlas',p,[]),[]);
+  assert.equal(relatedFoods('bread-atlas',p,[{properties:p}])[0].foodId,'chakuli-pitha');
+});
+
+test('country-specific labels and merged names resolve without duplicate pins', () => {
+  for (const [query, expected] of [['Colombian Champus','champus-co'], ['黑茶','fermented-tea-cn'],
+    ['단무지','takuan-kr'], ['沢庵','takuan-jp'], ['ражанка','ryazhenka-by'],
+    ['ряжанка','ryazhenka-ua'], ['Żentyca','zincica-pl'], ['浜納豆','hamanatto-jp'], ['Moncenisio','murianengo-it-piemonte-italy'],
+    ['Caciocavallo ragusano','ragusano-it-sicily-italy']]) {
+    assert.deepEqual(matches(features, {...reset, query}).map(e => e.id), [expected]);
+  }
 });
