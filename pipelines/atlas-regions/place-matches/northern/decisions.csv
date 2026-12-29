@@ -1,0 +1,45 @@
+id,country,region,locality,precision,placeId,file,containingUnit,decision
+europe-west-bread-fi-ohrarieska,FI,Lappi,,region,geonames:830603,10m_admin_1_states_provinces_lakes.json,Lapland,Lapland regional example within Finland
+europe-west-bread-fi-hopsotysrieska,FI,Etelä-Karjala,Joutseno,locality,geonames:655563,10m_admin_1_states_provinces_lakes.json,South Karelia,Joutseno settlement in South Karelia. No former municipality substitution
+europe-west-bread-fi-nosterieska,FI,Keski-Suomi,,region,geonames:830685,10m_admin_1_states_provinces_lakes.json,Central Finland,Central Finland region
+europe-west-bread-fi-ohraryynirieska,FI,Etelä-Savo,,region,geonames:830695,10m_admin_1_states_provinces_lakes.json,Southern Savonia,South Savo region
+europe-west-bread-fi-perunalepuska,FI,Etelä-Karjala,,region,geonames:830699,10m_admin_1_states_provinces_lakes.json,South Karelia,South Karelia region
+europe-west-bread-fi-naurisleipa,FI,Etelä-Pohjanmaa,,region,geonames:830682,10m_admin_1_states_provinces_lakes.json,Southern Ostrobothnia,South Ostrobothnia region
+europe-west-bread-fi-maitorieska,FI,Keski-Pohjanmaa,,region,geonames:830675,10m_admin_1_states_provinces_lakes.json,Central Ostrobothnia,Central Ostrobothnia region
+europe-west-bread-fi-pippo,FI,,Hartola,locality,geonames:658757,10m_admin_1_states_provinces_lakes.json,Päijät-Häme,Hartola example in Päijät-Häme. Sysmä is separately named
+europe-west-bread-fi-retarieska,FI,,Heinola,locality,geonames:658288,10m_admin_1_states_provinces_lakes.json,Päijät-Häme,Heinola settlement in Päijät-Häme
+europe-west-bread-fi-rasvarieska,FI,Pohjois-Savo,,region,geonames:830690,10m_admin_1_states_provinces_lakes.json,Northern Savonia,Northern Savo as context for Orthodox practice in parts of two regions. No region-wide claim
+europe-west-bread-fi-aivorieska,FI,Lappi,,region,geonames:830603,10m_admin_1_states_provinces_lakes.json,Lapland,Lapland regional example within Finland
+europe-west-bread-fi-ruisreikaleipa,FI,Länsi-Suomi,,region,,,,Western Finland usage cannot be equated with the former province
+europe-west-bread-fi-mustaleipa,FI,Ahvenanmaa,,region,,,,Åland is separately coded AX in geographic data. Preserve FI editorial context without crossing codes
+europe-west-bread-se-honokaka,SE,Västsverige,,region,,,,Western Sweden usage does not identify a statistical boundary or island
+europe-west-bread-se-kavring,SE,Skåne,,region,geonames:2678287,10m_admin_1_states_provinces_lakes.json,Skåne,Skåne region. Historical usage without county-wide claim
+europe-west-bread-no-skjenning,NO,Inntrøndelag,,region,wikidata:Q3440222,10m_admin_1_states_provinces_lakes.json,Nord-Trøndelag,Inntrøndelag district in Trøndelag
+europe-west-bread-no-krinalefse,NO,Nord-Norge,,region,,,,Northern Norway representative fails both land containment checks. No settlement substituted
+europe-west-bread-no-kling,NO,Buskerud,,region,,,,Buskerud example enriches existing lefse only. Do not relocate the target
+europe-west-bread-fi-ohrarieva,FI,Pirkanmaa,Tampere,locality,geonames:634963,10m_admin_1_states_provinces_lakes.json,Pirkanmaa,Tampere in Pirkanmaa
+europe-west-bread-fi-saaristolaisleipa,FI,Suomen lounaisrannikko,,region,,,,Southwestern coast and archipelago without a single representative
+europe-west-bread-fi-ruislimppu,FI,Itä-Suomi,,region,,,,Eastern Finland practice without evidence for a specific former province
+europe-west-bread-fi-tattaririeska,FI,Etelä-Karjala,,region,geonames:830699,10m_admin_1_states_provinces_lakes.json,South Karelia,South Karelia region
+europe-west-bread-de-poschweck,DE,,Aachen,locality,geonames:3247449,10m_admin_1_states_provinces_lakes.json,Nordrhein-Westfalen,Aachen in North Rhine-Westphalia
+europe-west-bread-de-fastenbrezel,DE,,Biberach an der Riß,locality,geonames:2949423,10m_admin_1_states_provinces_lakes.json,Baden-Württemberg,Biberach an der Riß settlement in Baden-Württemberg
+europe-west-bread-de-kieler-semmel,DE,Schleswig-Holstein,,region,geonames:2838632,10m_admin_1_states_provinces_lakes.json,Schleswig-Holstein,Schleswig-Holstein state. No Kiel placement
+europe-west-bread-ch-schlumbergerli,CH,,Basel,locality,geonames:2661604,10m_admin_1_states_provinces_lakes.json,Basel-Stadt,Basel settlement in Basel-Stadt. Local example without exclusivity
+europe-west-bread-de-kipf,DE,Süddeutschland,,region,wikidata:Q46519,10m_admin_1_states_provinces_lakes.json,Bayern,Southern Germany cultural region
+europe-west-bread-de-zipfelwecken,DE,Schwaben,,region,geonames:2824481,10m_admin_1_states_provinces_lakes.json,Baden-Württemberg,Swabia cultural region
+europe-west-bread-de-knauzen,DE,Oberschwaben,,region,geonames:2859089,10m_admin_1_states_provinces_lakes.json,Baden-Württemberg,Upper Swabia cultural region
+europe-west-bread-at-salzstangerl,AT,,,country,,,,Country only
+europe-west-bread-at-konduktsemmel,AT,Oberösterreich,,region,geonames:2769848,10m_admin_1_states_provinces_lakes.json,Oberösterreich,Upper Austria state
+europe-west-bread-at-steirische-langsemmel,AT,Steiermark,,region,geonames:2764581,10m_admin_1_states_provinces_lakes.json,Steiermark,Styria state
+europe-west-bread-de-pfennigmuggerl,DE,Altbayern,München,locality,geonames:6559171,10m_admin_1_states_provinces_lakes.json,Bayern,Munich municipality within the Altbayern example. No exclusive origin
+europe-west-bread-de-passauer-rosensemmel,DE,Raum Passau,,region,,,,Surroundings of Passau without a verified regional extent. No city or district substitute
+europe-west-bread-de-rundstuck,DE,,Hamburg,locality,geonames:2911298,10m_admin_1_states_provinces_lakes.json,Hamburg,Hamburg locality
+europe-west-bread-at-wachauer-laberl,AT,Wachau,,region,wikidata:Q192201,10m_admin_1_states_provinces_lakes.json,Niederösterreich,Wachau valley only. Baker affiliation gives no town location
+europe-west-bread-ch-basler-brot,CH,Basel-Stadt and Basel-Landschaft,,region,,,,Composite association across two Basel cantons. No single representative
+europe-west-bread-ch-fastenwahe,CH,,Basel,locality,geonames:2661604,10m_admin_1_states_provinces_lakes.json,Basel-Stadt,Basel settlement in Basel-Stadt. Local example without exclusivity
+europe-west-bread-ch-st-galler-brot,CH,St. Gallen,,region,geonames:2658821,10m_admin_1_states_provinces_lakes.json,Sankt Gallen,Canton of St. Gallen. No city substitution
+europe-west-bread-ch-weggli,CH,,,country,,,,Country only
+europe-west-bread-ch-ruchbrot,CH,,,country,,,,Country only
+europe-west-bread-it-crescia-urbinate,IT,Montefeltro,,region,wikidata:Q730858,10m_admin_1_states_provinces_lakes.json,Pesaro e Urbino,Montefeltro historical region only. No Urbino or Urbania placement
+europe-west-bread-it-crostolo-di-urbania,IT,Montefeltro,,region,wikidata:Q730858,10m_admin_1_states_provinces_lakes.json,Pesaro e Urbino,Montefeltro historical region only. No Urbino or Urbania placement
+europe-west-bread-fi-chala-leipa,FI,,,country,,,,Country only

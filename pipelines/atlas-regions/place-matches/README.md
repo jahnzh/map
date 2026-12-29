@@ -107,3 +107,18 @@ Optional offline replay from this directory uses the two approved exports or the
 ```sh
 python bread_check.py --inventory /path/to/corrected/bread.csv /path/to/south/bread.csv --boundaries /path/to/boundaries
 ```
+
+## Northern Bread supplement reviewed 2026-12-29
+
+Use `Lookup("northern")` independently or `Lookup("bread94", "northern")` together. The [44 decisions](northern/decisions.csv) are the eligible ID list. Filter by ID first and verify the four fields. Preserve the separate Finnish inventory and Wikimedia credits and adaptation notices supplied with the approved text. Carry place attribution and URLs with every display. The [new geographic records](northern/places.csv) comprise 20 GeoNames CC BY 4.0 and three Wikidata CC0 points. The base lookup supplies Munich municipality, Southern Germany, Swabia and Upper Swabia.
+
+There are 21 regional and ten locality joins to 27 distinct points. Munich uses the existing municipal area representative. The other locality joins use settlements. Four country-only and nine regional rows remain textual, including both evidence additions. Retain world-lefse and next-basler-brot without moving either. Basel locality applies separately to two other breads. Keep Wachau and Montefeltro regional, even where a town appears in a name or biography.
+
+* The [regional council](https://paijat-hame.fi/paijat-hameen-maakunta/jasenkunnat/) groups Hartola, Sysmä and Heinola in Päijät-Häme. This supports the grouped Finnish examples and disambiguates the Kymenlaakso namesake. Keep Sysmä and North Ostrobothnia in the text where relevant. Northern Savo represents one context for a practice reported in some Orthodox communities across two regions.
+* The offline check uses the Natural Earth layer in [bread_boundaries.csv](bread_boundaries.csv). Its units are snapshot labels. A second check used geoBoundaries gbOpen [Finland](https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/FIN/ADM1/geoBoundaries-FIN-ADM1_simplified.geojson) (© OpenStreetMap contributors via Wambacher, ODbL 1.0) and [Norway](https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/NOR/ADM1/geoBoundaries-NOR-ADM1_simplified.geojson) (Kartverket, CC BY 4.0). Inntrøndelag falls in Trøndelag on the 2022 layer and Nord-Trøndelag on Natural Earth. [Northern Norway’s regional point](https://www.wikidata.org/wiki/Special:EntityData/Q214041.json?revision=2550116446) failed both land checks and is omitted.
+
+```sh
+python bread_check.py --batch northern --inventory /path/to/north/bread.csv --boundaries /path/to/boundaries
+python gazetteer.py /path/to/archives bread94 northern
+python wikidata_places.py /path/to/entities bread94 northern
+```

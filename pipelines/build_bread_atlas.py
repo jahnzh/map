@@ -320,18 +320,108 @@ def add_collection(prefix, items, places, lookup):
         props = entry["properties"]
         props.update(breadWiki=evidence, precision=row["precision"])
         props.pop("flatBreadReference", None)
-        props.pop("coordinateUrl")
-        entry["geometry"] = None
-        if point := evidence.get("display"):
-            if row["precision"] == "country" or point["country"] != row["country"]:
-                raise ValueError(key)
-            entry["geometry"] = dict(type="Point", coordinates=[
-                float(point[k]) for k in ("displayLon", "displayLat")])
-            props.update(coordinateUrl=point["sourceUrl"], coordinateCredit=point["attribution"],
-                         displayPrecision=point["displayPrecision"])
+        position(entry, row, evidence)
         items.append(entry)
     if citations or parents:
         raise ValueError(f"Unmatched credits in {prefix}")
+
+
+def position(entry, row, evidence):
+    props = entry["properties"]
+    props["precision"] = row["precision"]
+    props.pop("coordinateUrl")
+    entry["geometry"] = None
+    if point := evidence.get("display"):
+        if row["precision"] == "country" or point["country"] != row["country"]:
+            raise ValueError(row["id"])
+        entry["geometry"] = dict(type="Point", coordinates=[
+            float(point[k]) for k in ("displayLon", "displayLat")])
+        props.update(coordinateUrl=point["sourceUrl"], coordinateCredit=point["attribution"],
+                     displayPrecision=point["displayPrecision"])
+
+
+NORTH_TERMS = {
+    "heritage": "https://creativecommons.org/licenses/by/4.0/",
+    "facts": "https://levandekulturarv.se/om-webbplatsen#h-Kopiering",
+    "wiki": WIKI,
+}
+ENRICH = {"europe-west-bread-no-kling": "world-lefse",
+          "europe-west-bread-ch-basler-brot": "next-basler-brot"}
+
+
+def northern_sources():
+    with (INPUT / "northern/sources.csv").open(encoding="utf8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    # The same Crescia revision already has a western ledger entry.
+    path = INPUT.parent / "atlas-regions/west-cleared/wiki/sources.csv"
+    with path.open(encoding="utf8", newline="") as stream:
+        source, = [r for r in csv.DictReader(stream) if r["sourceUrl"] == "https://it.wikipedia.org/wiki/Crescia"]
+    if source["revision"] != "147938730":
+        raise ValueError("Recheck Crescia")
+    rows.append(dict(source, rights="wiki", verifiedOn=source["retrievedOn"],
+                     history="https://it.wikipedia.org/w/index.php?title=Crescia&action=history"))
+    sources = {}
+    for s in rows:
+        url = web(s["sourceUrl"])
+        if url in sources or not all(s[k] for k in ("credit", "title", "changes", "verifiedOn")):
+            raise ValueError(url)
+        if s["rights"] == "facts":
+            if (s["licenseUrl"] or s["termsUrl"] != NORTH_TERMS["facts"] or not s["edition"]
+                    or urlsplit(url).hostname != "levandekulturarv.se"):
+                raise ValueError(url)
+        elif (s["licenseUrl"] != NORTH_TERMS[s["rights"]] or not s["revision"].isdecimal()
+              or not web(s["revisionUrl"]).endswith("oldid=" + s["revision"])
+              or urlsplit(web(s["history"])).hostname != urlsplit(url).hostname):
+            raise ValueError(url)
+        sources[url] = {k: v for k, v in s.items() if k != "sha256"}
+        sources[url].update(articleUrl=url, roles=["food and place"])
+    return sources
+
+
+def add_north(items, places, lookup):
+    sources = northern_sources()
+    existing = {f["id"]: f["properties"] for f in items}
+    for food in ("rieska", "lefse"):
+        # The earlier descriptions remain examples within each wider family.
+        existing["world-" + food]["entry"] = "family"
+    rieska = sources["https://wiki.aineetonkulttuuriperinto.fi/wiki/Rieskaperinne"]
+    existing["world-rieska"].update(
+        note="One unleavened example uses barley or potato. Other rieska versions are raised.",
+        supportUrl=rieska["revisionUrl"], supportTitle=rieska["credit"] + " · Family scope · CC BY 4.0",
+        supportLicense=rieska["licenseUrl"])
+    with (INPUT / "northern/bread.csv").open(encoding="utf8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    if set(sources) != {r["sourceUrl"] for r in rows}:
+        raise ValueError("Northern source ledger mismatch")
+    for row in rows:
+        key = row["id"]
+        source = sources[row["sourceUrl"]]
+        if (list(row) != FIELDS or row["lat"] or row["lon"] or row["rights"] != source["rights"]
+                or row["verifiedOn"] != source["verifiedOn"] or row["placeSource"] != row["sourceUrl"]):
+            raise ValueError(key)
+        item = record(row, "europe-west-bread", NORTH_TERMS, places[row["country"]])
+        p = item["properties"]
+        evidence = atlas_regions.asia.evidence(dict(row, attributes=json.dumps({"locator": row["name"]})),
+                                               sources, lookup)
+        evidence["citations"] = [source]
+        if key in ENRICH:
+            target = existing[ENRICH[key]]
+            if (target["foodId"] != p["foodId"] or target["country"] != p["country"]
+                    or "north" in target or row["rights"] != "wiki"):
+                raise ValueError(key)
+            evidence.pop("display", None)
+            evidence["unmapped"] = "Supplementary evidence only"
+            target["north"] = evidence
+            continue
+        if key == "europe-west-bread-fi-maitorieska":
+            if (p["foodId"], p["foodName"], row["region"]) != ("fi-ohrarieska", "Maitorieska", "Keski-Pohjanmaa"):
+                raise ValueError(key)
+            p.update(foodName="Ohrarieska", localName=row["name"])
+        if row["rights"] == "facts":
+            p.pop("licenseUrl")
+        p["north"] = evidence
+        position(item, row, evidence)
+        items.append(item)
 
 
 def features(releases=None, identities=None):
@@ -358,6 +448,7 @@ def features(releases=None, identities=None):
     lookup = geo.Lookup("bread94") if (geo.HERE / "bread94").is_dir() else geo.Lookup()
     for prefix in COLLECTIONS:
         add_collection(prefix, items, places, lookup)
+    add_north(items, places, geo.Lookup("northern") if (geo.HERE / "northern").is_dir() else geo.Lookup())
     ids, names, locations, canonical = set(), {}, set(), {}
     families = {f["properties"]["foodId"] for f in items if f["properties"]["entry"] == "family"}
     families.update(p["foodId"] for p in (r["properties"] for r in items) if p["entry"] in {"regional example", "venue"})
@@ -369,6 +460,9 @@ def features(releases=None, identities=None):
     families.update(f["properties"]["foodId"] for f in items
                     if f["id"] == "west-cleared-bread-it-piadina-romagnola"
                     and f["properties"].get("parentId") == "piadina")
+    # These named varieties also have a documented subtype.
+    families.update(f["properties"]["foodId"] for f in items if f["id"] in {
+        "europe-west-bread-de-kipf", "europe-west-bread-it-crescia-urbinate"})
     scoped = {key for key, rule in rules.items() if rule["action"] == "scoped"}
     for f in items:
         p = f["properties"]
@@ -419,6 +513,13 @@ def build_bread_atlas():
         records = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=f["properties"]["breadWiki"])
                    for f in items if f["id"].startswith(prefix + "-")]
         path = OUTPUT.with_name(f"bread-atlas-{prefix}-wiki.json")
+        path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
+                                   separators=(",", ":")) + "\n", encoding="utf8")
+    for rights in NORTH_TERMS:
+        records = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=e)
+                   for f in items if (e := f["properties"].get("north"))
+                   and e["citations"][0]["rights"] == rights]
+        path = OUTPUT.with_name(f"bread-atlas-north-{rights}.json")
         path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
                                    separators=(",", ":")) + "\n", encoding="utf8")
     groups = list(chunks(items))

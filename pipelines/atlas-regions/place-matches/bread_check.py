@@ -30,9 +30,13 @@ def contains(geometry, x, y):
                for p in polygons)
 
 
-def inventory(paths):
+def decisions_for(batch):
+    return read_csv('bread_decisions.csv' if batch == 'bread94' else 'northern/decisions.csv')
+
+
+def inventory(paths, batch='bread94'):
     """Read only the selected IDs from one or more local exports."""
-    decisions = {r['id']: r for r in read_csv('bread_decisions.csv')}
+    decisions = {r['id']: r for r in decisions_for(batch)}
     seen = set()
     for path in paths:
         with path.open(encoding='utf8', newline='') as stream:
@@ -47,11 +51,13 @@ def inventory(paths):
     print('Verified', len(seen), 'approved keys')
 
 
-def boundaries(directory):
-    db = Lookup('bread94')
-    pending = {r['placeId']: r for r in read_csv('bread_decisions.csv') if r['placeId']}
+def boundaries(directory, batch='bread94'):
+    db = Lookup(batch)
+    pending = {r['placeId']: r for r in decisions_for(batch) if r['placeId']}
     count = len(pending)
     for source in read_csv('bread_boundaries.csv'):
+        if not any(row['file'] == source['file'] for row in pending.values()):
+            continue
         path = directory / source['file']
         with path.open('rb') as stream:
             if hashlib.file_digest(stream, 'sha256').hexdigest() != source['sha256']:
@@ -78,12 +84,13 @@ def boundaries(directory):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--batch', choices=('bread94', 'northern'), default='bread94')
     parser.add_argument('--inventory', nargs='+', type=Path)
     parser.add_argument('--boundaries', type=Path)
     args = parser.parse_args()
     if args.inventory:
-        inventory(args.inventory)
+        inventory(args.inventory, args.batch)
     if args.boundaries:
-        boundaries(args.boundaries)
+        boundaries(args.boundaries, args.batch)
     if not args.inventory and not args.boundaries:
         parser.error('supply --inventory and/or --boundaries')

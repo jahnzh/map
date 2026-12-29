@@ -19,6 +19,39 @@ class BreadAtlas(unittest.TestCase):
         self.assertGreater(len(parts), 1)
         self.assertEqual([item for part in parts for item in part], records)
 
+    def test_reviewed_places_and_text_only_records(self):
+        geo = atlas.atlas_regions.asia.geo
+        features = list(atlas.features())
+        for field, ledger in (("breadWiki", "bread_decisions.csv"), ("north", "northern/decisions.csv")):
+            decisions = {row["id"]: row for row in geo.read_csv(ledger)}
+            for feature in features:
+                props = feature["properties"]
+                if field not in props:
+                    continue
+                evidence = props[field]
+                key = evidence["id"]
+                if field == "north" and evidence["citations"][0]["rights"] == "facts":
+                    self.assertNotIn(key, decisions)
+                    self.assertIsNone(feature["geometry"])
+                    self.assertNotIn("display", evidence)
+                    continue
+                decision = decisions.pop(key)
+                self.assertEqual(geo.key(evidence), geo.key(decision), key)
+                if decision["placeId"]:
+                    display = evidence["display"]
+                    self.assertEqual(display["placeId"], decision["placeId"])
+                    self.assertEqual(display["sourceUrl"], props["coordinateUrl"])
+                    self.assertEqual(display["attribution"], props["coordinateCredit"])
+                    self.assertEqual(display["displayPrecision"], props["displayPrecision"])
+                    self.assertEqual(feature["geometry"]["coordinates"],
+                                     [float(display[k]) for k in ("displayLon", "displayLat")])
+                else:
+                    self.assertNotIn("display", evidence)
+                    if key == feature["id"]:
+                        self.assertIsNone(feature["geometry"], key)
+                        self.assertNotIn("coordinateUrl", props)
+            self.assertFalse(decisions)
+
     def test_geography(self):
         points = {f["id"]: f["geometry"]["coordinates"] for f in atlas.features() if f["geometry"] is not None}
         self.assertEqual(points["injera-eth"], [38.698, 9.035])
@@ -47,7 +80,7 @@ class BreadAtlas(unittest.TestCase):
                 self.assertEqual(r["precision"], "country · label point")
                 self.assertIn("countryName", r)
                 self.assertIn("language", r)
-            elif "breadWiki" not in r and "asia" not in r and "west" not in r:
+            elif "north" not in r and "breadWiki" not in r and "asia" not in r and "west" not in r:
                 self.assertIn("city", r["precision"])
 
     def test_contract(self):
