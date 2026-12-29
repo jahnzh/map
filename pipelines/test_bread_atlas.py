@@ -1,3 +1,4 @@
+import csv
 import json
 import unittest
 
@@ -6,8 +7,13 @@ import build_bread_atlas as atlas
 
 class BreadAtlas(unittest.TestCase):
     def test_replay(self):
-        self.assertEqual(json.loads(atlas.OUTPUT.read_text())["features"], list(atlas.features()))
-        self.assertLess(atlas.OUTPUT.stat().st_size, 3_000_000)
+        groups = list(atlas.chunks(list(atlas.features())))
+        self.assertEqual(json.loads(atlas.OUTPUT.with_suffix(".json").read_text())["parts"], len(groups))
+        for i, group in enumerate(groups):
+            path = atlas.OUTPUT if not i else atlas.OUTPUT.with_name(f"bread-atlas-{i}.geojson")
+            self.assertEqual(json.loads(path.read_text())["features"], group)
+            self.assertLess(path.stat().st_size, 3_000_000)
+        self.assertGreater(len(list(atlas.chunks(list(atlas.features()), limit=5000))), 1)
 
     def test_geography(self):
         points = {f["id"]: f["geometry"]["coordinates"] for f in atlas.features()}
@@ -20,8 +26,10 @@ class BreadAtlas(unittest.TestCase):
         rows = [f["properties"] for f in atlas.features()]
         # The ingredient list in the linked Simit article flags a missing citation.
         self.assertNotIn("leaven", next(r for r in rows if r["foodId"] == "simit"))
-        self.assertEqual(len(rows), 53)
-        self.assertEqual(len({r["foodId"] for r in rows}), 50)
+        legacy = [f["properties"] for f in atlas.baseline()]
+        self.assertEqual(len(legacy), 53)
+        self.assertGreaterEqual(len(rows), 232)
+        self.assertEqual(len({r["foodId"] for r in legacy}), 50)
         for shared in ("injera", "sourdough", "rye-sourdough"):
             self.assertEqual(sum(r["foodId"] == shared for r in rows), 2)
         self.assertEqual(sum("bakery" in r for r in rows), 3)
@@ -31,4 +39,61 @@ class BreadAtlas(unittest.TestCase):
             self.assertIn(r["sourceUrl"], r["citation"])
             self.assertEqual("bakery" in r, "evidenceUrl" in r)
             self.assertEqual("hydration" in r, "recipeUrl" in r)
-            self.assertIn("city", r["precision"])
+            if r["id"].startswith("world-"):
+                self.assertEqual(r["precision"], "country · label point")
+                self.assertIn("countryName", r)
+                self.assertIn("language", r)
+            else:
+                self.assertIn("city", r["precision"])
+
+    def test_contract(self):
+        with (atlas.INPUT / "world.csv").open() as f:
+            base = next(csv.DictReader(f))
+        place = atlas.read_table("places")[base["country"]]
+        for bad in [dict(lat="40"), dict(lon="181", lat="3"), dict(sourceUrl="file:///x"),
+                    dict(aliases="{}"), dict(kind="alias"), dict(language="?"), dict(rights=""),
+                    dict(name=""), dict(id="bad-id"), dict(attributes='{"heat": 1}'),
+                    dict(attributes='{"relatedSource":"file:///x"}')]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                atlas.record({**base, **bad}, "world", atlas.RELEASES["world"], place)
+        self.assertEqual(atlas.folded("Pão de queijo"), atlas.folded("pao-de-queijo"))
+
+    def test_review_scope(self):
+        import hashlib
+        with (atlas.INPUT / "world.csv").open() as f:
+            source = next(csv.DictReader(f))
+        row = {**source, "id": "example-local", "name": "Local name", "region": "New England",
+               "precision": "region", "aliases": '["Local alias"]', "sourceUrl": "https://example.org/item"}
+        target = {f["id"]: f for f in atlas.features()}[source["id"]]
+        incoming = atlas.record(row, "example", atlas.RELEASES["world"], atlas.read_table("places")["US"])
+        digest = hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        rules = {row["id"]: dict(action="enrich", target=source["id"], reviewedRowSha256=digest)}
+        existing = {source["id"]: target}
+        for field in ("language", "region", "sourceUrl", "aliases", "country"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                atlas.review_identity({**row, field: "changed"}, incoming, rules, existing)
+        self.assertIsNone(atlas.review_identity(row, incoming, rules, existing))
+        props = target["properties"]
+        self.assertEqual(props["supportUrl"], row["sourceUrl"])
+        self.assertEqual(props["sourceUrl"], source["sourceUrl"])
+        self.assertEqual(props["localName"], "Local name · Local alias")
+        self.assertEqual(props["documentedPlace"], "New England · region")
+        self.assertEqual(props["precision"], "country · label point")
+
+    def test_list_references(self):
+        rows = {f["id"]: f["properties"] for f in atlas.features()}
+        listed = [p for p in rows.values() if "title=List_of_breads" in p["sourceUrl"]]
+        self.assertEqual(len(listed), 139)
+        self.assertEqual(len({p["sourceTitle"] for p in listed}), len(listed))
+        for p in listed:
+            self.assertIn("oldid=1392575986", p["sourceUrl"])
+            self.assertRegex(p["sourceTitle"], r" · row [1-9][0-9]*$")
+        for key in ("canadian-white", "cuban-bread", "dampfnudel", "langos", "tonis-puri", "ftira"):
+            self.assertTrue(rows["world-" + key]["flatBreadReference"].startswith("https://"))
+        self.assertEqual(rows["world-cuban-bread"]["country"], "USA")
+        self.assertEqual(rows["world-cuban-bread"]["documentedPlace"], "Florida · region")
+        self.assertNotIn("shape", rows["world-paratha"])
+        self.assertEqual(rows["world-peg-bread"]["category"], "Loaf")
+        self.assertEqual(rows["world-arboud"]["category"], "Bread")
+        self.assertEqual(rows["world-kifli"]["foodName"], "Kipferl")
+        self.assertEqual(rows["world-ngome"]["language"], "und")

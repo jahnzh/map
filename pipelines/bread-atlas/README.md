@@ -1,0 +1,65 @@
+# Bread Atlas review, 29 December 2026
+
+This release keeps the original 53 records and adds 179 reviewed associations from world.csv. A record can document one food in one place. Named forms, broader families and traditions can overlap. The 221 distinct food IDs include one product. They are unsuitable as a census of varieties.
+
+| Measure | Baseline | Current |
+| --- | ---: | ---: |
+| Records | 53 | 232 |
+| Food IDs | 50 | 221 |
+| Countries | 46 | 81 |
+| Africa | 7 | 17 |
+| Asia | 18 | 63 |
+| Europe | 15 | 90 |
+| North America including Caribbean | 7 | 36 |
+| Oceania | 2 | 4 |
+| South America | 4 | 22 |
+| Separate marker positions | 53 | 122 |
+| Positions with multiple records | 0 | 33 |
+| Maximum records at one position | 1 | 14 |
+| GeoJSON bytes | 37,711 | 224,310 |
+
+Natural Earth continent labels determine these geographic groups. The legacy rows have 50 representative city examples and three city-only bakery records. Their three recipe overlays remain separate from food and venue counts. The additions comprise 142 varieties, 23 families, 13 traditions, one product and zero new recipes or venues. All 179 use **country label points**. A named subregion in a note does not establish a precise location. The same country point can represent many breads.
+
+Category is an editorial browsing label. Method, form and leaven remain independent filters. The legacy comparison uses the new categories on the original records, including flatbreads classified by the cited articles. Several breads fit multiple categories.
+
+| Category | Before | After | Category | Before | After |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Flatbread | 21 | 68 | Bread, form unspecified | 0 | 32 |
+| Loaf | 7 | 24 | Roll | 3 | 21 |
+| Ceremonial | 1 | 14 | Round | 3 | 8 |
+| Batter | 2 | 8 | Fried | 0 | 7 |
+| Bun | 0 | 5 | Quick | 0 | 6 |
+| Layers | 2 | 5 | Sweet | 0 | 6 |
+| Crisp | 0 | 3 | Ring | 4 | 4 |
+| Braid | 0 | 3 | Steamed | 1 | 3 |
+| Enriched | 0 | 3 | Twist | 0 | 2 |
+| Boat | 1 | 1 | Filled | 0 | 1 |
+| Sheet | 1 | 1 | Unknown | 7 | 7 |
+
+Griddle heat goes from 8 to 13 records, steam from 2 to 4. Heat is unknown on 193 rows and leaven on 151. No field is inferred from a country's usual practices. There are 44 name language tags plus 56 undetermined rows, including the 53 untagged legacy examples. Language tags are editorial guides to a name, sometimes romanized. They do not apply to all aliases or indicate the language of the evidence. There are 90 records with alternate names versus 26 previously. Primary page languages are English (225), Spanish (6) and Portuguese (1). Run audit.py for per-language, category and filter counts.
+
+## Evidence and access ledger
+
+- **wiki** · [Wikipedia contributors](https://en.wikipedia.org/wiki/List_of_breads) and Wikibooks contributors. The curated data and adaptations are offered under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), including applicable database rights. Follow article links to their histories for attribution. Original summaries, name selection, grouping and calculations are changes. No images, article text blocks or private material are distributed. See [Wikimedia terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en), [access guidance](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines) and [robots](https://en.wikipedia.org/robots.txt). Use public article pages for review and follow the current terms and robots rules.
+- The list was retrieved December 28, [revision 1392575986](https://en.wikipedia.org/w/index.php?title=List_of_breads&oldid=1392575986). Row numbers count data rows starting at 1, excluding the header. The additions have 35 distinct primary URLs. **139 additions still rely on the international list as primary evidence.** These are secondary-source associations. No claim of legal protection, exclusive origin or authentication by a national register follows. See world.csv for supplemental links.
+- Hand checks included Japanese あんパン and 餡パン, Chinese 窝头 and 窩頭, Tigrinya ሕምባሻ and Amharic አምባሻ, Persian نان بربری, Georgian თონის პური and Ukrainian паляниця. The Spanish article on [pan de agua](https://es.wikipedia.org/wiki/Pan_de_agua) distinguishes five uses under one ID. [Pão francês](https://pt.wikipedia.org/wiki/P%C3%A3o_franc%C3%AAs) documents Brazilian names and form. The Chilean pumpkin form and Argentine torta frita share sopaipilla. The Singapore name roti prata keeps roti-canai. Veda is counted as a product. Recipe sources and original evidence dates are in build_bread_atlas.py.
+- Legacy audit retrieved all 52 distinct Wikipedia article URLs. Redirects include Msemen, Poilâne, Shotis puri and Parotta. Poilâne leads to a biography. The bakery's [own product page](https://www.poilane.com/products/miche-poilane-r) confirms the loaf. [St-Viateur](https://stviateurbagel.com/pages/our-story) and [Boudin](https://boudinbakery.com/our-story/our-bread/) were also checked as links only. No maker database or site content is reused. Recipe weights were tested against the legacy inputs and were not independently refreshed.
+- Country names, continent and coordinates use [Natural Earth admin 0](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/), [public domain](https://www.naturalearthdata.com/about/terms-of-use/), retrieved December 28 from the GeoJSON URL and digest in places.py. Use its LABEL_X and LABEL_Y, rounded to three decimals. These are cartographic positions. The legacy city markers use the original Natural Earth populated places.
+- [Ftira](https://en.wikipedia.org/wiki/Ftira) describes the Maltese ring and distinguishes the Gozo version. [UNESCO entry 01580](https://ich.unesco.org/en/RL/il-ftira-culinary-art-and-culture-of-flattened-sourdough-bread-in-malta-01580) corroborates the sourdough association. Only a link to UNESCO is included.
+- The Florida example of Cuban bread uses the US label point. Canadian white is a commercial style. The sweet Dampfnudel illustrates a boundary with dumplings. A scoped spelling such as Figazza appears in its geographic context. The name Pan de agua spans several practices. A shared search key does not imply identical recipes.
+
+## Offline rebuild and verification
+
+Run from the repository root with Python 3 and Node.js with TypeScript support. The generator preserves the original first filename. The manifest gives the part count and each part stays below 3 MB. Search loads all Bread parts.
+
+```sh
+python3 pipelines/build_bread_atlas.py
+python3 pipelines/bread-atlas/audit.py
+PYTHONPATH=pipelines python3 -m unittest test_bread_atlas test_fermentation_atlas test_microbial_world_of_food
+node --test src/lib/view-navigation.test.mjs src/views/bread-atlas/*.test.mjs src/views/fermentation-atlas/*.test.mjs src/views/microbial-world-of-food/*.test.mjs
+VITE_BASE=/map/ npm run build
+```
+
+For a refresh, check the named food, place, method and spelling against each source and retain its licence and attribution. Use an article revision and data row for list citations. Retain stable food IDs and assign a separate record ID to each documented association. Keep coordinates blank when only the name of a region is known. The builder then uses a country label point and keeps the documented place separate. To reproduce places.csv, pass the Natural Earth GeoJSON file to places.py. The script checks its SHA-256 before writing.
+
+The importer checks aliases, source links, coordinate pairs and association keys. Optional identity decisions bind to a SHA-256 digest of the complete parsed row, encoded as sorted JSON with Unicode preserved. Check for overlapping names across languages and countries and review the evidence before combining two rows. Cross-atlas links require matching IDs and display names in both snapshots.

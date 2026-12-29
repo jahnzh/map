@@ -1,4 +1,6 @@
-"""Offline Bread Atlas. Sources checked 2026-12-27. URLs expanded per row below.
+"""Offline Bread Atlas. For 2026-12-29 additions see bread-atlas/README.md,
+world.csv (per-entry URLs and CC BY-SA 4.0), places.py (public domain).
+Legacy data follows. Sources checked 2026-12-27. URLs expanded per row below.
 
 Wikipedia contributors, https://en.wikipedia.org/wiki/{article} supplies bread,
 region, name, process, description and bakery identity. Wikibooks contributors,
@@ -22,12 +24,14 @@ rounded to three decimals. No network fetch needed to replay CSVs.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
+import unicodedata
 from datetime import date
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 INPUT = ROOT / "pipelines/bread-atlas"
@@ -40,13 +44,13 @@ def read_table(name):
     with (INPUT / f"{name}.csv").open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             key = row.pop("id")
-            if key in records or not SLUG.fullmatch(key) or None in row or None in row.values():
+            if key in records or not SLUG.fullmatch(key.lower() if name == "places" else key) or None in row or None in row.values():
                 raise ValueError(f"Invalid or duplicate row in {name}: {key}")
             records[key] = row
     return records
 
 
-def features():
+def baseline():
     bakeries = read_table("bakeries")
     recipes = read_table("recipes")
     names = {}
@@ -83,6 +87,222 @@ def features():
         raise ValueError("Unmatched bakery or recipe")
 
 
+
+FIELDS = "id foodId kind parentId name language aliases country region locality precision lat lon placeSource category description attributes sourceTitle sourceUrl rights verifiedOn uncertainty".split()
+NE = "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/"
+WIKI = "https://creativecommons.org/licenses/by-sa/4.0/"
+# Add reviewed regional releases only. Each maps a rights key to a public licence URL.
+RELEASES = {"world": {"wiki": WIKI}}
+REGIONAL_RELEASES = {}
+IDENTITIES = {}
+# Entry category is independent of the original shape and heat filters.
+FLAT = set("injera lahoh msemen flatbrod tunnbrod lagana focaccia bammy corn-tortilla pupusa "
+           "arepa lavash shoti sangak naan chapati roti-canai jianbing pita tandyr-nan".split())
+KINDS = {"family", "variety", "tradition", "recipe", "product", "venue"}
+
+
+def folded(name):
+    return "".join(ch for ch in unicodedata.normalize("NFKD", name.casefold()) if ch.isalnum())
+
+
+def web(url):
+    u = urlsplit(url)
+    if u.scheme != "https" or not u.hostname or u.username or any(c.isspace() for c in url):
+        raise ValueError(url)
+    return url
+
+
+def record(row, prefix, licenses, place):
+    key = row["id"]
+    required = "foodId name country category description placeSource sourceTitle sourceUrl rights verifiedOn".split()
+    if not key.startswith(prefix + "-") or not SLUG.fullmatch(key) or any(not row[k].strip() for k in required):
+        raise ValueError(key)
+    if not SLUG.fullmatch(row["foodId"]) or row["kind"] not in KINDS:
+        raise ValueError(key)
+    if not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", row["language"]):
+        raise ValueError(key)
+    date.fromisoformat(row["verifiedOn"])
+    if row["rights"] not in licenses:
+        raise ValueError(key)
+    aliases = json.loads(row["aliases"])
+    attrs = json.loads(row["attributes"])
+    if not isinstance(aliases, list) or not all(isinstance(a, str) and a.strip() for a in aliases):
+        raise ValueError(key)
+    if not isinstance(attrs, dict):
+        raise ValueError(key)
+    # Keep source locators with the citation. Never turn registry metadata into techniques.
+    locator = []
+    for field in ("sheet", "table", "row", "locator"):
+        if field in attrs:
+            locator.append(field + " " + str(attrs.pop(field)))
+    for field in ("registerGroup", "registerLabel", "reportedCategory", "reportedLabel", "registrationAsReported"):
+        attrs.pop(field, None)  # Preserve in the evidence CSV only.
+    if not all(isinstance(attrs[k], str) for k in attrs):
+        raise ValueError(key)
+    if set(attrs) - {"grain", "heat", "leaven", "shape", "nameSource", "flatBreadReference", "relatedSource"}:
+        raise ValueError(f"{key}: review extra fields before publication")
+    for field in ("flatBreadReference", "nameSource", "relatedSource"):
+        if field in attrs:
+            web(attrs[field])
+    if "relatedSource" in attrs:
+        attrs["flatBreadReference"] = attrs.pop("relatedSource")
+    precision = row["precision"]
+    if precision not in {"country", "region", "locality", "venue", "unknown"}:
+        raise ValueError(key)
+    if precision in {"locality", "venue"} and not row["locality"]:
+        raise ValueError(key)
+    if precision == "region" and not row["region"]:
+        raise ValueError(key)
+    if bool(row["lat"]) != bool(row["lon"]):
+        raise ValueError(key)
+    place_url = web(row["placeSource"])
+    if row["lat"]:
+        x, y = (round(float(row[k]), 4) for k in ("lon", "lat"))
+        coordinate = place_url
+    else:
+        x, y = float(place["lon"]), float(place["lat"])
+        precision = "country · label point"
+        coordinate = NE
+    if not (-180 <= x <= 180 and -90 <= y <= 90):
+        raise ValueError(key)
+    url = web(row["sourceUrl"])
+    title = " · ".join([row["sourceTitle"], *locator])
+    if row["region"] or row["locality"]:
+        attrs["documentedPlace"] = " · ".join(v for v in (row["locality"], row["region"], row["precision"]) if v)
+    props = dict(id=key, foodId=row["foodId"], foodName=row["name"], entry=row["kind"],
+                 parentId=row["parentId"], localName=" · ".join(aliases), language=row["language"],
+                 country=place["iso3"], city=row["locality"] or row["region"] or place["countryName"],
+                 note=row["description"], category=row["category"], checked=row["verifiedOn"],
+                 precision=precision, coordinateUrl=coordinate, sourceUrl=url, sourceTitle=title,
+                 citation=title + " · " + url, licenseUrl=web(licenses[row["rights"]]),
+                 uncertainty=row["uncertainty"], placeSource=place_url if place_url != url else "", **attrs)
+    return {"type": "Feature", "id": key, "geometry": {"type": "Point", "coordinates": [x, y]},
+            "properties": {k: v for k, v in props.items() if v}}
+
+
+def review_identity(row, feature, rules, existing):
+    """Resolve an explicitly reviewed association, after the independent rights gate."""
+    rule = rules.get(row["id"])
+    if not rule:
+        return feature
+    digest = hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    if digest != rule["reviewedRowSha256"]:
+        raise ValueError(f"Recheck changed identity, evidence or place: {row['id']}")
+    action, target = rule["action"], rule["target"]
+    p = feature["properties"]
+    if action != "enrich" and target != p["foodId"]:
+        raise ValueError(row["id"])
+    if action in {"peer", "scoped", "parent"}:
+        return feature
+    if action == "local":
+        # Separate practices, one shared URL. Keep the local spelling in the index.
+        name = rule["canonicalName"]
+        if p["foodName"] != name:
+            p["localName"] = " · ".join(filter(None, [p["foodName"], p.get("localName")]))
+            p["foodName"] = name
+        return feature
+    if action != "enrich" or target not in existing:
+        raise ValueError(row["id"])
+    base = existing[target]
+    q = base["properties"]
+    if p["country"] != q["country"] or "supportUrl" in q:
+        raise ValueError(f"Review additional association {row['id']}")
+    names = [*q.get("localName", "").split(" · "), p["foodName"], *json.loads(row["aliases"])]
+    local = list(dict.fromkeys(n for n in names if n and n != q["foodName"]))
+    if local:
+        q["localName"] = " · ".join(local)
+    q.update(supportUrl=p["sourceUrl"], supportTitle=p["sourceTitle"], supportLicense=p["licenseUrl"],
+             supportLanguage=p["language"], supportChecked=p["checked"], supportRecord=p["id"])
+    if p["foodId"] != q["foodId"]:
+        q["alternateId"] = p["foodId"]
+    if p.get("documentedPlace"):
+        q.update(documentedPlace=p["documentedPlace"], city=p["city"])
+    if p.get("placeSource"):
+        q["placeSource"] = p["placeSource"]
+    if p.get("flatBreadReference"):
+        q["flatBreadReference"] = p["flatBreadReference"]
+    if row["lat"]:
+        base["geometry"] = feature["geometry"]
+        q.update(precision=p["precision"], coordinateUrl=p["coordinateUrl"])
+    if p["entry"] == "family":
+        q["entry"] = "family"
+    return None
+
+
+def load_release(file, prefix, licenses, places, rules, items):
+    existing = {f["id"]: f for f in items}
+    with file.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != FIELDS:
+            raise ValueError(file)
+        for row in reader:
+            if None in row or None in row.values():
+                raise ValueError(file)
+            feature = record(row, prefix, licenses, places[row["country"]])
+            result = review_identity(row, feature, rules, existing)
+            if result:
+                items.append(result)
+
+
+def features(releases=None, identities=None):
+    places = read_table("places")
+    countries = {p["iso3"]: p for p in places.values()}
+    items = list(baseline())
+    for f in items:
+        p = f["properties"]
+        p["entry"] = "venue" if p.get("bakery") else "regional example"
+        p["language"] = "und"
+        p["category"] = p.get("shape", "Unknown")
+        if p["foodId"] in FLAT:
+            p["category"] = "Flatbread"
+        if p["foodId"] == "mantou":
+            p["category"] = "Steamed"
+        if p["foodId"] == "pan-de-muerto":
+            p["category"] = "Ceremonial"
+    rules = IDENTITIES if identities is None else identities
+    load_release(INPUT / "world.csv", "world", RELEASES["world"], places, rules, items)
+    for prefix, (file, licenses) in (REGIONAL_RELEASES if releases is None else releases).items():
+        load_release(file, prefix, licenses, places, rules, items)
+    ids, names, locations, canonical = set(), {}, set(), {}
+    families = {f["properties"]["foodId"] for f in items if f["properties"]["entry"] == "family"}
+    families.update(p["foodId"] for p in (r["properties"] for r in items) if p["entry"] in {"regional example", "venue"})
+    families.update(f["properties"]["foodId"] for f in items
+                    if rules.get(f["id"], {}).get("action") == "parent")
+    scoped = {key for key, rule in rules.items() if rule["action"] == "scoped"}
+    for f in items:
+        p = f["properties"]
+        food, key = p["foodId"], f["id"]
+        place = countries[p["country"]]
+        p.update(continent=place["continent"], countryName=place["countryName"])
+        if key in ids or (p.get("parentId") and (p["parentId"] not in families or p["parentId"] == food)):
+            raise ValueError(key)
+        ids.add(key)
+        loc = food, p["country"], p["entry"], p.get("documentedPlace", p["city"])
+        if loc in locations or canonical.setdefault(food, p["foodName"]) != p["foodName"]:
+            raise ValueError(key)
+        locations.add(loc)
+        for name in [p["foodName"], *p.get("localName", "").split(" · ")]:
+            norm = folded(name)
+            scope = (p["country"], p["language"], p.get("documentedPlace")) if key in scoped else None
+            if norm and names.setdefault((norm, scope), food) != food:
+                raise ValueError(f"Resolve alias collision: {key}, {names[norm, scope]}")
+        yield f
+
+
+def chunks(items, limit=2_990_000):
+    group, size = [], 100
+    for f in items:
+        n = len(json.dumps(f, separators=(",", ":"), ensure_ascii=False).encode()) + 1
+        if n + 100 > limit:
+            raise ValueError(f["id"])
+        if size + n > limit:
+            yield group
+            group, size = [], 100
+        size += n
+        group.append(f)
+    yield group
+
+
 def write_geojson(path: Path, features: list[dict[str, Any]]) -> None:
     fc = {"type": "FeatureCollection", "features": features}
     text = json.dumps(fc, separators=(",", ":"), ensure_ascii=False)
@@ -92,7 +312,11 @@ def write_geojson(path: Path, features: list[dict[str, Any]]) -> None:
 
 
 def build_bread_atlas():
-    write_geojson(OUTPUT, list(features()))
+    groups = list(chunks(list(features())))
+    for index, group in enumerate(groups):
+        path = OUTPUT if not index else OUTPUT.with_name(f"bread-atlas-{index}.geojson")
+        write_geojson(path, group)
+    OUTPUT.with_suffix(".json").write_text(json.dumps({"parts": len(groups)}) + "\n")
 
 
 if __name__ == "__main__":

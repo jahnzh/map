@@ -75,3 +75,8 @@
 .bread-label strong { display: block; color: white; font-size: 15px; }
 .bread-label .maplibregl-popup-tip { display: none; }
 [data-view="bread-atlas"] .sidebar-scroll { scrollbar-width: thin; scrollbar-color: var(--fg-muted) transparent; }
+.bread-panel input { min-width: 0; width: 100%; box-sizing: border-box; color: var(--fg); background: var(--pill-bg); border: 1px solid var(--glass-border); border-radius: 9px; padding: 10px; font-size: 16px; min-height: 44px; }
+.bread-regions { display: flex; gap: 5px; flex-wrap: wrap; }
+.bread-regions button { font-size: 12px; }
+.bread-regions button[aria-pressed=true] { color: #251c11; background: var(--wheat); }
+.bread-panel { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
