@@ -5,6 +5,7 @@ import { Vector3 } from 'three'
 export const frames = {
   'rivers-cue1': [.73, .99, 0, [
     ['Yellow River', 'Yellow River', 350, 115],
+    ['Kaifeng', 'Kaifeng', 883, 215],
     ['Yangtze', 'Yangtze', 665, 432],
   ]],
   'rivers-cue2': [.37, 1.02, 0, [
@@ -47,13 +48,25 @@ export const frames = {
   ]],
 }
 
+export function stillPins(shot, name, aspect) {
+  const [p] = frames[name]
+  // The animated overview hides the city label. Take its world position
+  // from the opening close-up, then project it with the overview camera.
+  const extra = []
+  if (name === 'rivers-cue1') {
+    shot.update(0, aspect, false)
+    extra.push(...shot.labels(0).filter(pin => pin.text === 'Kaifeng'))
+  }
+  shot.update(p, aspect, false)
+  return [...shot.labels(p), ...extra]
+}
+
 export function paintStill(renderer, shot, name) {
-  const [p, zoom, shift, labels] = frames[name]
+  const [, zoom, shift, labels] = frames[name]
   const { scene, camera } = shot
   const w = 1200, h = 750
   renderer.setSize(w, h)
-  shot.update(p, w / h, false)
-  const pins = shot.labels(p)
+  const pins = stillPins(shot, name, w / h)
   // Keep a regional view for the completed journey and pre-cut course.
   if (name === 'canal-cue2' || name === 'breach-cue1') {
     const framing = camera.clone()

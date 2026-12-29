@@ -10,7 +10,7 @@ export const stillOverrides: Record<string, string[]> = {
 
 export const stillDescriptions: Record<string, string[]> = {
   rivers: [
-    'The gold Yellow River loops north across the plain. The jade Yangtze runs farther south.',
+    'Kaifeng is marked near the modern Yellow River in gold. The jade Yangtze runs farther south.',
     'On the globe, the two modern river systems cross eastern Asia toward the Pacific.',
     'The Yellow River passes north of Kaifeng on the plain.',
   ],

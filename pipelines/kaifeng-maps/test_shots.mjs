@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'vite'
-import { frames } from './cue_stills.mjs'
+import { frames, stillPins } from './cue_stills.mjs'
 import { Vector3 } from 'three'
 import { reservoirStill } from './reservoir_still.mjs'
 
@@ -42,6 +42,17 @@ try {
       const shot = createShot(id, low)
       assert.ok(shot.sources.every(s => s.title && s.credit && new URL(s.url).protocol === 'https:'))
       assert.ok(shot.note.length)
+      if (id === 'rivers' && !low) {
+        const name = 'rivers-cue1'
+        const pins = stillPins(shot, name, 1.6)
+        const city = pins.find(pin => pin.text === 'Kaifeng')
+        assert.ok(city && frames[name][3].some(([key]) => key === city.text))
+        assert.match(stillDescriptions.rivers[0], /Kaifeng/)
+        const point = new Vector3(...city.world).project(shot.camera)
+        assert.ok(Math.abs(point.x) < .88 && Math.abs(point.y) < .74)
+        shot.update(.93, 1.6, false)
+        assert.deepEqual(city.world, shot.labels(.93).find(pin => pin.text === 'Kaifeng').world)
+      }
       if (id === 'reservoir' && !low) {
         const cameras = []
         for (const year of [2013, 1993, 2013]) {
@@ -65,7 +76,7 @@ try {
             shot.scene.updateMatrixWorld()
             const labels = shot.labels(p)
             if (id === 'reservoir') {
-              observation(shot, p >= 8/25)
+              observation(shot, p >= .32)
               // Player captions persist independently of geographic labels.
               assert.ok(!labels.some(l => /1993|2003|2013/.test(l.text)))
             }
@@ -80,7 +91,7 @@ try {
             }
             if (id === 'breach' && p >= .8) {
               const pins = labels.filter(l => /1938|1947/.test(l.text))
-              assert.deepEqual(pins.map(l => l.text), [p >= 21.25/25 ? '1947 · Return' : 'June 1938 · Huayuankou'])
+              assert.deepEqual(pins.map(l => l.text), [p >= .85 ? '1947 · Return' : 'June 1938 · Huayuankou'])
             }
             for (const l of labels) {
               const v = new Vector3(...l.world).project(shot.camera)
