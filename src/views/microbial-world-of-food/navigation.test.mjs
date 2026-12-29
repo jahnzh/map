@@ -8,6 +8,14 @@ const path = view => new URL('../../../public/data/' + view + '.geojson', import
 const rows = view => JSON.parse(readFileSync(path(view), 'utf8')).features;
 const entries = rows(slug);
 const foods = new Map(entries.map(({properties: p}) => [p.foodId, p.foodName]));
+const additions = {
+  agadagidi: ['Agadagidi', 'Nigeria'],
+  bushera: ['Bushera', 'Uganda'],
+  champus: ['Champús', 'Ecuador'],
+  hussuwa: ['Hussuwa', 'Sudan'],
+  mahewu: ['Mahewu', 'South Africa'],
+  nunu: ['Nunu', 'Nigeria'],
+};
 const search = '?view=' + slug + '&food=kisra';
 
 test('only an explicit initial selection can focus a record, once per page', () => {
@@ -22,12 +30,15 @@ test('only an explicit initial selection can focus a record, once per page', () 
   }
 });
 
-test('sibling URLs preserve the base and cover every shared food', () => {
-  const bread = ['injera', 'kisra', 'rye-sourdough', 'sourdough'];
-  const shared = {
-    'bread-atlas': bread,
-    'fermentation-atlas': [...bread, 'chicha-de-jora', 'kefir', 'kimchi', 'kinema', 'miso', 'pozol', 'tempeh', 'yogurt'],
-  };
+const bread = ['injera', 'kisra', 'rye-sourdough', 'sourdough'];
+const shared = {
+  'bread-atlas': bread,
+  'fermentation-atlas': [
+    ...bread, ...Object.keys(additions), 'chicha-de-jora', 'kefir', 'kimchi', 'kinema', 'miso', 'pozol', 'tempeh', 'yogurt',
+  ],
+};
+
+test('destinations cover every shared food', () => {
   for (const [view, ids] of Object.entries(shared)) {
     // Also check the actual sibling snapshots when all views are installed.
     if (existsSync(path(view))) {
@@ -36,11 +47,30 @@ test('sibling URLs preserve the base and cover every shared food', () => {
       for (const id of ids) assert.equal(sibling.get(id), foods.get(id));
     }
   }
+});
+
+test('return links replace stale filters and preserve the base', () => {
   for (const base of ['https://example.org/', 'https://example.org/map/']) {
     for (const id of foods.keys()) {
       const expected = Object.entries(shared).filter(([, ids]) => ids.includes(id))
         .map(([view]) => base + '?view=' + view + '&food=' + id);
-      assert.deepEqual(related(id, new URL(base)).map(link => link.url), expected);
+      const stale = new URL('?view=' + slug + '&food=kisra&food=stale&organism=old&record=old', base);
+      assert.deepEqual(related(id, stale).map(link => link.url), expected);
     }
+  }
+});
+
+test('each new return link resolves to one matching Fermentation food', () => {
+  const traditions = rows('fermentation-atlas');
+  for (const [id, [name, country]] of Object.entries(additions)) {
+    const initial = '?view=' + slug + '&food=' + id;
+    const source = entryFood(initial)(entries, initial).properties;
+    assert.deepEqual([source.foodName, source.country], [name, country]);
+    const [link] = related(source.foodId, new URL('https://example.org/map/'));
+    const params = new URL(link.url).searchParams;
+    assert.equal(params.get('view'), 'fermentation-atlas');
+    assert.deepEqual(params.getAll('food'), [id]);
+    const hits = traditions.filter(({properties: p}) => p.foodId === params.get('food'));
+    assert.deepEqual(hits.map(({properties: p}) => p.foodName), [name], id);
   }
 });
