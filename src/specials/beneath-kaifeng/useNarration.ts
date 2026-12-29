@@ -3,7 +3,7 @@ import { film } from './film';
 
 const url = import.meta.env.BASE_URL + 'beneath-kaifeng/narration-en.mp3?cut=2';
 
-// One decoded track gives sample-accurate seeks without chapter handoffs.
+// All chapters seek into one decoded track.
 // Only the active source is disposable. All playback shares one audio clock.
 export function useNarration(pause: () => void, notify: (message: string) => void) {
   const [enabled, enable] = useState(false);
@@ -11,7 +11,7 @@ export function useNarration(pause: () => void, notify: (message: string) => voi
   const context = useRef<AudioContext | undefined>(undefined);
   const buffer = useRef<AudioBuffer | undefined>(undefined);
   const request = useRef<AbortController | undefined>(undefined);
-  const source = useRef<{ node: AudioBufferSourceNode; origin: number } | undefined>(undefined);
+  const source = useRef<{ node: AudioBufferSourceNode; origin: number; end: number } | undefined>(undefined);
 
   // A slow draw can finish after the sound has already advanced. Preserve
   // the actual sample position across stalls so a syllable never repeats.
@@ -25,7 +25,7 @@ export function useNarration(pause: () => void, notify: (message: string) => voi
   const hold = useCallback(() => {
     const current = source.current;
     if (!current) return;
-    held.current = current.node.context.currentTime - current.origin;
+    held.current = Math.min(current.end, current.node.context.currentTime - current.origin);
     current.node.stop();
     source.current = undefined;
   }, []);
@@ -105,15 +105,23 @@ export function useNarration(pause: () => void, notify: (message: string) => voi
     if (!source.current) {
       const offset = held.current ?? time;
       held.current = undefined;
-      if (offset >= film.total) return film.total;
+      const end = film.at(time).shot.end;
+      if (offset >= end) return end;
       const node = audio.createBufferSource();
       node.buffer = buffer.current;
       node.connect(audio.destination);
       const now = audio.currentTime;
-      node.start(now, offset);
-      source.current = { node, origin: now - offset };
+      // A blocked compositor can delay even the stall timer. Let Web Audio
+      // enforce the cut and wait for the player to present the incoming frame
+      // before starting the next chapter in the silence ahead of its first word.
+      node.start(now, offset, end - offset);
+      source.current = { node, origin: now - offset, end };
     }
-    return audio.currentTime - source.current.origin;
+    const current = source.current;
+    const position = audio.currentTime - current.origin;
+    if (position < current.end) return position;
+    source.current = undefined;
+    return current.end;
   }, []);
 
   return { enabled, loading: enabled && !ready, listen, mute, stop, hold, advance };
