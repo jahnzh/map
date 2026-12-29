@@ -13,6 +13,19 @@ export interface Tradition {
   foodName: string;
   localName: string;
   place: string;
+  kind: string;
+  category: string;
+  aliases?: string[];
+  language: string;
+  continent: string;
+  country: string;
+  source: string;
+  coordinateCredit: string;
+  legacyUrl?: string;
+  legacyPlace?: string;
+  licence: string;
+  designation?: boolean;
+  evidence?: {label: string; url: string; licence: string; place: string; placeUrl: string; verified: string}[];
   precision: string;
   process: string;
   substrate: keyof typeof palette;
@@ -30,8 +43,14 @@ export interface Tradition {
 }
 
 export type Entry = Feature<Point, Tradition>;
-export const load = () => fetchCachedJson<FeatureCollection<Point, Tradition>>(dataUrl(slug + '.geojson'));
-export const reset = { query: '', substrate: '', process: '', timeGroup: '', food: '', selection: '' };
+type Snapshot = FeatureCollection<Point, Tradition> & { parts?: string[] };
+export async function load() {
+  const root = await fetchCachedJson<Snapshot>(dataUrl(slug + '.geojson'));
+  if (!root.parts?.length) return root;
+  const others = await Promise.all(root.parts.map(part => fetchCachedJson<Snapshot>(dataUrl(part))));
+  return { ...root, features: root.features.concat(...others.map(data => data.features)) };
+}
+export const reset = { scope: '', continent: '', site: '', category: '', kind: '', precision: '', query: '', substrate: '', process: '', timeGroup: '', food: '', selection: '' };
 
 export function link(view: string, food: string) {
   const url = new URL(import.meta.env.BASE_URL, location.origin);
@@ -79,17 +98,77 @@ export function relatedFoods(view: string, entry: Tradition, records: { properti
 }
 
 function fold(text: string) {
-  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  // Strip accents on Latin letters only. Vowel signs in Indic and Thai names
+  // and voicing marks in Japanese carry meaning.
+  return text.toLowerCase().normalize('NFKD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .normalize('NFC').replace(/[’'‐–-]/g, ' ').trim();
 }
 
+const index = new WeakMap<Tradition, string>();
+function searchable(p: Tradition) {
+  let value = index.get(p);
+  if (value === undefined) {
+    value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), p.ingredients, p.place, p.legacyPlace, p.country,
+      p.continent, p.context, p.producer, p.category, p.process, p.foodId, p.source].join(' '));
+    index.set(p, value);
+  }
+  return value;
+}
+
+export const site = (entry: Entry) => entry.geometry.coordinates.join(',');
 export function matches(entries: Entry[], controls: ControlValues) {
-  const q = fold(String(controls.query).trim());
-  return entries.filter(({ properties: p }) =>
-    (!controls.food || controls.food === p.foodId) &&
-    (!controls.process || controls.process === p.process) &&
-    (!controls.substrate || controls.substrate === p.substrate) &&
-    (!controls.timeGroup || controls.timeGroup === p.timeGroup) &&
-    (!q || fold([p.foodName, p.localName, p.ingredients, p.place, p.context, p.producer].join(' ')).includes(q)));
+  const terms = fold(String(controls.query ?? '')).split(/\s+/).filter(Boolean);
+  return entries.filter(e => {
+    const p = e.properties;
+    return (!controls.scope || (controls.scope === 'designations') === !!p.designation) &&
+      (!controls.food || controls.food === p.foodId) &&
+      (!controls.site || controls.site === site(e)) &&
+      (!controls.continent || controls.continent === p.continent) &&
+      (!controls.precision || controls.precision === p.precision) &&
+      (!controls.kind || controls.kind === p.kind) &&
+      (!controls.category || controls.category === p.category) &&
+      (!controls.process || controls.process === p.process) &&
+      (!controls.substrate || controls.substrate === p.substrate) &&
+      (!controls.timeGroup || controls.timeGroup === p.timeGroup) &&
+      terms.every(term => searchable(p).includes(term));
+  });
+}
+
+export function groupSites(entries: Entry[]) {
+  const groups = new Map<string, Entry[]>();
+  for (const e of entries) {
+    const id = site(e);
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id)!.push(e);
+  }
+  return groups;
+}
+
+// Stable Mercator cells at integer zooms. Keep the selected site independent.
+// A cluster sits on a real member and opens at the first zoom that splits it.
+function cell(entry: Entry, zoom: number) {
+  const [lon, lat] = entry.geometry.coordinates;
+  const scale = 2 ** zoom * 8;
+  const x = Math.floor((lon + 180) / 360 * scale);
+  const y = Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * scale);
+  return x + '/' + y;
+}
+
+export function clusters(sites: Map<string, Entry[]>, zoom: number, selected?: Entry) {
+  const level = Math.floor(zoom);
+  const groups = new Map<string, Entry[]>();
+  for (const [id, entries] of sites) {
+    const key = level >= 12 || (selected && site(selected) === id) ? id : cell(entries[0], level);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(...entries);
+  }
+  return [...groups.values()].map(entries => {
+    let expand = level;
+    if (entries.some(e => site(e) !== site(entries[0]))) {
+      do { expand++; } while (expand < 12 && entries.every(e => cell(e, expand) === cell(entries[0], expand)));
+    }
+    return { entries, expand: expand > level ? expand : 0 };
+  });
 }
 
 export function camera(entry: Entry) {

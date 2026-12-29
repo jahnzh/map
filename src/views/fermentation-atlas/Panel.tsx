@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
-import { camera, link, load, matches, palette, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
+import { camera, groupSites, site, link, load, matches, palette, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
 import './atlas.css';
 
 // Only offer sibling links when the build contains the view AND its snapshot
@@ -22,55 +22,81 @@ function Related({ entry, entries }: { entry: Tradition; entries: Entry[] }) {
     return () => { active = false; };
   }, [entry]);
 
-  const peers = new Map(entries.map(e => e.properties)
+  const peers = new Map((entry.process === 'Unspecified' ? [] : entries).map(e => e.properties)
     .filter(p => p.foodId !== entry.foodId && p.process === entry.process)
     .sort((a, b) => Number(b.substrate === entry.substrate) - Number(a.substrate === entry.substrate))
     .map(p => [p.foodId, p.foodName]));
   return <div className="fa-related">
     {targets.map(({ view, foodId, foodName }) => <a key={view + foodId} href={link(view, foodId)}>{foodName} in {view === 'bread-atlas' ? 'Bread Atlas' : 'Microbial World of Food'} ↗</a>)}
-    <span>Also in {entry.process.toLowerCase()}</span>
-    {[...peers].slice(0, 2).map(([id, name]) => <a key={id} href={link(slug, id)}>{name} ↗</a>)}
+    {entry.process !== 'Unspecified' && <span>Also in {entry.process.toLowerCase()}</span>}
+    {entry.process !== 'Unspecified' && [...peers].slice(0, 2).map(([id, name]) => <a key={id} href={link(slug, id)}>{name} ↗</a>)}
   </div>;
 }
 
-export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
+export const Panel = memo(function Panel({ values, setControls, flyTo }: ControlPanelProps) {
   const [entries, setEntries] = useState<Entry[]>([]);
   useEffect(() => {
     let active = true;
     load().then(data => { if (active) setEntries(data.features); }).catch(() => {}); // stage reports failures
     return () => { active = false; };
   }, []);
-  const results = matches(entries, values);
+  const results = useMemo(() => matches(entries, values), [entries, values]);
+  const sites = groupSites(matches(entries, { ...values, site: '' }));
+  const ordered = [...results].sort((a,b) => a.properties.foodName.localeCompare(b.properties.foodName));
+  const regions = new Map<string, number>();
+  for (const {properties: item} of matches(entries, {...values, continent: '', site: ''})) {
+    regions.set(item.continent, (regions.get(item.continent) ?? 0) + 1);
+  }
+  if (values.continent && !regions.has(String(values.continent))) regions.set(String(values.continent), 0);
+  const designations = results.filter(e => e.properties.designation).length;
+  const products = results.filter(e => e.properties.kind === 'product' && !e.properties.designation).length;
+  const foods = new Set(results.filter(e => ['tradition','family','variety'].includes(e.properties.kind))
+    .map(e => e.properties.foodId));
   const selected = results.find(e => e.id === values.selection);
   const p = selected?.properties;
-  const nearby = results.filter(e => e.properties.place === p?.place);
+  const nearby = selected ? sites.get(site(selected)) ?? [] : [];
   function visit(entry: Entry) {
     setControls({ selection: entry.properties.recordId });
     flyTo(camera(entry));
   }
   function step(direction: number) {
-    const i = selected ? results.indexOf(selected) : direction > 0 ? -1 : 0;
-    visit(results[(i + direction + results.length) % results.length]);
+    const i = selected ? ordered.indexOf(selected) : direction > 0 ? -1 : 0;
+    visit(ordered[(i + direction + results.length) % results.length]);
   }
   const filters = [
-    ['process', 'Process', 'All traditions'],
+    ['category', 'Category', 'All categories'],
+    ['kind', 'Record type', 'All types'],
+    ['precision', 'Precision', 'All scales'],
+    ['process', 'Process', 'All processes'],
     ['timeGroup', 'Time unit', 'Any duration'],
   ] as const;
 
   return <div className="fa-panel">
     <div className="fa-line">
-      <strong aria-live="polite">{values.food ? entries.find(e => e.properties.foodId === values.food)?.properties.foodName : 'Traditions'} · {results.length}</strong>
+      <strong aria-live="polite">{values.food ? entries.find(e => e.properties.foodId === values.food)?.properties.foodName : 'Records'} · {results.length}</strong>
       <button onClick={() => { setControls(reset); flyTo({ center: [31, 24], zoom: 1.96 }); }}>Clear all</button>
     </div>
+    <small>{foods.size} foods {products > 0 && <>· {products} products </>}
+      {designations > 0 && <>· {designations} designations </>}· {values.site ? Number(!!results.length) : sites.size} points</small>
+    {entries.some(e => e.properties.designation) && <select aria-label="Inventory scope" value={String(values.scope)}
+      onChange={e => setControls({ ...reset, scope: e.target.value })}>
+      <option value="">All records</option>
+      <option value="foods">Exclude designations</option>
+      <option value="designations">Only designations</option>
+    </select>}
     {p && <article style={{ borderColor: palette[p.substrate] }}>
       <div className="fa-line"><b>{p.foodName}</b><span>{p.place}</span></div>
-      {p.localName !== p.foodName && <div>{p.localName}</div>}
-      <small>{p.ingredients} · {p.process}</small>
+      {p.localName !== p.foodName && <div dir="auto" lang={p.language}>{p.localName}</div>}
+      {p.aliases && p.aliases.some(a => a !== p.localName) && <small>Search aliases · {p.aliases.filter(a => a !== p.localName).join(' · ')}</small>}
+      <small>{p.kind} · {p.category} · {p.precision} reference<br/>{p.ingredients} · {p.process}</small>
       <p>{p.context}</p>
       <strong>{p.duration ?? 'Duration unknown'}</strong>
       {p.producer && <p>Documented maker · {p.producer}</p>}
-      {nearby.length > 1 && <div className="fa-neighbours">{nearby.map(e =>
-        <button key={e.id} aria-pressed={e === selected} onClick={() => visit(e)}>{e.properties.foodName}</button>)}</div>}
+      {nearby.length > 1 && <label className="fa-neighbours">At this point · {nearby.length}
+        <select aria-label="At this point" value={p.recordId} onChange={e => visit(nearby.find(r => r.id === e.target.value)!)}>
+          {nearby.map(e => <option key={e.id} value={e.id}>{e.properties.foodName}</option>)}
+        </select>
+      </label>}
       <Related key={p.recordId} entry={p} entries={entries} />
       {!values.food && <a href={link(slug, p.foodId)}>Focus this food</a>}
       <button onClick={e => {
@@ -79,33 +105,54 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
         box?.scrollIntoView();
       }}>Sources ↓</button>
     </article>}
+    <div className="fa-chips fa-regions" aria-label="World regions" role="group">
+      {[...regions].sort().map(([region, count]) =>
+        <button key={region} aria-pressed={values.continent === region} onClick={() => {
+          const continent = values.continent === region ? '' : region;
+          const next = { ...values, continent, site: '', selection: '' };
+          setControls(next);
+          const first = matches(entries, next)[0];
+          if (first && continent) flyTo({center: camera(first).center, zoom: 2.35});
+        }}>{region} <b>{count}</b></button>)}
+    </div>
+    <input type="search" aria-label="Search foods, producers and places" placeholder="Food, local name, maker or place…" value={String(values.query)}
+      onChange={e => setControls({ food: '', site: '', query: e.target.value, selection: '' })} />
+    <select aria-label="Browse map points" value={String(values.site)} onChange={e => {
+      const key = e.target.value;
+      const first = sites.get(key)?.[0];
+      setControls({ site: key, selection: first?.properties.recordId ?? '' });
+      if (first) flyTo(camera(first));
+    }}>
+      <option value="">All matching points ({sites.size})</option>
+      {[...sites].sort((a,b) => a[1][0].properties.place.localeCompare(b[1][0].properties.place))
+        .map(([key,group]) => <option key={key} value={key}>{[...new Set(group.map(e => e.properties.place))].join(' / ')} · {group.length}</option>)}
+    </select>
+    {!results.length && <strong role="status">No matches. Clear all to start again.</strong>}
     <div className="fa-nav">
-      <button aria-label="Previous tradition" disabled={!results.length} onClick={() => step(-1)}>←</button>
-      <select aria-label="Visit a tradition" value={p?.recordId ?? ''} onChange={e => {
+      <button aria-label="Previous record" disabled={!results.length} onClick={() => step(-1)}>←</button>
+      <select aria-label="Visit a record" value={p?.recordId ?? ''} onChange={e => {
         const item = results.find(r => r.id === e.target.value);
         if (item) visit(item);
       }}>
-        <option value="" disabled>{results.length ? 'Visit a tradition…' : 'No matches'}</option>
-        {[...results].sort((a,b) => a.properties.foodName.localeCompare(b.properties.foodName)).map(({ properties: r }) =>
+        <option value="" disabled>{results.length ? 'Visit a record…' : 'No matches'}</option>
+        {ordered.map(({ properties: r }) =>
           <option key={r.recordId} value={r.recordId}>{r.foodName} · {r.place}</option>)}
       </select>
-      <button aria-label="Next tradition" disabled={!results.length} onClick={() => step(1)}>→</button>
+      <button aria-label="Next record" disabled={!results.length} onClick={() => step(1)}>→</button>
     </div>
-    <input type="search" aria-label="Search foods, producers and places" placeholder="Food, local name, maker or place…" value={String(values.query)}
-      onChange={e => setControls({ food: '', query: e.target.value, selection: '' })} />
     <div className="fa-chips" role="group" aria-label="Main substrate">
       {Object.entries(palette).map(([name, color]) =>
         <button key={name} aria-pressed={values.substrate === name}
-          onClick={() => setControls({ food: '', substrate: values.substrate === name ? '' : name, selection: '' })}>
+          onClick={() => setControls({ food: '', site: '', substrate: values.substrate === name ? '' : name, selection: '' })}>
           <i style={{ background: color }} />{name}
         </button>)}
     </div>
     <div className="fa-filters">{filters.map(([key, title, all]) => <label key={key}>{title}
-      <select value={String(values[key])} onChange={e => setControls({ food: '', [key]: e.target.value, selection: '' })}>
+      <select value={String(values[key])} onChange={e => setControls({ food: '', site: '', [key]: e.target.value, selection: '' })}>
         <option value="">{all}</option>
         {[...new Set(entries.map(e => e.properties[key]))].sort().map(v => <option key={v}>{v}</option>)}
       </select>
     </label>)}</div>
-    <small>Time follows the cited stage and unit. Unknown means no clear time was recorded here. Select a numbered ring to browse foods sharing a place.</small>
+    <small>Time follows the cited stage and unit. Unknown means no clear time was recorded here. Pale rims zoom in. Select a ring or use Browse map points to visit every record.</small>
   </div>;
-}
+}, (before, after) => before.values === after.values);

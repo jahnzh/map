@@ -1,7 +1,7 @@
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues } from '../../lib/view-types';
-import { camera, clearFood, deepLink, load, matches, palette, requestedFood, reset, slug, type Entry } from './atlas';
+import { camera, clearFood, clusters, groupSites, site, deepLink, load, matches, palette, requestedFood, reset, slug, type Entry } from './atlas';
 import { Panel } from './Panel';
 
 // The public registry loads all views on page entry. Ordinary catalog changes
@@ -12,7 +12,7 @@ const labels = slug + '-labels';
 const world = { center: [31, 24] as [number, number], zoom: 1.96 };
 
 // One ring per place, one equal sector per tradition. Nothing is jittered.
-function ring(group: Entry[], selected: boolean) {
+function ring(group: Entry[], selected: boolean, cluster: boolean) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 80;
   const ctx = canvas.getContext('2d')!;
@@ -24,6 +24,7 @@ function ring(group: Entry[], selected: boolean) {
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
   }
+  if (cluster) disk(radius + 8, '#d4e8ff');
   if (selected) disk(radius + 10, 'white');
   disk(radius + 4, '#101627');
   const step = Math.PI * 2 / group.length;
@@ -40,24 +41,24 @@ function ring(group: Entry[], selected: boolean) {
     ctx.font = 'bold 24px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'white';
-    ctx.fillText(String(group.length), 0, 8);
+    ctx.fillText(String(group.length), 0, 8, 30);
   }
   return ctx.getImageData(0, 0, 80, 80);
 }
 
 export default defineView({
   id: slug, order: 50, category: 'coffee',
-  title: 'Fermentation Atlas', shortTitle: 'Fermentation Atlas', badge: '100 traditions',
-  subtitle: 'From sour milk to rice beer. Each ring marks a cultural association, never a venue.',
+  title: 'Fermentation Atlas', shortTitle: 'Fermentation Atlas', badge: 'Global inventory',
+  subtitle: 'Explore named foods and dairy products. Pale rims group nearby places.',
   tags: ['food', 'fermented', 'cheese', 'kimchi', 'miso', 'sourdough', 'bread', 'drink', 'kefir'],
-  source: { label: 'Wikipedia contributors · Frontiers · adapted data CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+  source: { label: 'Fermentation Atlas · sources and licences', url: 'https://github.com/jahnzh/map/blob/main/pipelines/fermentation-atlas/README.md' },
   stage: { basemap: 'dark-minimal', projection: 'globe', camera: world, essentialFlights: false },
   controls: Object.entries(reset).map(([id, defaultValue]) => ({
     id, type: 'select', label: id, options: [], defaultValue,
   })),
   ControlPanel: Panel,
   legend: {
-    title: 'Main substrate · one slice per tradition',
+    title: 'Main substrate · share of records',
     stops: Object.entries(palette).map(([label, color]) => ({
       color, label: label === 'Plants' ? 'Other plants' : label === 'Other' ? 'Honey & meat' : label,
     })),
@@ -79,7 +80,9 @@ export default defineView({
     const { features } = await load();
     const images = new Set<string>();
     let visible: Entry[] = [];
-    let selected = '';
+    let selected: Entry | undefined;
+    let groups = groupSites([]);
+    let level = -1;
     const style = map.getStyle();
     const font = style?.layers?.flatMap(layer => {
       if (layer.type !== 'symbol') return [];
@@ -87,47 +90,61 @@ export default defineView({
       return Array.isArray(stack) && stack.every(v => typeof v === 'string') ? [stack as string[]] : [];
     }).find(stack => !/italic/i.test(stack[0]));
 
-    function render(values: ControlValues) {
-      visible = matches(features, values);
-      const current = visible.find(f => f.id === values.selection);
-      selected = current?.properties.recordId ?? '';
-      const groups = new Map<string, Entry[]>();
-      for (const f of visible) {
-        const place = f.properties.place;
-        if (!groups.has(place)) groups.set(place, []);
-        groups.get(place)!.push(f);
-      }
+    function draw() {
+      level = Math.floor(map.getZoom());
       const data: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
-      for (const [place, group] of groups) {
-        const active = !!current && group.includes(current);
-        const icon = slug + '-' + group.map(f => f.properties.substrate).join('-') + Number(active);
+      const needed = new Set<string>();
+      for (const { entries, expand } of clusters(groups, level, selected)) {
+        const active = !!selected && entries.includes(selected);
+        const group = entries.sort((a, b) => a.properties.substrate.localeCompare(b.properties.substrate));
+        const counts = Object.keys(palette).map(k => group.filter(e => e.properties.substrate === k).length);
+        const icon = [slug, ...counts, Number(active), Number(!!expand)].join('-');
+        needed.add(icon);
         if (!images.has(icon)) {
-          map.addImage(icon, ring(group, active), { pixelRatio: 2 });
+          map.addImage(icon, ring(group, active, !!expand), { pixelRatio: 2 });
           images.add(icon);
         }
-        const first = group[0].properties;
-        const label = active ? current.properties.foodName : group.length > 1 ? place : first.foodName;
-        data.features.push({ type: 'Feature', geometry: group[0].geometry,
-          properties: { place, label, icon, active: Number(active) } });
+        const first = group[0];
+        const label = expand ? '' : active ? selected!.properties.foodName :
+          group.length > 1 ? first.properties.place : first.properties.foodName;
+        data.features.push({ type: 'Feature', geometry: first.geometry,
+          properties: { id: site(first), label, icon, expand, active: Number(active) } });
       }
-      onStatus(visible.length ? `${visible.length} record${visible.length === 1 ? '' : 's'} · ${groups.size} place${groups.size === 1 ? '' : 's'}` : 'No matches · clear a filter');
-      const p = current?.properties;
+      for (const id of images) if (!needed.has(id)) {
+        if (map.hasImage(id)) map.removeImage(id);
+        images.delete(id);
+      }
+      return data;
+    }
+
+    function render(values: ControlValues) {
+      visible = matches(features, values);
+      selected = visible.find(f => f.id === values.selection);
+      groups = groupSites(visible);
+      onStatus(visible.length ? `${visible.length} record${visible.length === 1 ? '' : 's'} · ${groups.size} point${groups.size === 1 ? '' : 's'}` : 'No matches · clear a filter');
+      const p = selected?.properties;
       onSelect(p ? {
         title: p.foodName, subtitle: p.localName + ' · ' + p.place,
         properties: {
           'Map point': p.precision + ' reference only',
-          'Food': p.ingredients, 'Tradition': p.process, 'Time': p.duration ?? 'Unknown',
+          'Record': p.kind + ' · ' + p.category,
+          'At this point': groups.get(site(selected!))!.length + ' matching · browse in panel',
+          'Food': p.ingredients, 'Process': p.process, 'Time': p.duration ?? 'Unknown',
           ...(p.producer ? { Maker: p.producer } : {}), 'Checked': p.verified,
         },
-        citation: p.citation + ' · Food, place association and timing where listed. Times vary by style. Adapted under CC BY-SA 4.0.',
+        citation: p.citation + ' · Adapted inventory. ' + p.context,
         url: p.sourceUrl,
         links: [
           ...(p.extraUrl && p.extraLabel ? [{ label: p.extraLabel, url: p.extraUrl }] : []),
-          { label: 'Coordinates · Wikipedia · ' + p.place, url: p.coordinateUrl },
-          { label: 'Data licence · CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+          ...(p.evidence ?? []).flatMap(e => [{ label: e.label, url: e.url },
+            { label: 'Place · ' + e.place + ' · ' + e.verified, url: e.placeUrl },
+            { label: 'Licence · ' + e.label, url: e.licence }]),
+          ...(p.legacyUrl ? [{ label: 'Original place reference · ' + p.legacyPlace, url: p.legacyUrl }] : []),
+          { label: 'Coordinates · ' + p.coordinateCredit + ' · ' + p.place, url: p.coordinateUrl },
+          { label: 'Data licence · ' + p.licence.split('/licenses/').pop(), url: p.licence },
         ],
       } : null);
-      return data;
+      return draw();
     }
 
     const focus = deepLink(features, initialFood);
@@ -154,23 +171,33 @@ export default defineView({
 
     function click(e: MapLayerMouseEvent) {
       // Icons have transparent margins. Pick the nearest centre when hit boxes overlap.
-      let place: string | undefined;
+      let point: string | undefined;
+      let expand = 0;
       let distance = Infinity;
       for (const f of e.features ?? []) {
         if (f.geometry.type !== 'Point') continue;
         const d = map.project(f.geometry.coordinates as [number, number]).dist(e.point);
         if (d < distance) {
           distance = d;
-          place = f.properties?.place;
+          point = f.properties?.id;
+          expand = Number(f.properties?.expand);
         }
       }
-      const group = visible.filter(f => f.properties.place === place);
-      if (!group.length) return;
-      const next = group[(group.findIndex(f => f.id === selected) + 1) % group.length];
+      const group = groups.get(point ?? '');
+      if (!group) return;
+      if (expand) {
+        map.easeTo({ center: camera(group[0]).center, zoom: expand + 0.1 });
+        return;
+      }
+      const next = group[(group.findIndex(f => f === selected) + 1) % group.length];
       setControls({ selection: next.properties.recordId });
     }
     const enter = () => { map.getCanvas().style.cursor = 'pointer'; };
     const leave = () => { map.getCanvas().style.cursor = ''; };
+    const zoom = () => {
+      if (Math.floor(map.getZoom()) !== level) (map.getSource(slug) as GeoJSONSource | undefined)?.setData(draw());
+    };
+    map.on('zoomend', zoom);
     map.on('click', pins, click);
     map.on('mouseenter', pins, enter);
     map.on('mouseleave', pins, leave);
@@ -185,6 +212,7 @@ export default defineView({
           initialFood = null;
           if (focus) clearFood(focus.properties.foodId);
         }
+        map.off('zoomend', zoom);
         map.off('click', pins, click);
         map.off('mouseenter', pins, enter);
         map.off('mouseleave', pins, leave);

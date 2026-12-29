@@ -46,4 +46,11 @@
   .app-root:has(.fa-panel) .globe-canvas { inset: min(110px, 14dvh) 0 auto; height: calc(61dvh - 46px - min(110px, 14dvh)); }
   .app-root[data-view=fermentation-atlas] .topbar-right { gap: 3px; max-width: 100%; }
   .fa-panel input { font-size: 16px; }
+  .fa-panel article .fa-line { flex-direction: column; align-items: flex-start; overflow-wrap: anywhere; }
+  .fa-panel article .fa-line span { text-align: left; }
 }
+.fa-panel { grid-template-columns: minmax(0, 1fr); }
+.fa-panel > select, .fa-neighbours select { width: 100%; }
+.fa-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fa-regions button { display: flex; align-items: center; justify-content: space-between; padding-inline: 8px; }
+.fa-regions b { font-variant-numeric: tabular-nums; color: var(--accent-text); }

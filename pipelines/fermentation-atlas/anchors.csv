@@ -1,0 +1,320 @@
+anchor,place,country,continent,precision,lon,lat
+AD,Andorra,AD,Europe,country,1.5394,42.5476
+AE,United Arab Emirates,AE,Asia,country,54.5473,23.4663
+AF,Afghanistan,AF,Asia,country,66.4966,34.1643
+AG,Antigua and Barbuda,AG,North America,country,-61.7906,17.3522
+AI,Anguilla,AI,North America,country,-63.0264,18.243
+AL,Albania,AL,Europe,country,20.1138,40.6549
+AM,Armenia,AM,Asia,country,44.8006,40.4591
+AO,Angola,AO,Africa,country,17.9842,-12.1828
+AQ,Antarctica,AQ,Antarctica,country,35.8855,-79.8432
+AR,Argentina,AR,South America,country,-64.1733,-33.5012
+AS,American Samoa,AS,Oceania,country,-170.7472,-14.3267
+AT,Austria,AT,Europe,country,14.1305,47.5189
+AT-tirol-austria,"Tirol, Austria",AT,Europe,region,11.38,47.2082
+AT-vorarlberg-austria,"Vorarlberg, Austria",AT,Europe,region,9.8737,47.2617
+AU,Australia,AU,Oceania,country,134.0497,-24.1295
+AW,Aruba,AW,North America,country,-69.9728,12.5174
+AX,Åland,AX,Europe,country,19.8697,60.1565
+AZ,Azerbaijan,AZ,Asia,country,47.211,40.4024
+BA,Bosnia and Herzegovina,BA,Europe,country,18.0684,44.0911
+BB,Barbados,BB,North America,country,-59.569,13.1637
+BD,Bangladesh,BD,Asia,country,89.685,24.215
+BE,Belgium,BE,Europe,country,4.8004,50.7854
+BE-east-flanders-belgium,"East Flanders, Belgium",BE,Europe,region,3.8319,50.9749
+BE-west-flanders-belgium,"West Flanders, Belgium",BE,Europe,region,3.022,51.0312
+BF,Burkina Faso,BF,Africa,country,-1.3639,12.673
+BG,Bulgaria,BG,Europe,country,25.1571,42.5088
+BH,Bahrain,BH,Asia,country,50.5548,26.056
+BI,Burundi,BI,Africa,country,29.9171,-3.3328
+BJ,Benin,BJ,Africa,country,2.352,10.3248
+BL,Saint Barthélemy,BL,North America,country,-62.8332,17.902
+BM,Bermuda,BM,North America,country,-64.7636,32.2966
+BN,Brunei,BN,Asia,country,114.5519,4.4483
+BO,Bolivia,BO,South America,country,-64.5934,-16.666
+BR,Brazil,BR,South America,country,-49.5594,-12.0987
+BR-minas-gerais-brazil,"Minas Gerais, Brazil",BR,South America,region,-44.4808,-18.5895
+BS,The Bahamas,BS,North America,country,-77.1467,26.4018
+BT,Bhutan,BT,Asia,country,90.0403,27.5367
+BW,Botswana,BW,Africa,country,24.1792,-22.1026
+BY,Belarus,BY,Europe,country,28.4177,53.8219
+BZ,Belize,BZ,North America,country,-88.713,17.2021
+CA,Canada,CA,North America,country,-101.9107,60.3243
+CD,Democratic Republic of the Congo,CD,Africa,country,23.4588,-1.8582
+CF,Central African Republic,CF,Africa,country,20.9069,6.9897
+CG,Republic of the Congo,CG,Africa,country,15.9005,0.1423
+CH,Switzerland,CH,Europe,country,7.464,46.7191
+CH-fribourg-switzerland,"Fribourg, Switzerland",CH,Europe,region,6.8522,46.8411
+CH-glarus-switzerland,"Glarus, Switzerland",CH,Europe,region,9.0565,47.0096
+CI,Ivory Coast,CI,Africa,country,-5.5686,7.4914
+CK,Cook Islands,CK,Oceania,country,-159.7857,-21.216
+CL,Chile,CL,South America,country,-72.3189,-38.1518
+CM,Cameroon,CM,Africa,country,12.4735,4.585
+CN,People's Republic of China,CN,Asia,country,106.3373,32.4982
+CN-chongqing-people-s-republic-of-china,"Chongqing, People's Republic of China",CN,Asia,region,107.73,30.0173
+CN-hunan-people-s-republic-of-china,"Hunan, People's Republic of China",CN,Asia,region,111.712,27.6667
+CN-jiangsu-people-s-republic-of-china,"Jiangsu, People's Republic of China",CN,Asia,region,119.942,32.9844
+CN-shaoxing-people-s-republic-of-china,"Shaoxing, People's Republic of China",CN,Asia,locality,120.5681,30.0023
+CN-yunnan-people-s-republic-of-china,"Yunnan, People's Republic of China",CN,Asia,region,101.661,24.4603
+CO,Colombia,CO,South America,country,-73.1743,3.3731
+CR,Costa Rica,CR,North America,country,-84.0779,10.0651
+CU,Cuba,CU,North America,country,-77.9759,21.334
+CV,Cape Verde,CV,Africa,country,-23.6394,15.0748
+CW,Curaçao,CW,North America,country,-68.9206,12.145
+CY,Cyprus,CY,Asia,country,33.0842,34.9133
+CZ,Czech Republic,CZ,Europe,country,15.3776,49.8824
+DE,Germany,DE,Europe,country,9.6783,50.9617
+DE-berlin-germany,"Berlin, Germany",DE,Europe,locality,13.3996,52.5238
+DJ,Djibouti,DJ,Africa,country,42.4988,11.9763
+DK,Denmark,DK,Europe,country,9.0182,55.967
+DM,Dominica,DM,North America,country,-61.345,15.4588
+DO,Dominican Republic,DO,North America,country,-70.654,19.1041
+DZ,Algeria,DZ,Africa,country,2.8082,27.3974
+EC,Ecuador,EC,South America,country,-78.1884,-1.2591
+EE,Estonia,EE,Europe,country,25.8671,58.7249
+EG,Egypt,EG,Africa,country,29.4458,26.1862
+EH,Western Sahara,EH,Africa,country,-12.6303,23.9676
+ER,Eritrea,ER,Africa,country,38.2856,15.7874
+ES,Spain,ES,Europe,country,-3.4647,40.091
+ES-andalucia-spain,"Andalucía, Spain",ES,Europe,region,-4.6861,36.838
+ES-aragon-spain,"Aragón, Spain",ES,Europe,region,-1.0538,41.5814
+ES-asturias-spain,"Asturias, Spain",ES,Europe,region,-5.842,43.3261
+ES-canary-is-spain,"Canary Is., Spain",ES,Europe,region,-16.6144,28.2566
+ES-cantabria-spain,"Cantabria, Spain",ES,Europe,region,-4.0209,43.2182
+ES-castilla-la-mancha-spain,"Castilla-La Mancha, Spain",ES,Europe,region,-2.1513,39.9115
+ES-castilla-y-leon-spain,"Castilla y León, Spain",ES,Europe,region,-4.8326,41.5715
+ES-cataluna-spain,"Cataluña, Spain",ES,Europe,region,2.0078,41.6575
+ES-extremadura-spain,"Extremadura, Spain",ES,Europe,region,-6.2672,38.5731
+ES-foral-de-navarra-spain,"Foral de Navarra, Spain",ES,Europe,region,-1.6384,42.7493
+ES-galicia-spain,"Galicia, Spain",ES,Europe,region,-8.4998,42.5257
+ES-islas-baleares-spain,"Islas Baleares, Spain",ES,Europe,region,2.9916,39.6162
+ES-murcia-spain,"Murcia, Spain",ES,Europe,region,-1.4576,37.9136
+ES-valenciana-spain,"Valenciana, Spain",ES,Europe,region,-0.7122,39.3003
+ET,Ethiopia,ET,Africa,country,39.0886,8.0328
+ET-addis-ababa-ethiopia,"Addis Ababa, Ethiopia",ET,Africa,locality,38.6981,9.0353
+ET-amhara-ethiopia,"Amhara, Ethiopia",ET,Africa,region,37.7222,11.6981
+ET-gambela-peoples-ethiopia,"Gambela Peoples, Ethiopia",ET,Africa,region,34.1775,7.8687
+ET-oromiya-ethiopia,"Oromiya, Ethiopia",ET,Africa,region,40.2242,7.5564
+ET-southern-nations-nationalities-and-peoples-ethiopia,"Southern Nations, Nationalities and Peoples, Ethiopia",ET,Africa,region,36.4494,6.2147
+ET-tigray-ethiopia,"Tigray, Ethiopia",ET,Africa,region,38.2158,14.1003
+FI,Finland,FI,Europe,country,27.2764,63.2524
+FJ,Fiji,FJ,Oceania,country,177.9754,-17.8261
+FK,Falkland Islands,FK,South America,country,-58.7386,-51.6089
+FM,Federated States of Micronesia,FM,Oceania,country,158.234,6.8876
+FO,Faroe Islands,FO,Europe,country,-7.0584,62.1856
+FR,France,FR,Europe,country,2.5523,46.6961
+FR-lille-france,"Lille, France",FR,Europe,locality,3.0781,50.6519
+FR-savoie-france,"Savoie, France",FR,Europe,region,6.471,45.4832
+GA,Gabon,GA,Africa,country,11.8359,-0.4377
+GB,United Kingdom,GB,Europe,country,-2.1163,54.4027
+GB-cornwall-united-kingdom,"Cornwall, United Kingdom",GB,Europe,region,-4.7527,50.4407
+GB-nottinghamshire-united-kingdom,"Nottinghamshire, United Kingdom",GB,Europe,region,-0.9832,53.1186
+GD,Grenada,GD,North America,country,-61.6805,12.1132
+GE,Georgia,GE,Asia,country,43.7357,41.8701
+GG,Guernsey,GG,Europe,country,-2.5617,49.4635
+GH,Ghana,GH,Africa,country,-1.0369,7.7176
+GL,Greenland,GL,North America,country,-39.3353,74.3194
+GM,The Gambia,GM,Africa,country,-14.9983,13.6417
+GN,Guinea,GN,Africa,country,-10.0164,10.6185
+GQ,Equatorial Guinea,GQ,Africa,country,8.9902,2.333
+GR,Greece,GR,Europe,country,21.7257,39.4928
+GT,Guatemala,GT,North America,country,-90.4971,14.9821
+GU,Guam,GU,Oceania,country,144.7036,13.3542
+GW,Guinea-Bissau,GW,Africa,country,-14.5241,12.1637
+GY,Guyana,GY,South America,country,-58.9426,5.1243
+HK,Hong Kong,HK,Asia,country,114.0978,22.4488
+HN,Honduras,HN,North America,country,-86.8876,14.7948
+HR,Croatia,HR,Europe,country,16.3724,45.8058
+HT,Haiti,HT,North America,country,-72.2241,19.2638
+HU,Hungary,HU,Europe,country,19.4479,47.0868
+ID,Indonesia,ID,Asia,country,101.8929,-0.9544
+ID-madiun-indonesia,"Madiun, Indonesia",ID,Asia,locality,111.515,-7.6346
+ID-yogyakarta-indonesia,"Yogyakarta, Indonesia",ID,Asia,region,110.443,-7.8353
+IE,Ireland,IE,Europe,country,-7.7986,53.0787
+IL,Israel,IL,Asia,country,34.8479,30.9111
+IM,Isle of Man,IM,Europe,country,-4.5301,54.2208
+IN,India,IN,Asia,country,79.3581,22.6869
+IN-arunachal-pradesh-india,"Arunachal Pradesh, India",IN,Asia,region,94.4673,28.4056
+IN-assam-india,"Assam, India",IN,Asia,region,92.9929,26.3302
+IN-gujarat-india,"Gujarat, India",IN,Asia,region,71.3013,22.7501
+IN-himachal-pradesh-india,"Himachal Pradesh, India",IN,Asia,region,77.2875,31.6755
+IN-manipur-india,"Manipur, India",IN,Asia,region,93.8457,24.7442
+IN-meghalaya-india,"Meghalaya, India",IN,Asia,region,91.3031,25.4804
+IN-mizoram-india,"Mizoram, India",IN,Asia,region,92.8409,23.2037
+IN-nagaland-india,"Nagaland, India",IN,Asia,region,94.5664,26.1094
+IN-odisha-india,"Odisha, India",IN,Asia,region,84.4341,20.625
+IN-sikkim-india,"Sikkim, India",IN,Asia,region,88.4482,27.5709
+IQ,Iraq,IQ,Asia,country,43.2618,33.094
+IR,Iran,IR,Asia,country,54.9315,32.1662
+IS,Iceland,IS,Europe,country,-18.6737,64.7793
+IT,Italy,IT,Europe,country,11.0769,44.7325
+IT-abruzzo-italy,"Abruzzo, Italy",IT,Europe,region,13.8877,42.3126
+IT-apulia-italy,"Apulia, Italy",IT,Europe,region,16.7706,40.928
+IT-basilicata-italy,"Basilicata, Italy",IT,Europe,region,16.4876,40.4533
+IT-bozen-italy,"Bozen, Italy",IT,Europe,region,11.4411,46.707
+IT-calabria-italy,"Calabria, Italy",IT,Europe,region,16.4736,38.878
+IT-campania-italy,"Campania, Italy",IT,Europe,region,14.7663,41.2325
+IT-cuneo-italy,"Cuneo, Italy",IT,Europe,region,7.6303,44.4862
+IT-emilia-romagna-italy,"Emilia-Romagna, Italy",IT,Europe,region,11.4149,44.3949
+IT-friuli-venezia-giulia-italy,"Friuli-Venezia Giulia, Italy",IT,Europe,region,13.1961,46.0839
+IT-lazio-italy,"Lazio, Italy",IT,Europe,region,12.7308,41.965
+IT-liguria-italy,"Liguria, Italy",IT,Europe,region,8.2892,44.2864
+IT-lombardia-italy,"Lombardia, Italy",IT,Europe,region,9.7709,45.8097
+IT-marche-italy,"Marche, Italy",IT,Europe,region,13.2195,43.1918
+IT-matera-italy,"Matera, Italy",IT,Europe,region,16.4876,40.4533
+IT-molise-italy,"Molise, Italy",IT,Europe,region,14.7413,41.6425
+IT-parma-italy,"Parma, Italy",IT,Europe,region,10.04,44.6355
+IT-piemonte-italy,"Piemonte, Italy",IT,Europe,region,8.0894,45.5932
+IT-salerno-italy,"Salerno, Italy",IT,Europe,region,15.2189,40.4362
+IT-sardegna-italy,"Sardegna, Italy",IT,Europe,region,8.7303,40.0001
+IT-sicily-italy,"Sicily, Italy",IT,Europe,region,14.4462,37.6598
+IT-toscana-italy,"Toscana, Italy",IT,Europe,region,10.6759,43.5528
+IT-trento-italy,"Trento, Italy",IT,Europe,region,10.9947,46.0415
+IT-valle-d-aosta-italy,"Valle d'Aosta, Italy",IT,Europe,region,7.3506,45.7126
+IT-veneto-italy,"Veneto, Italy",IT,Europe,region,11.8371,45.361
+JE,Jersey,JE,Europe,country,-2.0901,49.2208
+JM,Jamaica,JM,North America,country,-77.3188,18.1371
+JO,Jordan,JO,Asia,country,36.376,30.805
+JP,Japan,JP,Asia,country,138.4422,36.1425
+JP-akita-japan,"Akita, Japan",JP,Asia,region,140.334,39.7318
+KE,Kenya,KE,Africa,country,37.9076,0.549
+KG,Kyrgyzstan,KG,Asia,country,74.5326,41.6685
+KH,Cambodia,KH,Asia,country,104.5049,12.6476
+KI,Kiribati,KI,Oceania,country,-157.3846,1.8204
+KM,Comoros,KM,Africa,country,43.3181,-11.7277
+KN,Saint Kitts and Nevis,KN,North America,country,-62.758,17.3366
+KP,North Korea,KP,Asia,country,126.4445,39.8853
+KR,South Korea,KR,Asia,country,128.1295,36.3849
+KW,Kuwait,KW,Asia,country,47.314,29.4136
+KY,Cayman Islands,KY,North America,country,-81.2405,19.3199
+KZ,Kazakhstan,KZ,Asia,country,68.6855,49.0541
+LA,Laos,LA,Asia,country,102.5339,19.4318
+LB,Lebanon,LB,Asia,country,35.9929,34.1334
+LC,Saint Lucia,LC,North America,country,-60.9801,13.8924
+LI,Liechtenstein,LI,Europe,country,9.5594,47.1114
+LK,Sri Lanka,LK,Asia,country,80.7048,7.5811
+LR,Liberia,LR,Africa,country,-9.4604,6.4472
+LS,Lesotho,LS,Africa,country,28.2466,-29.4802
+LT,Lithuania,LT,Europe,country,24.0899,55.1037
+LU,Luxembourg,LU,Europe,country,6.0776,49.7337
+LV,Latvia,LV,Europe,country,25.4587,57.0669
+LY,Libya,LY,Africa,country,18.011,26.6389
+MA,Morocco,MA,Africa,country,-7.1873,31.6507
+MC,Monaco,MC,Europe,country,7.3983,43.7397
+MD,Moldova,MD,Europe,country,28.4879,47.435
+ME,Montenegro,ME,Europe,country,19.1437,42.8031
+MF,Saint Martin,MF,North America,country,-63.0494,18.0813
+MG,Madagascar,MG,Africa,country,46.7042,-18.6283
+MH,Marshall Islands,MH,Oceania,country,171.1936,7.0826
+MK,North Macedonia,MK,Europe,country,21.5558,41.5582
+ML,Mali,ML,Africa,country,-2.0385,18.6927
+MM,Myanmar,MM,Asia,country,95.8045,21.5739
+MN,Mongolia,MN,Asia,country,104.1504,45.9975
+MO,Macau,MO,Asia,country,113.556,22.1297
+MP,Northern Mariana Islands,MP,Oceania,country,145.7344,15.1882
+MR,Mauritania,MR,Africa,country,-9.7403,19.5871
+MS,Montserrat,MS,North America,country,-62.1883,16.7372
+MT,Malta,MT,Europe,country,14.433,35.8929
+MU,Mauritius,MU,Seven seas (open ocean),country,57.5658,-20.2995
+MV,Maldives,MV,Seven seas (open ocean),country,73.5076,4.1744
+MW,Malawi,MW,Africa,country,33.6081,-13.3867
+MX,Mexico,MX,North America,country,-102.2894,23.92
+MX-chiapas-mexico,"Chiapas, Mexico",MX,North America,region,-92.581,16.527
+MX-colima-mexico,"Colima, Mexico",MX,North America,region,-103.915,19.1325
+MX-mexico-mexico,"México, Mexico",MX,North America,region,-99.7416,19.3275
+MX-sinaloa-mexico,"Sinaloa, Mexico",MX,North America,region,-108.001,25.6041
+MX-sonora-mexico,"Sonora, Mexico",MX,North America,region,-110.485,29.5293
+MY,Malaysia,MY,Asia,country,113.8371,2.5287
+MZ,Mozambique,MZ,Africa,country,37.8379,-13.9432
+NA,Namibia,NA,Africa,country,17.1082,-20.5753
+NC,New Caledonia,NC,Oceania,country,165.084,-21.0647
+NE,Niger,NE,Africa,country,9.5044,17.4462
+NF,Norfolk Island,NF,Oceania,country,167.9545,-29.033
+NG,Nigeria,NG,Africa,country,7.5032,9.4398
+NI,Nicaragua,NI,North America,country,-85.0693,12.6707
+NL,Netherlands,NL,Europe,country,5.6114,52.4222
+NL-friesland-netherlands,"Friesland, Netherlands",NL,Europe,region,5.7735,53.0792
+NO,Norway,NO,Europe,country,9.68,61.3571
+NP,Nepal,NP,Asia,country,83.6399,28.2979
+NR,Nauru,NR,Oceania,country,166.9326,-0.5203
+NU,Niue,NU,Oceania,country,-169.8626,-19.046
+NZ,New Zealand,NZ,Oceania,country,172.787,-39.759
+OM,Oman,OM,Asia,country,57.3366,22.1204
+PA,Panama,PA,North America,country,-80.3521,8.722
+PE,Peru,PE,South America,country,-72.9002,-12.9767
+PF,French Polynesia,PF,Oceania,country,-149.4616,-17.6281
+PG,Papua New Guinea,PG,Oceania,country,143.9102,-5.6953
+PH,Philippines,PH,Asia,country,122.465,11.198
+PK,Pakistan,PK,Asia,country,68.5456,29.3284
+PL,Poland,PL,Europe,country,19.4905,51.9903
+PM,Saint Pierre and Miquelon,PM,North America,country,-56.3324,47.0403
+PN,Pitcairn Islands,PN,Oceania,country,-128.3175,-24.3646
+PR,Puerto Rico,PR,North America,country,-66.4811,18.2347
+PS,Palestine,PS,Asia,country,35.2913,32.0474
+PT,Portugal,PT,Europe,country,-8.2718,39.6067
+PT-madeira-portugal,"Madeira, Portugal",PT,Europe,region,-16.9465,32.7427
+PW,Palau,PW,Oceania,country,134.5802,7.5183
+PY,Paraguay,PY,South America,country,-60.1464,-21.6745
+QA,Qatar,QA,Asia,country,51.1435,25.2374
+RO,Romania,RO,Europe,country,24.9726,45.7332
+RS,Serbia,RS,Europe,country,20.788,44.1899
+RU,Russia,RU,Europe,country,44.6865,58.2494
+RW,Rwanda,RW,Africa,country,30.1039,-1.8972
+SA,Saudi Arabia,SA,Asia,country,44.6996,23.8069
+SB,Solomon Islands,SB,Oceania,country,159.1705,-8.0295
+SC,Seychelles,SC,Seven seas (open ocean),country,55.4802,-4.6767
+SD,Sudan,SD,Africa,country,29.2607,16.3307
+SE,Sweden,SE,Europe,country,19.0171,65.8592
+SE-gotland-sweden,"Gotland, Sweden",SE,Europe,region,18.4826,57.4733
+SE-jamtland-sweden,"Jämtland, Sweden",SE,Europe,region,14.4806,63.3306
+SE-vasterbotten-sweden,"Västerbotten, Sweden",SE,Europe,region,18.3726,64.7048
+SG,Singapore,SG,Asia,country,103.8169,1.3666
+SH,Saint Helena,SH,Seven seas (open ocean),country,-5.7126,-15.9505
+SI,Slovenia,SI,Europe,country,14.9153,46.0608
+SK,Slovakia,SK,Europe,country,19.0499,48.734
+SL,Sierra Leone,SL,Africa,country,-11.7637,8.6174
+SM,San Marino,SM,Europe,country,12.4412,43.9339
+SN,Senegal,SN,Africa,country,-14.7786,15.1381
+SO,Somalia,SO,Africa,country,45.1924,3.5689
+SR,Suriname,SR,South America,country,-55.9109,4.144
+SS,South Sudan,SS,Africa,country,30.3902,7.2305
+ST,São Tomé and Príncipe,ST,Africa,country,7.021,0.9709
+SV,El Salvador,SV,North America,country,-88.8901,13.6854
+SX,Sint Maarten,SX,North America,country,-63.0701,18.0409
+SY,Syria,SY,Asia,country,38.2778,35.0066
+SZ,Eswatini,SZ,Africa,country,31.4673,-26.5337
+TC,Turks and Caicos Islands,TC,North America,country,-71.7527,21.8166
+TD,Chad,TD,Africa,country,18.645,15.143
+TF,French Southern and Antarctic Lands,TF,Seven seas (open ocean),country,69.1221,-49.3037
+TG,Togo,TG,Africa,country,1.0581,8.8072
+TH,Thailand,TH,Asia,country,101.0732,15.4597
+TJ,Tajikistan,TJ,Asia,country,72.5873,38.1998
+TL,East Timor,TL,Asia,country,125.8547,-8.8037
+TM,Turkmenistan,TM,Asia,country,58.6766,39.8552
+TN,Tunisia,TN,Africa,country,9.0079,33.6873
+TO,Tonga,TO,Oceania,country,-175.163,-21.21
+TR,Turkey,TR,Asia,country,34.5083,39.3454
+TT,Trinidad and Tobago,TT,North America,country,-60.9184,10.9989
+TV,Tuvalu,TV,Oceania,country,179.2096,-8.5137
+TZ,Tanzania,TZ,Africa,country,34.9592,-6.0519
+UA,Ukraine,UA,Europe,country,32.1409,49.7247
+UG,Uganda,UG,Africa,country,32.9486,1.9726
+US,United States of America,US,North America,country,-97.4826,39.5385
+US-alaska-united-states-of-america,"Alaska, United States of America",US,North America,region,-151.604,65.3609
+US-togiak-united-states-of-america,"Togiak, United States of America",US,North America,locality,-160.3783,59.0704
+UY,Uruguay,UY,South America,country,-55.9669,-32.9611
+UZ,Uzbekistan,UZ,Asia,country,64.0054,41.6936
+VA,Vatican City,VA,Europe,country,12.4534,41.9033
+VC,Saint Vincent and the Grenadines,VC,North America,country,-61.3359,13.0879
+VE,Venezuela,VE,South America,country,-64.5994,7.1825
+VG,British Virgin Islands,VG,North America,country,-64.6366,18.4266
+VI,United States Virgin Islands,VI,North America,country,-64.7792,17.7467
+VN,Vietnam,VN,Asia,country,105.3873,21.7154
+VN-da-lat-vietnam,"Da Lat, Vietnam",VN,Asia,locality,108.42,11.9304
+VU,Vanuatu,VU,Oceania,country,166.9088,-15.3715
+WF,Wallis and Futuna,WF,Oceania,country,-178.1374,-14.2864
+WS,Samoa,WS,Oceania,country,-172.4382,-13.6391
+YE,Yemen,YE,Asia,country,45.8744,15.3282
+ZA,South Africa,ZA,Africa,country,23.6657,-29.7088
+ZM,Zambia,ZM,Africa,country,26.3953,-14.6608
+ZW,Zimbabwe,ZW,Africa,country,29.9254,-18.9116
