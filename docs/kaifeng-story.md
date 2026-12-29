@@ -52,21 +52,29 @@ node --test pipelines/test_kaifeng_story.mjs
 
 ## English narration
 
-[Listen to the full track](../public/beneath-kaifeng/narration-en.mp3) or [read the transcript](kaifeng-transcript.md). The 36 cues were recorded locally on 29 December 2026 with [Hexgrad Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) v1.0. Its model card permits production use under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Only original rendered speech ships. No weights, reference recordings or music are included.
+[Listen to the full five minutes](../public/beneath-kaifeng/narration-en.mp3) or [read the transcript](kaifeng-transcript.md). Recorded 29 December 2026 with OpenAI Sound, using an existing VoiceCaster catalog voice. All wording is original. The opening and closing first person belong to a synthetic narrator. No music, imitation of a named person, saved custom voice, reference audio or account credentials are part of the film.
 
-Five [voice presets](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md) read the same opening test. Michael kept the words distinct. Onyx had a lower register but less variation in emphasis. Fenrir sounded lighter, George more formal and Lewis more clipped. The final voice uses 57% am_michael and 43% am_onyx blended before synthesis at speed 0.91. There is no pitch shifting or time stretching. English pronunciation overrides for place and personal names approximate the sounds without reproducing Mandarin tones.
+The [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) assign output rights to the user to the extent permitted by law. The [service terms](https://openai.com/policies/service-terms/) limit output of ChatGPT voice conversations. The recording here was generated as a Sound audio asset from written directions and script, outside voice conversations. The player discloses synthetic narration. This assessment covers this release, not reuse of the voice profile or third-party material.
+
+### Performance and edit
+
+The previous mix placed 36 individual readings 260 ms after each caption. The questions tended to fall away in the same way as statements. In a reduced-motion Chromium capture starting at 18 seconds, seven scheduled sources in 41 seconds included two compulsory chapter stops and four extra starts at illustration changes. There was no programmed gain duck. Waiting for an image or a 200 ms draw could interrupt speech even after the complete MP3 had decoded.
+
+The new reading follows one idea from the pot through the river system and back. The narrator leans into the question about the walls, takes a breath before the boatload of grain, and becomes quieter over the wheat and the return home. English readings of names approximate Mandarin without reproducing tones. The [Sound inputs](../pipelines/kaifeng-readings.json) include spoken spellings, the original voice ID, seed and task references. The four WAVs form two long readings. H continues F and G continues E, using the preceding signed state. The only independent performance join falls inside the siege, between the deep deposit and the pot at another site. Each visual chapter change lies inside a continuous take.
 
 ### Rebuild the recording
 
-Use Node 24, Python 3.12, kokoro-onnx 0.7.0, numpy, soundfile and imageio-ffmpeg. Put kokoro-v1.0.onnx and voices-v1.0.bin from the [v1.0 release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) in pipelines/raw/kokoro. The build writes numbered WAVs and a 24-bit master in pipelines/tmp/kaifeng-narration. To remix, pass --takes with that directory instead of --models.
+Keep the original Sound WAVs and matching signed continuation files together in the private release archive. Place F.wav, H.wav, E.wav and G.wav under pipelines/tmp/kaifeng-narration or supply that directory with `--takes`. The manifest gives the original generation parameters. Remove file and task metadata before passing parameters to Sound and resolve relative source_state paths to the preceding .dat. A fresh generation can differ even with the same seed. Retrieve the listed original outputs for an exact rebuild. The mixer verifies input hashes and uses the extension WAVs only once.
+
+Use Python 3.12, Node 24 and FFmpeg 9.0.2 with libmp3lame. Set FFMPEG to the executable if it is outside PATH.
 
 ```sh
-python3 pipelines/build_kaifeng_narration.py --models pipelines/raw/kokoro
-node --test pipelines/test_kaifeng_narration.mjs
+python3 pipelines/build_kaifeng_narration.py
+node --test pipelines/test_kaifeng_narration.mjs pipelines/test_kaifeng_story.mjs src/specials/beneath-kaifeng/*.test.mjs
 ```
 
-Each take starts 260 ms after its caption. The mix sets gain per take with peak headroom and encodes mono MP3 at 24 kHz and 80 kb/s. Web Audio supplies the clock after the listener requests the track. A cue’s offset is in seconds from chapter start. Its at value is the corresponding position in the original animation. Linear interpolation between these anchors keeps the same scene composition at every transcript jump. The reservoir image changes between cues at 0.32 in the animation.
+The mixer retains breaths, edits room tone, matches gain, filters low rumble and limits peaks before encoding 24 kHz mono MP3 at 80 kb/s. No added silence, pitch correction or speed change. The result runs 300 seconds. Check the full mix, historical names and all ten edits by ear before changing the recording fingerprints.
 
-Run the test with FFmpeg on PATH or set FFMPEG to its executable. After editing, check names, emphasis, gaps and the complete mix by ear before updating the script and recording fingerprints.
+The player decodes once on request. A single source follows the audio clock through picture changes. Captions advance with speech while pins and image dates follow the last presented frame. Slow rendering drops intermediate pictures and can switch to stills. Deliberate pauses retain the actual sample position. Seeking invalidates outstanding draws. Chapter links open paused before the first word. Each local cue offset maps to its original animation position by linear interpolation. The 1947 archive jump is at 3:59.74 and the Landsat switch uses 0.41 of the animated sequence, at the mention of June 2003.
 
-The player decodes one track on demand. Web Audio stops each source at the chapter boundary, even when a slow graphics driver blocks the main thread. The player starts the next source after the incoming frame is ready. The pause falls in the gap between takes. To test the boundary behavior, import [checkChapterAudio](../pipelines/check_kaifeng_playback.mjs) from a Node 24 browser harness. Pass it a fresh Playwright page and the Pages preview URL ending in /map/?view=beneath-kaifeng. It plays across all ten cuts in reduced motion and verifies the audio offsets, scheduled stops, captions and single request.
+To check the browser, import [checkChapterAudio](../pipelines/check_kaifeng_playback.mjs) in Node 24. Pass a fresh Playwright page, the preview URL ending in /map/?view=beneath-kaifeng and optional { motion, touch } booleans. Use a touch-enabled context for taps. The test plays across all ten edits and checks the active cue, chapter URL, one audio request and uninterrupted playback per seek.

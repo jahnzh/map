@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { film } from './film';
 
-const url = import.meta.env.BASE_URL + 'beneath-kaifeng/narration-en.mp3?cut=3';
+const url = import.meta.env.BASE_URL + 'beneath-kaifeng/narration-en.mp3?cut=4';
 
 // All chapters seek into one decoded track.
 // Only the active source is disposable. All playback shares one audio clock.
@@ -11,10 +11,9 @@ export function useNarration(pause: () => void, notify: (message: string) => voi
   const context = useRef<AudioContext | undefined>(undefined);
   const buffer = useRef<AudioBuffer | undefined>(undefined);
   const request = useRef<AbortController | undefined>(undefined);
-  const source = useRef<{ node: AudioBufferSourceNode; origin: number; end: number } | undefined>(undefined);
+  const source = useRef<{ node: AudioBufferSourceNode; origin: number } | undefined>(undefined);
 
-  // A slow draw can finish after the sound has already advanced. Preserve
-  // the actual sample position across stalls so a syllable never repeats.
+  // Only a deliberate pause holds a sample position. Seeking discards it.
   const held = useRef<number | undefined>(undefined);
   const stop = useCallback(() => {
     held.current = undefined;
@@ -25,7 +24,7 @@ export function useNarration(pause: () => void, notify: (message: string) => voi
   const hold = useCallback(() => {
     const current = source.current;
     if (!current) return;
-    held.current = Math.min(current.end, current.node.context.currentTime - current.origin);
+    held.current = Math.min(film.total, current.node.context.currentTime - current.origin);
     current.node.stop();
     source.current = undefined;
   }, []);
@@ -40,7 +39,7 @@ export function useNarration(pause: () => void, notify: (message: string) => voi
   useLayoutEffect(() => {
     function hide() {
       if (!request.current) return;
-      stop();
+      hold();
       pause();
     }
     function visibility() {
@@ -57,7 +56,7 @@ export function useNarration(pause: () => void, notify: (message: string) => voi
       void context.current?.close();
       context.current = undefined;
     };
-  }, [pause, stop]);
+  }, [pause, stop, hold]);
 
   // Called directly from a user gesture, before any network operation.
   async function listen() {
@@ -77,7 +76,7 @@ export function useNarration(pause: () => void, notify: (message: string) => voi
       const audio = (context.current ??= new AudioContext({ sampleRate: 24000 }));
       audio.onstatechange = () => {
         if (request.current === controller && audio.state !== 'running') {
-          stop();
+          hold();
           pause();
         }
       };
@@ -105,23 +104,16 @@ export function useNarration(pause: () => void, notify: (message: string) => voi
     if (!source.current) {
       const offset = held.current ?? time;
       held.current = undefined;
-      const end = film.at(time).shot.end;
-      if (offset >= end) return end;
+      if (offset >= film.total) return film.total;
       const node = audio.createBufferSource();
       node.buffer = buffer.current;
       node.connect(audio.destination);
       const now = audio.currentTime;
-      // A blocked compositor can delay even the stall timer. Let Web Audio
-      // enforce the cut and wait for the player to present the incoming frame
-      // before starting the next chapter in the silence ahead of its first word.
-      node.start(now, offset, end - offset);
-      source.current = { node, origin: now - offset, end };
+      // Let the decoded track run through every edit, including slow frames.
+      node.start(now, offset);
+      source.current = { node, origin: now - offset };
     }
-    const current = source.current;
-    const position = audio.currentTime - current.origin;
-    if (position < current.end) return position;
-    source.current = undefined;
-    return current.end;
+    return Math.min(film.total, audio.currentTime - source.current.origin);
   }, []);
 
   return { enabled, loading: enabled && !ready, listen, mute, stop, hold, advance };

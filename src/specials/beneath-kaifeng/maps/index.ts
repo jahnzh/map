@@ -1,3 +1,4 @@
+import { reservoirSwitch } from '../timeline.ts'
 import * as T from 'three'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
@@ -125,7 +126,7 @@ export function createShot(id: string, lowPower: boolean) {
     wall.rotation.y = 0.8
     draw = (p, a, reduced) => {
       // The player captions this mask (and the paired stills) independently of map pins.
-      const after = p >= 0.32
+      const after = p >= reservoirSwitch
       const t = reduced ? 0.45 : ease(p, 0, 0.68)
       const u = ease(t, 0.42, 0.96)
       mesh.material.uniforms.epoch.value = after ? 1 : 0

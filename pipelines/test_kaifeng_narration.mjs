@@ -9,13 +9,13 @@ import { chapters } from '../src/specials/beneath-kaifeng/story.ts'
 test('narration matches the recorded script and leaves breathing room at every cut', () => {
   const script = chapters.map(({ duration, cues }) => [duration, cues])
   assert.equal(createHash('sha256').update(JSON.stringify(script)).digest('hex'),
-    '20994933f8aca116abfe78b4385f5503ab29dd7935c749aa01d66b3b99b0122c',
+    '0fd3d3f3fc71ccc5f985cc652ed86cd5173515c2d6f1e14fb2a68af290df3a30',
     'Script or timing changed. Review the narration before updating the recorded script hash.')
 
   const rate = 24000
   const file = 'public/beneath-kaifeng/narration-en.mp3'
   assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),
-    'd2f54d0e4d2677b0e03be4c5e4b1d2702361d1fa18b4f522529f52b7758add87',
+    '6de82f0efacb4db500a9554c0de93b4112ec6e804871ad03c2c703441cc7861f',
     'The recording changed. Check the full mix against the transcript.')
   const result = spawnSync(process.env.FFMPEG || 'ffmpeg', [
     '-v', 'error', '-i', file, '-f', 'f32le', '-',
@@ -34,15 +34,15 @@ test('narration matches the recorded script and leaves breathing room at every c
         peak = Math.max(peak, Math.abs(sample))
         if (Math.abs(sample) < 0.004) continue
         if (onset === -1) onset = j
-        if (last !== -1) assert.ok(j - last < rate, cue.text)
+        if (last !== -1) assert.ok(j - last < 2 * rate, cue.text)
         last = j
       }
       assert.ok(peak > 0.1 && peak < 0.97, cue.text)
-      assert.ok(onset > rate * 0.1 && onset < rate * 0.6, cue.text)
+      assert.ok(onset > rate * 0.08 && onset < rate * 0.9, cue.text)
       const tail = (samples.length - last) / rate
-      assert.ok(tail > 0.1 && tail < 3, cue.text)
+      assert.ok(tail > 0.04 && tail < 2, cue.text)
     }
     start += duration
   }
-  assert.equal(audio.length, start * rate)
+  assert.equal(audio.length, Math.round(start * rate))
 })

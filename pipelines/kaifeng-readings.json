@@ -1,0 +1,144 @@
+[
+  {
+    "voice_id": "voice_vc_e73ffe29789c_46cff0d9a19d47199fcf55ee538cdd97",
+    "seconds": 70.5,
+    "caption": {
+      "description": "Intimate historical documentary narration for one listener. Warm low register, quiet curiosity, subtle expressive shifts. Connect thoughts in a single take with natural breaths, never announcing. Close dry studio microphone, voice alone. No music or sound effects. Soft-spoken American English. Let your curiosity show, thinking aloud, allow quiet reflective moments. Keep the same narrator throughout.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.3,
+        "end": 17,
+        "text": "There’s a clay pot I’d like you to see. Archaeologists found it upside down, beneath the streets of Kai Fung. And what interests me is what was still inside. You can make out the layers, one above another, of mud from the Yellow River."
+      },
+      {
+        "start": 17,
+        "end": 33,
+        "text": "That mud settled there in 1642. Kai Fung was under siege. How did a river get past the city walls? Look how close it comes to Kai Fung. There’s the Yellow River on the northern plain, and far to the south, the Yangtze."
+      },
+      {
+        "start": 33,
+        "end": 53,
+        "text": "There’s an old story about Yu the Great. He helped people recover from a flood and, in return, earned the right to rule. Now imagine you’re an emperor, and the river floods. Your rivals could take it as a sign you’d lost that right."
+      },
+      {
+        "start": 53,
+        "end": 70,
+        "text": "Along the lower Yellow River, you can see the difficulty. Say you build a dike to keep water off your fields. The trouble is, the river carries fine soil. Some of it settles between the dikes, slowly raising the bed."
+      }
+    ],
+    "seed": 790,
+    "file": "F.wav",
+    "task": "audiogen_6b337a83cd09718ebb7b6b5f5b00f188"
+  },
+  {
+    "seconds": 83.5,
+    "caption": {
+      "description": "Continue the same narrator's story of how the riverbed rose, the harvest, and the siege of Kaifeng. Same voice and room, close intimate English documentary narration, one listener. Warm low register, varied cadence, natural breaths between connected phrases. Soft, reflective, no music, no sound effects.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.3,
+        "end": 16,
+        "text": "In places the river runs higher than the land you’re farming. Cut through the bank, and gravity does the rest. Down in the Yangtze basin, a dike points straight into the current of the Min River."
+      },
+      {
+        "start": 16,
+        "end": 33,
+        "text": "They call it the Fish Mouth. It divides the flow, sending water out across the Chung Doo Plain to irrigate the fields. The other branch carries off much of the floodwater and silt. Even so, every year there’s silt to dig out."
+      },
+      {
+        "start": 33,
+        "end": 50,
+        "text": "Think of the work in a single boatload of grain. Far downstream in the Yangtze delta, Ming farmers owed grain in tax. The court had the Grand Canal rebuilt so that a harvest down here could feed people all the way north in Beijing."
+      },
+      {
+        "start": 50,
+        "end": 65,
+        "text": "By 1471 the army carried it the whole way, at local taxpayers’ expense. And in Kai Fung, in 1642, both the people besieging the city and the people inside it saw a weapon in the river."
+      },
+      {
+        "start": 65,
+        "end": 83,
+        "text": "Later histories describe men on both sides cutting into the banks. Which cut let the water into Kai Fung? We still don’t know. The walls themselves may have held the water in. At one excavation, the mud it left behind was about three metres deep."
+      }
+    ],
+    "seed": 790,
+    "source_state": "F.dat",
+    "file": "H.wav",
+    "task": "audiogen_6b337b7ec0a434119d79f9058e1a3348"
+  },
+  {
+    "voice_id": "voice_vc_e73ffe29789c_46cff0d9a19d47199fcf55ee538cdd97",
+    "seconds": 70.5,
+    "caption": {
+      "description": "Intimate historical documentary narration for one listener. Warm low register, quiet curiosity, subtle expressive shifts. Connect thoughts in a single take with natural breaths, never announcing. Close dry studio microphone, voice alone. No music or sound effects. Soft-spoken American English. Let your curiosity show, thinking aloud, allow quiet reflective moments. Keep the same narrator throughout.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.3,
+        "end": 14,
+        "text": "At another, it filled our little clay pot. Out on the plain, a breach could send the river off in a new direction. For centuries it ran southeast to the Yellow Sea."
+      },
+      {
+        "start": 14,
+        "end": 30,
+        "text": "Then in 1855, a breach in Heh-nahn sent it northeast instead, across Shahn Dong to the Boh High Sea. Now it was the turn of people in western Shahn Dong to protect their fields. They began building dikes of their own."
+      },
+      {
+        "start": 30,
+        "end": 49,
+        "text": "In 1931, families fled their flooded farms for the cities. But in Woo Hahn, on the Yangtze, the city flooded too. Water rose around printing presses like this one. How do you go about reporting a flood when you’re caught up in it yourself?"
+      },
+      {
+        "start": 49,
+        "end": 70,
+        "text": "One Woo Hahn reporter, Shyeh Chyen Mao, was a refugee. He put together a whole book about the flood in Hahn Koh, part of his own city. Seven years later, from Woo Hahn, Chiang Kai-shek phoned his commanders in Heh-nahn. He’d ordered a breach to slow Japan’s advance."
+      }
+    ],
+    "seed": 790,
+    "file": "E.wav",
+    "task": "audiogen_6b337a51d8d413f60dfc8b1329de7a94"
+  },
+  {
+    "seconds": 81.5,
+    "caption": {
+      "description": "Continue the same narrator's historical account of the Yellow River from the order to breach the dike to the wheat harvest, ending quietly on the mystery of the pot. Same voice and room, close intimate English documentary narration, one listener. Warm low register, natural breaths between connected phrases. Soft, reflective, no music, no sound effects.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.3,
+        "end": 20,
+        "text": "Nationalist troops cut the Yellow River dike at Hwah Ywen Koh. On June ninth, 1938, the water broke through. The wheat was ripe. Some was already cut, waiting to be threshed. Most villagers had no warning. Many left their crops behind."
+      },
+      {
+        "start": 20,
+        "end": 35,
+        "text": "It was 1947 before the river was put back on its old course. On the Yangtze, upstream of the Three Gorges Dam, engineers could tell years in advance where the water would go."
+      },
+      {
+        "start": 35,
+        "end": 54,
+        "text": "The dam would generate electricity and help control floods downstream. In June 2003, the reservoir began to fill. As the water spread over farmland, whole communities had to move. There wasn’t always enough land to settle people together."
+      },
+      {
+        "start": 54,
+        "end": 69,
+        "text": "You could find a new home and still lose your neighbours. In Kai Fung, above the flood mud, archaeologists found a stone bearing a date. 1695. People were living here again."
+      },
+      {
+        "start": 69,
+        "end": 81,
+        "text": "I keep coming back to that pot. We can follow the river all the way to the sea. The trail of the person who used it ends here."
+      }
+    ],
+    "seed": 790,
+    "source_state": "E.dat",
+    "file": "G.wav",
+    "task": "audiogen_6b337b40458d801a3c1907d3eca2c3a4"
+  }
+]

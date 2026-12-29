@@ -1,6 +1,6 @@
 // Times are distances from the edit, in seconds. Dissolve only to
 // change scale at Kaifeng. Never overlay two courses or different rivers.
-export const dissolve = (id: string) => (id === 'street' ? 0.76 : id === 'rivers' ? 0.56 : 0);
+export const dissolve = (id: string) => (id === 'street' ? 1.12 : id === 'rivers' ? 1.06 : 0);
 
 function ease(t: number) {
   const u = Math.max(0, Math.min(1, t));

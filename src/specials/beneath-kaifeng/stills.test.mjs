@@ -36,8 +36,8 @@ test('the poster sequence follows the narration and both Landsat observations', 
   const reservoir = shots.find(s => s.id === 'reservoir');
   const cut = reservoir.start + offsetAt(reservoir, reservoirSwitch);
   assert.equal(nextStill(cut - 0.01, 'reservoir-1993.webp'), 'reservoir.webp');
-  assert.equal(stillFile('reservoir', 1, 0.3196), 'reservoir-1993.webp');
-  assert.equal(stillFile('reservoir', 1, 0.32), 'reservoir.webp');
+  assert.equal(stillFile('reservoir', 1, 0.4096), 'reservoir-1993.webp');
+  assert.equal(stillFile('reservoir', 1, 0.41), 'reservoir.webp');
   assert.equal(nextStill(cut, 'reservoir.webp'), 'return.webp');
   assert.equal(nextStill(total, 'street.webp'), undefined);
 });

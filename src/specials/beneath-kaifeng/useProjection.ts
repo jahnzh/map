@@ -22,6 +22,7 @@ export function useProjection(
   time: number,
   running: boolean,
   size: number,
+  revision: number,
   fallback: (reason: string) => void,
 ) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -29,11 +30,11 @@ export function useProjection(
   const [frame, show] = useState<{ time: number; pins: Pin[]; evidence: Evidence }>();
   const [preparing, setPreparing] = useState(false);
   const submit = useRef<() => void>(undefined);
-  const latest = useRef({ time, running, fallback });
+  const latest = useRef({ time, running, revision, fallback });
   useLayoutEffect(() => {
-    latest.current = { time, running, fallback };
+    latest.current = { time, running, revision, fallback };
     submit.current?.();
-  }, [time, running, size, fallback]);
+  }, [time, running, size, revision, fallback]);
 
   useEffect(() => {
     if (edition === 'still') {
@@ -60,6 +61,7 @@ export function useProjection(
     }
     // Only one draw can be outstanding. A drag replaces the queued target,
     // so obsolete frames can never replace a more recent image or caption.
+    let submittedRevision = 0;
     function draw() {
       if (pending || stopped) return;
       const { time, running } = latest.current;
@@ -67,7 +69,11 @@ export function useProjection(
         height = innerHeight;
       if (!width || !height) return;
       pending = true;
-      if (!running) lastFrame = 0;
+      if (!running || submittedRevision !== latest.current.revision) {
+        lastFrame = 0;
+        slowFrames = 0;
+      }
+      submittedRevision = latest.current.revision;
       timeout = window.setTimeout(() => stop('Slow animation · Switched to stills'), force ? 8000 : 3000);
       worker.postMessage({
         kind: 'draw',
@@ -92,7 +98,10 @@ export function useProjection(
       pending = false;
       if (
         stopped ||
-        data.time !== latest.current.time ||
+        // During playback the clock may outrun every draw. Present completed
+        // frames in order, but never one from before a seek or paused target.
+        submittedRevision !== latest.current.revision ||
+        (!latest.current.running && data.time !== latest.current.time) ||
         data.width !== innerWidth ||
         data.height !== innerHeight
       ) {
@@ -121,6 +130,7 @@ export function useProjection(
         show({ time: data.time, pins: data.pins, evidence: data.evidence });
         setPreparing(false);
       });
+      if (data.time !== latest.current.time) draw();
       if (slowFrames >= (force ? 7 : 5)) stop('Slow animation · Switched to stills');
     };
     // A cold graphics driver can stall the compositor even from a worker.

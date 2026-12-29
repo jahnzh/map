@@ -76,7 +76,7 @@ try {
             shot.scene.updateMatrixWorld()
             const labels = shot.labels(p)
             if (id === 'reservoir') {
-              observation(shot, p >= .32)
+              observation(shot, p >= .41)
               // Player captions persist independently of geographic labels.
               assert.ok(!labels.some(l => /1993|2003|2013/.test(l.text)))
             }
@@ -108,7 +108,7 @@ try {
             return [shot.camera.matrixWorld.toArray(), labels, objects]
           }
           const reference = read(.473)
-          for (const p of [1, 0, .319999, .32, .38, 13/22, .61, .64, .72, .8496, .849999, .85, .91, .935, .88, .1]) read(p)
+          for (const p of [1, 0, .409999, .41, .38, 13/22, .61, .64, .72, .8496, .849999, .85, .91, .935, .88, .1]) read(p)
           assert.deepEqual(read(.473), reference)
         }
       }

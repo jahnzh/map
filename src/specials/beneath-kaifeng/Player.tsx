@@ -29,7 +29,8 @@ const { shots, total } = film;
 const panels = { chapters: 'Chapters', record: 'Yellow River record', notes: 'Notes & sources' };
 type Panel = keyof typeof panels;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const initial = shots.find((s) => s.id === new URLSearchParams(location.search).get('chapter'))?.start ?? 0;
+const linked = shots.find((s) => s.id === new URLSearchParams(location.search).get('chapter'));
+const initial = linked?.start ?? 0;
 const folio = (i: number) => String(i + 1).padStart(2, '0');
 function frameAt(time: number) {
   const frame = film.at(time);
@@ -166,7 +167,7 @@ function Drawer({
           </details>
           <Sources items={[...shot.sources, ...(extra?.sources ?? [])]} />
           <p>
-            Synthetic English voice · Kokoro · Original visual reconstruction ·{' '}
+            Synthetic English voice · OpenAI Sound · Original visual reconstruction ·{' '}
             <a href={import.meta.env.BASE_URL + 'three-license.txt'} target="_blank" rel="noopener">
               Three.js license
             </a>
@@ -179,15 +180,17 @@ function Drawer({
 
 export function Player() {
   const [time, setTime] = useState(initial);
-  const [playing, play] = useState(!motion.matches);
+  const [playing, play] = useState(!motion.matches && !linked);
   const [panel, open] = useState<Panel>();
   const [edition, change] = useState<Edition>(motion.matches ? 'still' : 'auto');
   const [message, notify] = useState('');
   const pause = useCallback(() => play(false), []);
   const narration = useNarration(pause, notify);
   const { enabled, loading, advance: audioTime, hold, stop } = narration;
+  const [revision, invalidate] = useState(0);
   const seek = useCallback((value: Parameters<typeof setTime>[0]) => {
     stop();
+    invalidate((n) => n + 1);
     setTime(value);
   }, [stop]);
   const [size, resize] = useState(0);
@@ -201,7 +204,7 @@ export function Player() {
   const { index, shot } = target;
   const done = time >= total;
   const running = playing && !done && !panel;
-  const { canvas, blend, frame, preparing, show } = useProjection(edition, time, running, size, fallback);
+  const { canvas, blend, frame, preparing, show } = useProjection(edition, time, running, size, revision, fallback);
   const active = edition !== 'still' && !!frame;
   const file = stillFile(shot.id, target.cue, target.p);
   const poster = useStill(active ? undefined : file, time);
@@ -210,7 +213,8 @@ export function Player() {
     projected && frame ? frame.time : poster.ready || !poster.hasImage ? time : poster.previousTime;
   const visible = frameAt(visibleTime);
   const caption = sceneCaption(visible, !projected);
-  const cue = visible.shot.cues[visible.cue];
+  const spoken = enabled ? target : visible;
+  const cue = spoken.shot.cues[spoken.cue];
   const waiting = active ? frame.time !== time : !poster.ready;
   const clockState = useRef({ advance: false, buffering: true, time });
   const intro = visibleTime < 5.5;
@@ -234,7 +238,9 @@ export function Player() {
     open(undefined);
   }
   function share() {
-    const url = location.href;
+    const link = new URL(location.href);
+    link.searchParams.set('chapter', shot.id);
+    const url = link.href;
     const fallback = () => window.prompt('Copy chapter link', url);
     if (!navigator.clipboard) fallback();
     else void navigator.clipboard.writeText(url).then(() => notify('Chapter link copied'), fallback);
@@ -265,18 +271,12 @@ export function Player() {
     };
   }, []);
   useLayoutEffect(() => {
-    // Ordinary worker draws can take longer than a frame. Allow that
-    // latency, but hold speech during a stall or a change of illustration.
-    const buffering = preparing || (!active && waiting) || loading;
-    clockState.current = {
-      time,
-      advance: running && !waiting && !buffering,
-      buffering,
-    };
-    if (!running || buffering) hold();
-    const stall = enabled && waiting && active ? window.setTimeout(hold, 200) : undefined;
+    // Silent playback waits for the picture. With narration the picture
+    // and subtitles follow Web Audio, even during a decode or GPU stall.
+    const buffering = loading || (!enabled && (preparing || waiting));
+    clockState.current = { time, advance: running && !buffering, buffering };
+    if (!running) hold();
     if (edition === 'still' && poster.ready && frame) show(undefined);
-    return () => clearTimeout(stall);
   }, [enabled, loading, hold, time, running, waiting, preparing, poster.ready, edition, frame, show, active]);
   useLayoutEffect(() => {
     const layer = labels.current!;

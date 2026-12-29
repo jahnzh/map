@@ -48,7 +48,7 @@ export function sequence<T extends Timing>(chapters: readonly T[]) {
   let total = 0;
   const shots = chapters.map((chapter) => {
     const start = total;
-    total += chapter.duration;
+    total = Math.round((total + chapter.duration) * 1e6) / 1e6;
     return { ...chapter, start, end: total };
   });
   function at(time: number) {
@@ -99,6 +99,6 @@ export function chapterDates(chapters: readonly Chapter[]) {
 
 // The fixed image pair and the animated masks change at the same instant.
 // June 2003 is the filling milestone in the narrative, not an image date.
-export const reservoirSwitch = 0.32;
+export const reservoirSwitch = 0.41;
 export const reservoirObservation = (p: number) =>
   p < reservoirSwitch ? { image: 'reservoir-1993', date: '24 Sep 1993' } : { image: 'reservoir', date: '15 Sep 2013' };

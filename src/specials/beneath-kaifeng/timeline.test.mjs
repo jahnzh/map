@@ -67,8 +67,8 @@ test('film dates and table differences do not change the released years', () => 
   );
   const { i, offset } = anchors.find((a) => a.year === 1947);
   const restored = film.at(film.shots[i].start + offset);
-  assert.equal(offset, 29.5);
-  assert.equal(film.shots[i].start + offset, 242.5);
+  assert.equal(offset, 30.74);
+  assert.equal(film.shots[i].start + offset, 239.74);
   assert.equal(restored.shot.id, 'breach');
   assert.equal(restored.p, 0.85);
   for (const year of [1642, 1931, 1951]) assert.ok(archive.years.includes(year));
