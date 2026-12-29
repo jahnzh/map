@@ -1,0 +1,72 @@
+import type { FeatureCollection, Point } from 'geojson';
+import type { ControlValues } from '../../lib/view-types';
+
+export interface Bread {
+  continent: string; countryName: string; category: string; entry: string; language: string;
+  supportTitle?: string; supportUrl?: string; supportLicense?: string; alternateId?: string;
+  documentedPlace?: string; flatBreadReference?: string;
+  nameSource?: string; sourceTitle?: string; licenseUrl?: string; uncertainty?: string; placeSource?: string;
+  id: string; foodName: string; foodId: string; city: string; country: string; note: string;
+  localName?: string; bakery?: string; grain?: string; leaven?: string; heat?: string; shape?: string;
+  recipe?: string; hydration?: number; flourG?: string; waterG?: string;
+  precision: string; sourceUrl: string; citation: string; checked: string;
+  coordinateUrl: string; recipeUrl?: string; evidenceUrl?: string;
+}
+export type Atlas = FeatureCollection<Point, Bread>;
+
+export const facets = {
+  continent: 'Region', countryName: 'Country', category: 'Category', entry: 'Record type',
+  grain: 'Grain or base', leaven: 'Leavening', heat: 'Heat or oven',
+  shape: 'Form or method', hydration: 'Hydration¹', kind: 'Location',
+};
+type Facet = keyof typeof facets;
+export const keys = Object.keys(facets) as Facet[];
+export const reset = Object.fromEntries([...keys, 'record', 'food', 'query', 'group'].map(key => [key, '']));
+const unknown = 'Unknown';
+export function value(row: Bread, key: Facet) {
+  if (key === 'kind') return row.bakery ? 'Bakery' : 'Regional';
+  if (key === 'hydration') return row.hydration ? row.hydration + '%' : unknown;
+  return row[key] ?? unknown;
+}
+function fold(text: string) {
+  return text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+    .replaceAll('ø', 'o').replaceAll('ð', 'd').replaceAll('ł', 'l').replaceAll('ß', 'ss')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+const searchText = new WeakMap<Bread, string>();
+export function predicate(controls: ControlValues, except?: Facet) {
+  const query = fold(String(controls.query || '')).split(' ').filter(Boolean);
+  const group = controls.group ? new Set(String(controls.group).split(',')) : null;
+  return (row: Bread) => {
+    if (group && !group.has(row.id)) return false;
+    if (controls.food && controls.food !== row.foodId) return false;
+    if (!keys.every(k => k === except || !controls[k] || value(row, k) === controls[k])) return false;
+    if (!query.length) return true;
+    const text = searchText.get(row) ?? fold([row.foodName, row.localName, row.city, row.country,
+      row.countryName, row.documentedPlace, row.continent, row.grain, row.bakery, row.category, row.note, row.shape, row.heat,
+      row.leaven, row.alternateId, row.foodId].join(' '));
+    searchText.set(row, text);
+    return query.every(term => text.includes(term));
+  };
+}
+
+// Bin near neighbours at low zoom. Use a real member as the anchor at every zoom.
+// Identical positions share a marker even at maximum zoom.
+export function markers(features: Atlas['features'], zoom: number, active?: string) {
+  const step = 18 * 360 / (512 * 2 ** Math.floor(zoom));
+  const bins = new Map<string, Atlas['features']>();
+  for (const f of features) {
+    const [x, y] = f.geometry.coordinates;
+    const key = Math.floor(x / step) + ':' + Math.floor(y / step);
+    const bin = bins.get(key);
+    if (bin) bin.push(f);
+    else bins.set(key, [f]);
+  }
+  return [...bins.values()].map(bin => {
+    const first = bin.find(f => f.properties.id === active) ?? bin.find(f => f.properties.bakery) ?? bin[0];
+    const { id, leaven, bakery } = first.properties;
+    return { type: 'Feature' as const, geometry: first.geometry,
+      properties: { id, leaven, bakery, size: bin.length, members: bin.map(f => f.properties.id).join(',') } };
+  });
+}

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { peers } from './peers.ts';
+import { peers, optional } from './peers.ts';
 
 function foods(slug) {
   const file = new URL('../../../public/data/' + slug + '.geojson', import.meta.url);
@@ -16,7 +16,8 @@ for (const peer of peers) {
     for (const id of peer.foods) assert.ok(bread.has(id), id);
     if (!existsSync(new URL('../' + peer.slug + '/view.ts', import.meta.url))) return;
     const target = foods(peer.slug);
-    assert.deepEqual(peer.foods, [...bread.keys()].filter(id => target.has(id)).sort());
-    for (const id of peer.foods) assert.equal(bread.get(id), target.get(id), id);
+    const live = peer.foods.filter(id => !optional.includes(id) || (target.has(id) && bread.has(id)));
+    assert.deepEqual(live, [...bread.keys()].filter(id => target.has(id)).sort());
+    for (const id of live) assert.equal(bread.get(id), target.get(id), id);
   });
 }

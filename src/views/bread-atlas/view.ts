@@ -1,9 +1,11 @@
 import { Popup } from 'maplibre-gl';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues, type SelectedFeature } from '../../lib/view-types';
-import { home, loadAtlas, matches, Panel, related, reset, slug, type Bread } from './panel';
+import { home, checkLinks, loadAtlas, predicate, Panel, related, reset, slug, type Bread } from './panel';
+import { markers } from './index';
 
 const dots = slug + '-dots';
+const counts = slug + '-counts';
 const halo = slug + '-focus';
 const colors = { starter: '#5eead4', yeast: '#ffbd61', plain: '#fd96ab', other: '#bec7df', bakery: '#ffffff' };
 const license = 'https://creativecommons.org/licenses/by-sa/4.0/';
@@ -12,13 +14,20 @@ function describe(r: Bread): SelectedFeature {
   const links = [
     ...(r.evidenceUrl ? [{ label: r.bakery + ' · bakery confirmation', url: r.evidenceUrl }] : []),
     ...(r.recipeUrl ? [{ label: 'Wikibooks · ' + r.recipe + ' formula', url: r.recipeUrl }] : []),
-    { label: 'Natural Earth · city coordinates', url: r.coordinateUrl },
-    { label: 'Adapted · CC BY-SA 4.0', url: license },
+    { label: r.precision.includes('city') ? 'Natural Earth · city coordinates' : 'Map position', url: r.coordinateUrl },
+    { label: r.licenseUrl && r.licenseUrl !== license ? 'Source terms' : 'Adapted · CC BY-SA 4.0', url: r.licenseUrl ?? license },
+    ...(r.supportUrl && r.supportTitle ? [{ label: r.supportTitle, url: r.supportUrl }] : []),
+    ...(r.supportLicense ? [{ label: 'Additional source terms', url: r.supportLicense }] : []),
+    ...(r.flatBreadReference ? [{ label: 'Additional evidence', url: r.flatBreadReference }] : []),
+    ...(r.placeSource ? [{ label: 'Place evidence', url: r.placeSource }] : []),
+    ...(r.nameSource ? [{ label: 'Name evidence', url: r.nameSource }] : []),
     ...related(r),
   ];
   return {
     title: r.foodName, subtitle: [r.localName, r.bakery, r.city, r.country].filter(Boolean).join(' · '),
     properties: {
+      ...(r.documentedPlace ? { 'Documented place': r.documentedPlace } : {}),
+      Record: r.entry, Category: r.category, 'Name language': r.language === 'und' ? 'Unknown' : r.language,
       Location: r.precision, 'Grain / base': r.grain ?? 'Unknown', Leavening: r.leaven ?? 'Unknown',
       Heat: r.heat ?? 'Unknown', Technique: r.shape ?? 'Unknown',
       'Recipe only': r.hydration ? r.hydration + '% hydration' : 'Hydration unknown',
@@ -38,8 +47,8 @@ function clearFood() {
 
 export default defineView({
   id: slug, order: 51, category: 'coffee', title: 'Bread Atlas', shortTitle: 'Bread Atlas',
-  badge: '50 breads', tags: ['bread', 'injera', 'flatbrød', 'shoti', 'shokupan', 'sourdough', 'bakery'],
-  subtitle: 'Follow the dough from griddle to oven. Dots represent regions. White rings mark bakeries at city scale.',
+  badge: '232 records', tags: ['bread', 'injera', 'flatbrød', 'shoti', 'shokupan', 'sourdough', 'bakery'],
+  subtitle: 'Choose a number to browse nearby breads. Country markers show associations. White rings mark bakery cities.',
   source: { label: 'Wikipedia & Wikibooks contributors · CC BY-SA 4.0 · Natural Earth', url: license },
   stage: { basemap: 'dark-minimal', projection: 'globe', camera: home, essentialFlights: false },
   controls: Object.keys(reset).map(id => ({ type: 'select', id, label: id, options: [], defaultValue: '' })),
@@ -51,6 +60,7 @@ export default defineView({
       { color: colors.yeast, label: 'Yeast specified' },
       { color: colors.plain, label: 'Unleavened' },
       { color: colors.other, label: 'Other, variable or unknown' },
+      { color: '#ac99ff', label: 'Group · select to browse' },
       { color: colors.bakery, label: 'White ring · bakery city' },
     ],
   },
@@ -63,16 +73,46 @@ export default defineView({
   ],
   async mount(map, controls, onSelect, onStatus, setControls) {
     const data = await loadAtlas();
-    map.addSource(slug, { type: 'geojson', data });
+    let visible = data.features;
+    let last: ControlValues | undefined;
+    // Raster styles have no glyph server. Keep labels local and share by count.
+    const images = new Set<string>();
+    function numberIcon(n: number) {
+      const id = slug + '-count-' + n;
+      if (images.has(id)) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 48;
+      const ctx = canvas.getContext('2d')!;
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#241642';
+      ctx.fillText(String(n), 24, 25, 40);
+      map.addImage(id, ctx.getImageData(0, 0, 48, 48), { pixelRatio: 2 });
+      images.add(id);
+    }
+    const render = () => {
+      if (!map.getSource(slug)) return;
+      const features = markers(visible, map.getZoom(), String(last?.record ?? ''));
+      for (const f of features) if (f.properties.size > 1) numberIcon(f.properties.size);
+      (map.getSource(slug) as GeoJSONSource).setData({ type: 'FeatureCollection', features });
+    };
+    map.addSource(slug, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.on('zoomend', render);
     map.addLayer({
       id: dots, type: 'circle', source: slug,
       paint: {
-        'circle-radius': ['case', ['has', 'bakery'], 9, 6],
-        'circle-color': ['match', ['get', 'leaven'], ['Starter', 'Fermented'], colors.starter,
-          'Yeast', colors.yeast, 'Unleavened', colors.plain, colors.other],
+        'circle-radius': ['case', ['>', ['get', 'size'], 1], 12, ['has', 'bakery'], 9, 6],
+        'circle-color': ['case', ['>', ['get', 'size'], 1], '#ac99ff', ['match', ['get', 'leaven'], ['Starter', 'Fermented'], colors.starter,
+          'Yeast', colors.yeast, 'Unleavened', colors.plain, colors.other]],
         'circle-stroke-width': ['case', ['has', 'bakery'], 3, 1.5],
         'circle-stroke-color': ['case', ['has', 'bakery'], colors.bakery, '#2a1f1b'],
       },
+    });
+    map.addLayer({
+      id: counts, type: 'symbol', source: slug, filter: ['>', ['get', 'size'], 1],
+      layout: { 'icon-image': ['concat', slug + '-count-', ['to-string', ['get', 'size']]],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true },
     });
     map.addLayer({
       id: halo, type: 'circle', source: slug, filter: ['==', ['get', 'id'], ''],
@@ -84,7 +124,7 @@ export default defineView({
       closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 21,
       className: 'bread-label', maxWidth: '205px',
     });
-    function annotate(id?: string) {
+    function annotate(id?: string, count = 1) {
       const feature = data.features.find(f => f.properties.id === id);
       if (!feature) {
         label.remove();
@@ -93,39 +133,44 @@ export default defineView({
       const r = feature.properties;
       const content = document.createElement('div');
       const name = document.createElement('strong');
-      name.textContent = r.foodName;
+      name.textContent = count > 1 ? count + ' records · select group' : r.foodName;
       content.append(name, [r.bakery ?? r.city, r.grain, r.heat].filter(Boolean).join(' · '));
       label.setLngLat(feature.geometry.coordinates as [number, number]).setDOMContent(content);
       if (!label.isOpen()) label.addTo(map);
     }
 
-    let last: ControlValues | undefined;
     function update(values: ControlValues) {
       if (!map.getLayer(dots)) return;
       if (last?.food && !values.food) clearFood();
-      const visible = data.features.filter(f => matches(f.properties, values));
+      const test = predicate(values);
+      visible = data.features.filter(f => test(f.properties));
       const active = visible.find(f => f.properties.id === values.record);
-      if (!last || Object.keys(reset).some(k => k !== 'record' && last?.[k] !== values[k])) {
-        (map.getSource(slug) as GeoJSONSource).setData({ ...data, features: visible });
-      }
+      const previous = last;
+      last = values;
+      render();
       annotate(active?.properties.id);
       map.setFilter(halo, ['==', ['get', 'id'], active?.properties.id ?? '']);
       onStatus(visible.length + ' of ' + data.features.length + ' records · ' +
         visible.filter(f => f.properties.bakery).length + ' bakeries');
       onSelect(active ? describe(active.properties) : null);
       const target = active ?? (visible.length < data.features.length ? visible[0] : undefined);
-      if (target && (!last || values.record !== last.record || !active)) {
+      if (target && (!previous || values.record !== previous.record || !active)) {
         map.easeTo({
           center: target.geometry.coordinates as [number, number], zoom: active ? 4.6 : 2.5,
-          duration: last ? 650 : 0, essential: false,
+          duration: previous ? 650 : 0, essential: false,
         });
       }
-      last = values;
     }
 
+    let mounted = true;
+    void checkLinks().then(() => {
+      const active = visible.find(f => f.properties.id === last?.record);
+      if (mounted && active) onSelect(describe(active.properties));
+    });
+
     const query = new URLSearchParams(location.search);
-    const food = query.get('view') === slug && query.get('food');
-    const match = data.features.find(f => f.properties.foodId === food);
+    const food = query.get('view') === slug && query.getAll('food').length === 1 && query.get('food');
+    const match = data.features.find(f => f.properties.foodId === food || (!!food && f.properties.alternateId === food));
     if (match && !controls.food) {
       const focus = { food: match.properties.foodId, record: match.properties.id };
       update({ ...controls, ...focus });
@@ -135,12 +180,18 @@ export default defineView({
       update(controls);
     }
     function click(e: MapLayerMouseEvent) {
-      const id = e.features?.[0]?.properties.id;
-      if (id) setControls({ record: id });
+      const members = new Set<string>();
+      for (const hit of e.features ?? []) {
+        for (const id of String(hit.properties.members).split(',')) members.add(id);
+      }
+      if (members.size) setControls({
+        record: [...members][0],
+        group: members.size > 1 ? [...members].join(',') : last?.group ?? '',
+      });
     }
     const enter = (e: MapLayerMouseEvent) => {
       map.getCanvas().style.cursor = 'pointer';
-      annotate(e.features?.[0]?.properties.id);
+      annotate(e.features?.[0]?.properties.id, e.features?.[0]?.properties.size);
     };
     const leave = () => {
       map.getCanvas().style.cursor = '';
@@ -152,13 +203,16 @@ export default defineView({
     return {
       update,
       cleanup() {
+        mounted = false;
+        map.off('zoomend', render);
         map.off('click', dots, click);
         map.off('mouseenter', dots, enter);
         map.off('mouseleave', dots, leave);
         map.getCanvas().style.cursor = '';
         label.remove();
-        for (const id of [halo, dots]) if (map.getLayer(id)) map.removeLayer(id);
+        for (const id of [halo, counts, dots]) if (map.getLayer(id)) map.removeLayer(id);
         if (map.getSource(slug)) map.removeSource(slug);
+        for (const id of images) if (map.hasImage(id)) map.removeImage(id);
       },
     };
   },
