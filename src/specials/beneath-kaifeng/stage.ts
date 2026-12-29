@@ -1,7 +1,8 @@
 import { WebGLRenderer, PCFSoftShadowMap, Vector3, type PerspectiveCamera, type Scene } from 'three';
 import { createShot as model } from './models';
 import type { Pin } from './labels';
-import { film, bridgeSeconds, isMap } from './film';
+import { film, isMap } from './film';
+import { framing } from './edits';
 import type { Source } from './timeline';
 
 export interface Evidence {
@@ -47,7 +48,7 @@ export function buildStage(canvas: OffscreenCanvas, low: boolean) {
   let drawnBudget = 0;
   let slow = 0;
   let previousFrame = 0;
-  function draw(index: number, p: number, zoom: number) {
+  function draw(index: number, p: number, view: ReturnType<typeof framing>) {
     const shot = load(index);
     // Modules perform their own frustum tests during update. A previous
     // player crop must never change the module's label choices on seek.
@@ -58,22 +59,23 @@ export function buildStage(canvas: OffscreenCanvas, low: boolean) {
     // Follow the water downstream. Lift the overflow and narrow intake
     // into the clear space above the captions as they enter the foreground.
     const id = film.shots[index].id;
+    let lift = view.lift;
     if (id === 'dujiangyan') {
       const u = Math.max(0, Math.min(1, (p - 0.35) / 0.4));
       const rise = (h <= 420 ? 0.21 : 0.155) * u * u * (3 - 2 * u);
-      camera.setViewOffset(w, h, 0, h * rise, w, h);
+      lift += rise;
     }
     const regional = ['avulsion', 'breach', 'canal'].includes(id);
-    if (regional || id === 'reservoir') {
-      const lift = id === 'reservoir' ? 0.14 : 0.048;
-      camera.setViewOffset(w, h, 0, h * lift, w, h);
-    }
-    camera.zoom *= zoom * (regional ? 0.87 : 1);
+    if (lift) camera.setViewOffset(w, h, 0, h * lift, w, h);
+    camera.translateX(view.right);
+    camera.translateZ(-view.forward);
+    camera.rotateX(view.tilt);
+    camera.zoom *= view.zoom * (regional ? 0.87 : 1);
     camera.updateProjectionMatrix();
     renderer.render(shot.scene, camera);
     camera.zoom = base;
     pins =
-      zoom === 1
+      view.labels > 0
         ? (shot.labels?.(p) ?? [])
             .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
             .map(({ text, world }) => {
@@ -85,6 +87,8 @@ export function buildStage(canvas: OffscreenCanvas, low: boolean) {
     return shot;
   }
   function warm(index: number) {
+    // A seek directly into a dissolve already rendered its incoming shot.
+    if (cache.has(index)) return;
     const next = load(index);
     next.update(0, w / h, false);
     renderer.compile(next.scene, next.camera);
@@ -128,26 +132,19 @@ export function buildStage(canvas: OffscreenCanvas, low: boolean) {
       const scale = Math.min(ratio, 1.6, Math.sqrt(targetBudget / (w * h)));
       renderer.setSize(Math.max(1, Math.floor(w * scale)), Math.max(1, Math.floor(h * scale)), false);
     }
-    // Match the lens movement on both sides of a cut. The incoming shot
-    // reaches its native composition at its first cue, including after seeks.
-    const remaining = shot.end - time;
-    const duration = bridgeSeconds(shot.id);
-    const bridge = remaining < duration && !!film.shots[index + 1];
-    let current: Shot;
+    const view = framing(shot.id, time - shot.start, shot.end - time, w / h);
+    const current = draw(index, p, view);
     let outgoing: ImageBitmap | undefined;
-    let opacity = 0;
+    const next = film.shots[index + 1];
+    const bridge = view.incoming > 0 && !!next;
     if (bridge) {
-      const u = 1 - remaining / duration;
-      const mix = u * u * (3 - 2 * u);
-      const pullBack = ['street', 'dujiangyan', 'siege', 'wuhan'].includes(shot.id);
-      const shift = pullBack ? -0.16 : 0.16;
-      current = draw(index, p, 1 + mix * shift);
       outgoing = canvas.transferToImageBitmap();
-      draw(index + 1, 0, 1 - (1 - mix) * shift);
-      opacity = 1 - mix;
-    } else {
-      current = draw(index, p, 1);
+      draw(index + 1, 0, framing(next.id, 0, next.duration, w / h));
+      // The incoming composition is already in place at the cut, but
+      // its labels belong to the new chapter and its own caption.
+      pins = [];
     }
+    const opacity = bridge ? 1 - view.incoming : 0;
     // Frame intervals include GPU stalls that synchronous render timing misses.
     // Exclude arbitrary seeks, pauses and the first frame of a new shot.
     const interval = previousFrame ? before - previousFrame : 0;
@@ -159,7 +156,14 @@ export function buildStage(canvas: OffscreenCanvas, low: boolean) {
     }
     if (gl.isContextLost()) throw Error('Lost WebGL context');
     const { note, sources } = current;
-    return { image: canvas.transferToImageBitmap(), outgoing, opacity, pins, evidence: { note, sources } };
+    return {
+      image: canvas.transferToImageBitmap(),
+      outgoing,
+      opacity,
+      pins,
+      labelOpacity: view.labels,
+      evidence: { note, sources },
+    };
   }
   return {
     render,

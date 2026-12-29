@@ -1,5 +1,6 @@
 import type { buildStage } from './stage';
-import { bridgeSeconds, film, isMap } from './film';
+import { dissolve } from './edits';
+import { film, isMap } from './film';
 
 type Start = { kind: 'start'; low: boolean; force: boolean };
 export type RequestFrame = {
@@ -48,7 +49,7 @@ self.onmessage = async ({ data }: MessageEvent<Start | RequestFrame | { kind: 'c
     if (data.kind === 'start') return await start(data);
     const { time, running, width, height, ratio } = data;
     const { shot, index } = film.at(time);
-    if (isMap(shot.id) || (shot.end - time < bridgeSeconds(shot.id) && isMap(film.shots[index + 1]?.id)))
+    if (isMap(shot.id) || (shot.end - time < dissolve(shot.id) && isMap(film.shots[index + 1]?.id)))
       await atlas;
     if (!stage) return;
     const result = stage.render(time, running, width, height, ratio);
