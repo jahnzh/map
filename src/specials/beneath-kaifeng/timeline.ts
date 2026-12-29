@@ -10,12 +10,41 @@ export interface Chapter {
   date: string;
   year: number | null;
   duration: number;
-  cues: readonly { at: number; text: string }[];
+  cues: readonly Cue[];
   note: string;
   sources: readonly Source[];
 }
 
-export function sequence<T extends { duration: number }>(chapters: readonly T[]) {
+// offset is a local audio time in seconds. at is the corresponding position
+// in the original animation, shared by the scene, labels and poster art.
+interface Cue {
+  offset: number;
+  at: number;
+  text: string;
+}
+interface Timing {
+  duration: number;
+  cues?: readonly Cue[];
+}
+
+// Piecewise linear in both directions so seeks never depend on the last frame.
+function interpolate(shot: Timing, value: number, from: 'offset' | 'at', to: 'offset' | 'at') {
+  let left = { offset: 0, at: 0 };
+  let right = { offset: shot.duration, at: 1 };
+  for (const cue of shot.cues ?? []) {
+    if (cue[from] > value) {
+      right = cue;
+      break;
+    }
+    left = cue;
+  }
+  const f = (value - left[from]) / (right[from] - left[from]);
+  return left[to] + f * (right[to] - left[to]);
+}
+
+export const offsetAt = (shot: Timing, p: number) => interpolate(shot, p, 'at', 'offset');
+
+export function sequence<T extends Timing>(chapters: readonly T[]) {
   let total = 0;
   const shots = chapters.map((chapter) => {
     const start = total;
@@ -26,7 +55,8 @@ export function sequence<T extends { duration: number }>(chapters: readonly T[])
     const next = shots.findIndex((shot) => shot.end > time);
     const index = next < 0 ? shots.length - 1 : next;
     const shot = shots[index];
-    const p = Math.min(1, Math.max(0, (time - shot.start) / shot.duration));
+    const elapsed = Math.min(shot.duration, Math.max(0, time - shot.start));
+    const p = interpolate(shot, elapsed, 'offset', 'at');
     // Subtracting chapter starts can turn an exact .84 cue into .839999…
     // Give scene labels and the transcript the same normalized boundary.
     return { index, shot, p: Math.round(p * 1e12) / 1e12 };
@@ -61,7 +91,7 @@ export function chapterDates(chapters: readonly Chapter[]) {
     if (c.id === 'breach') {
       const restoration = c.cues.find((cue) => cue.text.includes('1947'));
       if (restoration)
-        dates.push({ year: 1947, i, offset: restoration.at * c.duration, title: 'Return to the old course' });
+        dates.push({ year: 1947, i, offset: restoration.offset, title: 'Return to the old course' });
     }
     return dates;
   });
@@ -69,5 +99,6 @@ export function chapterDates(chapters: readonly Chapter[]) {
 
 // The fixed image pair and the animated masks change at the same instant.
 // June 2003 is the filling milestone in the narrative, not an image date.
+export const reservoirSwitch = 0.32;
 export const reservoirObservation = (p: number) =>
-  p < 0.32 ? { image: 'reservoir-1993', date: '24 Sep 1993' } : { image: 'reservoir', date: '15 Sep 2013' };
+  p < reservoirSwitch ? { image: 'reservoir-1993', date: '24 Sep 1993' } : { image: 'reservoir', date: '15 Sep 2013' };

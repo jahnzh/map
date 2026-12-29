@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { film } from './film';
 
-const url = import.meta.env.BASE_URL + 'beneath-kaifeng/narration-en.mp3';
+const url = import.meta.env.BASE_URL + 'beneath-kaifeng/narration-en.mp3?cut=2';
 
 // One decoded track gives sample-accurate seeks without chapter handoffs.
 // Only the active source is disposable. All playback shares one audio clock.

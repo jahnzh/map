@@ -28,7 +28,7 @@ export const stillCaptions: Record<string, string[]> = {
     'Yongning Wangfu · 1642',
     'Dichen Xiyuan · 1642',
   ],
-  wuhan: ['Wuhan · 1931', 'Wuhan · Imagined print shop', 'Wuhan · 1931'],
+  wuhan: ['Wuhan · Yangtze · 1931', 'Wuhan · 1931 · Imagined print shop', 'Wuhan · Yangtze · 1931'],
   return: ['Kaifeng · Beneath the street', 'Kaifeng · Today'],
 }
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { sequence, offsetAt, reservoirSwitch } from './timeline.ts';
 import { chapters } from './story.ts';
 import { stillOverrides as models } from './models/stills.ts';
 import { stillOverrides as maps } from './maps/stills.ts';
@@ -31,11 +32,14 @@ test('the poster sequence follows the narration and both Landsat observations', 
   assert.match(stillCaption('siege', 3), /Dichen/);
   assert.match(stillCaption('breach', 3), /1947/);
   assert.match(stillCaption('avulsion', 2), /1900/);
-  assert.equal(nextStill(199.99, 'reservoir-1993.webp'), 'reservoir.webp');
+  const { shots, total } = sequence(chapters);
+  const reservoir = shots.find(s => s.id === 'reservoir');
+  const cut = reservoir.start + offsetAt(reservoir, reservoirSwitch);
+  assert.equal(nextStill(cut - 0.01, 'reservoir-1993.webp'), 'reservoir.webp');
   assert.equal(stillFile('reservoir', 1, 0.3196), 'reservoir-1993.webp');
   assert.equal(stillFile('reservoir', 1, 0.32), 'reservoir.webp');
-  assert.equal(nextStill(200, 'reservoir.webp'), 'return.webp');
-  assert.equal(nextStill(232, 'street.webp'), undefined);
+  assert.equal(nextStill(cut, 'reservoir.webp'), 'return.webp');
+  assert.equal(nextStill(total, 'street.webp'), undefined);
 });
 
 test('still mode carries all model credits without constructing WebGL scenes in the player', () => {

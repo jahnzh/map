@@ -60,11 +60,11 @@ The lightweight `maps/stills.ts` exports the filenames in cue order and short te
 
 | Chapter | Cue starts in film seconds | Content |
 | --- | --- | --- |
-| Rivers | 23, 30.13, 38.18 | Named main stems, globe, Kaifeng on the plain |
-| Canal | 82, 89.04, 96.08 | Existing boat detail, full corridor, Tongzhou arrival for Beijing |
-| Avulsion | 128, 133.70, 141.11 | Pre-1855, both courses with northern channel by 1900, Shandong detail |
-| Breach | 167, 173.25, 181.50, 188.25 | Pre-cut course at Huayuankou, wheat, one schematic diversion, restored direction |
-| Reservoir | 192, 198.25, 206, 211.50 | The matched image changes at film second 200, independently of cue boundaries |
+| Rivers | 25, 33, 42.2 | Named main stems, globe, Kaifeng on the plain |
+| Canal | 96, 104.5, 112.5 | Existing boat detail, full corridor, Tongzhou arrival for Beijing |
+| Avulsion | 156, 164.2, 172.4 | Pre-1855, both courses with northern channel by 1900, Shandong detail |
+| Breach | 213, 224.1, 233.4, 242.5 | Pre-cut course at Huayuankou, wheat, one schematic diversion, restored direction |
+| Reservoir | 248, 255.6, 266.8, 275.4 | The matched image changes at approximately 258.13 seconds, independently of cue boundaries |
 
 For the twelve new images, use `frames` and `paintStill` from `pipelines/kaifeng-maps/cue_stills.mjs` in a Vite preview with the map module. Make an antialiased Three.js WebGL renderer with preserved drawing buffer, sRGB, no tone mapping or shadow maps. For each key in `frames`, create a fresh high-quality shot with `createShot(key.split('-')[0], false)`, call `paintStill(renderer, shot, key)`, save the returned canvas as lossless PNG, then dispose the shot. Encode the PNG to `public/beneath-kaifeng/stills/<key>.webp` at 1200 × 750 with Pillow quality 85. Captures used Chromium with DejaVu Sans. The original models supply the scene and the projected world positions for the label leaders. The still recipe adjusts projection, line weights and text placement for small screens. The canal overview places the completed journey in the regional camera. Huayuankou cue 1 uses the pre-cut river in the regional view without the enlarged field. Cue images show selected states, not real-time simulations.
 

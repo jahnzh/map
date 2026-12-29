@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { film } from './film';
-import { clock, reservoirObservation } from './timeline';
+import { clock, reservoirObservation, reservoirSwitch } from './timeline';
 import { RecordPanel, Sources } from './Record';
 import type { Evidence } from './stage';
 import { annotate } from './labels';
@@ -49,17 +49,17 @@ function sceneCaption({ shot, p, cue }: ReturnType<typeof frameAt>, still: boole
     case 'canal':
       return 'Ming grain corridor · 15th century · Approximate';
     case 'dujiangyan':
-      return cue === 1 ? 'Inner River · Irrigation to the Chengdu Plain' : 'Dujiangyan · Min River';
+      return cue === 1 ? 'Min River · Chengdu Plain' : 'Min River · Dujiangyan';
     case 'siege':
       return p >= 0.55 ? 'Kaifeng · Separate excavations' : 'Kaifeng · 1642';
     case 'avulsion':
       return p >= 0.57 ? 'Yellow River · Northern course by 1900' : 'Yellow River · 1855 course change';
     case 'breach':
-      return 'Huayuankou · ' + (p >= 0.85 ? '1947 return' : 'June 1938') + ' · Schematic';
+      return 'Yellow River · Huayuankou · ' + (p >= 0.85 ? '1947 return' : 'June 1938') + ' · Schematic';
     case 'return':
       return cue === 0 ? 'Kaifeng · Below the street' : 'Kaifeng · Today';
     case 'reservoir':
-      return 'Three Gorges · Landsat · Near dam · ' + reservoirObservation(p).date;
+      return 'Yangtze · Three Gorges · Landsat · ' + reservoirObservation(p).date;
     default:
       return shot.place + ' · ' + shot.date;
   }
@@ -155,8 +155,8 @@ function Drawer({
           <details>
             <summary>Chapter transcript and scene descriptions</summary>
             {shot.cues.map((c, i) => (
-              <button className="cue" key={c.at} onClick={() => jump(index, c.at * shot.duration)}>
-                <time>{clock(shot.start + c.at * shot.duration)}</time>
+              <button className="cue" key={c.at} onClick={() => jump(index, c.offset)}>
+                <time>{clock(shot.start + c.offset)}</time>
                 <span>
                   {c.text}
                   <small>{description(shot.id, i)}</small>
@@ -400,7 +400,7 @@ export function Player() {
         <div className="slug">
           {caption}
           {!projected && ' · Still edition'}
-          {visible.shot.id === 'reservoir' && visible.p >= 0.32 && (
+          {visible.shot.id === 'reservoir' && visible.p >= reservoirSwitch && (
             <span className="overlap"> Dark jade · Water on both dates</span>
           )}
         </div>

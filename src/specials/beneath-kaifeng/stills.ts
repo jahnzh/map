@@ -1,6 +1,6 @@
 import { stillOverrides as maps, stillDescriptions } from './maps/stills.ts';
 import { stillOverrides as models, stillCaptions, stillNotes } from './models/stills.ts';
-import { reservoirObservation, sequence } from './timeline.ts';
+import { offsetAt, reservoirObservation, reservoirSwitch, sequence } from './timeline.ts';
 import { chapters } from './story.ts';
 import { evidence } from './maps/evidence.ts';
 import type { Evidence } from './stage';
@@ -15,10 +15,10 @@ export function stillFile(id: string, cue: number, p: number) {
 
 const frames = shots.flatMap((s) => {
   const cues = s.cues.map((c, i) => ({
-    time: s.start + s.duration * c.at,
+    time: s.start + c.offset,
     file: stillFile(s.id, i, c.at),
   }));
-  if (s.id === 'reservoir') cues.splice(2, 0, { time: s.start + 8, file: 'reservoir.webp' });
+  if (s.id === 'reservoir') cues.splice(2, 0, { time: s.start + offsetAt(s, reservoirSwitch), file: 'reservoir.webp' });
   return cues;
 });
 export function nextStill(time: number, file: string) {
@@ -86,15 +86,15 @@ export function description(id: string, cue: number) {
 }
 
 export function stillCaption(id: string, cue: number) {
-  if (id === 'dujiangyan' && cue === 1) return 'Inner River · Irrigation to the Chengdu Plain';
+  if (id === 'dujiangyan' && cue === 1) return 'Min River · Irrigation to the Chengdu Plain';
   if (id === 'avulsion')
     return cue === 0 ? 'Yellow River · Before 1855' : 'Yellow River · Northern course by 1900';
   if (id === 'breach')
     return [
-      'Huayuankou · Prewar course · Schematic',
-      'Huayuankou · June 1938',
-      '1938 diversion · Schematic',
-      '1947 return · Schematic',
+      'Yellow River · Huayuankou · 1938',
+      'Yellow River · June 1938',
+      'Yellow River · 1938 diversion · Schematic',
+      'Yellow River · 1947 return · Schematic',
     ][cue];
   return stillCaptions[id]?.[cue];
 }

@@ -41,7 +41,7 @@ The 19 model cues reuse existing frames where appropriate. Fourteen new 1280 × 
 | wuhan | .078, wuhan.webp, .915 | Rising water in an imagined shop. Blank pages are illustrative props, with no attributed text |
 | return | return.webp, street.webp | Buried remains followed by the same opening image for the final question |
 
-At film time 124.16 s the fourth siege cue shows the overturned vessel. The comparison at the second cue uses three isolated crops of the illustrative display, with gutters and names for each site. Two additional sites receive their own close views. No shared trench or single depth is implied. The transition in the animated edition holds on the comparison at .38–.55, moves to Yongning Wangfu at .55–.63 and reaches Dichen Xiyuan at .84.
+The fourth siege cue shows the overturned vessel. The comparison at the second cue uses three isolated crops of the illustrative display, with gutters and names for each site. Two additional sites receive their own close views. No shared trench or single depth is implied. The transition in the animated edition holds on the comparison at .38–.55, moves to Yongning Wangfu at .55–.63 and reaches Dichen Xiyuan at .84.
 
 ### Rendering and verification
 

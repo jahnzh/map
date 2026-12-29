@@ -5,7 +5,7 @@ import { chapters } from '../src/specials/beneath-kaifeng/story.ts'
 test('film order and duration', () => {
   assert.equal(chapters.map(c => c.id).join(' '),
     'street rivers silt dujiangyan canal siege avulsion wuhan breach reservoir return')
-  assert.deepEqual(chapters.map(c => c.duration), [23, 23, 18, 18, 22, 24, 19, 20, 25, 25, 15])
+  assert.deepEqual(chapters.map(c => c.duration), [25, 25, 23, 23, 25, 35, 25, 32, 35, 33, 19])
 })
 
 test('historical anchors and the separate 1947 restoration cue', () => {
@@ -17,10 +17,10 @@ test('historical anchors and the separate 1947 restoration cue', () => {
   const breach = chapters[index]
   assert.equal(breach.date, '9 June 1938 → 1947')
   const offsets = breach.cues.filter(cue => cue.text.includes('1947'))
-    .map(cue => cue.at * breach.duration)
-  assert.deepEqual(offsets, [21.25])
+    .map(cue => cue.offset)
+  assert.deepEqual(offsets, [29.5])
   const start = chapters.slice(0, index).reduce((sum, c) => sum + c.duration, 0)
-  assert.equal(start + offsets[0], 188.25)
+  assert.equal(start + offsets[0], 242.5)
 })
 
 for (const chapter of chapters) {
@@ -34,8 +34,10 @@ for (const chapter of chapters) {
     }
     assert.ok(cues.length >= 2 && cues.length <= 4)
     assert.equal(cues[0].at, 0)
+    assert.equal(cues[0].offset, 0)
     for (const [i, cue] of cues.entries()) {
-      const seconds = ((cues[i + 1]?.at ?? 1) - cue.at) * duration
+      assert.ok(cue.at < (cues[i + 1]?.at ?? 1))
+      const seconds = (cues[i + 1]?.offset ?? duration) - cue.offset
       assert.ok(seconds >= 3.5 && cue.text.trim())
       assert.ok(cue.text.length / seconds <= 15, cue.text)
     }

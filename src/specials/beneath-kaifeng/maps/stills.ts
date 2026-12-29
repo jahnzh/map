@@ -1,5 +1,5 @@
 // Filenames at cue starts in narration order. The player selects the reservoir
-// image separately because the observation changes eight seconds into that shot.
+// image separately because the observation changes at 0.32 in the animation.
 export const stillOverrides: Record<string, string[]> = {
   rivers: ['rivers-cue1.webp', 'rivers-cue2.webp', 'rivers-cue3.webp'],
   canal: ['canal.webp', 'canal-cue2.webp', 'canal-cue3.webp'],

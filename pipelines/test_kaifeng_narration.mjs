@@ -2,27 +2,32 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { chapters } from '../src/specials/beneath-kaifeng/story.ts'
 
 test('narration matches the recorded script and leaves breathing room at every cut', () => {
   const script = chapters.map(({ duration, cues }) => [duration, cues])
   assert.equal(createHash('sha256').update(JSON.stringify(script)).digest('hex'),
-    '0ea3dda415689254a44cacb57f1ac291a2ae25c39f548438d55eadd107d4398e',
+    '3dc4e6704fbbf4481663c1407817111421e2b49bd20bf19f2032fd3ec51342d9',
     'Script or timing changed. Review the narration before updating the recorded script hash.')
 
   const rate = 24000
+  const file = 'public/beneath-kaifeng/narration-en.mp3'
+  assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),
+    '5bf89bedded57e95631ddc35ecfc950217c0e19475b9d35b3063f8ee5f73deab',
+    'The recording changed. Check the full mix against the transcript.')
   const result = spawnSync(process.env.FFMPEG || 'ffmpeg', [
-    '-v', 'error', '-i', 'public/beneath-kaifeng/narration-en.mp3', '-f', 'f32le', '-',
-  ], { maxBuffer: 24 * 1024 * 1024 })
+    '-v', 'error', '-i', file, '-f', 'f32le', '-',
+  ], { maxBuffer: rate * 4 * (1 + chapters.reduce((t, c) => t + c.duration, 0)) })
   if (result.error) throw result.error
   assert.equal(result.status, 0, result.stderr.toString())
   const audio = new Float32Array(result.stdout.buffer, result.stdout.byteOffset, result.stdout.length / 4)
   let start = 0
   for (const { duration, cues } of chapters) {
     for (const [i, cue] of cues.entries()) {
-      const first = Math.round((start + duration * cue.at) * rate)
-      const end = Math.round((start + duration * (cues[i+1]?.at ?? 1)) * rate)
+      const first = Math.round((start + cue.offset) * rate)
+      const end = Math.round((start + (cues[i+1]?.offset ?? duration)) * rate)
       const samples = audio.subarray(first, end)
       let onset = -1, last = -1, peak = 0
       for (const [j, sample] of samples.entries()) {

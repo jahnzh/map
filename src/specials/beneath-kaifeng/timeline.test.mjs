@@ -4,6 +4,8 @@ import {
   archiveBins,
   chapterDates,
   clock,
+  offsetAt,
+  reservoirSwitch,
   reservoirObservation,
   sequence,
   tick,
@@ -57,7 +59,7 @@ test('the histogram counts released years once and stops at the end of the file'
 
 test('film dates and table differences do not change the released years', () => {
   const film = sequence(chapters);
-  assert.equal(clock(film.total), '3:52');
+  assert.equal(clock(film.total), '5:00');
   const anchors = chapterDates(film.shots);
   assert.deepEqual(
     anchors.map((a) => a.year),
@@ -65,8 +67,8 @@ test('film dates and table differences do not change the released years', () => 
   );
   const { i, offset } = anchors.find((a) => a.year === 1947);
   const restored = film.at(film.shots[i].start + offset);
-  assert.equal(offset, 21.25);
-  assert.equal(film.shots[i].start + offset, 188.25);
+  assert.equal(offset, 29.5);
+  assert.equal(film.shots[i].start + offset, 242.5);
   assert.equal(restored.shot.id, 'breach');
   assert.equal(restored.p, 0.85);
   for (const year of [1642, 1931, 1951]) assert.ok(archive.years.includes(year));
@@ -76,11 +78,12 @@ test('film dates and table differences do not change the released years', () => 
 test('reservoir still and caption cross the same boundary in both directions', () => {
   const film = sequence(chapters);
   const reservoir = film.shots.find((s) => s.id === 'reservoir');
-  for (const seconds of [0, 7.99, 8, 24, 8, 7.99]) {
+  const cut = offsetAt(reservoir, reservoirSwitch);
+  for (const seconds of [0, cut - 0.01, cut, reservoir.duration - 0.01, cut, cut - 0.01]) {
     const { p } = film.at(reservoir.start + seconds);
     assert.deepEqual(
       reservoirObservation(p),
-      seconds < 8
+      seconds < cut
         ? { image: 'reservoir-1993', date: '24 Sep 1993' }
         : { image: 'reservoir', date: '15 Sep 2013' },
     );
@@ -91,9 +94,19 @@ test('every transcript jump reaches the exact scene cue, including Dichen and bo
   const film = sequence(chapters);
   for (const shot of film.shots) {
     for (const cue of shot.cues) {
-      const t = shot.start + shot.duration * cue.at;
+      const t = shot.start + cue.offset;
       assert.equal(film.at(t).p, cue.at);
       if (cue.at) assert.ok(film.at(t - 0.01).p < cue.at);
+    }
+  }
+});
+
+test('audio and animation positions round-trip between cue anchors after arbitrary seeks', () => {
+  const film = sequence(chapters);
+  for (const shot of film.shots) {
+    for (const p of [0.9, 0.3, 0.81, 0.02, 0.5, 0.99, 0]) {
+      const t = shot.start + offsetAt(shot, p);
+      assert.equal(film.at(t).p, p);
     }
   }
 });
