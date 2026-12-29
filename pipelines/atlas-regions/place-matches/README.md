@@ -88,3 +88,26 @@ The twelve unresolved keys account for sixteen rows. Partial ranges, surrounding
 All sixteen Polish province names resolve to distinct ADM1 records. Göppingen uses Landkreis 08117, and the [former Schwäbisch Gmünd district](https://www.wikidata.org/wiki/Q1803457) is explicitly historical. The regional [source wording](https://de.wikipedia.org/wiki/Seele_%28Geb%C3%A4ck%29) distinguishes those scopes. Salento uses the Apulian peninsula (PEN). The Campanian municipality is a homonym. Südtirol uses autonomous province BZ. San Cristovo de Cea and Valpaços use the municipal scopes described in [section 4.3](https://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=OJ%3AC%3A2004%3A098%3A0029%3A0033%3AES%3APDF#page=2) and [section 4](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52016XC1018%2803%29). These scope checks confer no designation status.
 
 When exporting a join, retain the association key, its basis or unresolved reason, and all returned place fields. The original association has its own evidence and credits. Keep them separate from the geographic attribution and link. Wikidata asciiName uses a decomposed ASCII rendering of its English label. The original name and local variants remain available.
+
+### Settlement observations and production studies
+
+The 56-row follow-on has 13 settlement references. Ten have distinct representative settlement points. The other three lack an unambiguous point. The 43 rows designated text-only remain without geometry, including the Barra do Bugres community affiliation. None of the original placements change.
+
+Join `settlement_evidence.csv` on the same four strings as matches.csv. Require the publication DOI to equal the input placeSource. Carry scope, locator, corroboration and referenceUrl with the decision. Join publication to `settlement_publications.csv` for the article title, authors, journal, copyright, license and changes. These independently checked article credits accompany the place attribution in places.csv. Neither a community interview nor a documented preparation identifies a household, a general local recipe or a production boundary.
+
+| Study scope | Settlement references | Text-only decisions |
+|---|---|---|
+| [Ojeda-Linares et al.](https://doi.org/10.1186/s13002-019-0351-y), producer interviews | Laguna de Guadalupe, Mexquitic de Carmona, Pinos, Los Reyes Metzontla, Coxcatlán and Cuicatlán | Quiotepec could mean Santiago or Estación Quiotepec in the same municipality. Use the site list and Table 1 over conflicting Figure 4 labels. |
+| [Oranusi and Dahunsi](https://doi.org/10.1186/s40064-015-1026-3), village production | Imashayi and Iboro in Yewa North, also called Egbado North | Joga lacks an independent match. The study lists Joga-Orile separately. No interpolation or study coordinates used. |
+| [Jimenez et al.](https://doi.org/10.3389/fmicb.2022.941866), reported preparation | Maimara (display Maimará) and Tumbaya in Jujuy | IBGE lists several occurrences of Jaguapiru in Dourados. No single location selected. |
+
+Settlement coordinates come from GeoNames populated-place records. PPLA2 identifies a settlement serving as an administrative seat. INEGI locality records, Argentina’s Georef service, the Nigerian administrative name reference and IBGE were used for cross-checks only. [INEGI terms](https://www.inegi.org.mx/inegi/terminos.html) apply to its locality catalog. Publication XML files, maps, census microdata and boundary geometries are not bundled.
+
+For offline replay, save the six unmodified [geoBoundaries gbOpen](https://www.geoboundaries.org/) simplified GeoJSON snapshots under the filenames in `settlement_boundaries.csv`. The manifest records the source, license, edition, download URL and hash for each layer. The check requires one enclosing first-level and one enclosing second-level unit with the expected names. The vintages differ. This is a containment check against the listed snapshots only. It does not reconstruct historical boundaries.
+
+```sh
+python settlement_check.py /path/to/boundary-files
+python settlement_check.py --inventory /path/to/clean-nondairy-export
+```
+
+The second check reads fermentation.csv, dispositions.csv and sources.csv from an optional clean export and reports every settlement decision. It rejects accidental placements on text-only rows. The portable lookup and unit tests require neither input directory.

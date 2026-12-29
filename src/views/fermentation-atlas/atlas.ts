@@ -8,6 +8,23 @@ export const palette = {
   Plants: '#92e195', Seafood: '#c69dff', Other: '#f6a4ce',
 };
 
+export interface PracticeEvidence extends RegionalEvidence {
+  action: 'enrich' | 'new association' | 'new tradition' | 'named form';
+  referenceId: string;
+  scope: string;
+  terms: { term: string; language: string; scope: 'article' | 'evidence' }[];
+  settlement?: { corroboration: string; referenceUrl: string };
+  unmapped?: string;
+  spellingSource?: string;
+}
+
+export function practiceLinks(e?: PracticeEvidence) {
+  return [
+    ...(e?.settlement?.referenceUrl ? [{ label: e.settlement.corroboration, url: e.settlement.referenceUrl }] : []),
+    ...(e?.spellingSource ? [{ label: 'Maimará · Jujuy tourism ministry', url: e.spellingSource }] : []),
+  ];
+}
+
 export interface Tradition {
   recordId: string;
   foodId: string;
@@ -22,6 +39,7 @@ export interface Tradition {
   country: string;
   source: string;
   asia?: RegionalEvidence; west?: RegionalEvidence;
+  nondairy?: PracticeEvidence;
   displayPrecision?: string;
   coordinateCredit?: string;
   legacyUrl?: string;
@@ -113,7 +131,10 @@ const index = new WeakMap<Tradition, string>();
 function searchable(p: Tradition) {
   let value = index.get(p);
   if (value === undefined) {
-    value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), regionalText(p.asia), regionalText(p.west), p.ingredients, p.place, p.legacyPlace, p.country,
+    value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), regionalText(p.asia), regionalText(p.west),
+      regionalText(p.nondairy),
+      ...(p.nondairy?.terms.filter(t => t.scope === 'evidence').map(t => t.term) ?? []),
+      p.ingredients, p.place, p.legacyPlace, p.country,
       p.continent, p.context, p.producer, p.category, p.process, p.foodId, p.source].join(' '));
     index.set(p, value);
   }
@@ -122,10 +143,17 @@ function searchable(p: Tradition) {
 
 export const site = (entry: Entry) => entry.geometry?.coordinates.join(',') ?? '';
 export function matches(entries: Entry[], controls: ControlValues) {
-  const terms = fold(String(controls.query ?? '')).split(/\s+/).filter(Boolean);
+  const tokens = fold(String(controls.query ?? '')).split(/\s+/).filter(Boolean);
+  // Repeated words in names like Kai-Kai must match twice.
+  const terms = tokens.length === 2 && tokens[0] === tokens[1] ? [tokens.join(" ")] : tokens;
   return entries.filter(e => {
     const p = e.properties;
-    return (!controls.scope || (controls.scope === 'designations') === !!p.designation) &&
+    const scope = controls.scope;
+    if (scope === 'enrichments' && p.nondairy?.action !== 'enrich') return false;
+    if (scope === 'associations' && (p.designation || p.nondairy?.action === 'enrich')) return false;
+    if (scope === 'designations' && !p.designation) return false;
+    if (scope === 'foods' && p.designation) return false;
+    return (
       (!controls.food || controls.food === p.foodId) &&
       (!controls.site || controls.site === site(e)) &&
       (!controls.continent || controls.continent === p.continent) &&
@@ -135,7 +163,7 @@ export function matches(entries: Entry[], controls: ControlValues) {
       (!controls.process || controls.process === p.process) &&
       (!controls.substrate || controls.substrate === p.substrate) &&
       (!controls.timeGroup || controls.timeGroup === p.timeGroup) &&
-      terms.every(term => searchable(p).includes(term));
+      terms.every(term => searchable(p).includes(term)));
   });
 }
 

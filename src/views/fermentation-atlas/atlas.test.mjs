@@ -61,7 +61,7 @@ test('only link to documented sibling records, including individually catalogued
 test('default, filtered and expanded clusters conserve every association', () => {
   assert.deepEqual(matches(features, reset), features);
   const sites = groupSites(features);
-  assert.equal(groupSites(features.filter(f => !f.id.startsWith('asia-east-') && !f.id.startsWith('west-'))).size, 234);
+  assert.equal(groupSites(features.filter(f => !f.id.startsWith('asia-east-') && !f.id.startsWith('west-') && !f.properties.nondairy)).size, 234);
   const largest = [...sites.values()].sort((a,b) => b.length - a.length)[0];
   assert.equal(largest.length, 90);
   for (const [key, group] of sites) {
@@ -103,7 +103,7 @@ test('incoming food links open the documented sibling geography and retain every
   for (const [id, codes] of Object.entries(countries)) {
     const focus = deepLink(features,navigate(id));
     assert.equal(focus.properties.country,codes.split(' ')[0]);
-    assert.deepEqual(matches(features,{...reset,food:id}).map(e=>e.properties.country), codes.split(' '));
+    assert.deepEqual(Array.from(new Set(matches(features,{...reset,food:id}).map(e=>e.properties.country))), codes.split(' '));
     const view = ['mantou','naan'].includes(id) ? 'bread-atlas' : 'microbial-world-of-food';
     const sibling = JSON.parse(readFileSync(new URL('../../../public/data/'+view+'.geojson',import.meta.url)));
     const [result] = relatedFoods(view,focus.properties,sibling.features);
@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1412);
+  assert.equal(foods.length, 1468);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -137,5 +137,66 @@ test('country-specific labels and merged names resolve without duplicate pins', 
     ['ряжанка','ryazhenka-ua'], ['Żentyca','zincica-pl'], ['浜納豆','hamanatto-jp'], ['Moncenisio','murianengo-it-piemonte-italy'],
     ['Caciocavallo ragusano','ragusano-it-sicily-italy']]) {
     assert.deepEqual(matches(features, {...reset, query}).map(e => e.id), [expected]);
+  }
+});
+
+test('supporting records keep local terms and place claims scoped', () => {
+  const find = query => matches(features, { ...reset, query }).filter(f => f.properties.nondairy);
+  assert.deepEqual(find('pulque rojo').map(f => f.properties.place), ['Coxcatlán', 'Quiotepec']);
+  assert.deepEqual(find('kai-kai').map(f => f.properties.place), ['Niger Delta']);
+  assert.deepEqual(find('omu ibe').map(f => f.properties.place), ['Middle Belt']);
+  assert.deepEqual(find('togosh'), []);
+  assert.deepEqual(find('Fute'), []);
+  for (const [query, place] of [['garri yellow', 'Southeastern Nigeria'], ['garri white', 'Southwestern Nigeria'],
+    ['Maimara', 'Maimará'], ['Jaguapiru', 'Jaguapiru'], ['Joga', 'Joga'], ['Quiotepec', 'Quiotepec']]) {
+    const hits = find(query);
+    assert.deepEqual(hits.map(f => f.properties.place), [place]);
+    assert.equal(Boolean(hits[0].geometry), place === 'Maimará');
+  }
+  assert.equal(find('interview').filter(f => f.geometry).length, 6);
+  const supporting = matches(features, { ...reset, scope: 'enrichments' });
+  assert.equal(supporting.length, 28);
+  assert.equal(groupSites(supporting).size, 6);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1440);
+  assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
+  assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
+  assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
+  assert.equal(matches(features, { ...reset, food: 'agadagidi' }).length, 2);
+  assert.equal(deepLink(features, navigate('agadagidi')).id, 'agadagidi-ng');
+});
+
+test('every practice stays reachable by name, place and region with or without a pin', () => {
+  const records = features.filter(f => f.properties.nondairy);
+  assert.equal(records.length, 56);
+  assert.equal(records.filter(f => !f.geometry).length, 46);
+  for (const entry of records) {
+    const p = entry.properties;
+    const scope = p.nondairy.action === 'enrich' ? 'enrichments' : 'associations';
+    const filters = { ...reset, scope, continent: p.continent, category: p.category };
+    for (const query of [p.localName, p.place]) {
+      assert.ok(matches(features, { ...filters, query }).includes(entry), entry.id + ' · ' + query);
+    }
+    assert.ok(matches(features, { ...filters, food: p.foodId }).includes(entry));
+    if (p.nondairy.referenceId) assert.ok(features.some(f => f.id === p.nondairy.referenceId));
+  }
+});
+
+test('combined inventory preserves Asian reporting and observation roles alongside settlement references', () => {
+  const associations = matches(features, { ...reset, scope: 'associations' });
+  assert.equal(groupSites(features).size, 356);
+  assert.equal(groupSites(associations).size, 350);
+  assert.equal(associations.filter(f => !f.geometry).length, 72);
+  const supports = matches(features, { ...reset, scope: 'enrichments' });
+  assert.equal(supports.filter(f => !f.geometry).length, 22);
+  assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
+  for (const [query, role, mapped] of [
+    ['独流老醋', 'reporting_jurisdiction', false],
+    ['金华酒', 'reporting_jurisdiction', true],
+    ['सिड्डू', 'survey_observation', false],
+    ['Panisagar market', 'market_presence', false],
+  ]) {
+    const hits = matches(associations, { ...reset, query });
+    assert.ok(hits.some(f => f.properties.asia?.placeRole === role && !!f.geometry === mapped), query);
+    assert.equal(matches(supports, { ...reset, query }).length, 0);
   }
 });

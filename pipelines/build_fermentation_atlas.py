@@ -20,6 +20,7 @@ else:
     import atlas_regions
 
 import csv
+from importlib import import_module
 import hashlib
 import json
 import re
@@ -393,6 +394,9 @@ def validate(features):
             raise ValueError(p['recordId'])
 
 
+nondairy = import_module(atlas_regions.prefix + 'atlas-regions.nondairy.release')
+
+
 def records():
     anchors = {a['anchor']:a for a in rows('anchors')}
     approved = {r['id']:r for r in rows('approved')}
@@ -400,6 +404,7 @@ def records():
     extra = list(regional(INPUT.parent/'atlas-regions',anchors,approved,features))
     features.extend(sorted(extra, key=lambda f: bool(f['properties'].get('designation'))))
     atlas_regions.apply("fermentation", features, anchors)
+    features.extend(nondairy.records(features, anchors))
     validate(features)
     return features
 
@@ -423,6 +428,7 @@ def chunks(features, budget=2_900_000):
 def build_fermentation_atlas():
     items = records()
     atlas_regions.downloads("fermentation", items, OUT.parent)
+    nondairy.download(items, OUT.parent)
     first, *remaining = chunks(items)
     parts = []
     for index, part in enumerate(remaining, start=2):

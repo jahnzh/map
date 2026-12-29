@@ -260,3 +260,16 @@ PT,,Valpaços,locality,geonames:8010648,Municipality per EU CELEX 52016XC1018(03
 TN,Southern Tunisia,,region,,,Southern Tunisia is a broad association. Sampling localities do not define its extent
 TR,Afyonkarahisar,,region,geonames:325302,"Afyonkarahisar province, not city or central district",
 TR,Trabzon,,region,geonames:738647,Trabzon province only. No town inferred,
+MX,Guanajuato,Laguna de Guadalupe,locality,geonames:4002135,Producer interview community. San Felipe locality. Excludes La Laguna de Guadalupe in Santa Cruz de Juventino Rosas,
+MX,San Luis Potosí,Mexquitic de Carmona,locality,geonames:3996049,Producer interview community. Municipal seat within the namesake municipality in San Luis Potosí,
+MX,Zacatecas,Pinos,locality,geonames:3992485,Producer interview community. Zacatecas settlement per site list and Table 1 despite omission in Figure 4,
+MX,Puebla,Los Reyes Metzontla,locality,geonames:3523290,"Producer interview community. Los Reyes Metzontla per Table 1 and INEGI. GeoNames Metzontla in Zapotitlán, excluding the namesake in Zoquitlán",
+MX,Puebla,Coxcatlán,locality,geonames:3530150,Producer interview community. Puebla settlement per site list and Table 1. Excludes San Luis Potosí homonym and Figure 4 spelling,
+MX,Oaxaca,Quiotepec,locality,,,The study does not distinguish Santiago Quiotepec from Estación Quiotepec in the same Oaxaca municipality. San Juan Quiotepec is a separate municipality
+MX,Oaxaca,Cuicatlán,locality,geonames:3518729,"Producer interview community. Named town in the results. San Juan Bautista Cuicatlán in Oaxaca, excluding the Puebla homonym, valley and municipality",
+NG,Ogun · Yewa North,Imashayi,locality,geonames:2337591,Village production documented in study. Imashayi in Ogun. Egbado North is the older administrative name for Yewa North. Village independently located without using the paper coordinate,
+NG,Ogun · Yewa North,Joga,locality,,,Study distinguishes Joga from nearby Joga-Orile. No unambiguous village record. Relative position between two settlements is insufficient
+NG,Ogun · Yewa North,Iboro,locality,geonames:2339204,"Village production documented in study. Iboro in Ogun, Yewa North. Excludes Iboro-Akute in Abeokuta North. Independent village record avoids relying on the ambiguous second coordinate",
+AR,Jujuy,Maimara,locality,geonames:3845254,Non-commercial production studied in town. Maimara is the reported spelling. Maimará in Tilcara department is the settlement in the Argentine gazetteer,
+AR,Jujuy,Tumbaya,locality,geonames:3833549,"Non-commercial production studied in town. Jujuy settlement, distinct from Tumbaya Grande and the surrounding department",
+BR,"Dourados, Mato Grosso do Sul",Jaguapiru,locality,,,"IBGE records multiple occurrences of locality 5010094 in Dourados. No unique village representative established. No household, reserve or city substitute"

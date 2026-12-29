@@ -2,7 +2,7 @@ import { regionalLinks, scopeLabel, uniqueLinks } from '../../lib/atlas-evidence
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues } from '../../lib/view-types';
-import { camera, clearFood, clusters, groupSites, site, deepLink, load, matches, palette, requestedFood, reset, slug, type Entry } from './atlas';
+import { camera, clearFood, clusters, groupSites, site, deepLink, load, matches, palette, practiceLinks, requestedFood, reset, slug, type Entry } from './atlas';
 import { Panel } from './Panel';
 
 // The public registry loads all views on page entry. Ordinary catalog changes
@@ -61,7 +61,7 @@ export default defineView({
   legend: {
     title: 'Main substrate · share of records',
     stops: Object.entries(palette).map(([label, color]) => ({
-      color, label: label === 'Plants' ? 'Other plants' : label === 'Other' ? 'Honey & meat' : label,
+      color, label: label === 'Plants' ? 'Other plants' : label === 'Other' ? 'Other or unspecified' : label,
     })),
   },
   bookmarks: [
@@ -91,10 +91,20 @@ export default defineView({
       return Array.isArray(stack) && stack.every(v => typeof v === 'string') ? [stack as string[]] : [];
     }).find(stack => !/italic/i.test(stack[0]));
 
+    // Source updates are asynchronous. Retain the previous rings until the
+    // renderer finishes replacing the old features after a filter change.
+    let needed = new Set<string>();
+    function retireImages() {
+      for (const id of images) if (!needed.has(id)) {
+        if (map.hasImage(id)) map.removeImage(id);
+        images.delete(id);
+      }
+    }
+
     function draw() {
       level = Math.floor(map.getZoom());
       const data: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
-      const needed = new Set<string>();
+      needed = new Set<string>();
       for (const { entries, expand } of clusters(groups, level, selected)) {
         const active = !!selected && entries.includes(selected);
         const group = entries.sort((a, b) => a.properties.substrate.localeCompare(b.properties.substrate));
@@ -111,10 +121,6 @@ export default defineView({
         data.features.push({ type: 'Feature', geometry: first.geometry!,
           properties: { id: site(first), label, icon, expand, active: Number(active) } });
       }
-      for (const id of images) if (!needed.has(id)) {
-        if (map.hasImage(id)) map.removeImage(id);
-        images.delete(id);
-      }
       return data;
     }
 
@@ -124,7 +130,7 @@ export default defineView({
       groups = groupSites(visible);
       onStatus(visible.length ? `${visible.length} record${visible.length === 1 ? '' : 's'} · ${groups.size} point${groups.size === 1 ? '' : 's'}` : 'No matches · clear a filter');
       const p = selected?.properties;
-      const evidence = p?.asia ?? p?.west;
+      const evidence = p?.asia ?? p?.west ?? p?.nondairy;
       onSelect(p ? {
         title: p.foodName, subtitle: [p.localName, p.place].filter(Boolean).join(' · '),
         properties: {
@@ -145,7 +151,8 @@ export default defineView({
             { label: 'Place · ' + e.place + ' · ' + e.verified, url: e.placeUrl },
             { label: 'Licence · ' + e.label, url: e.licence }]),
           ...(p.legacyUrl ? [{ label: 'Original place reference · ' + p.legacyPlace, url: p.legacyUrl }] : []),
-          ...regionalLinks(p.asia ?? p.west),
+          ...regionalLinks(evidence),
+          ...practiceLinks(p.nondairy),
           ...(p.coordinateUrl && !p.displayPrecision ? [{ label: 'Coordinates · ' + p.coordinateCredit + ' · ' + p.place, url: p.coordinateUrl }] : []),
           { label: 'Data licence · ' + p.licence.split('/licenses/').pop(), url: p.licence },
         ]),
@@ -204,6 +211,7 @@ export default defineView({
     const zoom = () => {
       if (Math.floor(map.getZoom()) !== level) (map.getSource(slug) as GeoJSONSource | undefined)?.setData(draw());
     };
+    map.on('idle', retireImages);
     map.on('zoomend', zoom);
     map.on('click', pins, click);
     map.on('mouseenter', pins, enter);
@@ -219,6 +227,7 @@ export default defineView({
           initialFood = null;
           if (focus) clearFood(focus.properties.foodId);
         }
+        map.off('idle', retireImages);
         map.off('zoomend', zoom);
         map.off('click', pins, click);
         map.off('mouseenter', pins, enter);

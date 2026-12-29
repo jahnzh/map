@@ -1,0 +1,57 @@
+id,evidenceId,action,referenceId,placement
+nondairy-mx-colonche-lagunadeguadalupe,MX-colonche-lagunadeguadalupe,enrich,colonche-mx,settlement-review
+nondairy-mx-colonche-mexquiticdecarmona,MX-colonche-mexquiticdecarmona,enrich,colonche-mx,settlement-review
+nondairy-mx-colonche-pinos,MX-colonche-pinos,enrich,colonche-mx,settlement-review
+nondairy-mx-colonche-losreyesmetzontla,MX-colonche-losreyesmetzontla,enrich,colonche-mx,settlement-review
+nondairy-mx-colonche-coxcatlan,MX-colonche-coxcatlan,enrich,colonche-mx,settlement-review
+nondairy-mx-colonche-quiotepec,MX-colonche-quiotepec,enrich,colonche-mx,settlement-review
+nondairy-mx-colonche-cuicatlan,MX-colonche-cuicatlan,enrich,colonche-mx,settlement-review
+nondairy-ng-kokoro-imashayi,NG-kokoro-imashayi,new tradition,,settlement-review
+nondairy-ng-kokoro-joga,NG-kokoro-joga,new tradition,,settlement-review
+nondairy-ng-kokoro-iboro,NG-kokoro-iboro,new tradition,,settlement-review
+nondairy-ng-masa-northernnigeria,NG-masa-northernnigeria,enrich,masa-ng,text-only
+nondairy-ng-kunun-zaki-northernnigeria,NG-kunun-zaki-northernnigeria,enrich,kunun-zaki-ng,text-only
+nondairy-ng-burukutu-northernnigeria,NG-burukutu-northernnigeria,enrich,burukutu-ng,text-only
+nondairy-ng-iru-northernnigeria,NG-iru-northernnigeria,enrich,iru-west-africa,text-only
+nondairy-ng-okpehe-benuestate,NG-okpehe-benuestate,enrich,okpehe-ng,text-only
+nondairy-ng-yam-flour-middlebelt,NG-yam-flour-middlebelt,enrich,yam-flour-ng,text-only
+nondairy-ng-ikwurikwu-middlebelt,NG-ikwurikwu-middlebelt,new tradition,,text-only
+nondairy-ng-garri-middlebelt,NG-garri-middlebelt,new association,garri-ghana,text-only
+nondairy-ng-fufu-middlebelt,NG-fufu-middlebelt,enrich,fufu-ng,text-only
+nondairy-ng-ogogoro-nigerdelta,NG-ogogoro-nigerdelta,enrich,ogogoro-ng,text-only
+nondairy-ng-ugba-southeasternnigeria,NG-ugba-southeasternnigeria,enrich,ugba-ng,text-only
+nondairy-ng-abacha-southeasternnigeria,NG-abacha-southeasternnigeria,enrich,abacha-ng,text-only
+nondairy-ng-fufu-southeasternnigeria,NG-fufu-southeasternnigeria,enrich,fufu-ng,text-only
+nondairy-ng-ogiri-southeasternnigeria,NG-ogiri-southeasternnigeria,enrich,ogiri-ng,text-only
+nondairy-ng-garri-southeasternnigeria,NG-garri-southeasternnigeria,new association,garri-ghana,text-only
+nondairy-ng-garri-southwesternnigeria,NG-garri-southwesternnigeria,new association,garri-ghana,text-only
+nondairy-ng-iru-pete-southwesternnigeria,NG-iru-pete-southwesternnigeria,named form,iru-west-africa,text-only
+nondairy-ng-ogi-southwesternnigeria,NG-ogi-southwesternnigeria,enrich,ogi-nigeria,text-only
+nondairy-ng-lafun-southwesternnigeria,NG-lafun-southwesternnigeria,enrich,lafun-ng,text-only
+nondairy-ng-yam-flour-southwesternnigeria,NG-yam-flour-southwesternnigeria,enrich,yam-flour-ng,text-only
+nondairy-ng-agadagidi-southwesternnigeria,NG-agadagidi-southwesternnigeria,enrich,agadagidi-ng,text-only
+nondairy-ng-otika-southwesternnigeria,NG-otika-southwesternnigeria,enrich,otika-ng,text-only
+nondairy-ng-pito-southwesternnigeria,NG-pito-southwesternnigeria,new association,pito-ghana,text-only
+nondairy-ng-ogogoro-southwesternnigeria,NG-ogogoro-southwesternnigeria,enrich,ogogoro-ng,text-only
+nondairy-ng-fufu-southwesternnigeria,NG-fufu-southwesternnigeria,enrich,fufu-ng,text-only
+nondairy-ci-gyagawere-ci,CI-gyagawere-ci,new tradition,,text-only
+nondairy-gh-momoni-gh,GH-momoni-gh,new tradition,,text-only
+nondairy-gh-lanhouin-gh,GH-lanhouin-gh,new association,lanhouin-bj,text-only
+nondairy-ar-chicha-maimara,AR-chicha-maimara,new association,chicha-bolivia,settlement-review
+nondairy-ar-chicha-tumbaya,AR-chicha-tumbaya,new association,chicha-bolivia,settlement-review
+nondairy-br-chicha-jaguapiru,BR-chicha-jaguapiru,new association,chicha-bolivia,settlement-review
+nondairy-br-chicha-barradobugres,BR-chicha-barradobugres,new association,chicha-bolivia,text-only
+nondairy-pe-tocosh-centralperuvianandes,PE-tocosh-centralperuvianandes,enrich,tocosh-pe,text-only
+nondairy-co-tocosh-southerncolombia,CO-tocosh-southerncolombia,new association,tocosh-pe,text-only
+nondairy-br-beiju-maranhao,BR-beiju-maranhao,new tradition,,text-only
+nondairy-br-puba-northandnortheastbrazil,BR-puba-northandnortheastbrazil,new tradition,,text-only
+nondairy-co-masa-agria-co,CO-masa-agria-co,new tradition,,text-only
+nondairy-br-calugi-tocantins,BR-calugi-tocantins,new tradition,,text-only
+nondairy-br-taruba-amazonasparaborder,BR-taruba-amazonasparaborder,new tradition,,text-only
+nondairy-br-yakupa-matogrosso,BR-yakupa-matogrosso,new tradition,,text-only
+nondairy-br-tiquira-maranhao,BR-tiquira-maranhao,new tradition,,text-only
+nondairy-br-caicuma-amazonas,BR-caicuma-amazonas,new tradition,,text-only
+nondairy-br-cauim-matogrosso,BR-cauim-matogrosso,enrich,cauim-brazil,text-only
+nondairy-br-caxiri-brazilianamazon,BR-caxiri-brazilianamazon,new tradition,,text-only
+nondairy-br-farinha-d-agua-para,BR-farinha-d-agua-para,new tradition,,text-only
+nondairy-br-tucupi-northernbrazil,BR-tucupi-northernbrazil,new tradition,,text-only

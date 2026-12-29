@@ -182,3 +182,49 @@ class TestLookup(unittest.TestCase):
         self.assertEqual(self.ids('PL', 'łódzkie'), ['geonames:3337493'])
         self.assertEqual(self.ids('PL', 'lubelskie'), ['geonames:858785'])
         self.assertEqual(self.ids('PL', 'lubuskie'), ['geonames:3337494'])
+
+    def test_settlement_credits_and_observation_scope(self):
+        publications = {r['publication']: r for r in read_csv('settlement_publications.csv')}
+        evidence = read_csv('settlement_evidence.csv')
+        self.assertEqual(len(evidence), 13)
+        supported = set()
+        for row in evidence:
+            article = publications[row['publication']]
+            self.assertTrue(all(article.values()))
+            self.assertTrue(row['referenceUrl'].startswith('https://'))
+            places, reason = self.db.resolve(row)
+            if row['country'] == 'MX':
+                self.assertEqual(row['scope'], 'Producer interview community')
+            if reason:
+                self.assertIn(row['locality'], {'Joga', 'Quiotepec', 'Jaguapiru'})
+                self.assertFalse(row['ADM1'] or row['ADM2'])
+                continue
+            place, = places
+            self.assertEqual(place['displayPrecision'], 'representative-settlement')
+            self.assertIn(place['type'], {'PPL', 'PPLA2'})
+            self.assertTrue(row['ADM1'] and row['ADM2'])
+            supported.add(place['placeId'])
+        self.assertEqual(len(supported), 10)
+
+    def test_settlement_ambiguity(self):
+        self.assertEqual(self.ids('MX', 'Puebla', 'Coxcatlán'), ['geonames:3530150'])
+        self.assertEqual(self.ids('MX', 'San Luis Potosí', 'Coxcatlán'), [])
+        self.assertEqual(self.ids('MX', 'Oaxaca', 'Quiotepec'), [])
+        self.assertEqual(self.ids('NG', 'Ogun · Yewa North', 'Joga'), [])
+        self.assertEqual(self.ids('NG', 'Ogun · Yewa North', 'Iboro'), ['geonames:2339204'])
+        self.assertEqual(self.ids('BR', 'Dourados, Mato Grosso do Sul', 'Jaguapiru'), [])
+        self.assertEqual(self.ids('BR', 'Mato Grosso', 'Barra do Bugres'), [])
+        pid, = self.ids('AR', 'Jujuy', 'Maimara')
+        self.assertEqual(self.db.places[pid]['name'], 'Maimará')
+
+    def test_boundary_holes_and_islands(self):
+        from settlement_check import contains
+        polygons = dict(type='MultiPolygon', coordinates=[
+            [[[0, 0], [6, 0], [6, 6], [0, 6], [0, 0]],
+             [[2, 2], [4, 2], [4, 4], [2, 4], [2, 2]]],
+            [[[8, 0], [10, 0], [10, 2], [8, 2], [8, 0]]],
+        ])
+        self.assertTrue(contains(polygons, 1, 1))
+        self.assertTrue(contains(polygons, 9, 1))
+        self.assertFalse(contains(polygons, 3, 3))
+        self.assertFalse(contains(polygons, 7, 1))

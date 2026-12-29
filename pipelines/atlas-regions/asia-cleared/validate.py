@@ -12,10 +12,15 @@ HEADER = ("id foodId kind parentId name language aliases country region locality
           "lat lon placeSource category description attributes sourceTitle sourceUrl rights "
           "verifiedOn uncertainty").split()
 KEY = ("country", "region", "locality", "precision")
-# Pin only the reviewed geography release for the optional coverage check.
+# Accept either complete reviewed pair. Do not mix editions.
 GEO = {
     "matches": "4207da0fffc2770b1a55c5df2ae58c4522b72be01e81c07ab3d96c392a60fbb0",
     "places": "ac7b37e253fa6e902f404ea010c17142970155a638f699c4d1654034773eace9",
+}
+
+GEO_WITH_SETTLEMENTS = {
+    "matches": "15b37e3eade5486b799e0966d0d72f16066bc3aea89ad3ad70a376a4593a5022",
+    "places": "2c2bc3e139ff2eb6322c665792c0c3483f6999d1644b07aa26996e22cbb6c60d",
 }
 
 
@@ -40,9 +45,8 @@ def scope(row):
 
 
 def geography(root):
-    for name, digest in GEO.items():
-        check(hashlib.sha256((root / (name + ".csv")).read_bytes()).hexdigest() == digest,
-              f"Expected place-matches ad61218 for {name}")
+    actual = {name: hashlib.sha256((root / (name + ".csv")).read_bytes()).hexdigest() for name in GEO}
+    check(actual in (GEO, GEO_WITH_SETTLEMENTS), "Unreviewed place-matches edition")
     matches = {scope(m): m["placeIds"].split("|") for m in read("matches", root)}
     places = index(read("places", root), "placeId")
 
@@ -130,5 +134,5 @@ def validate(root=None, report=True):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--places", type=Path, help="Optional place-matches directory at ad61218")
+    parser.add_argument("--places", type=Path, help="Optional reviewed place-matches directory")
     validate(parser.parse_args().places)

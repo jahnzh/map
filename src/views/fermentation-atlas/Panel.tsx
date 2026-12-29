@@ -1,7 +1,7 @@
 import { RegionalNotes, AtlasDownloads } from '../../lib/AtlasSources';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
-import { camera, groupSites, site, link, load, matches, palette, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
+import { camera, groupSites, site, link, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
 import './atlas.css';
 
 // Only offer sibling links when the build contains the view AND its snapshot
@@ -49,12 +49,15 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
     regions.set(item.continent, (regions.get(item.continent) ?? 0) + 1);
   }
   if (values.continent && !regions.has(String(values.continent))) regions.set(String(values.continent), 0);
+  const enrichments = results.filter(e => e.properties.nondairy?.action === 'enrich').length;
   const designations = results.filter(e => e.properties.designation).length;
   const products = results.filter(e => e.properties.kind === 'product' && !e.properties.designation).length;
   const foods = new Set(results.filter(e => ['tradition','family','variety'].includes(e.properties.kind))
     .map(e => e.properties.foodId));
   const selected = results.find(e => e.id === values.selection);
   const p = selected?.properties;
+  const detail = p?.nondairy;
+  const reference = detail?.referenceId && entries.find(e => e.id === detail.referenceId);
   const nearby = selected ? sites.get(site(selected)) ?? [] : [];
   function visit(entry: Entry) {
     setControls({ selection: entry.properties.recordId });
@@ -79,11 +82,14 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       <button onClick={() => { setControls(reset); flyTo({ center: [31, 24], zoom: 1.96 }); }}>Clear all</button>
     </div>
     <small>{foods.size} foods {products > 0 && <>· {products} products </>}
-      {designations > 0 && <>· {designations} designations </>}· {values.site ? Number(!!results.length) : sites.size} points · {results.filter(e => !e.geometry).length} without pins</small>
+      {designations > 0 && <>· {designations} designations </>}
+      {enrichments > 0 && <>· {enrichments} supporting records </>}· {values.site ? Number(!!results.length) : sites.size} points · {results.filter(e => !e.geometry).length} without pins</small>
     {entries.some(e => e.properties.designation) && <select aria-label="Inventory scope" value={String(values.scope)}
       onChange={e => setControls({ ...reset, scope: e.target.value })}>
       <option value="">All records</option>
       <option value="foods">Exclude designations</option>
+      <option value="associations">Associations only</option>
+      <option value="enrichments">Supporting records only</option>
       <option value="designations">Only designations</option>
     </select>}
     {p && <article style={{ borderColor: palette[p.substrate] }}>
@@ -91,8 +97,20 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       {p.localName && p.localName !== p.foodName && <div dir="auto" lang={p.language}>{p.localName}</div>}
       {p.recordId !== p.west?.id && p.recordId !== p.asia?.id && p.aliases && p.aliases.some(a => a !== p.localName) && <small>Search aliases · {p.aliases.filter(a => a !== p.localName).join(' · ')}</small>}
       <small>{p.kind} · {p.category} · {selected?.geometry ? (p.displayPrecision ?? p.precision) + ' reference' : 'No map point'}<br/>{p.ingredients} · {p.process}</small>
+      {detail && <small>{detail.action === 'enrich' ? 'Supporting evidence' : 'Association'}
+        {selected?.geometry && ' · Settlement only, no origin or venue implied'}</small>}
       <p>{p.context}</p>
-      <RegionalNotes evidence={p.asia ?? p.west} id={p.recordId} />
+      {detail?.terms.map(t => <small key={t.term}>
+        {t.scope === 'article' ? 'Review-wide term' : 'Term in this account'} · <span lang={t.language}>{t.term}</span>
+      </small>)}
+      {detail?.unmapped && <small>{detail.unmapped}</small>}
+      {practiceLinks(detail).map(l => <a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>)}
+      {reference && <button onClick={() => {
+        setControls({ ...reset, selection: reference.properties.recordId });
+        const destination = camera(reference);
+        if (destination) flyTo(destination);
+      }}>{detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {reference.properties.place}</button>}
+      <RegionalNotes evidence={p.asia ?? p.west ?? detail} id={p.recordId} />
       <strong>{p.duration ?? 'Duration unknown'}</strong>
       {p.producer && <p>Documented maker · {p.producer}</p>}
       {nearby.length > 1 && <label className="fa-neighbours">At this point · {nearby.length}

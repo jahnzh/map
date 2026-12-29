@@ -45,7 +45,7 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
     'west-wiki': 'Western regions · CC BY-SA 4.0',
     'west-core': 'Western regions · CC BY 4.0',
     ...(atlas === 'bread' ? { glossary: 'Glossary · CC BY-SA 4.0' } :
-      { 'west-cider': 'Cider designations · Licence Ouverte 2.0', areas: 'Cider areas · Licence Ouverte' }),
+      { nondairy: 'Africa and Latin America · CC BY 4.0', 'west-cider': 'Cider designations · Licence Ouverte 2.0', areas: 'Cider areas · Licence Ouverte' }),
   };
   return <details>
     <summary>Download regional evidence</summary>

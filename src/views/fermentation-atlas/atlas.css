@@ -29,6 +29,7 @@
 .fa-panel article b { font: bold 19px Georgia, serif; }
 .fa-panel article .fa-line span { text-align: right; }
 .fa-panel article p { margin: 7px 0; }
+.fa-panel article > small, .fa-panel article > a { display: block; margin: 4px 0; }
 .fa-panel article > button { margin-left: 12px; }
 .fa-related, .fa-neighbours { flex-wrap: wrap; gap: 4px 12px; margin: 8px 0; }
 .fa-related span { width: 100%; text-align: left; }
