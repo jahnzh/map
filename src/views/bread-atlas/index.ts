@@ -30,9 +30,11 @@ export function value(row: Bread, key: Facet) {
   return row[key] ?? unknown;
 }
 function fold(text: string) {
-  return text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+  // Fold Latin accents but keep vowel signs and voicing marks in other scripts.
+  return text.toLowerCase().normalize('NFKD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .normalize('NFC')
     .replaceAll('ø', 'o').replaceAll('ð', 'd').replaceAll('ł', 'l').replaceAll('ß', 'ss')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 }
 
 const searchText = new WeakMap<Bread, string>();

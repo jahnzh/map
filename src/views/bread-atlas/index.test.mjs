@@ -18,6 +18,35 @@ test('worldwide, accent-insensitive and native queries', () => {
   assert.equal(rows.filter(predicate(reset)).length, rows.length);
 });
 
+test('native spelling distinguishes vowel signs and voicing while accepting canonical equivalents', () => {
+  const ids = query => rows.filter(predicate({ query })).map(row => row.foodId);
+  for (const query of ['पूरी', 'पूड़ी', 'पू\u095cी']) {
+    assert.deepEqual(ids(query), ['puri'], query);
+  }
+  assert.deepEqual(ids('परांठा'), ['paratha']);
+  assert.deepEqual(ids('पुरणपोळी'), ['puran-poli']);
+  for (const [name, different, id] of [
+    ['লুচি', 'লুচী', 'luchi'],
+    ['ಅಕ್ಕಿ ರೊಟ್ಟಿ', 'ಅಕ್ಕು ರೊಟ್ಟಿ', 'akki-rotti'],
+    ['あんパン', 'あんハン', 'anpan'],
+  ]) {
+    assert.ok(ids(name).includes(id), name);
+    assert.deepEqual(ids(name.normalize('NFD')), ids(name));
+    assert.ok(!ids(different).includes(id), different);
+  }
+});
+
+test('Latin aliases still match without accents, in either normalization form', () => {
+  for (const [alias, plain, id] of [
+    ['Jōḷada roṭṭi', 'jolada rotti', 'jolada-rotti'],
+    ['casòun', 'CASOUN', 'it-crescione-romagnolo'],
+  ]) {
+    for (const query of [alias, alias.normalize('NFD'), plain]) {
+      assert.ok(rows.filter(predicate({ query })).some(row => row.foodId === id), query);
+    }
+  }
+});
+
 test('no row hidden by defaults, old facets, or zoom-dependent groups', () => {
   for (const r of rows) {
     assert.ok(predicate({ food: r.foodId })(r));
