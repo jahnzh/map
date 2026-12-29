@@ -635,3 +635,43 @@ body {
   color: var(--gold);
   text-decoration: underline;
 }
+
+.film button.listen {
+  color: var(--ink);
+  background: var(--gold);
+  font-weight: 650;
+  text-shadow: none;
+  white-space: nowrap;
+}
+.film button.listen:hover {
+  background: var(--paper);
+}
+.film button.speaker {
+  color: var(--gold);
+  margin-right: auto;
+}
+@media (max-width: 880px) {
+  .film > header button span,
+  .film .speaker span {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  .film .chapters strong {
+    display: none;
+  }
+  .film > header {
+    padding-inline: 3px;
+    gap: 0;
+  }
+  .film > header .listen {
+    margin-inline: auto;
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 340px) {
+  .film > header .listen svg {
+    display: none;
+  }
+}

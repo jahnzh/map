@@ -10,6 +10,8 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { film } from './film';
@@ -18,6 +20,7 @@ import { RecordPanel, Sources } from './Record';
 import type { Evidence } from './stage';
 import { annotate } from './labels';
 import { useProjection, type Edition } from './useProjection';
+import { useNarration } from './useNarration';
 import { useStill } from './useStill';
 import { description, stillCaption, stillEvidence, stillFile } from './stills';
 import './player.css';
@@ -108,7 +111,7 @@ function Drawer({
       {panel === 'chapters' ? (
         <>
           <p>
-            Silent · {clock(total)} · Scroll to scrub. Space to play or pause. Use ← and → to seek five
+            Synthetic English narration · {clock(total)} · Scroll to scrub. Space to play or pause. Use ← and → to seek five
             seconds, Page Up and Page Down to change chapters.
           </p>
           <button className="edition" onClick={changeEdition}>
@@ -163,7 +166,7 @@ function Drawer({
           </details>
           <Sources items={[...shot.sources, ...(extra?.sources ?? [])]} />
           <p>
-            Original visual reconstruction ·{' '}
+            Synthetic English voice · Kokoro · Original visual reconstruction ·{' '}
             <a href={import.meta.env.BASE_URL + 'three-license.txt'} target="_blank" rel="noopener">
               Three.js license
             </a>
@@ -175,11 +178,18 @@ function Drawer({
 }
 
 export function Player() {
-  const [time, seek] = useState(initial);
+  const [time, setTime] = useState(initial);
   const [playing, play] = useState(!motion.matches);
   const [panel, open] = useState<Panel>();
   const [edition, change] = useState<Edition>(motion.matches ? 'still' : 'auto');
   const [message, notify] = useState('');
+  const pause = useCallback(() => play(false), []);
+  const narration = useNarration(pause, notify);
+  const { enabled, loading, advance: audioTime, hold, stop } = narration;
+  const seek = useCallback((value: Parameters<typeof setTime>[0]) => {
+    stop();
+    setTime(value);
+  }, [stop]);
   const [size, resize] = useState(0);
   const subtitle = useRef<HTMLDivElement>(null);
   const labels = useRef<HTMLDivElement>(null);
@@ -202,14 +212,20 @@ export function Player() {
   const caption = sceneCaption(visible, !projected);
   const cue = visible.shot.cues[visible.cue];
   const waiting = active ? frame.time !== time : !poster.ready;
-  const clockState = useRef({ advance: false, buffering: true });
+  const clockState = useRef({ advance: false, buffering: true, time });
   const intro = visibleTime < 5.5;
   const stillMode = edition === 'still' || (edition === 'auto' && !active);
   function changeEdition() {
     change(stillMode ? 'animation' : 'still');
     open(undefined);
   }
+  function listen(fromStart: boolean) {
+    if (fromStart || done) seek(0);
+    void narration.listen();
+    play(true);
+  }
   function toggle() {
+    if (enabled && (done || !playing)) return listen(false);
     if (done) seek(0);
     play(done || !playing);
   }
@@ -249,12 +265,19 @@ export function Player() {
     };
   }, []);
   useLayoutEffect(() => {
+    // Ordinary worker draws can take longer than a frame. Allow that
+    // latency, but hold speech during a stall or a change of illustration.
+    const buffering = preparing || (!active && waiting) || loading;
     clockState.current = {
-      advance: running && !waiting && !preparing,
-      buffering: preparing || (!active && waiting),
+      time,
+      advance: running && !waiting && !buffering,
+      buffering,
     };
+    if (!running || buffering) hold();
+    const stall = enabled && waiting && active ? window.setTimeout(hold, 200) : undefined;
     if (edition === 'still' && poster.ready && frame) show(undefined);
-  }, [running, waiting, preparing, poster.ready, edition, frame, show, active]);
+    return () => clearTimeout(stall);
+  }, [enabled, loading, hold, time, running, waiting, preparing, poster.ready, edition, frame, show, active]);
   useLayoutEffect(() => {
     const layer = labels.current!;
     const bottom = subtitle.current!.offsetTop;
@@ -263,22 +286,23 @@ export function Player() {
     if (projected && frame) annotate(layer, frame.pins, visible.shot.id, innerWidth, innerHeight);
     else layer.replaceChildren();
   }, [frame, projected, visible.shot, cue, caption, size, poster.container]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!running) return;
     let raf = 0;
     let last = performance.now();
     function advance(now: number) {
       if (document.hidden || clockState.current.buffering) last = now;
-      if (clockState.current.advance && now - last >= 1000 / 32) {
+      if (!document.hidden && clockState.current.advance && now - last >= 1000 / 32) {
         const elapsed = Math.min(0.5, (now - last) / 1000);
-        seek((t) => Math.min(total, t + elapsed));
+        const t = clockState.current.time;
+        setTime(Math.min(total, enabled ? audioTime(t) : t + elapsed));
         last = now;
       }
       raf = requestAnimationFrame(advance);
     }
     raf = requestAnimationFrame(advance);
     return () => cancelAnimationFrame(raf);
-  }, [running]);
+  }, [running, enabled, audioTime]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (panel || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -308,7 +332,7 @@ export function Player() {
     }
     window.addEventListener('wheel', scroll, { passive: true });
     return () => window.removeEventListener('wheel', scroll);
-  }, [panel]);
+  }, [panel, seek]);
   const title = done ? 'Replay' : playing ? 'Pause' : 'Play';
   return (
     <main className="film" aria-label="Beneath Kaifeng">
@@ -331,6 +355,14 @@ export function Player() {
           <span>Catalog</span>
         </a>
         <div className="mast">Beneath Kaifeng</div>
+        <button
+          className="listen"
+          title="Play from the beginning with synthetic English narration"
+          aria-label="Listen from start with synthetic English narration"
+          onClick={() => listen(true)}
+        >
+          <Volume2 /> Listen from start
+        </button>
         <button aria-label={panels.record} onClick={() => open('record')}>
           <ChartColumn />
           <span>River record</span>
@@ -401,6 +433,15 @@ export function Player() {
           <time>
             {clock(time)} / {clock(total)}
           </time>
+          <button
+            className="speaker"
+            aria-label={enabled ? 'Mute narration' : 'Listen from current position'}
+            title={enabled ? 'Mute narration' : 'Listen from current position'}
+            onClick={() => (enabled ? narration.mute() : listen(false))}
+          >
+            {enabled ? <Volume2 /> : <VolumeX />}
+            <span>{enabled ? 'Mute' : 'Narration'}</span>
+          </button>
           <button aria-label="Previous chapter" disabled={!index} onClick={() => jump(index - 1)}>
             <ChevronLeft />
           </button>
@@ -422,7 +463,11 @@ export function Player() {
           </button>
         </nav>
       </footer>
-      <output>{message || (edition === 'animation' && !active ? 'Preparing animation…' : '')}</output>
+      <output>
+        {loading
+          ? 'Loading narration…'
+          : message || (edition === 'animation' && !active ? 'Preparing animation…' : '')}
+      </output>
       {panel && (
         <Drawer
           panel={panel}

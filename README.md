@@ -4,8 +4,9 @@ An explorable 3D globe web application for visualizing and investigating an evol
 
 ## Beneath Kaifeng
 
-[China and the rivers that shaped power](https://map.pecori.no/?view=beneath-kaifeng) is a silent interactive documentary alongside the 52 globe views. It runs for 3 minutes and 52 seconds. Open the feature in the View Catalog or visit `/map/?view=beneath-kaifeng` on a Pages build. Add `&chapter=siege` to start at a chapter. The link button copies the current chapter. **Catalog** returns to the map picker.
+[China and the rivers that shaped power](https://map.pecori.no/?view=beneath-kaifeng) is an interactive documentary with optional English narration alongside the 52 globe views. It runs for 3 minutes and 52 seconds. Open the feature in the View Catalog or visit `/map/?view=beneath-kaifeng` on a Pages build. Add `&chapter=siege` to start at a chapter. The link button copies the current chapter. **Catalog** returns to the map picker.
 
+- **Listen from start** restarts the film with a synthetic English voice. The speaker button plays from the current position or mutes narration. Captions stay visible. The [voice and timing notes](docs/kaifeng-story.md#english-narration) describe the recording.
 - Use Space to play or pause, the arrow keys to seek five seconds, Page Up / Page Down to move between chapters and Home / End to jump to either end. Scroll or drag the playback line to stop on a frame. Open **Chapters** to jump directly or switch editions.
 - **Sources** pauses the film for the current transcript, scene descriptions, reconstruction notes and citations. Select a line in the transcript to jump to that cue.
 - **Still edition** follows the same 36 cues. It plays automatically on software renderers and starts paused for reduced motion. The player keeps the previous image and caption together until the next illustration is ready. If a request fails, choose Retry or read the transcript.
