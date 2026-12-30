@@ -567,3 +567,14 @@ test('Basilicata keeps the Potenza name local and the potato bread regional', ()
     if (p !== potenza) assert.equal(foodLanding(all, p.foodId).id, p.id);
   }
 });
+
+test('a Nuoro account cannot replace the established Pane carasau landing', () => {
+  const original = all.find(f => f.id === 'world-pane-carasau');
+  const id = 'europe-west-bread-pane-carasau-nuoro';
+  const nuoro = { id, properties: { id, foodId: 'pane-carasau', regional: { id } } };
+  for (const rows of [[original, nuoro], [nuoro, original]]) {
+    assert.equal(foodLanding(rows, 'pane-carasau').id, original.id);
+    assert.equal(foodLanding(rows, id).id, id);
+  }
+  assert.equal(foodLanding([nuoro], 'pane-carasau'), undefined);
+});

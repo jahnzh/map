@@ -32,6 +32,7 @@ export type Atlas = FeatureCollection<Point | null, Bread>;
 // Keep established landings stable when the same food has several local accounts.
 const defaults = new Map([
   ['focaccia', 'focaccia-ita'],
+  ['pane-carasau', 'world-pane-carasau'],
   ['it-puccia', 'west-wiki-bread-it-puccia'],
   ['at-kaisersemmel', 'west-wiki-bread-at-kaisersemmel'],
   ['borlengo', 'world-borlengo'],
