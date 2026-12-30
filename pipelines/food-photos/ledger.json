@@ -2761,5 +2761,2698 @@
     "retrieved": "2026-12-30",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Yufka.JPG/960px-Yufka.JPG",
     "sha256": "9c0e76f1908a33c7fef292a4dd05715aae6e28b3faac0df696cf7620d28d5626"
+  },
+  {
+    "id": "acidophiline-a3cb267b",
+    "foodId": "acidophiline",
+    "records": [
+      "fermentation/acidophiline-ru",
+      "fermentation/acidophiline-ua"
+    ],
+    "alt": "Glass of acidophiline next to its container",
+    "title": "Acidophiline.jpg",
+    "author": "Off-shell",
+    "source": "https://commons.wikimedia.org/wiki/File:Acidophiline.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Acidophiline.jpg",
+    "sha256": "a3cb267bc2c3357169ae205e9b8d50f9ee1015bd03a6ea1c94310e9d664dc84b"
+  },
+  {
+    "id": "afitin-bf7be6d1",
+    "foodId": "afitin",
+    "records": [
+      "fermentation/afitin-bj"
+    ],
+    "alt": "Afitin piled in a blue container at a market",
+    "title": "Afitin 02.jpg",
+    "author": "Aimeabibis",
+    "source": "https://commons.wikimedia.org/wiki/File:Afitin_02.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Afitin_02.jpg/960px-Afitin_02.jpg",
+    "sha256": "bf7be6d1e343810c68787f4b0b2b2f8de8674ab3a63b8ffd28ac2c66bcdf1f4e"
+  },
+  {
+    "id": "amboli-961116c6",
+    "foodId": "amboli",
+    "records": [
+      "bread/asia-east-bread-amboli",
+      "fermentation/asia-east-fermentation-amboli"
+    ],
+    "alt": "Folded Malvani amboli pancake with chutney",
+    "example": "Malvani amboli · regional example",
+    "title": "Malvani Amboli.jpg",
+    "author": "Pradeep717",
+    "source": "https://commons.wikimedia.org/wiki/File:Malvani_Amboli.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Malvani_Amboli.jpg/960px-Malvani_Amboli.jpg",
+    "sha256": "961116c6b274b65ce6ef37e0b0b68bacf1a7ef12f6536594a42d722a46922327"
+  },
+  {
+    "id": "baba-a390f18d",
+    "foodId": "baba",
+    "records": [
+      "bread/world-baba"
+    ],
+    "alt": "Lijiang baba bread with egg and spring onion",
+    "example": "Lijiang example with egg and spring onion",
+    "title": "丽江粑粑 Lijiang Ba Ba Bread with spring onion and egg - street vendor CNY4.jpg",
+    "author": "Alpha",
+    "source": "https://commons.wikimedia.org/wiki/File:%E4%B8%BD%E6%B1%9F%E7%B2%91%E7%B2%91_Lijiang_Ba_Ba_Bread_with_spring_onion_and_egg_-_street_vendor_CNY4.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/5d/%E4%B8%BD%E6%B1%9F%E7%B2%91%E7%B2%91_Lijiang_Ba_Ba_Bread_with_spring_onion_and_egg_-_street_vendor_CNY4.jpg",
+    "sha256": "a390f18d05c117904ac2a349ed651ffc0031074acc8d1149c26892ac23654718"
+  },
+  {
+    "id": "bagoong-f8c0aad7",
+    "foodId": "bagoong",
+    "records": [
+      "fermentation/bagoong-philippines"
+    ],
+    "alt": "Covered jars of fermenting bagoong",
+    "example": "Fermentation vessels · Ilocos Norte, Philippines",
+    "title": "Bornayjars.jpg",
+    "author": "Thepacificconoisseur at the English-language Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File:Bornayjars.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/55/Bornayjars.jpg",
+    "sha256": "f8c0aad7098450da0bef48ecfb1770f8dfd72ea02e7a963f921ad8ba982f1857"
+  },
+  {
+    "id": "banh-mi-083d4818",
+    "foodId": "banh-mi",
+    "records": [
+      "bread/banh-mi-vnm"
+    ],
+    "alt": "Split bánh mì baguette filled with meat and vegetables",
+    "title": "Bánh mì.jpg",
+    "author": "Stu Spivack",
+    "source": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/B%C3%A1nh_m%C3%AC.jpg/960px-B%C3%A1nh_m%C3%AC.jpg",
+    "sha256": "083d4818f5373157f5fb39d640823e407d9a5bb47f15ee32dea5fa086e6cad7e"
+  },
+  {
+    "id": "barm-cake-dede1960",
+    "foodId": "barm-cake",
+    "records": [
+      "bread/world-barm-cake"
+    ],
+    "alt": "Split barm cake filled with black pudding",
+    "title": "Barm cake with black pudding.jpg",
+    "author": "Wendy Mann",
+    "source": "https://commons.wikimedia.org/wiki/File:Barm_cake_with_black_pudding.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/67/Barm_cake_with_black_pudding.jpg",
+    "sha256": "dede1960092b4b7382d5cb8248de28c3f67487577b2c5082c6717822e7224b3a"
+  },
+  {
+    "id": "barmbrack-208ba614",
+    "foodId": "barmbrack",
+    "records": [
+      "bread/world-barmbrack"
+    ],
+    "alt": "Cut barmbrack filled with dried fruit",
+    "title": "Barmbrack in section.png",
+    "author": "Sinead Davies",
+    "source": "https://commons.wikimedia.org/wiki/File:Barmbrack_in_section.png",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Barmbrack_in_section.png/960px-Barmbrack_in_section.png",
+    "sha256": "208ba614d67872cf6f56df441c4dd045984e8a0d93a522fd5cfd0c82cb3151ca"
+  },
+  {
+    "id": "baursak-ac4495f3",
+    "foodId": "baursak",
+    "records": [
+      "bread/asia-east-bread-baursak",
+      "fermentation/asia-east-fermentation-baursak"
+    ],
+    "alt": "Pieces of baursak dough frying in a pot",
+    "example": "Baursak frying in Kazakhstan",
+    "title": "Баурсаки.jpg",
+    "author": "NataAllice",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%B0%D1%83%D1%80%D1%81%D0%B0%D0%BA%D0%B8.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped detail. Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/%D0%91%D0%B0%D1%83%D1%80%D1%81%D0%B0%D0%BA%D0%B8.jpg/960px-%D0%91%D0%B0%D1%83%D1%80%D1%81%D0%B0%D0%BA%D0%B8.jpg",
+    "sha256": "ac4495f39c9b7d3851381b66ad8336dce6e187a14ac7f825e9439a668055e91b",
+    "crop": {
+      "left": 0,
+      "top": 85,
+      "width": 960,
+      "height": 670
+    }
+  },
+  {
+    "id": "benne-dose-31451c84",
+    "foodId": "benne-dose",
+    "records": [
+      "bread/asia-east-bread-benne-dose"
+    ],
+    "alt": "Benne dose topped with butter and served with chutney",
+    "title": "Davanagere Benne Dosa.jpg",
+    "author": "Ravi Dwivedi",
+    "source": "https://commons.wikimedia.org/wiki/File:Davanagere_Benne_Dosa.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Davanagere_Benne_Dosa.jpg/960px-Davanagere_Benne_Dosa.jpg",
+    "sha256": "31451c8454e71f8d3cac5639fa5d1951333d35645a253181257bae9eb35baecf"
+  },
+  {
+    "id": "beyaz-peynir-c0d08cd1",
+    "foodId": "beyaz-peynir",
+    "records": [
+      "fermentation/beyaz-peynir-tr"
+    ],
+    "alt": "Piece of beyaz peynir lifted from brine",
+    "title": "White cheese from Turkey.jpg",
+    "author": "E4024",
+    "source": "https://commons.wikimedia.org/wiki/File:White_cheese_from_Turkey.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/White_cheese_from_Turkey.jpg/960px-White_cheese_from_Turkey.jpg",
+    "sha256": "c0d08cd12164c0d76c42abc0792b0258c470f64a7aa415675a7a1ef38c1199fa"
+  },
+  {
+    "id": "borlengo-6931ca35",
+    "foodId": "borlengo",
+    "records": [
+      "bread/world-borlengo"
+    ],
+    "alt": "Thin folded borlengo on a plate",
+    "title": "Borlengo di Guiglia 02.jpg",
+    "author": "Elena Tartaglione",
+    "source": "https://commons.wikimedia.org/wiki/File:Borlengo_di_Guiglia_02.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Borlengo_di_Guiglia_02.jpg",
+    "sha256": "6931ca352e673ae21e73f857bb2f23bc8fa7c5cd2e73b602656b188f307b47e6"
+  },
+  {
+    "id": "branza-de-burduf-48be5c1b",
+    "foodId": "branza-de-burduf",
+    "records": [
+      "fermentation/branza-de-burduf-ro"
+    ],
+    "alt": "Cut brânză de burduf cheese beside a glass of wine",
+    "title": "Branza burduf feteasca neagra.jpg",
+    "author": "Juliancoccia",
+    "source": "https://commons.wikimedia.org/wiki/File:Branza_burduf_feteasca_neagra.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Branza_burduf_feteasca_neagra.jpg",
+    "sha256": "48be5c1b84748ef4928c3e249a98f32808eed8f9e40cfd8f12cfe18c1cb504c2"
+  },
+  {
+    "id": "brem-fefe98c2",
+    "foodId": "brem",
+    "records": [
+      "fermentation/brem-id-madiun-indonesia"
+    ],
+    "alt": "White blocks of Madiun brem on a woven plate",
+    "title": "Brem Madiun.JPG",
+    "author": "Midori",
+    "source": "https://commons.wikimedia.org/wiki/File:Brem_Madiun.JPG",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Brem_Madiun.JPG/960px-Brem_Madiun.JPG",
+    "sha256": "fefe98c223918990a7346c4be02d636d6370a42af114a5120b0c4d37f864d788"
+  },
+  {
+    "id": "brioche-5b2742a9",
+    "foodId": "brioche",
+    "records": [
+      "bread/world-brioche"
+    ],
+    "alt": "Small glossy brioche on a dark plate",
+    "title": "Brioche (Joel Robuchon at The Mansion in the MGM Grand).jpg",
+    "author": "stu_spivack",
+    "source": "https://commons.wikimedia.org/wiki/File:Brioche_(Joel_Robuchon_at_The_Mansion_in_the_MGM_Grand).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/2/23/Brioche_%28Joel_Robuchon_at_The_Mansion_in_the_MGM_Grand%29.jpg",
+    "sha256": "5b2742a926aafd9e82f0c4b388a0771d049607e77d4fb03c9ecd440ec7b6415e"
+  },
+  {
+    "id": "burrata-29f9f8d0",
+    "foodId": "burrata",
+    "records": [
+      "fermentation/burrata-it"
+    ],
+    "alt": "Ball of white burrata in a shallow dish",
+    "title": "Burrata2.jpg",
+    "author": "Popo le Chien",
+    "source": "https://commons.wikimedia.org/wiki/File:Burrata2.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Burrata2.jpg/960px-Burrata2.jpg",
+    "sha256": "29f9f8d066ec5f50ea5524ab1e246e01c763f0257ef67bbca7d289638ef4d69d"
+  },
+  {
+    "id": "caciocavallo-6a9dd521",
+    "foodId": "caciocavallo",
+    "records": [
+      "fermentation/caciocavallo-it"
+    ],
+    "alt": "Gourd-shaped caciocavallo with cut pieces",
+    "title": "Cacio cavallo with slices.jpg",
+    "author": "Peachyeung316",
+    "source": "https://commons.wikimedia.org/wiki/File:Cacio_cavallo_with_slices.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Cacio_cavallo_with_slices.jpg/960px-Cacio_cavallo_with_slices.jpg",
+    "sha256": "6a9dd5215618ccba611c76f43bb5134f07cf1afdd9e3bec224ded75c6fefecdd"
+  },
+  {
+    "id": "capocollo-096c6b30",
+    "foodId": "capocollo",
+    "records": [
+      "fermentation/capocollo-it"
+    ],
+    "alt": "Packages of marbled Coppa di Parma",
+    "example": "Coppa di Parma · regional example",
+    "title": "Coppa di Parma.jpg",
+    "author": "Thomon",
+    "source": "https://commons.wikimedia.org/wiki/File:Coppa_di_Parma.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/9/92/Coppa_di_Parma.jpg",
+    "sha256": "096c6b30e5d2a36c73ea84923a819f3687710a14cff3fa742e2282950584697b"
+  },
+  {
+    "id": "casu-martzu-fee9d8c2",
+    "foodId": "casu-martzu",
+    "records": [
+      "fermentation/casu-martzu-it"
+    ],
+    "alt": "Open rind of a casu martzu cheese",
+    "title": "Casu Marzu cheese.jpg",
+    "author": "Shardan",
+    "source": "https://commons.wikimedia.org/wiki/File:Casu_Marzu_cheese.jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Casu_Marzu_cheese.jpg/960px-Casu_Marzu_cheese.jpg",
+    "sha256": "fee9d8c233b13c160689c39a30f9f8ba1bad7cc7a5dd071f74251d29112295b4"
+  },
+  {
+    "id": "cemita-45314d94",
+    "foodId": "cemita",
+    "records": [
+      "bread/world-cemita"
+    ],
+    "alt": "Basket of golden sesame-topped cemita rolls",
+    "title": "CemitaRollsPuebla.JPG",
+    "author": "AlejandroLinaresGarcia",
+    "source": "https://commons.wikimedia.org/wiki/File:CemitaRollsPuebla.JPG",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/CemitaRollsPuebla.JPG/960px-CemitaRollsPuebla.JPG",
+    "sha256": "45314d9440115212291a86c6a0c401cda4fbe565d4d977b3f63c4fe462868575"
+  },
+  {
+    "id": "cesnica-6c2a5ba8",
+    "foodId": "cesnica",
+    "records": [
+      "bread/world-cesnica"
+    ],
+    "alt": "Round Christmas česnica with raised decorations",
+    "title": "Božićna česnica.jpg",
+    "author": "Ivana Sokolović",
+    "source": "https://commons.wikimedia.org/wiki/File:Bo%C5%BEi%C4%87na_%C4%8Desnica.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Bo%C5%BEi%C4%87na_%C4%8Desnica.jpg/960px-Bo%C5%BEi%C4%87na_%C4%8Desnica.jpg",
+    "sha256": "6c2a5ba8a210ef96502361d0853ef77a3963fadf7c1c2f84b6f6b93a9e83fed8"
+  },
+  {
+    "id": "chhaang-c29c919c",
+    "foodId": "chhaang",
+    "records": [
+      "fermentation/chhaang-cn",
+      "fermentation/chhaang-in",
+      "fermentation/chhaang-np"
+    ],
+    "alt": "Pale chhaang rice drink in a glass",
+    "title": "Chhyang or Chhaang - Fermented rice drink! (8902831091).jpg",
+    "author": "Sharada Prasad CS from Berkeley, India",
+    "source": "https://commons.wikimedia.org/wiki/File:Chhyang_or_Chhaang_-_Fermented_rice_drink!_(8902831091).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Chhyang_or_Chhaang_-_Fermented_rice_drink%21_%288902831091%29.jpg/960px-Chhyang_or_Chhaang_-_Fermented_rice_drink%21_%288902831091%29.jpg",
+    "sha256": "c29c919c1b9e80e4ca7728245c2971f3c2f20eff7254b4c4819e144ad7367329"
+  },
+  {
+    "id": "chhilka-roti-b2e7eec8",
+    "foodId": "chhilka-roti",
+    "records": [
+      "bread/asia-east-bread-chhilka-roti"
+    ],
+    "alt": "Chhilka roti served on a metal plate",
+    "title": "Chilka Roti.jpg",
+    "author": "Dev0745",
+    "source": "https://commons.wikimedia.org/wiki/File:Chilka_Roti.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Chilka_Roti.jpg/960px-Chilka_Roti.jpg",
+    "sha256": "b2e7eec82851ecbec94288379944543286f832f33d4a6a69a6b529da9b7e228d"
+  },
+  {
+    "id": "cincalok-47627735",
+    "foodId": "cincalok",
+    "records": [
+      "fermentation/cincalok-id",
+      "fermentation/cincalok-my",
+      "fermentation/cincalok-ph"
+    ],
+    "alt": "Cincalok with sliced shallots and chilli",
+    "example": "Malaysian serving · regional example",
+    "title": "Cincalok, shallots, chilli.jpg",
+    "author": "Alpha from Melbourne, Australia",
+    "source": "https://commons.wikimedia.org/wiki/File:Cincalok%2C_shallots%2C_chilli.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/1/18/Cincalok%2C_shallots%2C_chilli.jpg",
+    "sha256": "47627735bd99b4ea1e8a2acede05ba2d487c163ada49943ac647c4c025f4dfb1"
+  },
+  {
+    "id": "coco-bread-b0024bf5",
+    "foodId": "coco-bread",
+    "records": [
+      "bread/world-coco-bread"
+    ],
+    "alt": "Soft coco bread wrapped around a Jamaican beef patty",
+    "title": "Coco bread wrapped beef patty.jpg",
+    "author": "Jason Lam",
+    "source": "https://commons.wikimedia.org/wiki/File:Coco_bread_wrapped_beef_patty.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/3/33/Coco_bread_wrapped_beef_patty.jpg",
+    "sha256": "b0024bf5cf7aaea47c5be204925e2ff4f827a6c084e2278c97a2b759b9ad6ec5"
+  },
+  {
+    "id": "colatura-di-alici-7ad4389a",
+    "foodId": "colatura-di-alici",
+    "records": [
+      "fermentation/colatura-di-alici-it-salerno-italy"
+    ],
+    "alt": "Bottles of amber colatura di alici",
+    "title": "Colatura di alici a.jpg",
+    "author": "Gugerell",
+    "source": "https://commons.wikimedia.org/wiki/File:Colatura_di_alici_a.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/4/48/Colatura_di_alici_a.jpg",
+    "sha256": "7ad4389a469a68a61ef54318687aae2d5053f4f29622764d762c419ebbedeb0e"
+  },
+  {
+    "id": "coppia-ferrarese-7a19ad66",
+    "foodId": "coppia-ferrarese",
+    "records": [
+      "bread/world-coppia-ferrarese"
+    ],
+    "alt": "Four twisted arms of a coppia ferrarese loaf",
+    "title": "Coppia-ferrarese.jpg",
+    "author": "Andycowboy at Italian Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File:Coppia-ferrarese.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Coppia-ferrarese.jpg",
+    "sha256": "7a19ad66f654830ec247425a70deca6f714eef81694231949251308702fcc25f"
+  },
+  {
+    "id": "cozonac-d11cd48b",
+    "foodId": "cozonac",
+    "records": [
+      "bread/world-cozonac",
+      "bread/world-cozonac-bg"
+    ],
+    "alt": "Cut cozonac showing a dark swirl of walnut filling",
+    "title": "Cozonac-cu-nuca-103.jpg",
+    "author": "Vvssmmaann",
+    "source": "https://commons.wikimedia.org/wiki/File:Cozonac-cu-nuca-103.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Cozonac-cu-nuca-103.jpg/960px-Cozonac-cu-nuca-103.jpg",
+    "sha256": "d11cd48b3e9c8275ac6a621977c112326eb377e1a15d9a798beffd6695335979"
+  },
+  {
+    "id": "creme-fraiche-44bd06e0",
+    "foodId": "creme-fraiche",
+    "records": [
+      "fermentation/creme-fraiche-fr"
+    ],
+    "alt": "Thick crème fraîche in a glass dish",
+    "title": "Crème d'Isigny 2.JPG",
+    "author": "Patafisik",
+    "source": "https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_d'Isigny_2.JPG",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Cr%C3%A8me_d%27Isigny_2.JPG",
+    "sha256": "44bd06e050809f8b5b960c57a560a77a4c17dd2503ff496b4d033caab8498cea"
+  },
+  {
+    "id": "curtido-f24ef628",
+    "foodId": "curtido",
+    "records": [
+      "fermentation/curtido-el-salvador"
+    ],
+    "alt": "Large jar of Salvadoran cabbage curtido beside other condiments",
+    "title": "Condiments for Pupusas in El Salvador 2012.jpg",
+    "author": "Ll1324",
+    "source": "https://commons.wikimedia.org/wiki/File:Condiments_for_Pupusas_in_El_Salvador_2012.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Condiments_for_Pupusas_in_El_Salvador_2012.jpg/960px-Condiments_for_Pupusas_in_El_Salvador_2012.jpg",
+    "sha256": "f24ef628ddfd3e1cd05370aeab80b5a45089187cb5b30083c79d0b3f21bf32e0"
+  },
+  {
+    "id": "dadih-487de27e",
+    "foodId": "dadih",
+    "records": [
+      "fermentation/dadih-id"
+    ],
+    "alt": "Dadih in an opened bamboo tube",
+    "title": "Dadiah2.jpg",
+    "author": "Meutia Chaerani http://www.indrani.net",
+    "source": "https://commons.wikimedia.org/wiki/File:Dadiah2.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Dadiah2.jpg",
+    "sha256": "487de27ed806a1955e223002481c3813e03e952cffce3d3625839a28201a2c64"
+  },
+  {
+    "id": "damper-7d094a31",
+    "foodId": "damper",
+    "records": [
+      "bread/damper-aus"
+    ],
+    "alt": "Damper being baked in hot coals",
+    "example": "Campfire preparation in Western Australia",
+    "title": "Damper (food).jpg",
+    "author": "Nachoman-au",
+    "source": "https://commons.wikimedia.org/wiki/File:Damper_(food).jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Cropped detail. Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Damper_%28food%29.jpg",
+    "sha256": "7d094a310759e8efafcb663497be9944cd6b2a55e595138f92656e9c03918deb",
+    "crop": {
+      "left": 400,
+      "top": 380,
+      "width": 630,
+      "height": 450
+    }
+  },
+  {
+    "id": "dampfnudel-62e637f0",
+    "foodId": "dampfnudel",
+    "records": [
+      "bread/world-dampfnudel"
+    ],
+    "alt": "Round dampfnudeln in a pan and one cut open",
+    "title": "CDampfnudelnWP6.jpg",
+    "author": "Oliver s.",
+    "source": "https://commons.wikimedia.org/wiki/File:CDampfnudelnWP6.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/CDampfnudelnWP6.jpg/960px-CDampfnudelnWP6.jpg",
+    "sha256": "62e637f0487bfb967791371f0c4e9715d988bdf96665f73310025d6127cd0783"
+  },
+  {
+    "id": "de-anisbrezen-3cd37924",
+    "foodId": "de-anisbrezen",
+    "records": [
+      "bread/west-wiki-bread-de-anisbrezen"
+    ],
+    "alt": "Anise pretzel served during the Weidenberg pretzel weeks",
+    "example": "Weidenberg pretzel weeks · serving detail",
+    "title": "Ribla Kraut Brezn.JPG",
+    "author": "Benreis",
+    "source": "https://commons.wikimedia.org/wiki/File:Ribla_Kraut_Brezn.JPG",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "changes": "Cropped detail. Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Ribla_Kraut_Brezn.JPG",
+    "sha256": "3cd37924a25f97499e1764472bb883399ee15d4895103d38d00fcbe4db01abd7",
+    "crop": {
+      "left": 2490,
+      "top": 0,
+      "width": 2190,
+      "height": 1450
+    }
+  },
+  {
+    "id": "de-handkase-f0308547",
+    "foodId": "de-handkase",
+    "records": [
+      "fermentation/west-wiki-fermentation-de-handkase"
+    ],
+    "alt": "Two pieces of Handkäse topped with seeds",
+    "title": "Handkaese 20060117.jpg",
+    "author": "Manuel Heinrich Emha",
+    "source": "https://commons.wikimedia.org/wiki/File:Handkaese_20060117.jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Handkaese_20060117.jpg",
+    "sha256": "f0308547cdcb0d93a3833ab8e6d928b6aa0cc454ae3bdc70fab083bb22f3e764"
+  },
+  {
+    "id": "dhokla-8cbce68d",
+    "foodId": "dhokla",
+    "records": [
+      "fermentation/dhokla-gujarat"
+    ],
+    "alt": "Yellow dhokla topped with mustard seeds and green leaves",
+    "title": "Dhokla 6.jpg",
+    "author": "Yakshitha",
+    "source": "https://commons.wikimedia.org/wiki/File:Dhokla_6.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Dhokla_6.jpg/960px-Dhokla_6.jpg",
+    "sha256": "8cbce68deb8e31c2ce39b0885a57990f63d677aa9256920b3ef1d15194691116"
+  },
+  {
+    "id": "douzhi-07dccb70",
+    "foodId": "douzhi",
+    "records": [
+      "fermentation/douzhi-cn"
+    ],
+    "alt": "Bowl of douzhi with accompaniments",
+    "title": "Douzhi.JPG",
+    "author": "Snowyowls",
+    "source": "https://commons.wikimedia.org/wiki/File:Douzhi.JPG",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Douzhi.JPG",
+    "sha256": "07dccb705b6aaa79bb5ea84b45847a2f7853aeb7c755d9342f61277f98c80ca7"
+  },
+  {
+    "id": "emmental-cheese-c88c4084",
+    "foodId": "emmental-cheese",
+    "records": [
+      "fermentation/emmental-cheese-ch"
+    ],
+    "alt": "Wedge of Emmental cheese with round holes",
+    "title": "Emmentaler Premier Cru.jpg",
+    "author": "Manuel2",
+    "source": "https://commons.wikimedia.org/wiki/File:Emmentaler_Premier_Cru.jpg",
+    "license": "CC BY-SA 2.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Emmentaler_Premier_Cru.jpg/960px-Emmentaler_Premier_Cru.jpg",
+    "sha256": "c88c408480fc4c94125e61d2b569cbaf1a438ea2c19573c79e85a21bc5b8c675"
+  },
+  {
+    "id": "enduri-pitha-335ec2ee",
+    "foodId": "enduri-pitha",
+    "records": [
+      "fermentation/enduri-pitha-in-odisha-india"
+    ],
+    "alt": "White enduri pitha in an opened leaf",
+    "title": "Enduri Pitha.JPG",
+    "author": "Swetabiswal",
+    "source": "https://commons.wikimedia.org/wiki/File:Enduri_Pitha.JPG",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Enduri_Pitha.JPG/960px-Enduri_Pitha.JPG",
+    "sha256": "335ec2ee628293c494219e8737b180c60900e882f311abc5c4d7b6ba393fcb30"
+  },
+  {
+    "id": "epoisses-de-bourgogne-44c923ed",
+    "foodId": "epoisses-de-bourgogne",
+    "records": [
+      "fermentation/epoisses-de-bourgogne-fr"
+    ],
+    "alt": "Round Époisses cheese in a wooden box",
+    "title": "Époisses de Bourgogne.jpg",
+    "author": "Sominsky at English Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File:%C3%89poisses_de_Bourgogne.jpg",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/83/%C3%89poisses_de_Bourgogne.jpg",
+    "sha256": "44c923ed5f5d82ad78be89dd98db947730e21ad2e6f0f3493361301e67725179"
+  },
+  {
+    "id": "faisselle-25a63ea0",
+    "foodId": "faisselle",
+    "records": [
+      "fermentation/faisselle-fr"
+    ],
+    "alt": "White faisselle with caramel-coloured sauce",
+    "title": "Faisselle & confiture de lait.jpg",
+    "author": "Véronique PAGNIER",
+    "source": "https://commons.wikimedia.org/wiki/File:Faisselle_%26_confiture_de_lait.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Faisselle_%26_confiture_de_lait.jpg/960px-Faisselle_%26_confiture_de_lait.jpg",
+    "sha256": "25a63ea008c8964a55821b8ceb32903f4a32ee25ef294640d2b9eb253808bab0"
+  },
+  {
+    "id": "farinata-6ad73e79",
+    "foodId": "farinata",
+    "records": [
+      "bread/world-farinata"
+    ],
+    "alt": "Slices of golden chickpea farinata",
+    "title": "Farinata di ceci 01.jpg",
+    "author": "Alessio Sbarbaro User_talk:Yoggysot",
+    "source": "https://commons.wikimedia.org/wiki/File:Farinata_di_ceci_01.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Farinata_di_ceci_01.jpg/960px-Farinata_di_ceci_01.jpg",
+    "sha256": "6ad73e7995e3790e960e9a810e8910eb8303d4142ad6b741991c929af852ac5a"
+  },
+  {
+    "id": "fesikh-967767f5",
+    "foodId": "fesikh",
+    "records": [
+      "fermentation/fesikh-egypt"
+    ],
+    "alt": "Whole fesikh fish on a plate",
+    "title": "Fesikh of Desouk.JPG",
+    "author": "Faris knight",
+    "source": "https://commons.wikimedia.org/wiki/File:Fesikh_of_Desouk.JPG",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Fesikh_of_Desouk.JPG/960px-Fesikh_of_Desouk.JPG",
+    "sha256": "967767f5e7f2984febbefda205d0c173bddf2e13a92765e5ca967e5142e9270e"
+  },
+  {
+    "id": "filmjolk-78ef055c",
+    "foodId": "filmjolk",
+    "records": [
+      "fermentation/filmjolk-sweden"
+    ],
+    "alt": "White filmjölk in a glass bowl",
+    "title": "Filmjolk.jpg",
+    "author": "Kristofer2",
+    "source": "https://commons.wikimedia.org/wiki/File:Filmjolk.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Filmjolk.jpg/960px-Filmjolk.jpg",
+    "sha256": "78ef055c4e505be1e941d55bd1ca9c929cad060956be81a910fa0dc4a70b7e8f"
+  },
+  {
+    "id": "fourme-d-ambert-956b5848",
+    "foodId": "fourme-d-ambert",
+    "records": [
+      "fermentation/fourme-d-ambert-fr"
+    ],
+    "alt": "Slices of blue-veined Fourme d’Ambert on a plate",
+    "title": "Fourme d'Ambert.JPG",
+    "author": "Véronique PAGNIER",
+    "source": "https://commons.wikimedia.org/wiki/File:Fourme_d'Ambert.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Fourme_d%27Ambert.JPG/960px-Fourme_d%27Ambert.JPG",
+    "sha256": "956b584897dec451d7d23dcc3a1f115a9105b9e615257690e9595b4c2f6ed27d"
+  },
+  {
+    "id": "fourme-de-montbrison-50edb6e8",
+    "foodId": "fourme-de-montbrison",
+    "records": [
+      "fermentation/fourme-de-montbrison-fr"
+    ],
+    "alt": "Small cylinder of Fourme de Montbrison showing the blue veins",
+    "title": "Wikicheese - Fourme de Montbrison - 20151024 - 001.jpg",
+    "author": "Thesupermat",
+    "source": "https://commons.wikimedia.org/wiki/File:Wikicheese_-_Fourme_de_Montbrison_-_20151024_-_001.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Wikicheese_-_Fourme_de_Montbrison_-_20151024_-_001.jpg/960px-Wikicheese_-_Fourme_de_Montbrison_-_20151024_-_001.jpg",
+    "sha256": "50edb6e8d94f635c4266559af3aeae0a0f4bd9a0f01f1ee92a2d19056cb3178c"
+  },
+  {
+    "id": "gamalost-e7368acb",
+    "foodId": "gamalost",
+    "records": [
+      "fermentation/gamalost-no"
+    ],
+    "alt": "Crumbly brown Gamalost with a piece cut away",
+    "title": "Gamalost-NorwegianOldCheese.jpg",
+    "author": "Quick fix",
+    "source": "https://commons.wikimedia.org/wiki/File:Gamalost-NorwegianOldCheese.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Gamalost-NorwegianOldCheese.jpg/960px-Gamalost-NorwegianOldCheese.jpg",
+    "sha256": "e7368acbd1c86b0f32ebc40bf002466d2b6fa0b647717069e9eecaa1ad6021f8"
+  },
+  {
+    "id": "goan-poee-db9a2b6c",
+    "foodId": "goan-poee",
+    "records": [
+      "bread/asia-east-bread-goan-poee"
+    ],
+    "alt": "Goan poee rolls on a plate",
+    "title": "Goan Poee.jpg",
+    "author": "Karthik Rangappa",
+    "source": "https://commons.wikimedia.org/wiki/File:Goan_Poee.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Goan_Poee.jpg/960px-Goan_Poee.jpg",
+    "sha256": "db9a2b6c001055f905891e41259b73aa2c62c577dcec77ee2d9d74160b06baf9"
+  },
+  {
+    "id": "gochujang-c7090b3c",
+    "foodId": "gochujang",
+    "records": [
+      "fermentation/gochujang-sunchang-county"
+    ],
+    "alt": "Spoonful of thick red gochujang chilli paste",
+    "title": "Gochujang (chilli paste).jpg",
+    "author": "온맘으로",
+    "source": "https://commons.wikimedia.org/wiki/File:Gochujang_(chilli_paste).jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/60/Gochujang_%28chilli_paste%29.jpg",
+    "sha256": "c7090b3cb67c44bd127b29948876509c43004b0ded8e6b292b32d7cace2da750"
+  },
+  {
+    "id": "gose-618b555a",
+    "foodId": "gose",
+    "records": [
+      "fermentation/gose-leipzig"
+    ],
+    "alt": "Round-bodied bottle of Leipzig Gose",
+    "title": "GoseLeipzig.jpg",
+    "author": "Dirk Van Esbroeck",
+    "source": "https://commons.wikimedia.org/wiki/File:GoseLeipzig.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized and converted to WebP.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/52/GoseLeipzig.jpg",
+    "sha256": "618b555af1912596e9148bff3e584767026e12da152dacd82e84a9baab6de54c",
+    "contain": true
+  },
+  {
+    "id": "gotlandsdricka-0db74c10",
+    "foodId": "gotlandsdricka",
+    "records": [
+      "fermentation/gotlandsdricka-se-gotland-sweden"
+    ],
+    "alt": "Glass pitcher of dark Gotlandsdricka",
+    "title": "Gotlandsdricka.jpg",
+    "author": "W.carter",
+    "source": "https://commons.wikimedia.org/wiki/File:Gotlandsdricka.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Gotlandsdricka.jpg/960px-Gotlandsdricka.jpg",
+    "sha256": "0db74c10726bfd0998ae13e446c7f8c31bf9f29255fb080fb93cb45db325e56e"
+  },
+  {
+    "id": "grana-padano-71c76daf",
+    "foodId": "grana-padano",
+    "records": [
+      "fermentation/grana-padano-it"
+    ],
+    "alt": "Pieces of Grana Padano with stamped rind",
+    "title": "Grana Padano DOP Riserva.jpg",
+    "author": "Claudia Castaldi",
+    "source": "https://commons.wikimedia.org/wiki/File:Grana_Padano_DOP_Riserva.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/0/03/Grana_Padano_DOP_Riserva.jpg",
+    "sha256": "71c76daf34b178bcf9652b2f61c8cfb1252a79f0272898f715fd7afd5d7b7ff3"
+  },
+  {
+    "id": "gruyere-3c189873",
+    "foodId": "gruyere",
+    "records": [
+      "fermentation/gruyere-gruyeres"
+    ],
+    "alt": "Cut wheel of Gruyère with a wedge on top",
+    "title": "Gruyere alpage th wa.jpg",
+    "author": "Gruyere alpage",
+    "source": "https://commons.wikimedia.org/wiki/File:Gruyere_alpage_th_wa.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Gruyere_alpage_th_wa.jpg/960px-Gruyere_alpage_th_wa.jpg",
+    "sha256": "3c18987349115c7c8f4106053547c2c8c8f01232a1e72db92e2b8a3f5146b8b1"
+  },
+  {
+    "id": "hallulla-66f2ca9b",
+    "foodId": "hallulla",
+    "records": [
+      "bread/world-hallulla"
+    ],
+    "alt": "Round hallulla beside a divided marraqueta roll",
+    "example": "Chilean example · hallulla at left, marraqueta at right",
+    "title": "Panes chilenos.JPG",
+    "author": "man77",
+    "source": "https://commons.wikimedia.org/wiki/File:Panes_chilenos.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/3/30/Panes_chilenos.JPG",
+    "sha256": "66f2ca9bb68a4d6ecc53d44cc6b23966f41db6ea59005916667ebd7728ee17b3"
+  },
+  {
+    "id": "hoagie-roll-64f48a04",
+    "foodId": "hoagie-roll",
+    "records": [
+      "bread/world-hoagie-roll"
+    ],
+    "alt": "Basket of long hoagie rolls",
+    "title": "Fresh hoagie rolls (6189590468).jpg",
+    "author": "jeffreyw",
+    "source": "https://commons.wikimedia.org/wiki/File:Fresh_hoagie_rolls_(6189590468).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/89/Fresh_hoagie_rolls_%286189590468%29.jpg",
+    "sha256": "64f48a0430df704cd8d7a2b82a00b5db816a643cda36611f6cd1db397f7855d8"
+  },
+  {
+    "id": "it-puccia-362bdc62",
+    "foodId": "it-puccia",
+    "records": [
+      "bread/west-wiki-bread-it-puccia"
+    ],
+    "alt": "Small puccia studded with dark olives",
+    "title": "Puccia con le olive nere.jpg",
+    "author": "Florixc Calcagnile Floriano",
+    "source": "https://commons.wikimedia.org/wiki/File:Puccia_con_le_olive_nere.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/82/Puccia_con_le_olive_nere.jpg",
+    "sha256": "362bdc62ba46573e24d459c83bdaac678239253c9ec4bf31a87e55de0a30cd8d"
+  },
+  {
+    "id": "it-sgabei-707799a6",
+    "foodId": "it-sgabei",
+    "records": [
+      "bread/west-wiki-bread-it-sgabei"
+    ],
+    "alt": "Fried pieces of sgabei with blistered surfaces",
+    "title": "Sgabei.jpg",
+    "author": "Filippo from Bergamo, Italy",
+    "source": "https://commons.wikimedia.org/wiki/File:Sgabei.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/82/Sgabei.jpg",
+    "sha256": "707799a6d0efb781757d85f731c577f88c4a9b3aa1275541b723f7700ce5872c"
+  },
+  {
+    "id": "juustoleipa-649e4dc7",
+    "foodId": "juustoleipa",
+    "records": [
+      "fermentation/juustoleipa-fi"
+    ],
+    "alt": "Brown-spotted Finnish bread cheese with cloudberry jam",
+    "title": "Leipäjuusto cheese with cloudberry jam.jpg",
+    "author": "Teemu Rajala",
+    "source": "https://commons.wikimedia.org/wiki/File:Leip%C3%A4juusto_cheese_with_cloudberry_jam.jpg",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Leip%C3%A4juusto_cheese_with_cloudberry_jam.jpg/960px-Leip%C3%A4juusto_cheese_with_cloudberry_jam.jpg",
+    "sha256": "649e4dc760e6afd7a2bd0b15c6998ca62b703e576bd8a61caa7f9cb63cab12bc"
+  },
+  {
+    "id": "kamir-56136353",
+    "foodId": "kamir",
+    "records": [
+      "bread/world-kamir"
+    ],
+    "alt": "Plate of browned kamir cakes",
+    "title": "Kamir Arab kecil.jpg",
+    "author": "Naval Scene",
+    "source": "https://commons.wikimedia.org/wiki/File:Kamir_Arab_kecil.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Kamir_Arab_kecil.jpg",
+    "sha256": "561363531ce2d07c5013cd81bd27d65f26f82420e6e0f8623089d308707109ca"
+  },
+  {
+    "id": "kashkaval-6dcdec2b",
+    "foodId": "kashkaval",
+    "records": [
+      "fermentation/kashkaval-al",
+      "fermentation/kashkaval-bg",
+      "fermentation/kashkaval-mk",
+      "fermentation/kashkaval-ro",
+      "fermentation/kashkaval-rs",
+      "fermentation/kashkaval-ru"
+    ],
+    "alt": "Piece of yellow Kashkaval cheese",
+    "example": "Bulgarian Kashkaval · regional example",
+    "title": "Kaschkawal Kashkaval кашкавал Balkankäse Sofia IMG 7649.JPG",
+    "author": "Apostoloff",
+    "source": "https://commons.wikimedia.org/wiki/File:Kaschkawal_Kashkaval_%D0%BA%D0%B0%D1%88%D0%BA%D0%B0%D0%B2%D0%B0%D0%BB_Balkank%C3%A4se_Sofia_IMG_7649.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Kaschkawal_Kashkaval_%D0%BA%D0%B0%D1%88%D0%BA%D0%B0%D0%B2%D0%B0%D0%BB_Balkank%C3%A4se_Sofia_IMG_7649.JPG",
+    "sha256": "6dcdec2b42c66de4f60839d7b4859781b7c71ba24d6dbecba0411264203e66ac"
+  },
+  {
+    "id": "kasseri-1577f1bc",
+    "foodId": "kasseri",
+    "records": [
+      "fermentation/kasseri-gr"
+    ],
+    "alt": "Wedges of wrapped Kasseri at a cheese counter",
+    "title": "Kasseri Leveti AB.jpg",
+    "author": "Catlemur",
+    "source": "https://commons.wikimedia.org/wiki/File:Kasseri_Leveti_AB.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Kasseri_Leveti_AB.jpg/960px-Kasseri_Leveti_AB.jpg",
+    "sha256": "1577f1bc2fa9b42157346dde97f211317acd07e7848cb8b9d342a9e05e1cbb0e"
+  },
+  {
+    "id": "kefalotyri-e7b2a5fd",
+    "foodId": "kefalotyri",
+    "records": [
+      "fermentation/kefalotyri-cy",
+      "fermentation/kefalotyri-gr"
+    ],
+    "alt": "Pale pieces of Cypriot Kefalotyri cheese",
+    "example": "Cypriot Kefalotyri · regional example",
+    "title": "Kefalotyri.jpg",
+    "author": "J.P.Lon",
+    "source": "https://commons.wikimedia.org/wiki/File:Kefalotyri.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Kefalotyri.jpg",
+    "sha256": "e7b2a5fda4721e055cc5a4775dc7b2a13220050c0f956b6b5e36ea9acf45c78c"
+  },
+  {
+    "id": "khachapuri-80938ee5",
+    "foodId": "khachapuri",
+    "records": [
+      "bread/khachapuri-geo"
+    ],
+    "alt": "Boat-shaped Adjarian khachapuri filled with cheese and egg",
+    "example": "Adjarian khachapuri · regional example",
+    "title": "Khachapuri Adjaruli with egg and butter 2016.jpg",
+    "author": "Eugene Krasnaok",
+    "source": "https://commons.wikimedia.org/wiki/File:Khachapuri_Adjaruli_with_egg_and_butter_2016.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Khachapuri_Adjaruli_with_egg_and_butter_2016.jpg/960px-Khachapuri_Adjaruli_with_egg_and_butter_2016.jpg",
+    "sha256": "80938ee521988504f42b2cd066f2792a1034d6096dc10885ed9c574ee475391b"
+  },
+  {
+    "id": "khaman-9c60bbc2",
+    "foodId": "khaman",
+    "records": [
+      "fermentation/khaman-in-gujarat-india"
+    ],
+    "alt": "Yellow cubes of khaman garnished with herbs",
+    "title": "SPECIAL SURATI KHAMAN.jpg",
+    "author": "Devmanoj",
+    "source": "https://commons.wikimedia.org/wiki/File:SPECIAL_SURATI_KHAMAN.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/SPECIAL_SURATI_KHAMAN.jpg/960px-SPECIAL_SURATI_KHAMAN.jpg",
+    "sha256": "9c60bbc272faf786e6c5db31119a89c488aeb5af7554e673dcf0d74df5ebb6d4"
+  },
+  {
+    "id": "kifli-9c19affc",
+    "foodId": "kifli",
+    "records": [
+      "bread/world-kifli"
+    ],
+    "alt": "Two curved kifli rolls",
+    "example": "Hungarian kifli · regional example",
+    "title": "Kifli.jpg",
+    "author": "Hu Totya",
+    "source": "https://commons.wikimedia.org/wiki/File:Kifli.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Kifli.jpg/960px-Kifli.jpg",
+    "sha256": "9c19affc82a43524c1e0f3ffad4d80b588706de804da2a7519bcc69523bab006"
+  },
+  {
+    "id": "kopanisti-1dfa0213",
+    "foodId": "kopanisti",
+    "records": [
+      "fermentation/kopanisti-gr"
+    ],
+    "alt": "Piece of crumbly Kopanisti cheese",
+    "title": "Κοπανιστή 2844.jpg",
+    "author": "C messier",
+    "source": "https://commons.wikimedia.org/wiki/File:%CE%9A%CE%BF%CF%80%CE%B1%CE%BD%CE%B9%CF%83%CF%84%CE%AE_2844.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/%CE%9A%CE%BF%CF%80%CE%B1%CE%BD%CE%B9%CF%83%CF%84%CE%AE_2844.jpg/960px-%CE%9A%CE%BF%CF%80%CE%B1%CE%BD%CE%B9%CF%83%CF%84%CE%AE_2844.jpg",
+    "sha256": "1dfa02138fbb2f1d7edbf7f0509450b83c96dd21662c22e75da836a712e306fc"
+  },
+  {
+    "id": "kulcha-41790ddc",
+    "foodId": "kulcha",
+    "records": [
+      "bread/world-kulcha"
+    ],
+    "alt": "Kulcha flatbreads served with chickpeas and onion",
+    "title": "Chole Kulcha Meal - Order Food Online in Mumbai (31013272937).jpg",
+    "author": "Gaurav Nemade",
+    "source": "https://commons.wikimedia.org/wiki/File:Chole_Kulcha_Meal_-_Order_Food_Online_in_Mumbai_(31013272937).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Chole_Kulcha_Meal_-_Order_Food_Online_in_Mumbai_%2831013272937%29.jpg",
+    "sha256": "41790ddc58e5a2da3b32194410665c641698d8640c69f5a57b974a97dcd131b6"
+  },
+  {
+    "id": "kusaya-13749b70",
+    "foodId": "kusaya",
+    "records": [
+      "fermentation/kusaya-jp"
+    ],
+    "alt": "Split kusaya fish on a serving board",
+    "title": "Kusaya lunch set - hachijojima - 2018 5 5.jpg",
+    "author": "Nesnad",
+    "source": "https://commons.wikimedia.org/wiki/File:Kusaya_lunch_set_-_hachijojima_-_2018_5_5.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Kusaya_lunch_set_-_hachijojima_-_2018_5_5.jpg/960px-Kusaya_lunch_set_-_hachijojima_-_2018_5_5.jpg",
+    "sha256": "13749b70cc0e19e531bbc516205f8a5fe4086effceb4976d208927cf23346cfd"
+  },
+  {
+    "id": "kwete-13e3a346",
+    "foodId": "kwete",
+    "records": [
+      "fermentation/kwete-ug"
+    ],
+    "alt": "Container of kwete held above the brewing vessels",
+    "title": "Kwete.jpg",
+    "author": "Timothy Akolamazima",
+    "source": "https://commons.wikimedia.org/wiki/File:Kwete.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Kwete.jpg/960px-Kwete.jpg",
+    "sha256": "13e3a3467c46bb68de9be961254e5d815822fa59c7a2fa26f6cd6a62f9d726ad"
+  },
+  {
+    "id": "laban-rayeb-ad2b629b",
+    "foodId": "laban-rayeb",
+    "records": [
+      "fermentation/laban-rayeb-eg"
+    ],
+    "alt": "Glass of white laban rayeb",
+    "title": "A cup of laban rayeb.jpg",
+    "author": "Mint eggy93",
+    "source": "https://commons.wikimedia.org/wiki/File:A_cup_of_laban_rayeb.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/A_cup_of_laban_rayeb.jpg/960px-A_cup_of_laban_rayeb.jpg",
+    "sha256": "ad2b629b57177e79bc7492ec265fde5cdd8e726b885add0fb972ae71ad97072f"
+  },
+  {
+    "id": "laobing-671ac042",
+    "foodId": "laobing",
+    "records": [
+      "bread/world-laobing"
+    ],
+    "alt": "Home-made round laobing with golden spots",
+    "title": "Lao bing.jpg",
+    "author": "Xiaopihar",
+    "source": "https://commons.wikimedia.org/wiki/File:Lao_bing.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/67/Lao_bing.jpg",
+    "sha256": "671ac0427d8649487fc17d7cc53dcd1cc90bcc8e9340f6a24cb07aeb101dad18"
+  },
+  {
+    "id": "laufabraud-a242a85e",
+    "foodId": "laufabraud",
+    "records": [
+      "bread/world-laufabraud"
+    ],
+    "alt": "Decoratively cut laufabrauð before and after frying",
+    "title": "Laufabrauð before and after frying.jpg",
+    "author": "Surya Mjöll",
+    "source": "https://commons.wikimedia.org/wiki/File:Laufabrau%C3%B0_before_and_after_frying.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Laufabrau%C3%B0_before_and_after_frying.jpg",
+    "sha256": "a242a85e576cec677d2ed7b5d0482da7141634af1ed2ef59b07c4c1e5f894eb5"
+  },
+  {
+    "id": "lye-roll-73466840",
+    "foodId": "lye-roll",
+    "records": [
+      "bread/world-lye-roll"
+    ],
+    "alt": "Scored lye roll beside a knife",
+    "title": "Laugenbroetchen (fcm).jpg",
+    "author": "Photographer: Frank C. Müller",
+    "source": "https://commons.wikimedia.org/wiki/File:Laugenbroetchen_(fcm).jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Laugenbroetchen_%28fcm%29.jpg/960px-Laugenbroetchen_%28fcm%29.jpg",
+    "sha256": "7346684062f295a0ed90659bb3e6862c8d1cebfcdec365d16f5aff87506d7a32"
+  },
+  {
+    "id": "malawach-98a88bde",
+    "foodId": "malawach",
+    "records": [
+      "bread/malawach-yem"
+    ],
+    "alt": "Round malawach flatbread with two dips",
+    "title": "Malawach.jpg",
+    "author": "Ayala Sender",
+    "source": "https://commons.wikimedia.org/wiki/File:Malawach.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/7/78/Malawach.jpg",
+    "sha256": "98a88bdefec0ad6a08bb65cb1878cc3f13984ad8e77735275747c49e4e6b8ded"
+  },
+  {
+    "id": "manouri-b0a1cdd7",
+    "foodId": "manouri",
+    "records": [
+      "fermentation/manouri-gr"
+    ],
+    "alt": "Pieces of soft white Manouri cheese",
+    "title": "Manouri.jpg",
+    "author": "Antonio Fajardo i López",
+    "source": "https://commons.wikimedia.org/wiki/File:Manouri.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/54/Manouri.jpg",
+    "sha256": "b0a1cdd7808d5c98c9bed0581eb5b4cd5f0cdfeeb13434398c54d9a4c777e010"
+  },
+  {
+    "id": "meigan-cai-b13fe6f2",
+    "foodId": "meigan-cai",
+    "records": [
+      "fermentation/meigan-cai-cn"
+    ],
+    "alt": "Bundle of dried meigan cai tied together",
+    "title": "MeiganCaiBundle.jpg",
+    "author": "Sjschen",
+    "source": "https://commons.wikimedia.org/wiki/File:MeiganCaiBundle.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/MeiganCaiBundle.jpg/960px-MeiganCaiBundle.jpg",
+    "sha256": "b13fe6f2e78d89ff9bae82c6b6119475d8ac95723019e6928fac77d93e727948"
+  },
+  {
+    "id": "mettwurst-973bd3b4",
+    "foodId": "mettwurst",
+    "records": [
+      "fermentation/mettwurst-de"
+    ],
+    "alt": "Mettwurst with mustard, potatoes and sauerkraut",
+    "title": "Mettwurst with sauerkraut and potatoes.jpg",
+    "author": "Tamorlan",
+    "source": "https://commons.wikimedia.org/wiki/File:Mettwurst_with_sauerkraut_and_potatoes.jpg",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/84/Mettwurst_with_sauerkraut_and_potatoes.jpg",
+    "sha256": "973bd3b463e6837974796992d8726202feda82087f3be4e0dd7c241b2c4bf5f3"
+  },
+  {
+    "id": "mohnflesserl-81e08ce7",
+    "foodId": "mohnflesserl",
+    "records": [
+      "bread/world-mohnflesserl"
+    ],
+    "alt": "Plaited mohnflesserl bun coated in poppy seeds",
+    "title": "Mohnflesserl.jpg",
+    "author": "MichaelAUT",
+    "source": "https://commons.wikimedia.org/wiki/File:Mohnflesserl.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Mohnflesserl.jpg",
+    "sha256": "81e08ce7500b2db57feb90ae33a2b7940cddd756a7d361ee4c277159eb698939"
+  },
+  {
+    "id": "montasio-ae3c866a",
+    "foodId": "montasio",
+    "records": [
+      "fermentation/montasio-it"
+    ],
+    "alt": "Round of Montasio cheese with a printed label",
+    "title": "Montasio 01.jpg",
+    "author": "Shabicht",
+    "source": "https://commons.wikimedia.org/wiki/File:Montasio_01.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Montasio_01.jpg/960px-Montasio_01.jpg",
+    "sha256": "ae3c866a36a04edf2df70ac9e1b4e32f14c03ba189362af7d293b30cbe2ee3ce"
+  },
+  {
+    "id": "monterey-jack-e37707f9",
+    "foodId": "monterey-jack",
+    "records": [
+      "fermentation/monterey-jack-us"
+    ],
+    "alt": "Wrapped block of young Monterey Jack",
+    "title": "Vella Cheese Young Jack (cropped).jpg",
+    "author": "Frank Schulenburg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vella_Cheese_Young_Jack_(cropped).jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Vella_Cheese_Young_Jack_%28cropped%29.jpg/960px-Vella_Cheese_Young_Jack_%28cropped%29.jpg",
+    "sha256": "e37707f9dfd5908b2d56309d56b1a559462d85f9af014e8bb3398255d081d307"
+  },
+  {
+    "id": "mozzarella-di-bufala-19ec7294",
+    "foodId": "mozzarella-di-bufala",
+    "records": [
+      "fermentation/mozzarella-di-bufala-it"
+    ],
+    "alt": "White ball of buffalo mozzarella on a board",
+    "title": "Mozzarella di bufala3.jpg",
+    "author": "Popo le Chien",
+    "source": "https://commons.wikimedia.org/wiki/File:Mozzarella_di_bufala3.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Mozzarella_di_bufala3.jpg/960px-Mozzarella_di_bufala3.jpg",
+    "sha256": "19ec72949692ae5bc336d62fc0ba6e1d75050cebf2994b652286901e36e2abb8"
+  },
+  {
+    "id": "myeolchi-jeot-4b4a91fa",
+    "foodId": "myeolchi-jeot",
+    "records": [
+      "fermentation/myeolchi-jeot-kr"
+    ],
+    "alt": "Bowl of dark myeolchi-jeot anchovies",
+    "title": "Myeolchijeot (fermented anchovies).jpg",
+    "author": "국립국어원",
+    "source": "https://commons.wikimedia.org/wiki/File:Myeolchijeot_(fermented_anchovies).jpg",
+    "license": "CC BY-SA 2.0 kr",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Myeolchijeot_%28fermented_anchovies%29.jpg",
+    "sha256": "4b4a91fa891ef7e210e5572d9158afdd41e94a5deaa635dedc1a05bf84f31855"
+  },
+  {
+    "id": "neer-dosa-504a728b",
+    "foodId": "neer-dosa",
+    "records": [
+      "bread/asia-east-bread-neer-dosa"
+    ],
+    "alt": "Thin folded neer dosa with accompaniments",
+    "title": "Neer-dosa.jpg",
+    "author": "Kannadavegrecipes",
+    "source": "https://commons.wikimedia.org/wiki/File:Neer-dosa.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Neer-dosa.jpg",
+    "sha256": "504a728b487f9770669ae6a3b44ebb200588b84dee5c913ba8a3f0c3a068b144"
+  },
+  {
+    "id": "nem-chua-bb3673c8",
+    "foodId": "nem-chua",
+    "records": [
+      "fermentation/nem-chua-thanh-hoa-province"
+    ],
+    "alt": "Piece of pink nem chua held between fingers",
+    "title": "Nem Chua.jpg",
+    "author": "Joshua Rappeneker",
+    "source": "https://commons.wikimedia.org/wiki/File:Nem_Chua.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Nem_Chua.jpg",
+    "sha256": "bb3673c80678247e3a3ff4d1a62c9c61377abb7279250fb40350d3cf59446620"
+  },
+  {
+    "id": "olomouc-cheese-0e713d7f",
+    "foodId": "olomouc-cheese",
+    "records": [
+      "fermentation/olomouc-cheese-cz"
+    ],
+    "alt": "Five yellow rounds of Olomouc cheese",
+    "title": "Olomoucké tvarůžky (3).jpg",
+    "author": "Chmee2",
+    "source": "https://commons.wikimedia.org/wiki/File:Olomouck%C3%A9_tvar%C5%AF%C5%BEky_(3).jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Olomouck%C3%A9_tvar%C5%AF%C5%BEky_%283%29.jpg/960px-Olomouck%C3%A9_tvar%C5%AF%C5%BEky_%283%29.jpg",
+    "sha256": "0e713d7f54a1259e15f6b5f34f7b55b3449864fb38656b0e5988710a3cfa93d4"
+  },
+  {
+    "id": "oshikundu-d76a8b8f",
+    "foodId": "oshikundu",
+    "records": [
+      "fermentation/oshikundu-namibia"
+    ],
+    "alt": "Wooden paddle resting in a vessel of oshikundu",
+    "title": "Oshikundu.jpg",
+    "author": "Greg Willis from Arlington, VA, usa",
+    "source": "https://commons.wikimedia.org/wiki/File:Oshikundu.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Oshikundu.jpg",
+    "sha256": "d76a8b8f9dc7badb13b0b0b2b669b8cc5144dedd0e09e25f1d85b6ddfda17ee4"
+  },
+  {
+    "id": "pain-de-mie-9fa903d5",
+    "foodId": "pain-de-mie",
+    "records": [
+      "bread/world-pain-de-mie"
+    ],
+    "alt": "Golden pain de mie beside a smaller pale loaf with a cut end",
+    "title": "Pain de mie.jpg",
+    "author": "Bryan Alexander",
+    "source": "https://commons.wikimedia.org/wiki/File:Pain_de_mie.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Pain_de_mie.jpg",
+    "sha256": "9fa903d5cb728fff9dffb7f8e24ebb0c1f7676be6a655877b7773b6a0a56e19f"
+  },
+  {
+    "id": "palianytsia-cd4b37e8",
+    "foodId": "palianytsia",
+    "records": [
+      "bread/world-palianytsia"
+    ],
+    "alt": "Round palianytsia loaf with a deep horizontal cut",
+    "title": "Паляниця, спечена в пекарні, 2024 р.jpg",
+    "author": "Віщун",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D0%BB%D1%8F%D0%BD%D0%B8%D1%86%D1%8F%2C_%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B0_%D0%B2_%D0%BF%D0%B5%D0%BA%D0%B0%D1%80%D0%BD%D1%96%2C_2024_%D1%80.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/%D0%9F%D0%B0%D0%BB%D1%8F%D0%BD%D0%B8%D1%86%D1%8F%2C_%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B0_%D0%B2_%D0%BF%D0%B5%D0%BA%D0%B0%D1%80%D0%BD%D1%96%2C_2024_%D1%80.jpg/960px-%D0%9F%D0%B0%D0%BB%D1%8F%D0%BD%D0%B8%D1%86%D1%8F%2C_%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B0_%D0%B2_%D0%BF%D0%B5%D0%BA%D0%B0%D1%80%D0%BD%D1%96%2C_2024_%D1%80.jpg",
+    "sha256": "cd4b37e84b9058c7df4de08980710eed9028de669edf12716a897decbf888d12"
+  },
+  {
+    "id": "pan-de-coco-3361ee27",
+    "foodId": "pan-de-coco",
+    "records": [
+      "bread/world-pan-de-coco"
+    ],
+    "alt": "Round pan de coco buns with coconut filling visible inside",
+    "title": "Pan de coco2.jpg",
+    "author": "Bagoto",
+    "source": "https://commons.wikimedia.org/wiki/File:Pan_de_coco2.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Pan_de_coco2.jpg",
+    "sha256": "3361ee279982e3b8a67e3eafa6954e0947e2fbae25d1ac8b333d83ce5127e659"
+  },
+  {
+    "id": "pan-de-jamon-738214c4",
+    "foodId": "pan-de-jamon",
+    "records": [
+      "bread/world-pan-de-jamon"
+    ],
+    "alt": "Sliced pan de jamón with a spiral of ham",
+    "title": "Pan de jamon, Venezuelan food.jpg",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "source": "https://commons.wikimedia.org/wiki/File:Pan_de_jamon%2C_Venezuelan_food.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Pan_de_jamon%2C_Venezuelan_food.jpg/960px-Pan_de_jamon%2C_Venezuelan_food.jpg",
+    "sha256": "738214c4342930045b6247c28afc88b062179890608a44fa1ab4f3a010686823"
+  },
+  {
+    "id": "pan-de-siosa-fd43146c",
+    "foodId": "pan-de-siosa",
+    "records": [
+      "bread/asia-east-bread-pan-de-siosa"
+    ],
+    "alt": "Pull-apart pan de siosa topped with shredded cheese",
+    "title": "Pan de siosa (Philippines) with cheese 03.jpg",
+    "author": "Obsidian Soul",
+    "source": "https://commons.wikimedia.org/wiki/File:Pan_de_siosa_(Philippines)_with_cheese_03.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Pan_de_siosa_%28Philippines%29_with_cheese_03.jpg/960px-Pan_de_siosa_%28Philippines%29_with_cheese_03.jpg",
+    "sha256": "fd43146c088afc8fb02543a19b3f33fd32cdb29294101d6775deea9136a8af29"
+  },
+  {
+    "id": "pan-dulce-8dc4eb82",
+    "foodId": "pan-dulce",
+    "records": [
+      "bread/world-pan-dulce"
+    ],
+    "alt": "Basket of assorted Mexican pan dulce",
+    "title": "Canasta con pan dulce de la \"Fonda Garufa\" en la Colonia Condesa en la Ciudad de México.jpg",
+    "author": "Estef93",
+    "source": "https://commons.wikimedia.org/wiki/File:Canasta_con_pan_dulce_de_la_%22Fonda_Garufa%22_en_la_Colonia_Condesa_en_la_Ciudad_de_M%C3%A9xico.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Canasta_con_pan_dulce_de_la_%22Fonda_Garufa%22_en_la_Colonia_Condesa_en_la_Ciudad_de_M%C3%A9xico.jpg/960px-Canasta_con_pan_dulce_de_la_%22Fonda_Garufa%22_en_la_Colonia_Condesa_en_la_Ciudad_de_M%C3%A9xico.jpg",
+    "sha256": "8dc4eb82a9d809bdeb139bddd89fd68ec99b456205250102363f79ead9046221"
+  },
+  {
+    "id": "pandebono-f49db488",
+    "foodId": "pandebono",
+    "records": [
+      "bread/world-pandebono"
+    ],
+    "alt": "Partially eaten pandebono showing the crumb",
+    "title": "Pandebono.jpg",
+    "author": "vasquezcarlosm",
+    "source": "https://commons.wikimedia.org/wiki/File:Pandebono.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/68/Pandebono.jpg",
+    "sha256": "f49db488ea907c9021a0183ae74ade7f4e1b245f012f4518e36c782e5b83a3b0"
+  },
+  {
+    "id": "pane-carasau-173ca5d7",
+    "foodId": "pane-carasau",
+    "records": [
+      "bread/world-pane-carasau"
+    ],
+    "alt": "Stack of thin sheets of pane carasau",
+    "title": "Pane carasau.jpg",
+    "author": "Luigi Chiesa",
+    "source": "https://commons.wikimedia.org/wiki/File:Pane_carasau.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Pane_carasau.jpg",
+    "sha256": "173ca5d7d21e0c9ada57f72a4638d7f7885472f0a4becceb857441126c21eb38"
+  },
+  {
+    "id": "pane-di-laterza-d20cc062",
+    "foodId": "pane-di-laterza",
+    "records": [
+      "fermentation/pane-di-laterza-it"
+    ],
+    "alt": "Round browned loaf of Pane di Laterza",
+    "title": "PaneDiLaterza-Formato1Kg.JPG",
+    "author": "Ddraft at Italian Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File:PaneDiLaterza-Formato1Kg.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/PaneDiLaterza-Formato1Kg.JPG/960px-PaneDiLaterza-Formato1Kg.JPG",
+    "sha256": "d20cc0621da615ab9c9a8ec09209bdd29642d0ea1d30ae79a112bdc44dde63e4"
+  },
+  {
+    "id": "pane-ticinese-05c7e3cb",
+    "foodId": "pane-ticinese",
+    "records": [
+      "bread/world-pane-ticinese"
+    ],
+    "alt": "Joined sections of pane ticinese with a piece pulled away",
+    "title": "Tessinerbrot.jpg",
+    "author": "Sandstein",
+    "source": "https://commons.wikimedia.org/wiki/File:Tessinerbrot.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/4/42/Tessinerbrot.jpg",
+    "sha256": "05c7e3cb1fef808240c788e08a7e2899ef94d6125ac198481a9ca9a2bbd167c2"
+  },
+  {
+    "id": "pao-cai-894ddbd2",
+    "foodId": "pao-cai",
+    "records": [
+      "fermentation/pao-cai-cn"
+    ],
+    "alt": "Pao cai pickled cabbage with carrots",
+    "title": "Paocai.jpg",
+    "author": "Adonis Chen",
+    "source": "https://commons.wikimedia.org/wiki/File:Paocai.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Paocai.jpg",
+    "sha256": "894ddbd28422283dedef924e994db58d4e4de798d53584212cf8da9e27cbdf8e"
+  },
+  {
+    "id": "pao-frances-6e7363a5",
+    "foodId": "pao-frances",
+    "records": [
+      "bread/world-pao-frances-br"
+    ],
+    "alt": "Basket of golden pão francês rolls",
+    "title": "Pao frances.jpg",
+    "author": "Roosewelt Pinheiro/ABr",
+    "source": "https://commons.wikimedia.org/wiki/File:Pao_frances.jpg",
+    "license": "CC BY 3.0 br",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/3/31/Pao_frances.jpg",
+    "sha256": "6e7363a51bbf9f38a3920a40f912e28ccd74b749fadb26b33c9c8e7e9f685b6f"
+  },
+  {
+    "id": "parotta-1097a31b",
+    "foodId": "parotta",
+    "records": [
+      "bread/parotta-lka"
+    ],
+    "alt": "Layered Malabar parotta on a plate",
+    "example": "Malabar parotta · regional example from Kerala",
+    "title": "Malabar Porotta (cropped).jpg",
+    "author": "Praveen",
+    "source": "https://commons.wikimedia.org/wiki/File:Malabar_Porotta_(cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/0/03/Malabar_Porotta_%28cropped%29.jpg",
+    "sha256": "1097a31b3bd0bcae754f28388429b8e743512dd5d5c314973343673a875688dd"
+  },
+  {
+    "id": "pecorino-siciliano-0876e078",
+    "foodId": "pecorino-siciliano",
+    "records": [
+      "fermentation/pecorino-siciliano-it"
+    ],
+    "alt": "Wedge of Pecorino Siciliano with a patterned rind",
+    "title": "Pecorino siciliano DOP 6.jpg",
+    "author": "HaguardDuNord",
+    "source": "https://commons.wikimedia.org/wiki/File:Pecorino_siciliano_DOP_6.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Pecorino_siciliano_DOP_6.jpg/960px-Pecorino_siciliano_DOP_6.jpg",
+    "sha256": "0876e078c3e0e98a8bd0e492e6e6c2f290ec3dc16623021c181b440f0b79dfca"
+  },
+  {
+    "id": "peg-bread-71694a8b",
+    "foodId": "peg-bread",
+    "records": [
+      "bread/world-peg-bread"
+    ],
+    "alt": "Joined Jamaican peg bread rolls in a clear bag",
+    "example": "Jamaican peg bread photographed in Los Angeles",
+    "title": "Jamaican peg bread.jpg",
+    "author": "ChildofMidnight at English Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File:Jamaican_peg_bread.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Jamaican_peg_bread.jpg/960px-Jamaican_peg_bread.jpg",
+    "sha256": "71694a8b89214a0956302af820314b88cec9ce7426e0a8693e3be4bca93871c9"
+  },
+  {
+    "id": "pesaha-appam-ee8cc25d",
+    "foodId": "pesaha-appam",
+    "records": [
+      "bread/asia-east-bread-pesaha-appam"
+    ],
+    "alt": "Round pesaha appam marked with a cross",
+    "title": "Pesaha at Payyappilly's (cropped).jpg",
+    "author": "Rahul Payyappilly",
+    "source": "https://commons.wikimedia.org/wiki/File:Pesaha_at_Payyappilly's_(cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Pesaha_at_Payyappilly%27s_%28cropped%29.jpg",
+    "sha256": "ee8cc25da5052722c956e5803bedf849d525e1f9477f9896da7c68464e0b0ec0"
+  },
+  {
+    "id": "piadina-f1ae595f",
+    "foodId": "piadina",
+    "records": [
+      "bread/world-piadina"
+    ],
+    "alt": "Piadina folded over a filling",
+    "title": "Piadina romagnola 2.jpg",
+    "author": "Lasagnolo9",
+    "source": "https://commons.wikimedia.org/wiki/File:Piadina_romagnola_2.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Piadina_romagnola_2.jpg",
+    "sha256": "f1ae595fee0003ad813b6ac7fd9b6c6a81f3153cd4a85c2fa70dfa2e3eb5ff79"
+  },
+  {
+    "id": "piaya-fc80b28d",
+    "foodId": "piaya",
+    "records": [
+      "bread/asia-east-bread-piaya"
+    ],
+    "alt": "Close view of a browned piaya flatbread",
+    "title": "Piaya.jpg",
+    "author": "Kguirnela",
+    "source": "https://commons.wikimedia.org/wiki/File:Piaya.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Piaya.jpg",
+    "sha256": "fc80b28d143c065ae62cc0985a8453a31f889b3bf942bd34c471906d2c3dbdd4"
+  },
+  {
+    "id": "picodon-184b6971",
+    "foodId": "picodon",
+    "records": [
+      "fermentation/picodon-fr"
+    ],
+    "alt": "Picodon goat cheeses with a cut face visible",
+    "title": "Wikicheese - Picodon - 20150417 - 003.jpg",
+    "author": "Thesupermat",
+    "source": "https://commons.wikimedia.org/wiki/File:Wikicheese_-_Picodon_-_20150417_-_003.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Wikicheese_-_Picodon_-_20150417_-_003.jpg/960px-Wikicheese_-_Picodon_-_20150417_-_003.jpg",
+    "sha256": "184b69716899e5da14c718a2e9398962275ee30083860a5d7f6bd5d0396cc8c2"
+  },
+  {
+    "id": "pla-ra-606cae13",
+    "foodId": "pla-ra",
+    "records": [
+      "fermentation/pla-ra-thailand"
+    ],
+    "alt": "Bags of pla ra fermented fish at a market",
+    "title": "Plaraataladdonwai06.jpg",
+    "author": "Heinrich Damm (User:Hdamm, Hdamm at de.wikipedia.org)",
+    "source": "https://commons.wikimedia.org/wiki/File:Plaraataladdonwai06.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Plaraataladdonwai06.jpg",
+    "sha256": "606cae13e390bb2dd0bd3c0e1db219fd30a4f694dc3c1474a4bf1e325408e6fc"
+  },
+  {
+    "id": "pon-ye-gyi-ba147212",
+    "foodId": "pon-ye-gyi",
+    "records": [
+      "fermentation/pon-ye-gyi-mm"
+    ],
+    "alt": "Dark pon ye gyi bean paste on a plate",
+    "title": "Pon ye gyi.jpg",
+    "author": "Ninjastrikers",
+    "source": "https://commons.wikimedia.org/wiki/File:Pon_ye_gyi.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Pon_ye_gyi.jpg/960px-Pon_ye_gyi.jpg",
+    "sha256": "ba147212c53c24c868f3a1e0236aeb61d648201d57332571e21c882833092ebd"
+  },
+  {
+    "id": "potato-bread-90bde423",
+    "foodId": "potato-bread",
+    "records": [
+      "bread/world-potato-bread"
+    ],
+    "alt": "Cut half of a home-baked potato loaf",
+    "title": "Homemade potato bread, half.jpg",
+    "author": "Daniel J. Layton",
+    "source": "https://commons.wikimedia.org/wiki/File:Homemade_potato_bread%2C_half.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Homemade_potato_bread%2C_half.jpg",
+    "sha256": "90bde42348c71ef9d53abe260bb813cf1789676f2d3e1fab8df7eb15c84b1bbb"
+  },
+  {
+    "id": "potbrood-1b03f0d3",
+    "foodId": "potbrood",
+    "records": [
+      "bread/world-potbrood"
+    ],
+    "alt": "Round potbrood inside a black iron pot",
+    "title": "Potbrood-001.jpg",
+    "author": "NJR ZA",
+    "source": "https://commons.wikimedia.org/wiki/File:Potbrood-001.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Potbrood-001.jpg/960px-Potbrood-001.jpg",
+    "sha256": "1b03f0d36d13d4aa8bd27e997733207ebfb311b8b07232afbe42a293a44178c8"
+  },
+  {
+    "id": "puer-c94c4b72",
+    "foodId": "puer",
+    "records": [
+      "fermentation/puer-yunnan"
+    ],
+    "alt": "Wrapped Pu’er tea cakes and boxes on a dark table",
+    "example": "Yunnan tea photographed in Russia",
+    "title": "Puer tea, Chinese tea, Rostov-on-Don, Russia.jpg",
+    "author": "© Vyacheslav Argenberg",
+    "source": "https://commons.wikimedia.org/wiki/File:Puer_tea%2C_Chinese_tea%2C_Rostov-on-Don%2C_Russia.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Puer_tea%2C_Chinese_tea%2C_Rostov-on-Don%2C_Russia.jpg/960px-Puer_tea%2C_Chinese_tea%2C_Rostov-on-Don%2C_Russia.jpg",
+    "sha256": "c94c4b7276b11db74a4208b75a867252a00bf39c5ca64bd1f91df506b233d4aa"
+  },
+  {
+    "id": "pumpkin-bread-2d368458",
+    "foodId": "pumpkin-bread",
+    "records": [
+      "bread/world-pumpkin-bread"
+    ],
+    "alt": "Sliced pumpkin and walnut loaf",
+    "title": "Pumpkin Walnut Bread.jpg",
+    "author": "Cphackm",
+    "source": "https://commons.wikimedia.org/wiki/File:Pumpkin_Walnut_Bread.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Pumpkin_Walnut_Bread.jpg/960px-Pumpkin_Walnut_Bread.jpg",
+    "sha256": "2d368458dc8ea2aad45e706976252c8bb7505574f5077fc6a1fd5842ca253db2"
+  },
+  {
+    "id": "puran-poli-20757572",
+    "foodId": "puran-poli",
+    "records": [
+      "bread/world-puran-poli"
+    ],
+    "alt": "Cut pieces of sweet puran poli",
+    "title": "Puran Poli.jpg",
+    "author": "Rambhade",
+    "source": "https://commons.wikimedia.org/wiki/File:Puran_Poli.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/1/13/Puran_Poli.jpg",
+    "sha256": "2075757258a8113191d46cbd218a4ea5fef0f899bed173e89d09b12d0e3e70e1"
+  },
+  {
+    "id": "qistibi-e54236cd",
+    "foodId": "qistibi",
+    "records": [
+      "bread/world-qistibi"
+    ],
+    "alt": "Two qistibi flatbreads folded around filling",
+    "title": "Kistibij.jpg",
+    "author": "Qweasdqwe",
+    "source": "https://commons.wikimedia.org/wiki/File:Kistibij.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Kistibij.jpg/960px-Kistibij.jpg",
+    "sha256": "e54236cdb3bdfff9730f0f51efb50f9e33e0e41a867fafcee3ea48fd51f504ab"
+  },
+  {
+    "id": "raksi-3e50e661",
+    "foodId": "raksi",
+    "records": [
+      "fermentation/raksi-in",
+      "fermentation/raksi-np"
+    ],
+    "alt": "Raksi in a metal drinking vessel",
+    "title": "Rakshi.jpg",
+    "author": "Gaurav Dhwaj Khadka",
+    "source": "https://commons.wikimedia.org/wiki/File:Rakshi.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Rakshi.jpg/960px-Rakshi.jpg",
+    "sha256": "3e50e661d2a046c9cbc0bb5eed7efaf7cc8431d11c548ec9d7c5ec8621eee73b"
+  },
+  {
+    "id": "reblochon-bc73569f",
+    "foodId": "reblochon",
+    "records": [
+      "fermentation/reblochon-fr"
+    ],
+    "alt": "Cut Reblochon showing the soft centre beneath its rind",
+    "title": "Reblochon AOC.jpg",
+    "author": "Photo: Myrabella / Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:Reblochon_AOC.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Reblochon_AOC.jpg",
+    "sha256": "bc73569f2be3fb5539c6c43989e5df24c37a5d34d08f23808009f38eed9e43d1"
+  },
+  {
+    "id": "roti-buaya-f6bd93ed",
+    "foodId": "roti-buaya",
+    "records": [
+      "bread/world-roti-buaya"
+    ],
+    "alt": "Decorated roti buaya in the shape of a crocodile",
+    "title": "Roti Buaya.JPG",
+    "author": "Gunawan Kartapranata",
+    "source": "https://commons.wikimedia.org/wiki/File:Roti_Buaya.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Roti_Buaya.JPG/960px-Roti_Buaya.JPG",
+    "sha256": "f6bd93edb0c584e06fc6e9f9a1b0765b3d68daf7b3b37cacc0a36687a1443237"
+  },
+  {
+    "id": "roti-canai-122ad1bf",
+    "foodId": "roti-canai",
+    "records": [
+      "bread/roti-canai-mys",
+      "bread/world-roti-canai-sg"
+    ],
+    "alt": "Flaky roti canai with a bowl of curry",
+    "example": "Malaysian example of roti canai",
+    "title": "Roti canai.jpeg",
+    "author": "Misaochan",
+    "source": "https://commons.wikimedia.org/wiki/File:Roti_canai.jpeg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Roti_canai.jpeg/960px-Roti_canai.jpeg",
+    "sha256": "122ad1bf2cfbb53d077c565d0f3636c9544314656ee9b8ec77c5590413f7b015"
+  },
+  {
+    "id": "roti-gambang-4ef61786",
+    "foodId": "roti-gambang",
+    "records": [
+      "bread/asia-east-bread-roti-gambang"
+    ],
+    "alt": "Long brown roti gambang loaf sprinkled with seeds",
+    "title": "Roti gambang.JPG",
+    "author": "Midori",
+    "source": "https://commons.wikimedia.org/wiki/File:Roti_gambang.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Roti_gambang.JPG",
+    "sha256": "4ef61786596a75e851cea1d60bea03d8d0533fa5265c2a72e100483e79c03a41"
+  },
+  {
+    "id": "roti-jala-fcb329a6",
+    "foodId": "roti-jala",
+    "records": [
+      "bread/asia-east-bread-roti-jala"
+    ],
+    "alt": "Yellow net-like roti jala rolled into bundles",
+    "example": "Malayan roti jala · regional example",
+    "title": "Rotijala.jpg",
+    "author": "Streuselbrötchen",
+    "source": "https://commons.wikimedia.org/wiki/File:Rotijala.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Rotijala.jpg",
+    "sha256": "fcb329a6966dd19b5674bf1b44a907d8677a7ffbb6d294b4a3258c8887753bf7"
+  },
+  {
+    "id": "ryazhenka-94367571",
+    "foodId": "ryazhenka",
+    "records": [
+      "fermentation/ryazhenka-by",
+      "fermentation/ryazhenka-ru",
+      "fermentation/ryazhenka-ua"
+    ],
+    "alt": "Glass of pale beige ryazhenka",
+    "title": "Ryazhenka16c.JPG",
+    "author": "Off-shell",
+    "source": "https://commons.wikimedia.org/wiki/File:Ryazhenka16c.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/3/37/Ryazhenka16c.JPG",
+    "sha256": "943675710004f7ea2c22656da4031c746eda0b0820ce34fe76648df00443e0c2"
+  },
+  {
+    "id": "saeu-jeot-46d0112b",
+    "foodId": "saeu-jeot",
+    "records": [
+      "fermentation/saeu-jeot-kr"
+    ],
+    "alt": "Small bowl of pale fermented saeu-jeot shrimp",
+    "title": "Saeujeot (fermented shrimp) jeotgal (Caridea) 3.jpg",
+    "author": "한산도 수산",
+    "source": "https://commons.wikimedia.org/wiki/File:Saeujeot_(fermented_shrimp)_jeotgal_(Caridea)_3.jpg",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/64/Saeujeot_%28fermented_shrimp%29_jeotgal_%28Caridea%29_3.jpg",
+    "sha256": "46d0112bdf4a206000fd7edb23bb6db0b518bf1d76135c6502ca991fd1aea6a2"
+  },
+  {
+    "id": "sahti-73e5bda0",
+    "foodId": "sahti",
+    "records": [
+      "fermentation/sahti-finland"
+    ],
+    "alt": "Glass of amber sahti beside a bottle",
+    "title": "Lammin sahtia.JPG",
+    "author": "Tommi Nummelin",
+    "source": "https://commons.wikimedia.org/wiki/File:Lammin_sahtia.JPG",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized and converted to WebP.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Lammin_sahtia.JPG/960px-Lammin_sahtia.JPG",
+    "sha256": "73e5bda000a7427684344f1633786eae45c019768ba1f2d480f398f41cd4f557",
+    "contain": true
+  },
+  {
+    "id": "sainte-maure-de-touraine-fce488b1",
+    "foodId": "sainte-maure-de-touraine",
+    "records": [
+      "fermentation/sainte-maure-de-touraine-fr"
+    ],
+    "alt": "Cut log of Sainte-Maure de Touraine goat cheese",
+    "title": "Sainte-Maure de touraine 04.jpg",
+    "author": "Coyau / Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:Sainte-Maure_de_touraine_04.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Sainte-Maure_de_touraine_04.jpg/960px-Sainte-Maure_de_touraine_04.jpg",
+    "sha256": "fce488b10a8c2bc2505c0b3d10670fc0a2092b25788325fd8833ae1ea07db5e5"
+  },
+  {
+    "id": "salame-felino-7aaad78f",
+    "foodId": "salame-felino",
+    "records": [
+      "fermentation/salame-felino-it-parma-italy"
+    ],
+    "alt": "Salame Felino sliced on a board",
+    "title": "0 Salame di Felino IGP 04.jpg",
+    "author": "Lungoleno",
+    "source": "https://commons.wikimedia.org/wiki/File:0_Salame_di_Felino_IGP_04.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/0_Salame_di_Felino_IGP_04.jpg/960px-0_Salame_di_Felino_IGP_04.jpg",
+    "sha256": "7aaad78f92ff2a9fadd818e91352f3dde85033a9d921cce62669ae79bff113c1"
+  },
+  {
+    "id": "salt-rising-bread-84a9e10e",
+    "foodId": "salt-rising-bread",
+    "records": [
+      "bread/world-salt-rising-bread"
+    ],
+    "alt": "Salt-rising bread with two slices cut from the loaf",
+    "title": "Salt-Rising Bread (13905677074).jpg",
+    "author": "Wonderland Kitchen",
+    "source": "https://commons.wikimedia.org/wiki/File:Salt-Rising_Bread_(13905677074).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Salt-Rising_Bread_%2813905677074%29.jpg",
+    "sha256": "84a9e10e66e8cab824763b16b4ccaa4147bae9a6faeebe29b0b557194b610cf0"
+  },
+  {
+    "id": "samoon-1f8559e2",
+    "foodId": "samoon",
+    "records": [
+      "bread/world-samoon"
+    ],
+    "alt": "Diamond-shaped Iraqi samoon loaf",
+    "title": "Iraqi Samoon 2.jpg",
+    "author": "Muhib mansour",
+    "source": "https://commons.wikimedia.org/wiki/File:Iraqi_Samoon_2.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized and converted to WebP.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Iraqi_Samoon_2.jpg/960px-Iraqi_Samoon_2.jpg",
+    "sha256": "1f8559e221443742ca1e1409b404eb1f710e2a0450956d70668af4c14b07dc16",
+    "contain": true
+  },
+  {
+    "id": "scallion-bread-814c890b",
+    "foodId": "scallion-bread",
+    "records": [
+      "bread/world-scallion-bread"
+    ],
+    "alt": "Scallion bread topped with chopped green onions",
+    "title": "Taiwanese scallion bread.jpg",
+    "author": "Heeheemalu",
+    "source": "https://commons.wikimedia.org/wiki/File:Taiwanese_scallion_bread.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Taiwanese_scallion_bread.jpg",
+    "sha256": "814c890be4ef00af895e3a347a674265d1d65d61b202cd7993ee77ccced1f76f"
+  },
+  {
+    "id": "serabi-d68c7910",
+    "foodId": "serabi",
+    "records": [
+      "bread/asia-east-bread-serabi"
+    ],
+    "alt": "Small round serabi pancakes on a green leaf",
+    "title": "Serabi jawa kuno gula jawa kering.jpg",
+    "author": "Hersy ardianty a",
+    "source": "https://commons.wikimedia.org/wiki/File:Serabi_jawa_kuno_gula_jawa_kering.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Serabi_jawa_kuno_gula_jawa_kering.jpg",
+    "sha256": "d68c791027392917f4917489c937857c50fe23c174b0ec33b0177b6aaa18a6d1"
+  },
+  {
+    "id": "shaobing-6a569088",
+    "foodId": "shaobing",
+    "records": [
+      "bread/world-shaobing"
+    ],
+    "alt": "Tray of oval sesame-topped shaobing",
+    "title": "Shaobing5.jpg",
+    "author": "C C",
+    "source": "https://commons.wikimedia.org/wiki/File:Shaobing5.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Shaobing5.jpg",
+    "sha256": "6a569088be07abfdde819664ea379b24ddd1fbd3d3564c6a54918f20e4fae4bc"
+  },
+  {
+    "id": "shrikhand-4c920a48",
+    "foodId": "shrikhand",
+    "records": [
+      "fermentation/shrikhand-in"
+    ],
+    "alt": "Bowl of shrikhand with a spoon",
+    "title": "Shrikhand london kastoori.jpg",
+    "author": "Secretlondon",
+    "source": "https://commons.wikimedia.org/wiki/File:Shrikhand_london_kastoori.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Shrikhand_london_kastoori.jpg",
+    "sha256": "4c920a48803693350777fbcbd88e280cb15a76eee65cabcc8b45c6c3c0fd3e89"
+  },
+  {
+    "id": "sikhae-b29c4702",
+    "foodId": "sikhae",
+    "records": [
+      "fermentation/sikhae-kr"
+    ],
+    "alt": "Red gajami sikhae made with flounder",
+    "example": "Flounder sikhae · example of the food family",
+    "title": "Gajamisikhae (fermented righteye flounders).jpg",
+    "author": "kyungeun",
+    "source": "https://commons.wikimedia.org/wiki/File:Gajamisikhae_(fermented_righteye_flounders).jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Gajamisikhae_%28fermented_righteye_flounders%29.jpg",
+    "sha256": "b29c4702536b760f555cd212591b4f4cdc58933d15c7a86b753e0b8ed2fb0b6e"
+  },
+  {
+    "id": "stichelton-85c451b2",
+    "foodId": "stichelton",
+    "records": [
+      "fermentation/stichelton-gb-nottinghamshire-united-kingdom"
+    ],
+    "alt": "Blue-veined Stichelton at a cheese counter",
+    "title": "Stichelton.jpg",
+    "author": "Jeremy Keith from Brighton & Hove, United Kingdom",
+    "source": "https://commons.wikimedia.org/wiki/File:Stichelton.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Stichelton.jpg/960px-Stichelton.jpg",
+    "sha256": "85c451b26150d6d73293b6fb2204caaa67ac42096aec191a5c721a841fa2f632"
+  },
+  {
+    "id": "stilton-36ad6b95",
+    "foodId": "stilton",
+    "records": [
+      "fermentation/stilton-leicestershire"
+    ],
+    "alt": "Wedge of blue-veined Stilton",
+    "title": "Blue Stilton 01.jpg",
+    "author": "Coyau / Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:Blue_Stilton_01.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Blue_Stilton_01.jpg/960px-Blue_Stilton_01.jpg",
+    "sha256": "36ad6b950b095a5c03a520097c2064569b75369426b59785eaf1651127ffbc06"
+  },
+  {
+    "id": "stinking-bishop-881ed498",
+    "foodId": "stinking-bishop",
+    "records": [
+      "fermentation/stinking-bishop-gb"
+    ],
+    "alt": "Wedge of Stinking Bishop cheese with a soft centre",
+    "title": "A slice of Stinking Bishop cheese.jpg",
+    "author": "Gilgongo",
+    "source": "https://commons.wikimedia.org/wiki/File:A_slice_of_Stinking_Bishop_cheese.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/A_slice_of_Stinking_Bishop_cheese.jpg/960px-A_slice_of_Stinking_Bishop_cheese.jpg",
+    "sha256": "881ed498c654afe5ecd34f0c6f591c7fe4025d7a1ba3d266a0ba24d92a6da9a2"
+  },
+  {
+    "id": "sucuk-06af4a83",
+    "foodId": "sucuk",
+    "records": [
+      "fermentation/sucuk-tr"
+    ],
+    "alt": "Loop of dark red sucuk sausage",
+    "title": "Sucuk-1.jpg",
+    "author": "Rainer Zenz",
+    "source": "https://commons.wikimedia.org/wiki/File:Sucuk-1.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Sucuk-1.jpg",
+    "sha256": "06af4a83cd1da42124c851244128a4bdfc3e3895815c16b26335dce0cf568553"
+  },
+  {
+    "id": "sulguni-dfc98a04",
+    "foodId": "sulguni",
+    "records": [
+      "fermentation/sulguni-ge"
+    ],
+    "alt": "Slice of pale Sulguni cheese",
+    "title": "Sulguni slice.JPG",
+    "author": "Jonathan Cardy",
+    "source": "https://commons.wikimedia.org/wiki/File:Sulguni_slice.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Sulguni_slice.JPG/960px-Sulguni_slice.JPG",
+    "sha256": "dfc98a0414910ca933d26e37e45c8b6f8f5b6f6f96d621689ebf13e46d0f1fa8"
+  },
+  {
+    "id": "tandyr-nan-4960b734",
+    "foodId": "tandyr-nan",
+    "records": [
+      "bread/tandyr-nan-uzb"
+    ],
+    "alt": "Display of round stamped Central Asian breads",
+    "example": "Central Asian non · regional example",
+    "title": "Taj Lepeshki.jpg",
+    "author": "Zlerman",
+    "source": "https://commons.wikimedia.org/wiki/File:Taj_Lepeshki.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Taj_Lepeshki.jpg",
+    "sha256": "4960b73464f38be0266d3d1e060324e09abb8cc861fca12095983781e90ffee5"
+  },
+  {
+    "id": "tapuy-e3a10ec0",
+    "foodId": "tapuy",
+    "records": [
+      "fermentation/tapuy-ph"
+    ],
+    "alt": "Bottles of tapuy rice wine with biko rice cakes",
+    "title": "Merienda with tapuy and biko.jpg",
+    "author": "Shubert Ciencia",
+    "source": "https://commons.wikimedia.org/wiki/File:Merienda_with_tapuy_and_biko.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Merienda_with_tapuy_and_biko.jpg",
+    "sha256": "e3a10ec030ee9269d9da3886f002caa51e48081f1b0503a9bec8afc83c0cb752"
+  },
+  {
+    "id": "thua-nao-bafe42aa",
+    "foodId": "thua-nao",
+    "records": [
+      "fermentation/thua-nao-th"
+    ],
+    "alt": "Stack of thin brown thua nao soybean discs",
+    "title": "2017 0419 Thanin market tua nao.jpg",
+    "author": "Takeaway",
+    "source": "https://commons.wikimedia.org/wiki/File:2017_0419_Thanin_market_tua_nao.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/2017_0419_Thanin_market_tua_nao.jpg/960px-2017_0419_Thanin_market_tua_nao.jpg",
+    "sha256": "bafe42aa922bca40ca9306a2b3d6c46c7adf5a78c11b675f7e8692fe2796ec58"
+  },
+  {
+    "id": "tiger-bread-5c8c20d1",
+    "foodId": "tiger-bread",
+    "records": [
+      "bread/world-tiger-bread"
+    ],
+    "alt": "Tiger bread rolls with a crackled crust",
+    "title": "Tiger Giraffe Bread Rolls (9130659366).jpg",
+    "author": "Sprogz from UK",
+    "source": "https://commons.wikimedia.org/wiki/File:Tiger_Giraffe_Bread_Rolls_(9130659366).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Tiger_Giraffe_Bread_Rolls_%289130659366%29.jpg",
+    "sha256": "5c8c20d1ef3439a32ce1e83e949170ec25d38b144edf778ad11f7611857da637"
+  },
+  {
+    "id": "tomme-de-savoie-90b75353",
+    "foodId": "tomme-de-savoie",
+    "records": [
+      "fermentation/tomme-de-savoie-fr-savoie-france"
+    ],
+    "alt": "Wedge of Tomme de Savoie with a dark rind",
+    "title": "WikiCheese - Tomme de Savoie - 20150619 - 002.jpg",
+    "author": "Coyau / Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:WikiCheese_-_Tomme_de_Savoie_-_20150619_-_002.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/WikiCheese_-_Tomme_de_Savoie_-_20150619_-_002.jpg/960px-WikiCheese_-_Tomme_de_Savoie_-_20150619_-_002.jpg",
+    "sha256": "90b753535a2ba951de00b43f371dde4293ab7c972b57cd4a5181b814b7d065dd"
+  },
+  {
+    "id": "tonis-puri-471311ba",
+    "foodId": "tonis-puri",
+    "records": [
+      "bread/world-tonis-puri"
+    ],
+    "alt": "Tonis puri baking against the wall of a Georgian oven",
+    "title": "Traditional georgian bread (tonis puri).jpg",
+    "author": "Ele.XCI",
+    "source": "https://commons.wikimedia.org/wiki/File:Traditional_georgian_bread_(tonis_puri).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Traditional_georgian_bread_%28tonis_puri%29.jpg/960px-Traditional_georgian_bread_%28tonis_puri%29.jpg",
+    "sha256": "471311ba1d25e929ded2c1584d90c15c726442b4465fe097272aef2ba988694b"
+  },
+  {
+    "id": "ttongppang-5e6e2f47",
+    "foodId": "ttongppang",
+    "records": [
+      "bread/world-ttongppang"
+    ],
+    "alt": "Small moulded ttongppang bun held between fingers",
+    "title": "Ttongppang(Poo Bun, 똥빵) (7399937534).jpg",
+    "author": "Seongbin Im from Seoul, Korea, Republic of",
+    "source": "https://commons.wikimedia.org/wiki/File:Ttongppang(Poo_Bun%2C_%EB%98%A5%EB%B9%B5)_(7399937534).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Cropped detail. Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/4/44/Ttongppang%28Poo_Bun%2C_%EB%98%A5%EB%B9%B5%29_%287399937534%29.jpg",
+    "sha256": "5e6e2f47e9d2fd08aac5d7c5b489f04189c01e40c0138550eeed8a787f043eb6",
+    "crop": {
+      "left": 450,
+      "top": 335,
+      "width": 790,
+      "height": 740
+    }
+  },
+  {
+    "id": "tunnbrod-fb58ccd6",
+    "foodId": "tunnbrod",
+    "records": [
+      "bread/tunnbrod-swe"
+    ],
+    "alt": "Two pieces of Swedish tunnbröd with dotted surfaces",
+    "example": "Northern Swedish example",
+    "title": "Tunnbröd-2007-07-14.jpg",
+    "author": "I, MikaelLindmark",
+    "source": "https://commons.wikimedia.org/wiki/File:Tunnbr%C3%B6d-2007-07-14.jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Tunnbr%C3%B6d-2007-07-14.jpg/960px-Tunnbr%C3%B6d-2007-07-14.jpg",
+    "sha256": "fb58ccd61e774ba403a1b9970fa7c23cd6555079b747c86ab5d06e70af135671"
+  },
+  {
+    "id": "uttapam-3939f0aa",
+    "foodId": "uttapam",
+    "records": [
+      "bread/world-uttapam"
+    ],
+    "alt": "Small uttapam pancakes topped with chopped vegetables",
+    "title": "Mini Uttappam.jpg",
+    "author": "Ramesh NG",
+    "source": "https://commons.wikimedia.org/wiki/File:Mini_Uttappam.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Mini_Uttappam.jpg",
+    "sha256": "3939f0aa8b743dd439a78ddf6f6e36061dd04fb018d4757c9e7ce4cee97d410b"
+  },
+  {
+    "id": "vanocka-8b909ef9",
+    "foodId": "vanocka",
+    "records": [
+      "bread/world-vanocka",
+      "bread/world-vanocka-sk"
+    ],
+    "alt": "Braided vánočka Christmas loaf",
+    "title": "Vanocka.jpg",
+    "author": "Ludek",
+    "source": "https://commons.wikimedia.org/wiki/File:Vanocka.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Vanocka.jpg/960px-Vanocka.jpg",
+    "sha256": "8b909ef91ad1cca6b4f6d1bfa11fe72013386095123937b8ce588e3b0ffc8db2"
+  },
+  {
+    "id": "vin-santo-c293ec73",
+    "foodId": "vin-santo",
+    "records": [
+      "fermentation/vin-santo-it"
+    ],
+    "alt": "Glass of amber Vin Santo beside cantuccini biscuits",
+    "title": "Vin santo2.jpg",
+    "author": "Popo le Chien",
+    "source": "https://commons.wikimedia.org/wiki/File:Vin_santo2.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Vin_santo2.jpg/960px-Vin_santo2.jpg",
+    "sha256": "c293ec732bf3bb411a254d4f613596aa143057cef238ae30b5272bf71db947c3"
+  },
+  {
+    "id": "wotou-cdbe68cf",
+    "foodId": "wotou",
+    "records": [
+      "bread/world-wotou"
+    ],
+    "alt": "Yellow cone-shaped wotou",
+    "title": "窝窝头 (7376312092).jpg",
+    "author": "gigijin from London, UK",
+    "source": "https://commons.wikimedia.org/wiki/File:%E7%AA%9D%E7%AA%9D%E5%A4%B4_(7376312092).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/%E7%AA%9D%E7%AA%9D%E5%A4%B4_%287376312092%29.jpg/960px-%E7%AA%9D%E7%AA%9D%E5%A4%B4_%287376312092%29.jpg",
+    "sha256": "cdbe68cf6d21f1b1eb223265a7fd8f8317c8930a976a19df2bfbaee4021f1eef"
+  },
+  {
+    "id": "yogurt-3a932bff",
+    "foodId": "yogurt",
+    "records": [
+      "fermentation/yogurt-istanbul"
+    ],
+    "alt": "Spoon lifting plain yogurt from a bowl",
+    "title": "Yoghurt and spoon.jpg",
+    "author": "Julikalucky",
+    "source": "https://commons.wikimedia.org/wiki/File:Yoghurt_and_spoon.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Yoghurt_and_spoon.jpg/960px-Yoghurt_and_spoon.jpg",
+    "sha256": "3a932bff976e5e9e8c8355e7ae0e25458394d0c97f5dea3787824d0d53a9bf8b"
+  },
+  {
+    "id": "zha-cai-2fc347d7",
+    "foodId": "zha-cai",
+    "records": [
+      "fermentation/zha-cai-cn-chongqing-people-s-republic-of-china"
+    ],
+    "alt": "Two whole zha cai mustard stems with red chilli paste",
+    "title": "TwoHeadsZhacai.jpg",
+    "author": "Sjschen",
+    "source": "https://commons.wikimedia.org/wiki/File:TwoHeadsZhacai.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/TwoHeadsZhacai.jpg/960px-TwoHeadsZhacai.jpg",
+    "sha256": "2fc347d74246992caf0ea20c288bf9b2c1a55eb9ef593567f8029d3b5b6fd169"
+  },
+  {
+    "id": "zopf-1a4aa554",
+    "foodId": "zopf",
+    "records": [
+      "bread/world-zopf"
+    ],
+    "alt": "Plaited Swiss Zopf dough on a baking tray",
+    "example": "Swiss Zopf · before baking",
+    "title": "Zopf (Züpfe) – Swiss braided Bread.jpg",
+    "author": "Stephan Ridgway",
+    "source": "https://commons.wikimedia.org/wiki/File:Zopf_(Z%C3%BCpfe)_%E2%80%93_Swiss_braided_Bread.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Zopf_%28Z%C3%BCpfe%29_%E2%80%93_Swiss_braided_Bread.jpg/960px-Zopf_%28Z%C3%BCpfe%29_%E2%80%93_Swiss_braided_Bread.jpg",
+    "sha256": "1a4aa5542e65e0a8e0517cd9ca7020e247b2f341d6015ac7f36a4920f742aeda"
+  },
+  {
+    "id": "adobe-bread-f2ffda87",
+    "foodId": "adobe-bread",
+    "records": [
+      "bread/next-adobe-bread"
+    ],
+    "alt": "Finished Pueblo bread loaves in a metal basin beside an outdoor oven",
+    "example": "Pueblo bread · New Mexico, circa 1907",
+    "title": "Pueblo Indian Women Baking Bread · Library of Congress, Prints and Photographs Division, 2010647165",
+    "author": "Milton E. Porter",
+    "source": "https://blogs.loc.gov/families/2025/09/great-baking-bread-cakes-and-more-from-the-library-of-congress/",
+    "license": "Public domain (US)",
+    "licenseUrl": "https://www.copyright.gov/circs/circ15a.pdf",
+    "changes": "Cropped detail. Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://blogs.loc.gov/families/files/2025/09/Bake-off-4-scaled.jpg",
+    "sha256": "f2ffda87aaf542422c6b5c1cec772bdb0cadd5f4756543b20c8b243fbcde1094",
+    "crop": {
+      "left": 525,
+      "top": 1235,
+      "width": 620,
+      "height": 477
+    }
+  },
+  {
+    "id": "arepa-de-huevo-addffecd",
+    "foodId": "arepa-de-huevo",
+    "records": [
+      "bread/south-co-arepa-de-huevo"
+    ],
+    "alt": "An arepa de huevo split open to show the egg inside",
+    "title": "Arepa de huevo por dentro.jpg",
+    "author": "Jdvillalobos",
+    "source": "https://commons.wikimedia.org/wiki/File:Arepa_de_huevo_por_dentro.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/2/21/Arepa_de_huevo_por_dentro.jpg",
+    "sha256": "addffecd7fec10eb6f6ae8ada6669eaf240b2d102efaf1d56052097e0f61c77e"
+  },
+  {
+    "id": "boston-bun-6875a5e8",
+    "foodId": "boston-bun",
+    "records": [
+      "bread/next-boston-bun"
+    ],
+    "alt": "Sliced Boston bun with a white coconut topping",
+    "title": "Boston Bun cutting.jpg",
+    "author": "LeonieDukes",
+    "source": "https://commons.wikimedia.org/wiki/File:Boston_Bun_cutting.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized, WebP, cropped previews.",
+    "retrieved": "2026-12-30",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Boston_Bun_cutting.jpg/960px-Boston_Bun_cutting.jpg",
+    "sha256": "6875a5e83199beef96bba564e6ffa17364d429df3da723f6cb48222959d57ddc"
   }
 ]

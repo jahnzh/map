@@ -1,6 +1,6 @@
 import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads } from '../../lib/AtlasSources';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
 import { camera, groupSites, site, link, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
 import './atlas.css';
@@ -36,6 +36,7 @@ function Related({ entry, entries }: { entry: Tradition; entries: Entry[] }) {
 }
 
 export const Panel = memo(function Panel({ values, setControls, flyTo }: ControlPanelProps) {
+  const detailRef = useRef<HTMLElement>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   useEffect(() => {
     let active = true;
@@ -78,7 +79,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   ] as const;
 
   return <div className="fa-panel">
-    <Photos rows={ordered.map(e => e.properties)} selected={p}
+    <Photos detailRef={detailRef} rows={ordered.map(e => e.properties)} selected={p}
       mapped={row => !!ordered.find(e => e.properties === row)?.geometry}
       visit={row => visit(ordered.find(e => e.properties === row)!)} />
     <div className="fa-line">
@@ -96,7 +97,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       <option value="enrichments">Supporting records only</option>
       <option value="designations">Only designations</option>
     </select>}
-    {p && <article style={{ borderColor: palette[p.substrate] }}>
+    {p && <article ref={detailRef} tabIndex={-1} aria-label={p.foodName} style={{ borderColor: palette[p.substrate] }}>
       <div className="fa-line"><b>{p.foodName}</b><span>{p.place}</span></div>
       {p.localName && p.localName !== p.foodName && <div dir="auto" lang={p.language}>{p.localName}</div>}
       {p.recordId !== p.west?.id && p.recordId !== p.asia?.id && p.aliases && p.aliases.some(a => a !== p.localName) && <small>Search aliases · {p.aliases.filter(a => a !== p.localName).join(' · ')}</small>}

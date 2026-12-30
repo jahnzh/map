@@ -46,9 +46,19 @@ test('each photo has explicit reachable associations and reuse terms', () => {
   for (const p of photos) {
     assert.match(p.id, /^[a-z0-9-]+$/);
     assert.match(p.sha256, /^[a-f0-9]{64}$/);
-    assert.match(p.licenseUrl, /^https:\/\/creativecommons.org\//);
-    assert.match(p.license, /^CC( BY(-SA)? |0)/);
-    assert.match(p.source, /^https:\/\/(commons.wikimedia.org\/wiki\/File:|doi.org\/)/);
+    if (p.foodId === 'adobe-bread') {
+      assert.deepEqual(p.records, ['bread/next-adobe-bread']);
+      assert.equal(p.author, 'Milton E. Porter');
+      assert.equal(p.license, 'Public domain (US)');
+      assert.equal(p.licenseUrl, 'https://www.copyright.gov/circs/circ15a.pdf');
+      assert.equal(p.source, 'https://blogs.loc.gov/families/2025/09/great-baking-bread-cakes-and-more-from-the-library-of-congress/');
+      assert.equal(p.sha256, 'f2ffda87aaf542422c6b5c1cec772bdb0cadd5f4756543b20c8b243fbcde1094');
+      assert.match(p.example, /Pueblo bread.*New Mexico.*1907/);
+    } else {
+      assert.match(p.licenseUrl, /^https:\/\/creativecommons.org\//);
+      assert.match(p.license, /^CC( BY(-SA)? |0)/);
+      assert.match(p.source, /^https:\/\/(commons.wikimedia.org\/wiki\/File:|doi.org\/)/);
+    }
     assert.ok(p.alt && p.author && p.title && p.changes && p.retrieved && p.download);
     assert.ok(p.records.length);
     for (const record of p.records) assert.ok(seen.has(record), record);

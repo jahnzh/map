@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { catalog, key, type Subject, type Photo } from './catalog';
 import './photos.css';
 
@@ -24,7 +24,9 @@ function Credit({ photo }: { photo: Photo }) {
   </div>;
 }
 
-function Portrait({ photo, name }: { photo: Photo; name: string }) {
+function Portrait({ photo, name, detailRef }: {
+  photo: Photo; name: string; detailRef: RefObject<HTMLElement | null>;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(false);
@@ -35,7 +37,11 @@ function Portrait({ photo, name }: { photo: Photo; name: string }) {
   return <figure className="photo-portrait">
     <button className="photo-expand" aria-label={'Enlarge photo of ' + name} aria-haspopup="dialog" aria-description={photo.alt}
       onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
-      <img loading="lazy" decoding="async" alt={photo.alt} onError={() => setFailed(true)}
+      <img loading="lazy" decoding="async" alt={photo.alt}
+        onError={event => {
+          if (event.currentTarget.closest('figure')?.contains(document.activeElement)) detailRef.current?.focus();
+          setFailed(true);
+        }}
         style={photo.contain ? { objectFit: 'contain' } : undefined}
         src={asset(photo, 'panel')} />
       <span aria-hidden="true">⤢ Enlarge</span>
@@ -102,13 +108,14 @@ function Browse<T extends Subject>({ rows, lookup, visit, mapped }: {
   </div>;
 }
 
-export function Photos<T extends Subject>({ rows, selected, visit, mapped }: {
+export function Photos<T extends Subject>({ rows, selected, visit, mapped, detailRef }: {
+  detailRef: RefObject<HTMLElement | null>;
   mapped: (row: T) => boolean;
   rows: T[]; selected?: T; visit: (row: T) => void;
 }) {
   const [lookup, setLookup] = useState<ReturnType<typeof catalog>>();
   const top = useRef<HTMLDivElement>(null);
-  const fromCard = useRef(false);
+  const fromCard = useRef<string | null>(null);
   useEffect(() => {
     let active = true;
     import('../../../pipelines/food-photos/ledger.json').then(({ default: data }) => {
@@ -117,14 +124,23 @@ export function Photos<T extends Subject>({ rows, selected, visit, mapped }: {
     return () => { active = false; };
   }, []);
   useEffect(() => {
-    if (!selected || !top.current) return;
-    top.current.scrollIntoView({ block: 'start' });
-    if (fromCard.current) top.current.querySelector('button')?.focus({ preventScroll: true });
-    fromCard.current = false;
-  }, [selected, lookup]);
+    // Wait for the sibling article ref to attach before moving focus.
+    const requested = fromCard.current;
+    fromCard.current = null;
+    if (!selected) return;
+    // Only move focus when replacing the activated card. Pickers and map
+    // controls keep their own focus even if the ledger finishes loading later.
+    const fromBrowse = requested === key(selected);
+    if (fromBrowse) {
+      const target = top.current?.querySelector('button') ?? detailRef.current;
+      target?.focus({ preventScroll: true });
+      if (!top.current) target?.scrollIntoView({ block: 'start' });
+    }
+    top.current?.scrollIntoView({ block: 'start' });
+  }, [selected, lookup, detailRef]);
   if (!lookup || !rows.length) return null;
   if (!selected) return <Browse key={rows.map(key).join('|')} rows={rows} lookup={lookup} mapped={mapped}
-    visit={row => { fromCard.current = !!lookup(row); visit(row); }} />;
+    visit={row => { fromCard.current = key(row); visit(row); }} />;
   const photo = lookup(selected);
-  return photo ? <div ref={top}><Portrait key={photo.id} photo={photo} name={selected.foodName} /></div> : null;
+  return photo ? <div ref={top}><Portrait detailRef={detailRef} key={photo.id} photo={photo} name={selected.foodName} /></div> : null;
 }

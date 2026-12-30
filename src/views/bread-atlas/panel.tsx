@@ -1,6 +1,6 @@
 import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads, Glossary } from '../../lib/AtlasSources';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
 import { sameAssociation, type PeerFood } from '../../lib/atlas-evidence';
 import { peers } from './peers';
@@ -51,6 +51,7 @@ export function related(row: Bread) {
 }
 
 export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
+  const detailRef = useRef<HTMLElement>(null);
   const [linksReady, setLinksReady] = useState(false);
   const [points, setPoints] = useState(new Map<string, string>());
   const [rows, setRows] = useState<Bread[]>([]);
@@ -75,7 +76,7 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
     setControls({ record: results[(start + delta + results.length) % results.length].id });
   }
   return <div className="bread-panel">
-    <Photos rows={results} selected={current} mapped={row => points.has(row.id)}
+    <Photos detailRef={detailRef} rows={results} selected={current} mapped={row => points.has(row.id)}
       visit={row => setControls({ record: row.id })} />
     <div className="bread-nav">
       <strong aria-live="polite">{values.food ? (results[0]?.foodName ?? String(values.food)) : 'Bread index'} · {results.length}</strong>
@@ -95,7 +96,7 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
       </select>
       <button aria-label="Next bread" disabled={!results.length} onClick={() => step(1)}>→</button>
     </div>
-    {current && <article aria-live="polite">
+    {current && <article ref={detailRef} tabIndex={-1} aria-label={current.foodName} aria-live="polite">
       <strong>{current.bakery || current.foodName}</strong> · {current.city}
       {current.localName && current.localName !== current.foodName && !current.italy && !current.breadWiki && !current.north && current.id !== current.west?.id && <div dir="auto">{current.localName}</div>}
       <p>{current.note}</p>
