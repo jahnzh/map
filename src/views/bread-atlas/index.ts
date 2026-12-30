@@ -51,7 +51,25 @@ function fold(text: string) {
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 }
 
-const searchText = new WeakMap<Bread, string>();
+const searchText = new WeakMap<Bread, string[]>();
+
+function searchEntries(row: Bread) {
+  const cached = searchText.get(row);
+  if (cached) return cached;
+  const e = row.regional;
+  // A national bread can have local names that apply in different towns.
+  // Keep each name and its usage area together when matching a query.
+  const local = e?.precision === 'country' && e.scopedAliases?.length ? e.scopedAliases : undefined;
+  const common = fold([row.foodName, local ? undefined : row.localName, row.city, row.country,
+    row.nameNote?.description, row.nameNote?.scope, row.countryName, row.documentedPlace, row.continent, row.grain, row.bakery, row.category, row.note, row.shape, row.heat,
+    regionalText(row.asia), regionalText(row.west), regionalText(row.breadWiki), regionalText(row.north), regionalText(row.italy),
+    regionalText(e && local ? { ...e, aliases: [] } : e),
+    e?.registration && registrationLabel(e.registration), row.leaven, row.alternateId, row.foodId].join(' '));
+  const entries = local?.map(a => common + ' ' + fold(a.alias + ' ' + a.scope)) ?? [common];
+  searchText.set(row, entries);
+  return entries;
+}
+
 export function predicate(controls: ControlValues, except?: Facet) {
   const query = fold(String(controls.query || '')).split(' ').filter(Boolean);
   const group = controls.group ? new Set(String(controls.group).split(',')) : null;
@@ -60,12 +78,7 @@ export function predicate(controls: ControlValues, except?: Facet) {
     if (controls.food && controls.food !== row.foodId) return false;
     if (!keys.every(k => k === except || !controls[k] || value(row, k) === controls[k])) return false;
     if (!query.length) return true;
-    const text = searchText.get(row) ?? fold([row.foodName, row.localName, row.city, row.country,
-      row.nameNote?.description, row.nameNote?.scope, row.countryName, row.documentedPlace, row.continent, row.grain, row.bakery, row.category, row.note, row.shape, row.heat,
-      regionalText(row.asia), regionalText(row.west), regionalText(row.breadWiki), regionalText(row.north), regionalText(row.italy), regionalText(row.regional),
-      row.regional?.registration && registrationLabel(row.regional.registration), row.leaven, row.alternateId, row.foodId].join(' '));
-    searchText.set(row, text);
-    return query.every(term => text.includes(term));
+    return searchEntries(row).some(text => query.every(term => text.includes(term)));
   };
 }
 

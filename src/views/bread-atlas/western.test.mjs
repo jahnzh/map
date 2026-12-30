@@ -16,12 +16,12 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 85);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 69);
+  assert.equal(added.length, 91);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 75);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 58);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 25);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 44);
+  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 64);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 29);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 47);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 19);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
@@ -265,4 +265,38 @@ test('Fazzino and Pissalandrea keep separate local presentations under stable ke
   const sanremo = props('it-pissalandrea-sanremo').regional.citations[0];
   assert.equal(sanremo.articleUrl, 'https://it.wikipedia.org/wiki/Pissalandrea');
   assert.equal(sanremo.accessUrl, 'https://it.wikipedia.org/wiki/Sardenaira');
+});
+
+test('Polish alias searches preserve individual usage areas on a single national roll', () => {
+  const roll = props('pl-bulka-paryska-polska');
+  assert.deepEqual([roll.city, roll.precision, roll.category], ['Poland', 'country', 'Roll']);
+  assert.deepEqual(roll.regional.scopedAliases, [
+    { alias: 'baton', language: 'pl', scope: 'Białystok' },
+    { alias: 'kawiarka', language: 'pl', scope: 'okolice Jeleniej Góry' },
+    { alias: 'kawiorka', language: 'pl', scope: 'Poznań' },
+  ]);
+  for (const q of ['bulka paryska', 'baton Bialystok', 'KAWIARKA Jeleniej Gory', 'kawiorka Poznań', 'Poland baton Białystok'])
+    assert.deepEqual(search(q), [roll.id]);
+  for (const q of ['baton Poznan', 'kawiorka Białystok', 'kawiarka Poznań'])
+    assert.ok(!search(q).includes(roll.id));
+  const zulik = props('pl-zulik-wojewodztwo-lodzkie');
+  assert.deepEqual(search('strucla turecka lodzkie'), [zulik.id]);
+  assert.deepEqual(search('ZULIK'), [zulik.id]);
+  assert.deepEqual(search('Byski Puszcza Zielona'), [props('pl-byski-puszcza-zielona').id]);
+});
+
+test('local accounts retain narrow bread and ceremonial descriptions', () => {
+  const lauria = props('it-pizzatulu-lauria-lauria');
+  assert.deepEqual(search('Pizzatulu'), [lauria.id]);
+  assert.deepEqual([lauria.foodName, lauria.language, lauria.parentId], ['Pizzàtulu', 'und', 'focaccia']);
+  assert.match(lauria.note, /tomato-topped/);
+  assert.match(lauria.uncertainty, /unclear/);
+  const gift = props('pl-szczodraki-lubelszczyzna-lubelszczyzna');
+  assert.match(gift.note, /carollers.*sugar beet/);
+  assert.equal(gift.shape, undefined);
+  assert.equal(gift.parentId, undefined);
+  assert.deepEqual([gift.city, gift.precision], ['Lubelszczyzna', 'region']);
+  const termoli = props('it-scarpelle-di-natale-termoli-termoli');
+  assert.match(termoli.note, /bread dough for Christmas/);
+  assert.deepEqual([termoli.category, termoli.city, termoli.precision], ['Fried', 'Termoli', 'locality']);
 });
