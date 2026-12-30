@@ -986,3 +986,22 @@ test('Bilbil defaults to Chad while both regional destinations remain explicit',
   }
   assert.equal(deepLink([cameroon], navigate('bilbil')), undefined);
 });
+
+test('Vin de palme retains the Italian Legmi contributors in the panel and download', async () => {
+  const { regionalLinks } = await import('../../lib/atlas-evidence.ts');
+  const path = '../../../public/data/fermentation-atlas-africa-west-by-sa.json';
+  const rows = JSON.parse(readFileSync(new URL(path, import.meta.url)));
+  const earlier = 'https://it.wikipedia.org/wiki/Legmi?action=history';
+  const ids = [];
+  for (const {recordId, evidence} of rows) {
+    if (!evidence.citations.some(c => c.key === 'pfr')) continue;
+    ids.push(evidence.id);
+    const p = features.find(f => f.id === recordId).properties;
+    const inline = [p.westAfrica, ...(p.westAfricaNotes ?? [])].find(e => e?.id === evidence.id);
+    assert.deepEqual(inline, evidence);
+    assert.match(inline.citations.find(c => c.key === 'pfr').notice, /Italian Wikipedia.*Legmi/);
+    assert.ok(regionalLinks(inline).some(l => l.url === earlier));
+  }
+  assert.deepEqual(ids.sort(), ['wf-ci-bandji', 'wf-gh-nsafufuo', 'wf-gn-bandji', 'wf-gn-tougui',
+    'wf-sl-poyo', 'wf-sn-bunuk', 'wf-sn-seung', 'wf-tg-deha']);
+});

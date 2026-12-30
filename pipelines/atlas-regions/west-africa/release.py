@@ -11,7 +11,12 @@ COUNTRIES = {'BJ': 'Benin', 'BF': 'Burkina Faso', 'CI': 'Côte d’Ivoire', 'GH'
 
 def read(name):
     with Path(__file__).with_name(name + '.csv').open(encoding='utf-8', newline='') as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    # Preserve the original citation shape on works without an upstream history.
+    for row in rows:
+        if name == 'revisions' and row.get('earlierHistory') == '':
+            del row['earlierHistory']
+    return rows
 
 
 def apply(features):

@@ -18,7 +18,7 @@ node --test src/lib/view-navigation.test.mjs src/views/fermentation-atlas/atlas.
 VITE_BASE=/map/ npm run build
 ```
 
-The builder reads the committed CSVs and stages every download. The complete root GeoJSON may contain up to 4,000,000 bytes (4 MB). Each other download retains its 3,000,000-byte maximum. Both limits include all final UTF-8 formatting. If any staged file exceeds its limit, the build fails before replacing any output. The complete collection at `data/fermentation-atlas.geojson` is 3,113,747 bytes. Direct clients, Bread and Studio need every record at that address. Future releases that exceed the budget require another compatible reduction or a coordinated migration before release.
+The builder reads the committed CSVs and stages every download. The complete root GeoJSON may contain up to 4,000,000 bytes (4 MB). Each other download retains its 3,000,000-byte maximum. Both limits include all final UTF-8 formatting. If any staged file exceeds its limit, the build fails before replacing any output. The complete collection at `data/fermentation-atlas.geojson` is 3,114,827 bytes. Direct clients, Bread and Studio need every record at that address. Future releases that exceed the budget require another compatible reduction or a coordinated migration before release.
 
 Keep the collection’s `maghrebCredits` when exporting Maghreb references. All other works remain inline. For FermDB and Dairy inventory the citation label includes author, work and record locator. Use the adjacent `sourceUrl` for the link. Earlier labels repeated that URL. The map and new Studio projects restore those display strings from either edition and resolve Maghreb credits before extracting features.
 
