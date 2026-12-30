@@ -115,7 +115,11 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         const destination = camera(reference);
         if (destination) flyTo(destination);
       }}>{detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {reference.properties.place}</button>}
-      <RegionalNotes evidence={p.asia ?? p.west ?? detail} id={p.recordId} />
+      <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa} id={p.recordId} />
+      {p.africaNotes?.map(note => <section key={note.id}>
+        <div><small>Attached observation · {note.basis} · No map point</small></div>
+        <RegionalNotes evidence={note} id={p.recordId} />
+      </section>)}
       <strong>{p.duration ?? 'Duration unknown'}</strong>
       {p.producer && <p>Documented maker · {p.producer}</p>}
       {nearby.length > 1 && <label className="fa-neighbours">At this point · {nearby.length}

@@ -130,7 +130,7 @@ export default defineView({
       groups = groupSites(visible);
       onStatus(visible.length ? `${visible.length} record${visible.length === 1 ? '' : 's'} · ${groups.size} point${groups.size === 1 ? '' : 's'}` : 'No matches · clear a filter');
       const p = selected?.properties;
-      const evidence = p?.asia ?? p?.west ?? p?.nondairy;
+      const evidence = p?.asia ?? p?.west ?? p?.nondairy ?? p?.africa;
       onSelect(p ? {
         title: p.foodName, subtitle: [p.localName, p.place].filter(Boolean).join(' · '),
         properties: {
@@ -152,6 +152,7 @@ export default defineView({
             { label: 'Licence · ' + e.label, url: e.licence }]),
           ...(p.legacyUrl ? [{ label: 'Original place reference · ' + p.legacyPlace, url: p.legacyUrl }] : []),
           ...regionalLinks(evidence),
+          ...(p.africaNotes ?? []).flatMap(regionalLinks),
           ...practiceLinks(p.nondairy),
           ...(p.coordinateUrl && !p.displayPrecision ? [{ label: 'Coordinates · ' + p.coordinateCredit + ' · ' + p.place, url: p.coordinateUrl }] : []),
           { label: 'Data licence · ' + p.licence.split('/licenses/').pop(), url: p.licence },

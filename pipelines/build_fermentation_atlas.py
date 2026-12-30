@@ -395,6 +395,7 @@ def validate(features):
 
 
 nondairy = import_module(atlas_regions.prefix + 'atlas-regions.nondairy.release')
+africa = import_module(atlas_regions.prefix + "atlas-regions.africa-foods.release")
 
 
 def records():
@@ -405,6 +406,7 @@ def records():
     features.extend(sorted(extra, key=lambda f: bool(f['properties'].get('designation'))))
     atlas_regions.apply("fermentation", features, anchors)
     features.extend(nondairy.records(features, anchors))
+    africa.apply(features, anchors)
     validate(features)
     return features
 
@@ -429,6 +431,7 @@ def build_fermentation_atlas():
     items = records()
     atlas_regions.downloads("fermentation", items, OUT.parent)
     nondairy.download(items, OUT.parent)
+    africa.downloads(items, OUT.parent)
     first, *remaining = chunks(items)
     parts = []
     for index, part in enumerate(remaining, start=2):

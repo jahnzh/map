@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1468);
+  assert.equal(foods.length, 1473);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1440);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1445);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 72);
+  assert.equal(associations.filter(f => !f.geometry).length, 77);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -199,4 +199,20 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
     assert.ok(hits.some(f => f.properties.asia?.placeRole === role && !!f.geometry === mapped), query);
     assert.equal(matches(supports, { ...reset, query }).length, 0);
   }
+});
+
+test('African food names and individual observations preserve the broader geography', () => {
+  const find = query => matches(features, { ...reset, query });
+  for (const [name, id] of [
+    ['Kalgu', 'iru-west-africa'], ['Adjamé', 'af88-ci-adjuevan'], ['Korhogo', 'af88-ci-soumbara'],
+    ['Somasso', 'af88-ml-soumbala'], ['Netetu', 'af88-sn-netetu'], ['Siljo', 'af88-et-siljo'],
+  ]) {
+    const hit = find(name).find(f => f.id === id);
+    assert.ok(hit, name);
+    assert.equal(hit.geometry, null);
+  }
+  assert.equal(find('Kalgu Sunyani').length, 0);
+  const family = matches(features, { ...reset, food: 'soumbala' });
+  assert.equal(family[0].id, 'soumbala-bf');
+  assert.equal(family.length, 4);
 });

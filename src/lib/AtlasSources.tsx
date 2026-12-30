@@ -55,7 +55,7 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
       'italy-by': 'Troina · municipal account · CC BY 4.0',
       glossary: 'Glossary · CC BY-SA 4.0',
     } :
-      { nondairy: 'Africa and Latin America · CC BY 4.0', 'west-cider': 'Cider designations · Licence Ouverte 2.0', areas: 'Cider areas · Licence Ouverte' }),
+      { africa: 'African culinary evidence · CC BY 4.0', nondairy: 'Africa and Latin America · CC BY 4.0', 'west-cider': 'Cider designations · Licence Ouverte 2.0', areas: 'Cider areas · Licence Ouverte' }),
   };
   return <details>
     <summary>Download regional evidence</summary>

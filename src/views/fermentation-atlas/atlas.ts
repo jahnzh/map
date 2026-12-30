@@ -39,6 +39,8 @@ export interface Tradition {
   country: string;
   source: string;
   asia?: RegionalEvidence; west?: RegionalEvidence;
+  africa?: RegionalEvidence;
+  africaNotes?: (RegionalEvidence & { basis: string })[];
   nondairy?: PracticeEvidence;
   displayPrecision?: string;
   coordinateCredit?: string;
@@ -132,7 +134,7 @@ function searchable(p: Tradition) {
   let value = index.get(p);
   if (value === undefined) {
     value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), regionalText(p.asia), regionalText(p.west),
-      regionalText(p.nondairy),
+      regionalText(p.nondairy), regionalText(p.africa),
       ...(p.nondairy?.terms.filter(t => t.scope === 'evidence').map(t => t.term) ?? []),
       p.ingredients, p.place, p.legacyPlace, p.country,
       p.continent, p.context, p.producer, p.category, p.process, p.foodId, p.source].join(' '));
@@ -146,14 +148,15 @@ export function matches(entries: Entry[], controls: ControlValues) {
   const tokens = fold(String(controls.query ?? '')).split(/\s+/).filter(Boolean);
   // Repeated words in names like Kai-Kai must match twice.
   const terms = tokens.length === 2 && tokens[0] === tokens[1] ? [tokens.join(" ")] : tokens;
-  return entries.filter(e => {
+  const noteHits = new Set<Entry>();
+  const results = entries.filter(e => {
     const p = e.properties;
     const scope = controls.scope;
     if (scope === 'enrichments' && p.nondairy?.action !== 'enrich') return false;
     if (scope === 'associations' && (p.designation || p.nondairy?.action === 'enrich')) return false;
     if (scope === 'designations' && !p.designation) return false;
     if (scope === 'foods' && p.designation) return false;
-    return (
+    if (!(
       (!controls.food || controls.food === p.foodId) &&
       (!controls.site || controls.site === site(e)) &&
       (!controls.continent || controls.continent === p.continent) &&
@@ -162,9 +165,17 @@ export function matches(entries: Entry[], controls: ControlValues) {
       (!controls.category || controls.category === p.category) &&
       (!controls.process || controls.process === p.process) &&
       (!controls.substrate || controls.substrate === p.substrate) &&
-      (!controls.timeGroup || controls.timeGroup === p.timeGroup) &&
-      terms.every(term => searchable(p).includes(term)));
+      (!controls.timeGroup || controls.timeGroup === p.timeGroup))) return false;
+    if (terms.every(term => searchable(p).includes(term))) return true;
+    // A market or study mentioned in one note cannot inherit the parent point.
+    if (controls.site || !p.africaNotes?.some(note => {
+      const text = fold(regionalText(note));
+      return terms.every(term => text.includes(term));
+    })) return false;
+    noteHits.add(e);
+    return true;
   });
+  return noteHits.size ? results.map(e => noteHits.has(e) ? { ...e, geometry: null } : e) : results;
 }
 
 export function groupSites(entries: Entry[]) {
