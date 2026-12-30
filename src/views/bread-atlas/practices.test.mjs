@@ -17,10 +17,10 @@ const search = query => all.filter(f => predicate({ query })(f.properties)).map(
 test('text-only practices keep native spellings, separate photo membership and all source links', () => {
   const photo = catalog(ledger);
   const evidence = read('bread-atlas-practices.json');
-  assert.equal(added.length, 30);
+  assert.equal(added.length, 31);
   assert.equal(new Set(added.map(f => f.properties.foodId)).size, 16);
   assert.equal(evidence.length, added.length);
-  assert.equal(evidence.flatMap(r => r.evidence.citations).length, 41);
+  assert.equal(evidence.flatMap(r => r.evidence.citations).length, 43);
   for (const { id, geometry, properties: p } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
@@ -47,6 +47,16 @@ test('text-only practices keep native spellings, separate photo membership and a
   assert.deepEqual([murthal.foodId, murthal.entry, murthal.category], ['paratha', 'tradition', 'Flatbread']);
   assert.equal(murthal.parentId, undefined);
   assert.deepEqual(murthal.regional.aliases, []);
+});
+
+test('Gujarati phulka is scoped to one chapati association', () => {
+  const p = record('queue-in-phulka-rotli');
+  assert.deepEqual([p.foodName, p.foodId, p.language, p.regional.region], ['Chapati', 'chapati', 'gu', 'Gujarat']);
+  assert.deepEqual(p.regional.aliases, ['Phulka rotli']);
+  for (const q of ['ફૂલકા રોટલી', 'Phulka rotli']) assert.deepEqual(search(q), [p.id]);
+  assert.deepEqual(p.regional.citations.map(c => c.revision), ['1390120528', '655330']);
+  assert.match(p.regional.citations[1].locator, /caption.*ફૂલકા રોટલી/);
+  assert.equal(record('asia-east-bread-rotlo').foodId, 'rotlo');
 });
 
 test('naming evidence has independent credits and does not extend an association', () => {

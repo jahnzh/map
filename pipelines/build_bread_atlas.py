@@ -536,7 +536,7 @@ def add_regional_breads(items, places, lookup=None):
             return list(csv.DictReader(stream))
 
     # Shared labels are independent of the order and presence of sibling batches.
-    canonical = {"at-kaisersemmel": "Kaisersemmel", "pita": "Pita", "malawach": "Malawach",
+    canonical = {"chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel", "pita": "Pita", "malawach": "Malawach",
                  "lavash": "Lavash", "tandoori-roti": "Tandoori roti"}
     for unit, licence in REGIONAL_TERMS.items():
         practices = unit == "practices"
