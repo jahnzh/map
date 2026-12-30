@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { predicate, displayName } from './index.ts';
 import { peers } from './peers.ts';
 import { relatedFoods } from '../fermentation-atlas/atlas.ts';
-import { sameAssociation, regionalLinks } from '../../lib/atlas-evidence.ts';
+import { sameAssociation, regionalLinks, uniqueLinks } from '../../lib/atlas-evidence.ts';
 import { catalog } from '../../lib/food-photos/catalog.ts';
 import ledger from '../../../pipelines/food-photos/ledger.json' with { type: 'json' };
 
@@ -74,7 +74,20 @@ test('naming evidence has independent credits and does not extend an association
     assert.equal(p.nameNote.id, p.id);
     assert.equal(p.nameNote.foodId, p.foodId);
   }
-  assert.equal(tiger.nameNote.citations[0].license, 'CC BY-SA 4.0');
+  const refs = tiger.nameNote.citations;
+  assert.deepEqual(refs.map(c => c.revision), ['1392348959', '1385237201', '5394820']);
+  const links = uniqueLinks(regionalLinks(tiger.nameNote));
+  for (const ref of refs) {
+    assert.equal(ref.license, 'CC BY-SA 4.0');
+    for (const url of [ref.history, ref.articleUrl, ref.revisionUrl, ref.termsUrl, ref.licenseUrl])
+      assert.equal(links.filter(link => link.url === url).length, 1);
+    assert.ok(links.some(link => link.label.includes(ref.credit) && link.label.includes(ref.locator)));
+  }
+  assert.deepEqual(links.find(l => l.url === 'https://creativecommons.org/licenses/by-sa/3.0/'),
+    { label: refs[2].legacyNotice, url: refs[2].legacyLicenseUrl });
+  assert.match(refs[2].legacyNotice, /CC BY-SA 3.0.*history/);
+  assert.equal(swazi.nameNote.citations.length, 1);
+  assert.deepEqual(search('Dutch Crunch'), [tiger.id]);
   const [c] = swazi.nameNote.citations;
   assert.match(c.articleUrl, /#page=22$/);
   assert.match(c.licenseUrl, /#page=3$/);

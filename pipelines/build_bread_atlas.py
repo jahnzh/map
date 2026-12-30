@@ -4,7 +4,8 @@ Regional inputs checked 2026-12-30 in bread-atlas/regional/*-sources.csv
 (Wikipedia contributor adaptations CC BY-SA 4.0 and Nkhabutlane et al.,
 https://doi.org/10.1186/s42779-019-0012-8, CC BY 4.0).
 Further associations and naming evidence checked 2026-12-30 in regional/practices-sources.csv
-and regional/tiger-name.json (Wikipedia contributors, CC BY-SA 4.0).
+and regional/tiger-name.json (Wikipedia and Wikivoyage contributors, CC BY-SA 4.0,
+including the Belmont article’s additional CC BY-SA 3.0 notice).
 regional/swazi-name.json credits the European Union, 2019, https://doi.org/10.2871/239634
 under Decision 2011/833/EU with acknowledgement. No images or recipes.
 Legacy data follows. Sources checked 2026-12-27. URLs expanded per row below.
@@ -511,21 +512,66 @@ REGIONAL_TERMS = {"regional-wiki": WIKI, "basotho-by": "https://creativecommons.
 NAME_NOTES = {"tiger-name": "world-tiger-bread", "swazi-name": "labels-sz-mieliebrood"}
 
 
+# Each reviewed source belongs to one statement. Reject a partial set even
+# when the remaining citation would be valid on its own.
+TIGER_SOURCES = {
+    "1392348959": ("wikipedia", "Tiger_bread", "regional name"),
+    "1385237201": ("wikipedia", "Molinari%27s", "regional usage"),
+    "5394820": ("wikivoyage", "Belmont_(California)", "regional usage"),
+}
+
+
+def validate_name_citations(unit, citations):
+    if not isinstance(citations, list) or not citations:
+        raise ValueError(unit)
+    seen = set()
+    for c in citations:
+        required = ("credit", "changes", "title", "locator", "verifiedOn", "license",
+                    "articleUrl", "sourceUrl", "licenseUrl")
+        if not isinstance(c, dict) or not all(isinstance(c.get(k), str) and c[k].strip() for k in required):
+            raise ValueError(unit)
+        date.fromisoformat(c["verifiedOn"])
+        for field in ("articleUrl", "licenseUrl", "sourceUrl"):
+            web(c[field])
+        if unit == "swazi-name":
+            if (len(citations) != 1 or c.get("roles") != ["steamed example"]
+                    or not c["articleUrl"].endswith("#page=22") or not c["licenseUrl"].endswith("#page=3")):
+                raise ValueError(unit)
+            continue
+        rev = c.get("revision")
+        if rev not in TIGER_SOURCES or rev in seen:
+            raise ValueError(unit)
+        seen.add(rev)
+        site, page, role = TIGER_SOURCES[rev]
+        host = f"https://en.{site}.org"
+        if (c.get("roles") != [role] or c.get("language") != "en"
+                or site.capitalize() + " contributors" not in c["credit"]
+                or any(c.get(k) != host + "/wiki/" + page for k in ("articleUrl", "sourceUrl", "accessUrl"))
+                or c.get("revisionUrl") != host + "/w/index.php?oldid=" + rev
+                or c.get("history") != host + "/w/index.php?title=" + page + "&action=history"
+                or c.get("termsUrl") != "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
+                or c["licenseUrl"] != WIKI or c["license"] != "CC BY-SA 4.0"):
+            raise ValueError(unit)
+        if site == "wikivoyage":
+            if (c.get("legacyLicenseUrl") != "https://creativecommons.org/licenses/by-sa/3.0/"
+                    or c.get("legacyNotice") !=
+                    "Part of the Belmont article incorporates work from other websites under CC BY-SA 3.0. "
+                    "See the Belmont contributor history for attribution."):
+                raise ValueError(unit)
+        elif "legacyNotice" in c or "legacyLicenseUrl" in c:
+            raise ValueError(unit)
+    if unit == "tiger-name" and seen != TIGER_SOURCES.keys():
+        raise ValueError(unit)
+
+
 def add_name_notes(items):
     by_id = {item["id"]: item["properties"] for item in items}
     for unit, target in NAME_NOTES.items():
         note = json.loads((INPUT / "regional" / (unit + ".json")).read_text(encoding="utf8"))
         props = by_id[target]
-        citation, = note["citations"]
-        if (note["id"] != target or note["foodId"] != props["foodId"]
-                or not note["scope"] or not citation["credit"] or not citation["changes"]):
+        if note["id"] != target or note["foodId"] != props["foodId"] or not note["scope"]:
             raise ValueError(target)
-        for field in ("articleUrl", "licenseUrl", "sourceUrl"):
-            web(citation[field])
-        if unit == "tiger-name":
-            wiki_citation({**citation, "role": citation["roles"][0], "checked": citation["verifiedOn"]})
-        elif not (citation["articleUrl"].endswith("#page=22") and citation["licenseUrl"].endswith("#page=3")):
-            raise ValueError(target)
+        validate_name_citations(unit, note.get("citations"))
         props["nameNote"] = note
 
 

@@ -6,6 +6,7 @@ export interface RegionalEvidence {
   scopedAliases?: { alias: string; scope: string }[];
   scope?: string; placeRole?: string; relatedName?: string; relatedScope?: string;
   citations: {
+    legacyNotice?: string; legacyLicenseUrl?: string;
     roles: string[]; locator?: string; credit: string; title: string; articleUrl: string; sourceUrl: string;
     accessUrl?: string; revision: string; revisionUrl: string; license: string; licenseUrl: string;
     changes: string; verifiedOn: string; history?: string; termsUrl?: string; notice?: string; edition?: string; retrievedOn?: string;
@@ -36,6 +37,7 @@ export function regionalLinks(e?: Pick<RegionalEvidence, 'citations' | 'display'
     ...(c.termsUrl ? [{ label: 'Reference terms', url: c.termsUrl }] : []),
     ...(c.revisionUrl ? [{ label: 'Revision ' + c.revision, url: c.revisionUrl }] : []),
     ...(c.articleUrl !== c.sourceUrl ? [{ label: 'Original reference · ' + c.title, url: c.sourceUrl }] : []),
+    ...(c.legacyNotice && c.legacyLicenseUrl ? [{ label: c.legacyNotice, url: c.legacyLicenseUrl }] : []),
     ...(c.licenseUrl ? [{ label: c.license + ' · ' + c.changes, url: c.licenseUrl }] : []),
   ]);
   if (e.display) {

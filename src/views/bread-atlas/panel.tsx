@@ -2,7 +2,7 @@ import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads, Glossary } from '../../lib/AtlasSources';
 import { useEffect, useRef, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
-import { regionalLinks, sameAssociation, type PeerFood } from '../../lib/atlas-evidence';
+import { regionalLinks, sameAssociation, uniqueLinks, type PeerFood } from '../../lib/atlas-evidence';
 import { peers } from './peers';
 import './bread.css';
 
@@ -111,8 +111,8 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
         <small>Usage · {current.nameNote.scope}</small>
         <p>{current.nameNote.description}</p>
         <details>
-          <summary>Source for this name</summary>
-          {regionalLinks(current.nameNote).map(link => <p key={link.url}>
+          <summary>{current.nameNote.citations.length > 1 ? 'Sources for this name' : 'Source for this name'}</summary>
+          {uniqueLinks(regionalLinks(current.nameNote)).map(link => <p key={link.url}>
             <a href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>
           </p>)}
         </details>

@@ -53,7 +53,7 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
       'north-facts': 'Swedish facts · individual source notices',
       'regional-wiki': 'Regional bread traditions · CC BY-SA 4.0',
       practices: 'Local breads and practices · CC BY-SA 4.0',
-      'tiger-name': 'Dutch Crunch naming note · CC BY-SA 4.0',
+      'tiger-name': 'Dutch Crunch usage · CC BY-SA 4.0 with a CC BY-SA 3.0 notice',
       'swazi-name': 'Swazi meal naming note · EU reuse with acknowledgement',
       'basotho-by': 'Basotho cereal breads · CC BY 4.0',
       'italy-by-sa': 'Italy · Wikipedia · CC BY-SA 4.0',

@@ -19,9 +19,51 @@
       "termsUrl": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
       "title": "Tiger bread - Wikipedia",
       "verifiedOn": "2026-12-30"
+    },
+    {
+      "accessUrl": "https://en.wikipedia.org/wiki/Molinari%27s",
+      "articleUrl": "https://en.wikipedia.org/wiki/Molinari%27s",
+      "changes": "Selected and classified regional evidence, translated where needed, summarized in English and corrected scope and wording.",
+      "credit": "English Wikipedia contributors · Molinari's",
+      "history": "https://en.wikipedia.org/w/index.php?title=Molinari%27s&action=history",
+      "language": "en",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "locator": "Lead and History, Dutch crunch sentence with references 5 and 6",
+      "revision": "1385237201",
+      "revisionUrl": "https://en.wikipedia.org/w/index.php?oldid=1385237201",
+      "roles": [
+        "regional usage"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Molinari%27s",
+      "termsUrl": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+      "title": "Molinari's",
+      "verifiedOn": "2026-12-30"
+    },
+    {
+      "accessUrl": "https://en.wikivoyage.org/wiki/Belmont_(California)",
+      "articleUrl": "https://en.wikivoyage.org/wiki/Belmont_(California)",
+      "changes": "Selected and classified regional evidence, translated where needed, summarized in English and corrected scope and wording.",
+      "credit": "English Wikivoyage contributors · Belmont (California)",
+      "history": "https://en.wikivoyage.org/w/index.php?title=Belmont_(California)&action=history",
+      "language": "en",
+      "legacyLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "legacyNotice": "Part of the Belmont article incorporates work from other websites under CC BY-SA 3.0. See the Belmont contributor history for attribution.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "locator": "Eat, Lorenzo’s Sandwich Shop, final sentence",
+      "revision": "5394820",
+      "revisionUrl": "https://en.wikivoyage.org/w/index.php?oldid=5394820",
+      "roles": [
+        "regional usage"
+      ],
+      "sourceUrl": "https://en.wikivoyage.org/wiki/Belmont_(California)",
+      "termsUrl": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+      "title": "Belmont (California)",
+      "verifiedOn": "2026-12-30"
     }
   ],
-  "description": "Dutch Crunch is the San Francisco Bay Area name for tiger bread.",
+  "description": "Dutch Crunch is the San Francisco Bay Area name for tiger bread. Bay Area accounts describe Dutch Crunch at a San Francisco deli and a pastrami sandwich on a Dutch Crunch roll in Belmont.",
   "foodId": "tiger-bread",
   "id": "world-tiger-bread",
   "language": "en",

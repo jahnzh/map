@@ -4,7 +4,7 @@
   "name": "Dutch Crunch",
   "language": "en",
   "scope": "San Francisco Bay Area",
-  "description": "Dutch Crunch is the San Francisco Bay Area name for tiger bread.",
+  "description": "Dutch Crunch is the San Francisco Bay Area name for tiger bread. Bay Area accounts describe Dutch Crunch at a San Francisco deli and a pastrami sandwich on a Dutch Crunch roll in Belmont.",
   "citations": [
     {
       "sourceUrl": "https://en.wikipedia.org/wiki/Tiger_bread",
@@ -25,6 +25,48 @@
       ],
       "revision": "1392348959",
       "verifiedOn": "2026-12-30"
+    },
+    {
+      "sourceUrl": "https://en.wikipedia.org/wiki/Molinari%27s",
+      "articleUrl": "https://en.wikipedia.org/wiki/Molinari%27s",
+      "revisionUrl": "https://en.wikipedia.org/w/index.php?oldid=1385237201",
+      "history": "https://en.wikipedia.org/w/index.php?title=Molinari%27s&action=history",
+      "credit": "English Wikipedia contributors · Molinari's",
+      "title": "Molinari's",
+      "language": "en",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "termsUrl": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+      "changes": "Selected and classified regional evidence, translated where needed, summarized in English and corrected scope and wording.",
+      "accessUrl": "https://en.wikipedia.org/wiki/Molinari%27s",
+      "locator": "Lead and History, Dutch crunch sentence with references 5 and 6",
+      "roles": [
+        "regional usage"
+      ],
+      "revision": "1385237201",
+      "verifiedOn": "2026-12-30"
+    },
+    {
+      "sourceUrl": "https://en.wikivoyage.org/wiki/Belmont_(California)",
+      "articleUrl": "https://en.wikivoyage.org/wiki/Belmont_(California)",
+      "revisionUrl": "https://en.wikivoyage.org/w/index.php?oldid=5394820",
+      "history": "https://en.wikivoyage.org/w/index.php?title=Belmont_(California)&action=history",
+      "credit": "English Wikivoyage contributors · Belmont (California)",
+      "title": "Belmont (California)",
+      "language": "en",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "termsUrl": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+      "changes": "Selected and classified regional evidence, translated where needed, summarized in English and corrected scope and wording.",
+      "accessUrl": "https://en.wikivoyage.org/wiki/Belmont_(California)",
+      "locator": "Eat, Lorenzo’s Sandwich Shop, final sentence",
+      "roles": [
+        "regional usage"
+      ],
+      "revision": "5394820",
+      "verifiedOn": "2026-12-30",
+      "legacyNotice": "Part of the Belmont article incorporates work from other websites under CC BY-SA 3.0. See the Belmont contributor history for attribution.",
+      "legacyLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
     }
   ]
 }

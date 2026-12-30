@@ -79,6 +79,33 @@ class BreadAtlas(unittest.TestCase):
             self.assertEqual(p["coordinateCredit"], d["attribution"])
             self.assertEqual(p["displayPrecision"], d["displayPrecision"])
 
+    def test_name_note_credits(self):
+        def load(unit):
+            return json.loads((atlas.INPUT / 'regional' / (unit + '.json')).read_text())['citations']
+
+        validate = atlas.validate_name_citations
+        tiger = load('tiger-name')
+        swazi = load('swazi-name')
+        validate('swazi-name', swazi)
+        validate('tiger-name', tiger)
+        for invalid in (None, [], tiger[:-1], tiger + tiger[:1], [tiger[0], tiger[0], tiger[2]]):
+            with self.assertRaises(ValueError):
+                validate('tiger-name', invalid)
+        for i in range(3):
+            for field in ('credit', 'locator', 'title', 'changes', 'history', 'revision', 'revisionUrl',
+                          'sourceUrl', 'articleUrl', 'termsUrl', 'accessUrl', 'licenseUrl', 'roles', 'verifiedOn'):
+                with self.subTest(i=i, field=field), self.assertRaises(ValueError):
+                    damaged = load('tiger-name')
+                    del damaged[i][field]
+                    validate('tiger-name', damaged)
+        for field, value in [('legacyNotice', ''), ('legacyLicenseUrl', atlas.WIKI),
+                             ('history', tiger[0]['history']), ('sourceUrl', tiger[1]['articleUrl']),
+                             ('revisionUrl', 'https://example.org/'), ('credit', 'Unknown')]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate('tiger-name', [*tiger[:2], {**tiger[2], field: value}])
+        with self.assertRaises(ValueError):
+            validate('swazi-name', [{**swazi[0], 'credit': ' '}])
+
     def test_geography(self):
         points = {f["id"]: f["geometry"]["coordinates"] for f in atlas.features() if f["geometry"] is not None}
         self.assertEqual(points["injera-eth"], [38.698, 9.035])
