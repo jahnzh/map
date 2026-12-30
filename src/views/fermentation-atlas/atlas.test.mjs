@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clusters, groupSites, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
+import { clusters, groupSites, orderedResults, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
 
 const { features } = JSON.parse(readFileSync(new URL('../../../public/data/fermentation-atlas.geojson', import.meta.url)));
 function navigate(food, view = 'fermentation-atlas') {
@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1509);
+  assert.equal(foods.length, 1552);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1481);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1524);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 113);
+  assert.equal(associations.filter(f => !f.geometry).length, 156);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -361,4 +361,54 @@ test('popoe retains its historical scope without a pin, photo or peer', async ()
     assert.deepEqual(hits, [item]);
     assert.equal(groupSites(hits).size, 0);
   }
+});
+
+test('Southeast Asian associations reopen independently without inherited photos or peers', async () => {
+  const { catalog } = await import('../../lib/food-photos/catalog.ts');
+  const json = path => JSON.parse(readFileSync(new URL('../../../' + path, import.meta.url)));
+  const photo = catalog(json('pipelines/food-photos/ledger.json'));
+  const peers = ['bread-atlas', 'microbial-world-of-food'].map(view =>
+    [view, json('public/data/' + view + '.geojson').features]);
+  const added = features.filter(f => f.properties.sea);
+  assert.equal(added.length, 43);
+  for (const f of added) {
+    const p = f.properties;
+    assert.equal(deepLink(features, navigate(focusId(p))), f);
+    assert.equal(f.geometry, null);
+    assert.equal(photo(p), undefined);
+    assert.ok(matches(features, { ...reset, query: p.localName, category: p.category, continent: 'Asia' }).includes(f));
+    for (const [view, records] of peers) assert.deepEqual(relatedFoods(view, p, records), []);
+  }
+  for (const [food, record] of Object.entries({
+    'fish-sauce': 'fish-sauce-phu-quoc', kapi: 'kapi-th', angkak: 'angkak-cn',
+    pekasam: 'asia-east-fermentation-pekasam', tapai: 'tapai-west-java', tempoyak: 'tempoyak-id',
+  })) assert.equal(deepLink(features, navigate(food)).id, record);
+  assert.ok(photo(deepLink(features, navigate('tapai')).properties)?.example);
+  const market = matches(features, { ...reset, query: 'Flamboyan' });
+  assert.equal(market.length, 4);
+  for (const entry of market) {
+    assert.equal(entry.geometry, null);
+    assert.equal(photo(entry.properties), undefined);
+  }
+});
+
+test('regional search distinguishes local food names and comparative evidence', () => {
+  const find = query => matches(features, { ...reset, query }).map(f => f.id);
+  for (const [query, id] of Object.entries({
+    'ប្រហុក': 'prahok-kh', 'Spey chrouk': 'sea-kh-mustard', 'Spey chrourk': 'sea-kh-mustard',
+    'Chao Pangkep': 'sea-id-chao', 'Budu pakis': 'sea-bn-pakis', 'Sukang tuba': 'sea-ph-tuba',
+    'Sukang irok': 'sea-ph-kaong', 'Peuyeum Bandung': 'sea-id-peuyeum', 'Tapai singkong': 'sea-id-peuyeum',
+    'Tapai ubi kayu': 'sea-my-ubi', 'Tapai pulut Brunei': 'sea-bn-pulut', 'Tapai pulut Malaysia': 'sea-my-pulut',
+    'Khanom chin': 'khanom-jeen-th', Kanomjeen: 'khanom-jeen-th', 'Taire Malaysia': 'sea-my-tairu',
+    'Taina Malaysia': 'sea-my-tairu', Tairu: 'sea-my-tairu', 'Tempoyak Brunei': 'sea-bn-tempoyak',
+  })) assert.deepEqual(find(query), [id], query);
+  // Free substring search also finds the ending of Saint-Nectaire.
+  for (const query of ['Taire', 'Taina']) {
+    const results = matches(features, { ...reset, query });
+    assert.equal(orderedResults(results, query)[0].id, 'sea-my-tairu');
+  }
+  assert.deepEqual(find('กะปิ'), ['kapi-th']);
+  const thai = features.find(f => f.id === 'khanom-jeen-th').properties;
+  assert.equal(thai.aliases.filter(a => a === 'Khanom chin').length, 1);
+  assert.equal(thai.seaNotes.find(n => n.name === 'Khanom chin').action, 'note');
 });

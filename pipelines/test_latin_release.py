@@ -7,6 +7,7 @@ from pipelines import build_fermentation_atlas as atlas
 
 
 class LatinRelease(unittest.TestCase):
+    @patch.object(atlas.sea, "apply", lambda *_: None)
     def test_prior_and_new(self):
         with patch.object(atlas.latin, 'apply'):
             prior = atlas.records()

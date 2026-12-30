@@ -20,6 +20,7 @@ export interface Subject {
   foodName: string;
   id?: string;
   recordId?: string;
+  noteOnly?: boolean;
   designation?: boolean;
   nondairy?: { action: string };
   kind?: string;
@@ -41,7 +42,7 @@ export function catalog(photos: Photo[]) {
   }
   return (row: Subject) => {
     const photo = records.get(key(row));
-    if (!photo || photo.foodId !== row.foodId || row.designation || row.kind === 'product' || row.nondairy?.action === 'enrich') return;
+    if (row.noteOnly || !photo || photo.foodId !== row.foodId || row.designation || row.kind === 'product' || row.nondairy?.action === 'enrich') return;
     return photo;
   };
 }

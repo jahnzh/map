@@ -14,6 +14,7 @@ See cuba-history and grenada source ledgers for public domain scope.
 Haiti project facts and ILO terms checked 30 December 2026 in haiti-sources.csv.
 Flexner, p. 76, https://pacificarchaeology.org/index.php/journal/article/view/347
 checked 2026-12-30, CC BY 4.0. Historical summary in mangareva.csv.
+Southeast Asian culinary evidence checked 30 December 2026. See atlas-regions/southeast-asia/sources.csv for article URLs and separate CC BY and CC BY-SA 4.0 notices.
 See fermentation-atlas/README.md for URLs, pinned editions and transformations.
 
 Retrieved 2026-12-27. English Wikipedia contributors, https://en.wikipedia.org/wiki/
@@ -415,6 +416,7 @@ def validate(features):
 nondairy = import_module(atlas_regions.prefix + 'atlas-regions.nondairy.release')
 africa = import_module(atlas_regions.prefix + "atlas-regions.africa-foods.release")
 latin = import_module(atlas_regions.prefix + "atlas-regions.latin-america.release")
+sea = import_module(atlas_regions.prefix + "atlas-regions.southeast-asia.release")
 
 
 def mangareva(anchors):
@@ -457,6 +459,7 @@ def records():
     africa.apply(features, anchors)
     latin.apply(features, anchors)
     features.append(mangareva(anchors))
+    sea.apply(features)
     validate(features)
     return features
 
@@ -487,6 +490,7 @@ def build_fermentation_atlas():
     download = [dict(recordId=evidence['id'], foodId=evidence['foodId'], evidence=evidence)]
     OUT.with_name('fermentation-atlas-mangareva.json').write_text(
         json.dumps(download, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+    sea.downloads(items, OUT.parent)
     first, *remaining = chunks(items)
     parts = []
     for index, part in enumerate(remaining, start=2):

@@ -2,7 +2,7 @@ import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads } from '../../lib/AtlasSources';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
-import { camera, groupSites, site, link, focusId, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
+import { camera, groupSites, orderedResults, site, link, focusId, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
 import './atlas.css';
 
 // Only offer sibling links when the build contains the view AND its snapshot
@@ -50,8 +50,9 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   }, []);
   const results = useMemo(() => matches(entries, values), [entries, values]);
   const sites = groupSites(matches(entries, { ...values, site: '' }));
-  const ordered = [...results].sort((a,b) => a.properties.foodName.localeCompare(b.properties.foodName));
+  const ordered = useMemo(() => orderedResults(results, String(values.query)), [results, values.query]);
   const cards = ordered.map(({ properties: row }) => {
+    if (row.sea) return { ...row, foodName: row.localName };
     const place = recordPlace(row);
     return place === row.place ? row : { ...row, place };
   });
@@ -129,7 +130,11 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         const destination = camera(reference);
         if (destination) flyTo(destination);
       }}>{parent || detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {parent?.properties.foodName ?? reference.properties.place}</button>}
-      <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin ?? p.oceania} id={p.recordId} />
+      <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin ?? p.oceania ?? p.sea} id={p.recordId} />
+      {p.seaNotes?.map(note => <section key={note.id}>
+        <div><small>{note.action === 'alias' ? 'Alternate name' : 'Attached observation'} · {note.citations[0].license} · No map point</small></div>
+        <RegionalNotes evidence={note} id={p.recordId} />
+      </section>)}
       {p.latinNotes?.map(note => <section key={note.id}>
         <div><small>Attached observation · {note.citations[0].license} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
@@ -184,7 +189,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       }}>
         <option value="" disabled>{results.length ? 'Visit a record…' : 'No matches'}</option>
         {ordered.map(({ properties: r, geometry }) =>
-          <option key={r.recordId} value={r.recordId}>{r.foodName} · {recordPlace(r)}{geometry ? '' : ' · No pin'}</option>)}
+          <option key={r.recordId} value={r.recordId}>{r.sea ? r.localName : r.foodName} · {recordPlace(r)}{geometry ? '' : ' · No pin'}</option>)}
       </select>
       <button aria-label="Next record" disabled={!results.length} onClick={() => step(1)}>→</button>
     </div>

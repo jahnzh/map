@@ -42,6 +42,9 @@ export interface Tradition {
   africa?: RegionalEvidence;
   oceania?: RegionalEvidence;
   latin?: RegionalEvidence & { referenceId?: string };
+  sea?: RegionalEvidence;
+  seaNotes?: (RegionalEvidence & { action: "note" | "alias" })[];
+  noteOnly?: boolean;
   latinNotes?: RegionalEvidence[];
   africaNotes?: (RegionalEvidence & { basis: string })[];
   nondairy?: PracticeEvidence;
@@ -105,13 +108,13 @@ export function clearFood(outgoing?: string) {
 // and let a regional result reopen itself within that family.
 const regionalTargets = new Set(['is-do-mabi', 'is-cu-chicha', 'gd20-cacao', 'ht24-cacao']);
 export function focusId(p: Tradition) {
-  return regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
+  return p.sea || regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
 }
 
 export function deepLink(entries: Entry[], initialFood: string | null) {
   const id = requestedFood(new URLSearchParams(location.search));
   const focus = id && id === initialFood ? entries.find(e =>
-    regionalTargets.has(id) ? e.properties.recordId === id :
+    regionalTargets.has(id) || e.properties.sea?.id === id ? e.properties.recordId === id :
     id === 'selroti' ? e.properties.recordId === 'selroti-np'
       : e.properties.foodId === id || e.properties.asia?.foodId === id) : undefined;
   if (!focus) clearFood();
@@ -142,12 +145,23 @@ function fold(text: string) {
     .normalize('NFC').replaceAll('ß', 'ss').replaceAll('ł', 'l').replace(/[’'‐–-]/g, ' ').trim();
 }
 
+// Put exact regional names before incidental matches inside longer words.
+export function orderedResults(results: Entry[], query: string) {
+  const term = fold(query);
+  const exact = new Set(term ? results.filter(({ properties: p }) =>
+    [p.foodName, p.localName, ...(p.aliases ?? []),
+      ...(p.seaNotes ?? []).filter(n => n.action === 'alias').map(n => n.name)]
+      .some(name => name && fold(name) === term)) : []);
+  return [...results].sort((a, b) => Number(exact.has(b)) - Number(exact.has(a)) ||
+    a.properties.foodName.localeCompare(b.properties.foodName));
+}
+
 const index = new WeakMap<Tradition, string>();
 function searchable(p: Tradition) {
   let value = index.get(p);
   if (value === undefined) {
     value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), regionalText(p.asia), regionalText(p.west),
-      regionalText(p.nondairy), regionalText(p.africa), regionalText(p.latin), regionalText(p.oceania),
+      regionalText(p.nondairy), regionalText(p.africa), regionalText(p.latin), regionalText(p.oceania), regionalText(p.sea),
       ...(p.nondairy?.terms.filter(t => t.scope === 'evidence').map(t => t.term) ?? []),
       p.ingredients, p.place, p.legacyPlace, p.country,
       p.continent, p.context, p.producer, p.category, p.process, p.foodId, p.source].join(' '));
@@ -181,14 +195,15 @@ export function matches(entries: Entry[], controls: ControlValues) {
       (!controls.timeGroup || controls.timeGroup === p.timeGroup))) return false;
     if (terms.every(term => searchable(p).includes(term))) return true;
     // A market or study mentioned in one note cannot inherit the parent point.
-    if (controls.site || ![...(p.africaNotes ?? []), ...(p.latinNotes ?? [])].some(note => {
-      const text = fold(regionalText(note));
+    if (controls.site || ![...(p.africaNotes ?? []), ...(p.latinNotes ?? []), ...(p.seaNotes ?? [])].some(note => {
+      const text = fold(regionalText(note) + (note.precision === 'country' && p.precision === 'country'
+        ? ' ' + p.place : ''));
       return terms.every(term => text.includes(term));
     })) return false;
     noteHits.add(e);
     return true;
   });
-  return noteHits.size ? results.map(e => noteHits.has(e) ? { ...e, geometry: null } : e) : results;
+  return noteHits.size ? results.map(e => noteHits.has(e) ? { ...e, properties: { ...e.properties, noteOnly: true }, geometry: null } : e) : results;
 }
 
 export function groupSites(entries: Entry[]) {
