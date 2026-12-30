@@ -19,15 +19,15 @@ test('European bread evidence stays local to each unpinned association', () => {
   const wiki = load('-western.json');
   const region = load('-emilia-by.json');
   const records = [...wiki, ...region];
-  assert.equal(wiki.length, 101);
-  assert.equal(region.length, 11);
+  assert.equal(wiki.length, 103);
+  assert.equal(region.length, 12);
   const photo = catalog(ledger);
-  assert.equal(added.length, 112);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 95);
+  assert.equal(added.length, 115);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 98);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 80);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 42);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 53);
+  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 82);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 43);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 55);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 24);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
@@ -142,7 +142,8 @@ test('Buchteln and regional Italian forms keep local names and distinct associat
 
 test('Italian local names retain their place, spelling and source scope', () => {
   const lucca = props('it-buccellato-di-lucca-lucca');
-  assert.deepEqual(search('Lucca').sort(), [lucca.id, props('it-pane-lucchese-lucca').id].sort());
+  assert.deepEqual(search('Lucca').sort(), [lucca.id, props('it-pane-lucchese-lucca').id,
+    props('it-pasimata-lucchese-lucchese').id].sort());
   assert.deepEqual(lucca.regional.citations.map(c => [c.title, c.roles[0]]),
     [['Lucca', 'primary'], ['Buccellato di Lucca', 'supplement']]);
   const ring = props('it-bossola-chioggia-chioggia');
@@ -424,4 +425,27 @@ test('Emilia-Romagna shared foods preserve default and explicit landings in eith
   assert.ok(!props('it-pagnotta-pasquale-cesena-e-valle-del-savio').regional.historical);
   assert.deepEqual(search('burlang'), ['europe-west-bread-borlengo-guiglia']);
   assert.equal(search('Borlengo').length, 2);
+});
+
+test('Val Tidone and Tuscan names open only their documented place and edition', () => {
+  for (const [key, query, city, category, revision] of [
+    ['it-bataro-val-tidone-val-tidone-piacenza', 'batarò', 'Val Tidone, Piacenza', 'Flatbread', undefined],
+    ['it-pasimata-lucchese-lucchese', 'Pasimata', 'Lucchese', 'Sweet bread', '150033487'],
+    ['it-ciaffagnoni-manciano-manciano', 'Ciaffagnoni', 'Manciano', 'Pancake', '153988557'],
+  ]) {
+    const p = props(key);
+    assert.deepEqual(search(query), [p.id]);
+    assert.equal(p.city, city);
+    assert.equal(p.category, category);
+    assert.equal(p.regional.precision, city === 'Manciano' ? 'locality' : 'region');
+    assert.equal(p.regional.citations.length, 1);
+    assert.equal(p.regional.citations[0].revision, revision);
+    assert.equal(foodLanding(all, p.foodId).id, p.id);
+    assert.equal(foodLanding(all, p.id).id, p.id);
+    assert.equal(p.regional.associationOnly, false);
+    assert.deepEqual(p.regional.aliases, revision ? [] : ['batarò']);
+  }
+  assert.deepEqual(search('bataro'), search('batarò'));
+  assert.equal(search('Val Tidone').length, 2);
+  assert.equal(search('Lucchese').length, 2);
 });

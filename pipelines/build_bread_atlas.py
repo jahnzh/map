@@ -590,6 +590,7 @@ EMILIA_ROOT = ("https://agricoltura.regione.emilia-romagna.it/dop-igp/altri-regi
                "prodotti-tradizionali/pat-suddivisi-per-categoria/"
                "paste-fresche-panetteria-biscotteria-pasticceria-e-confetteria/")
 EMILIA_PAGES = {
+    "it-bataro-val-tidone": ("pane-schiacciato-bataro", "Val Tidone, Piacenza"),
     "it-bizula-cattolica": ("bizula", "Cattolica"),
     "it-bracciatello-bidente": ("bracciatello", "Forlì-Cesena, Valle del Bidente"),
     "it-cantarelle-forli-cesena": ("cantarelle-al-cantareli", "provincia di Forlì-Cesena"),

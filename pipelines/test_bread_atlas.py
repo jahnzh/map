@@ -14,7 +14,7 @@ class BreadAtlas(unittest.TestCase):
         rows = read("emilia-by.csv")
         sources = read("emilia-by-sources.csv")
         self.assertEqual(rows.keys(), sources.keys())
-        self.assertEqual(len(rows), 11)
+        self.assertEqual(len(rows), 12)
         for key, row in rows.items():
             source = sources[key]
             atlas.validate_emilia(row, source)
@@ -81,7 +81,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 182)
+        self.assertEqual(len(records), 185)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
