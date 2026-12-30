@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1563);
+  assert.equal(foods.length, 1564);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1535);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1536);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 167);
+  assert.equal(associations.filter(f => !f.geometry).length, 168);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -370,7 +370,7 @@ test('Southeast Asian associations reopen independently without inherited photos
   const peers = ['bread-atlas', 'microbial-world-of-food'].map(view =>
     [view, json('public/data/' + view + '.geojson').features]);
   const added = features.filter(f => f.properties.sea);
-  assert.equal(added.length, 54);
+  assert.equal(added.length, 55);
   for (const f of added) {
     const p = f.properties;
     assert.equal(deepLink(features, navigate(focusId(p))), f);
@@ -501,4 +501,30 @@ test('local terms preserve script, country, ingredient and serving distinctions'
   for (const scope of ['designations', 'enrichments']) {
     assert.deepEqual(matches(features, { ...reset, scope, query: 'market sale only' }), []);
   }
+});
+
+test('Singapore Appam has a direct landing and a local spelling independent of the family link', async () => {
+  const { sameAssociation } = await import('../../lib/atlas-evidence.ts');
+  const { catalog } = await import('../../lib/food-photos/catalog.ts');
+  const json = path => JSON.parse(readFileSync(new URL('../../../' + path, import.meta.url)));
+  const photo = catalog(json('pipelines/food-photos/ledger.json'));
+  const bread = json('public/data/bread-atlas.geojson').features.find(f => f.id === 'world-appam').properties;
+  const sg = features.find(f => f.id === 'sg-appam');
+  const family = features.filter(f => f.properties.foodId === 'appam').reverse();
+  const ids = query => matches(features, { ...reset, query }).map(f => f.id);
+  assert.deepEqual(ids('Appom'), ['sg-appam']);
+  assert.deepEqual(ids('Appam').filter(id => family.some(f => f.id === id)).sort(),
+    ['appam-kerala', 'appam-sri-lanka', 'sg-appam']);
+  assert.equal(sg.properties.seaNotes[0].name, 'Appom');
+  assert.equal(sg.properties.seaNotes[0].action, 'alias');
+  assert.equal(focusId(sg.properties), 'sg-appam');
+  assert.equal(deepLink(family, navigate('sg-appam')), sg);
+  assert.equal(deepLink(family, navigate('appam')).id, 'appam-kerala');
+  const offers = records => records.some(({ properties: p }) =>
+    p.foodName === bread.foodName && sameAssociation(bread, p));
+  assert.ok(offers(family));
+  assert.ok(!offers([sg]));
+  assert.equal(photo(sg.properties), undefined);
+  assert.ok(photo(bread));
+  for (const row of family.filter(f => f !== sg)) assert.ok(photo(row.properties));
 });

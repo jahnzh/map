@@ -13,14 +13,14 @@ class SoutheastAsia(unittest.TestCase):
             before = atlas.records()
         after = atlas.records()
         old, new = after[:len(before)], after[len(before):]
-        self.assertEqual(len(new), 54)
+        self.assertEqual(len(new), 55)
         self.assertTrue(all(f['geometry'] is None for f in new))
-        self.assertEqual(Counter(f['properties']['precision'] for f in new), dict(country=42, region=12))
+        self.assertEqual(Counter(f['properties']['precision'] for f in new), dict(country=43, region=12))
         self.assertEqual(Counter(f['properties']['sea']['action'] for f in new),
-                         dict(tradition=27, variety=13, family=3, association=11))
+                         dict(tradition=27, variety=13, family=3, association=12))
         rows = [f['properties'] for f in after if not f['properties'].get('designation')
                 and f['properties'].get('nondairy', {}).get('action') != 'enrich']
-        self.assertEqual((len(rows), len({p['foodId'] for p in rows})), (1535, 1355))
+        self.assertEqual((len(rows), len({p['foodId'] for p in rows})), (1536, 1355))
         for f in old:
             f['properties'].pop('seaNotes', None)
         self.assertEqual(old, before)
@@ -53,11 +53,11 @@ class SoutheastAsia(unittest.TestCase):
     def test_local_credits_and_attachments(self):
         rows = {f['id']: f for f in atlas.records()}
         sources = atlas.sea.read('local-sources')
-        self.assertEqual(len(sources), 17)
+        self.assertEqual(len(sources), 18)
         used = set()
         for edition, expected in [('by', Counter(tradition=1)),
-                                  ('by-sa', Counter(tradition=4, variety=2, family=1, association=3,
-                                                    native=3, alias=5, note=9))]:
+                                  ('by-sa', Counter(tradition=4, variety=2, family=1, association=4,
+                                                    native=3, alias=6, note=9))]:
             name = 'local-' + edition
             export = json.loads(atlas.OUT.with_name(f'fermentation-atlas-sea-{name}.json').read_bytes())
             self.assertEqual({r['id'] for r in atlas.sea.read(name)}, {r['evidence']['id'] for r in export})
