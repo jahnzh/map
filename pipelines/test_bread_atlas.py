@@ -63,7 +63,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 161)
+        self.assertEqual(len(records), 167)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -196,10 +196,26 @@ class BreadAtlas(unittest.TestCase):
                 with self.subTest(food=food, rows=bad), self.assertRaises(ValueError):
                     atlas.validate_western(bad, set())
 
+    def test_german_bread_sources(self):
+        de, pl = {"language": "de"}, {"language": "pl"}
+        loaf = dict(id="europe-west-bread-de-kommissbrot-deutschland", foodId="de-kommissbrot",
+                    country="DE", precision="country")
+        roll = dict(id="europe-west-bread-graham-bread-osterreich", foodId="graham-bread",
+                    country="AT", precision="country")
+        atlas.validate_editions(loaf, [pl, de], de)
+        atlas.validate_editions(roll, [de], de)
+        for row, refs, primary in [(loaf, [de], de), (loaf, [de, pl], pl), (roll, [pl], pl),
+                                   (dict(roll, country="DE"), [de], de),
+                                   (dict(loaf, precision="region"), [pl, de], de)]:
+            with self.assertRaises(ValueError):
+                atlas.validate_editions(row, refs, primary)
+
     def test_western_groups(self):
         with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:
             rows = list(csv.DictReader(stream))
-        atlas.validate_western(list(reversed(rows)), {"farinata", "it-panina-aretino", "kifli"})
+        atlas.validate_western(list(reversed(rows)), {
+            "farinata", "it-panina-aretino", "kifli", "graham-bread", "at-kaisersemmel", "challah",
+        })
         first, second, *others = [r for r in rows if r["foodId"] == "pl-pierogi-pieczone"]
         country, = [r for r in rows if r["foodId"] == "pl-korowaj"]
         self.assertEqual((country["precision"], country["country"]), ("country", "PL"))

@@ -3,7 +3,7 @@ import { Popup } from 'maplibre-gl';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues, type SelectedFeature } from '../../lib/view-types';
 import { home, checkLinks, loadAtlas, predicate, Panel, related, reset, slug, type Bread } from './panel';
-import { displayName, markers, registrationLabel } from './index';
+import { displayName, foodLanding, markers, registrationLabel } from './index';
 
 const dots = slug + '-dots';
 const counts = slug + '-counts';
@@ -192,7 +192,7 @@ export default defineView({
 
     const query = new URLSearchParams(location.search);
     const food = query.get('view') === slug && query.getAll('food').length === 1 && query.get('food');
-    const match = data.features.find(f => f.properties.foodId === food || (!!food && (f.properties.alternateId === food || f.properties.asia?.foodId === food)));
+    const match = foodLanding(data.features, food);
     if (match && !controls.food) {
       const focus = { food: match.properties.foodId, record: match.properties.id };
       update({ ...controls, ...focus });

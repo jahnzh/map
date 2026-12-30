@@ -643,6 +643,13 @@ def validate_editions(row, refs, main):
         if (row["country"], row["foodId"]) != ("IT", "it-pinsa-romana"):
             raise ValueError(key)
         expected, editions = "en", {"en"}
+    elif row["foodId"] in {"de-kommissbrot", "graham-bread"}:
+        military = row["foodId"] == "de-kommissbrot"
+        country, suffix = ("DE", "de-kommissbrot-deutschland") if military else ("AT", "graham-bread-osterreich")
+        expected, editions = "de", ({"de", "pl"} if military else {"de"})
+        if (row["country"] != country or key != "europe-west-bread-" + suffix
+                or row["precision"] != "country" or len(refs) != len(editions)):
+            raise ValueError(key)
     elif row["foodId"] == "buchteln":
         suffix = {"AT": "osterreich", "DE": "bayern", "CZ": "cechy"}.get(row["country"])
         if not suffix or key != "europe-west-bread-buchteln-" + suffix:
@@ -692,6 +699,7 @@ def add_regional_breads(items, places, lookup=None):
     canonical = {"buchteln": "Buchteln", "kifli": "Kipferl",
                  "it-fazzino-val-bormida": "Fazzino", "it-pissalandrea": "Pissalandrea",
                  "farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
+                 "challah": "Chala-leipä", "graham-bread": "Graham bread",
                  "pita": "Pita", "malawach": "Malawach",
                  "lavash": "Lavash", "tandoori-roti": "Tandoori roti"}
     for unit, licence in REGIONAL_TERMS.items():
@@ -748,7 +756,7 @@ def add_regional_breads(items, places, lookup=None):
                 association = attrs.pop("associationOnly")
                 attrs.pop("scope")
                 validate_editions(row, refs.values(), main)
-                historical = row["foodId"] in {"it-piadotto", "it-piada-nella-cenere", "it-piada-unta"}
+                historical = row["foodId"] in {"de-kommissbrot", "it-piadotto", "it-piada-nella-cenere", "it-piada-unta"}
                 if historical and (attrs.pop("historical", None) is not True
                                    or attrs.pop("currentMakerEligible", None) is not False):
                     raise ValueError(key)

@@ -29,6 +29,15 @@ export function displayName(row: Bread) {
 
 export type Atlas = FeatureCollection<Point | null, Bread>;
 
+// A return from Fermentation must still select Vienna if the results are reordered.
+export function foodLanding(features: Atlas['features'], food: string | false | null) {
+  if (!food) return;
+  if (food === 'at-kaisersemmel') {
+    return features.find(({ properties: p }) => p.foodId === food && p.id === 'west-wiki-bread-at-kaisersemmel');
+  }
+  return features.find(({ properties: p }) => p.foodId === food || p.alternateId === food || p.asia?.foodId === food);
+}
+
 export const facets = {
   continent: 'Region', countryName: 'Country', category: 'Category', entry: 'Record type',
   grain: 'Grain or base', leaven: 'Leavening', heat: 'Heat or oven',

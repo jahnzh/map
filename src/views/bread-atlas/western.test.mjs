@@ -1,14 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { predicate, displayName } from './index.ts';
+import { predicate, displayName, foodLanding } from './index.ts';
 import { peers } from './peers.ts';
-import { regionalLinks } from '../../lib/atlas-evidence.ts';
+import { relatedFoods } from '../fermentation-atlas/atlas.ts';
+import { regionalLinks, sameAssociation } from '../../lib/atlas-evidence.ts';
 import { catalog } from '../../lib/food-photos/catalog.ts';
 import ledger from '../../../pipelines/food-photos/ledger.json' with { type: 'json' };
 
 const load = file => JSON.parse(readFileSync(new URL('../../../public/data/bread-atlas' + file, import.meta.url)));
 const all = load('.geojson').features;
+const ferment = JSON.parse(readFileSync(new URL('../../../public/data/fermentation-atlas.geojson', import.meta.url))).features;
 const added = all.filter(f => f.properties.regional && f.id.startsWith('europe-west-bread-'));
 const search = query => all.filter(f => predicate({ query })(f.properties)).map(f => f.id);
 const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properties;
@@ -16,26 +18,30 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 91);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 75);
+  assert.equal(added.length, 97);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 81);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 64);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 29);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 47);
-  assert.equal(records.filter(r => r.evidence.associationOnly).length, 19);
+  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 71);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 32);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 48);
+  assert.equal(records.filter(r => r.evidence.associationOnly).length, 22);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
     assert.equal(p.coordinateUrl, undefined);
     assert.equal(e.display, undefined);
     assert.equal(photo(p), undefined);
-    assert.ok(!peers.some(peer => peer.foods.includes(p.foodId)));
+    if (peers.some(peer => peer.foods.includes(p.foodId))) {
+      assert.equal(p.foodId, 'at-kaisersemmel');
+      assert.ok(!ferment.some(f => sameAssociation(p, f.properties)));
+    }
     assert.equal(displayName(p), e.name);
     assert.deepEqual(records.find(r => r.recordId === id), {recordId: id, foodId: p.foodId, evidence: e});
     assert.deepEqual(e.scopedAliases.map(a => a.alias), e.aliases);
     for (const alias of e.scopedAliases) {
       assert.ok(alias.scope);
-      assert.deepEqual(search(alias.alias), [id]);
+      if (alias.alias === 'chała') assert.ok(search(alias.alias).includes(id));
+      else assert.deepEqual(search(alias.alias), [id]);
     }
     for (const q of [e.name, e.region, e.locality].filter(Boolean)) assert.ok(search(q).includes(id));
     const links = regionalLinks(e);
@@ -299,4 +305,38 @@ test('local accounts retain narrow bread and ceremonial descriptions', () => {
   const termoli = props('it-scarpelle-di-natale-termoli-termoli');
   assert.match(termoli.note, /bread dough for Christmas/);
   assert.deepEqual([termoli.category, termoli.city, termoli.precision], ['Fried', 'Termoli', 'locality']);
+});
+
+test('regional names keep their canonical identities and distinct food forms', () => {
+  const braid = props('challah-polska');
+  assert.deepEqual([braid.foodName, displayName(braid), braid.category], ['Chala-leipä', 'Chałka', 'Braid']);
+  assert.deepEqual(search('chała').sort(), [braid.id, 'europe-west-bread-fi-chala-leipa'].sort());
+  assert.deepEqual(search('chała Polska'), [braid.id]);
+  const roll = props('graham-bread-osterreich');
+  assert.deepEqual([roll.foodName, displayName(roll), roll.category], ['Graham bread', 'Grahamweckerl', 'Roll']);
+  const loaf = props('de-kommissbrot-deutschland');
+  assert.deepEqual(search('Kommißbrot'), [loaf.id]);
+  assert.deepEqual(search('kommissbrot'), [loaf.id]);
+  assert.equal(loaf.regional.historical, true);
+  assert.equal(loaf.regional.currentMakerEligible, false);
+  assert.deepEqual(loaf.regional.citations.map(c => [c.language, c.roles[0]]), [['de', 'primary'], ['pl', 'supplement']]);
+  for (const q of ['Crescenta Bologna', 'Schiacciata con l’uva Toscana']) {
+    const [row] = all.filter(f => predicate({query: q})(f.properties));
+    assert.deepEqual([row.properties.parentId, row.properties.category], ['focaccia', 'Flatbread']);
+  }
+});
+
+test('only Vienna connects to the Kaiser roll in either direction, regardless of result order', () => {
+  const id = 'at-kaisersemmel';
+  const target = ferment.find(f => f.properties.foodId === id).properties;
+  const rolls = all.filter(f => f.properties.foodId === id);
+  const vienna = 'west-wiki-bread-at-kaisersemmel';
+  assert.equal(rolls.length, 3);
+  assert.deepEqual(search('Kajzerka'), [props('at-kaisersemmel-krakow').id]);
+  for (const rows of [rolls, [...rolls].reverse(), rolls.filter(f => f.id !== vienna)]) {
+    const present = rows.some(f => f.id === vienna);
+    assert.deepEqual(rows.filter(f => sameAssociation(f.properties, target)).map(f => f.id), present ? [vienna] : []);
+    assert.deepEqual(relatedFoods('bread-atlas', target, rows).map(r => r.foodId), present ? [id] : []);
+    assert.equal(foodLanding(rows, id)?.id, present ? vienna : undefined);
+  }
 });
