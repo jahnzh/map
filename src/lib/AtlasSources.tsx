@@ -63,6 +63,8 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
     } :
       { sudan: 'Maloha · Creative Commons Attribution (version unspecified)',
         mangareva: 'Mangareva Islands · Historical popoe · CC BY 4.0',
+        'sea-local-by': 'Timor-Leste · Lautem field account · CC BY 4.0',
+        'sea-local-by-sa': 'Cambodia, Laos and Singapore · Regional foods and names · CC BY-SA 4.0',
         'sea-by': 'Southeast Asian food names and places · CC BY 4.0',
         'sea-by-sa': 'Indonesian studies and market observations · CC BY-SA 4.0',
         haiti: 'Haiti · Project cacao · Factual summary with ILO credits',

@@ -43,7 +43,7 @@ export interface Tradition {
   oceania?: RegionalEvidence;
   latin?: RegionalEvidence & { referenceId?: string };
   sea?: RegionalEvidence;
-  seaNotes?: (RegionalEvidence & { action: "note" | "alias" })[];
+  seaNotes?: (RegionalEvidence & { action: "note" | "alias" | "native" })[];
   noteOnly?: boolean;
   latinNotes?: RegionalEvidence[];
   africaNotes?: (RegionalEvidence & { basis: string })[];
@@ -151,7 +151,7 @@ export function orderedResults(results: Entry[], query: string) {
   const term = fold(query);
   const exact = new Set(term ? results.filter(({ properties: p }) =>
     [p.foodName, p.localName, ...(p.aliases ?? []),
-      ...(p.seaNotes ?? []).filter(n => n.action === 'alias').map(n => n.name)]
+      ...(p.seaNotes ?? []).filter(n => n.action === 'alias' || n.action === 'native').map(n => n.name)]
       .some(name => name && fold(name) === term)) : []);
   return [...results].sort((a, b) => Number(exact.has(b)) - Number(exact.has(a)) ||
     a.properties.foodName.localeCompare(b.properties.foodName));

@@ -132,7 +132,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       }}>{parent || detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {parent?.properties.foodName ?? reference.properties.place}</button>}
       <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin ?? p.oceania ?? p.sea} id={p.recordId} />
       {p.seaNotes?.map(note => <section key={note.id}>
-        <div><small>{note.action === 'alias' ? 'Alternate name' : 'Attached observation'} · {note.citations[0].license} · No map point</small></div>
+        <div><small>{note.action === 'native' ? 'Local spelling' : note.action === 'alias' ? 'Alternate name' : 'Attached observation'} · {note.citations[0].license} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
       </section>)}
       {p.latinNotes?.map(note => <section key={note.id}>

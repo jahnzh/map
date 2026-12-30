@@ -14,7 +14,7 @@ See cuba-history and grenada source ledgers for public domain scope.
 Haiti project facts and ILO terms checked 30 December 2026 in haiti-sources.csv.
 Flexner, p. 76, https://pacificarchaeology.org/index.php/journal/article/view/347
 checked 2026-12-30, CC BY 4.0. Historical summary in mangareva.csv.
-Southeast Asian culinary evidence checked 30 December 2026. See atlas-regions/southeast-asia/sources.csv for article URLs and separate CC BY and CC BY-SA 4.0 notices.
+Southeast Asian culinary evidence checked 30 December 2026. See atlas-regions/southeast-asia/sources.csv and local-sources.csv for article URLs and separate CC BY and CC BY-SA 4.0 notices.
 See fermentation-atlas/README.md for URLs, pinned editions and transformations.
 
 Retrieved 2026-12-27. English Wikipedia contributors, https://en.wikipedia.org/wiki/
