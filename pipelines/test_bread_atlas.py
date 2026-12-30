@@ -1,6 +1,7 @@
 import csv
 import json
 import unittest
+from unittest.mock import patch
 
 import build_bread_atlas as atlas
 
@@ -62,7 +63,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 137)
+        self.assertEqual(len(records), 138)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -78,6 +79,30 @@ class BreadAtlas(unittest.TestCase):
             self.assertEqual(p["coordinateUrl"], d["sourceUrl"])
             self.assertEqual(p["coordinateCredit"], d["attribution"])
             self.assertEqual(p["displayPrecision"], d["displayPrecision"])
+
+    def test_muffuletta_parent(self):
+        index = {f["id"]: f["properties"] for f in atlas.features()}
+        child, parent = index[atlas.MUFFULETTA_CHILD], index["next-muffuletta"]
+        self.assertTrue(atlas.is_muffuletta_child(child, parent))
+        for field in ("id", "foodId", "foodName", "country", "city", "precision", "entry", "category", "parentId"):
+            with self.subTest(field=field):
+                self.assertFalse(atlas.is_muffuletta_child(dict(child, **{field: "other"}), parent))
+                self.assertFalse(atlas.is_muffuletta_child(child, dict(parent, **{field: "other"})))
+        self.assertFalse(atlas.is_muffuletta_child(child, {}))
+        self.assertFalse(atlas.is_muffuletta_child(parent, child))
+
+    def test_muffuletta_rejects_unreviewed_parent_links(self):
+        add = atlas.add_regional_breads
+        for food, parent in (("it-cabbucio", "muffuletta"), ("it-muffuletta-di-san-martino", "brioche"),
+                             ("it-muffuletta-di-san-martino", "")):
+            def altered(items, places, lookup):
+                add(items, places, lookup)
+                row, = [f["properties"] for f in items if f["properties"]["foodId"] == food]
+                row["parentId"] = parent
+
+            with self.subTest(food=food, parent=parent), patch.object(atlas, "add_regional_breads", altered):
+                with self.assertRaisesRegex(ValueError, "europe-west-bread-" + food):
+                    list(atlas.features())
 
     def test_crescione_parent(self):
         index = {f["properties"]["foodId"]: f["properties"] for f in atlas.features()}

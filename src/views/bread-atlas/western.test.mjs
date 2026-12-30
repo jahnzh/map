@@ -16,12 +16,12 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 67);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 55);
+  assert.equal(added.length, 68);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 56);
   assert.equal(records.length, added.length);
   assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 44);
   assert.equal(records.flatMap(r => r.evidence.aliases).length, 20);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 36);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 37);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 15);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
@@ -184,4 +184,23 @@ test('local names retain their own category and regional scope', () => {
     assert.ok(predicate({ countryName: 'Italy', continent: 'Europe', category })(row));
   }
   assert.deepEqual(search('Cabbucio Marsala'), []);
+});
+
+test('the Trapanese feast bread and the Sicily variety have independent landings', () => {
+  const child = props('it-muffuletta-di-san-martino-trapanese');
+  const parent = all.find(f => f.id === 'next-muffuletta').properties;
+  const landing = food => all.filter(f => predicate({ food })(f.properties)).map(f => f.id);
+  assert.equal(parent.entry, 'variety');
+  assert.equal(child.parentId, parent.foodId);
+  assert.deepEqual(landing('muffuletta'), [parent.id]);
+  assert.deepEqual(landing('it-muffuletta-di-san-martino'), [child.id]);
+  assert.deepEqual(search('Muffuletta'), [parent.id, child.id]);
+  assert.deepEqual(search('Muffuletta Trapanese'), [child.id]);
+  assert.deepEqual(search('Muffuletta Sicily'), [parent.id]);
+  assert.deepEqual(search('Muffuletta Monte Colombo'), []);
+  assert.deepEqual(child.regional.aliases, []);
+  assert.match(child.note, /anise/);
+  assert.doesNotMatch(child.note, /sesame|sandwich/i);
+  assert.ok(!predicate({ food: parent.foodId })(child));
+  assert.ok(!predicate({ food: child.foodId })(parent));
 });

@@ -652,6 +652,24 @@ def validate_editions(row, refs, main):
         raise ValueError(key)
 
 
+MUFFULETTA_CHILD = "europe-west-bread-it-muffuletta-di-san-martino-trapanese"
+
+
+def is_muffuletta_child(child, parent):
+    """The Trapanese feast bread is the sole reviewed subtype of the Sicilian variety."""
+    def matches(row, key, food, name, city):
+        return (row.get("id") == key and row.get("foodId") == food and row.get("foodName") == name
+                and row.get("country") == "ITA" and row.get("city") == city
+                and row.get("precision") == "region" and row.get("entry") == "variety"
+                and row.get("category") == "Bread")
+
+    return (matches(child, MUFFULETTA_CHILD, "it-muffuletta-di-san-martino",
+                    "Muffuletta di San Martino", "Trapanese")
+            and child.get("parentId") == "muffuletta"
+            and matches(parent, "next-muffuletta", "muffuletta", "Muffuletta", "Sicily")
+            and not parent.get("parentId"))
+
+
 def is_crescione_child(child, parent):
     """Only the fried variant in these two towns has this variety as a parent."""
     return (child["id"] == "europe-west-bread-it-guscione-fritto-mercato-saraceno-e-sarsina"
@@ -884,6 +902,7 @@ def features(releases=None, identities=None):
     # These named varieties also have a documented subtype.
     families.update(f["properties"]["foodId"] for f in items if f["id"] in {
         PALERMO, "europe-west-bread-de-kipf", "europe-west-bread-it-crescia-urbinate"})
+    muffuletta = next((f["properties"] for f in items if f["id"] == "next-muffuletta"), {})
     crescione = next((f["properties"] for f in items
                       if f["id"] == "west-wiki-bread-it-crescione-romagnolo"), {})
     scoped = {key for key, rule in rules.items() if rule["action"] == "scoped"}
@@ -896,8 +915,13 @@ def features(releases=None, identities=None):
         continent = "Africa" if p["country"] == "MUS" else place["continent"]
         p.update(continent=continent, countryName=place["countryName"])
         parent = p.get("parentId")
-        valid_parent = (is_crescione_child(p, crescione) if parent == "it-crescione-romagnolo"
-                        else parent in families)
+        if key == MUFFULETTA_CHILD or food == "it-muffuletta-di-san-martino" or parent == "muffuletta":
+            if not is_muffuletta_child(p, muffuletta):
+                raise ValueError(key)
+            valid_parent = True
+        else:
+            valid_parent = (is_crescione_child(p, crescione) if parent == "it-crescione-romagnolo"
+                            else parent in families)
         if key in ids or (parent and (not valid_parent or parent == food)):
             raise ValueError(key)
         ids.add(key)
