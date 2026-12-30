@@ -110,6 +110,7 @@ export function clearFood(outgoing?: string) {
 // and let a regional result reopen itself within that family.
 const regionalTargets = new Set(['is-do-mabi', 'is-cu-chicha', 'gd20-cacao', 'ht24-cacao']);
 const familyTargets = new Map(Object.entries({
+  baursak: 'asia-east-fermentation-baursak',
   suzma: 'uz-suzma', chalap: 'kg-chalap', katyk: 'kz-katyk',
   kumis: 'kumis-mongolia', boza: 'boza-istanbul', ayran: 'asia-east-fermentation-ayran',
   kefir: 'kefir-north-caucasus', maksym: 'asia-east-fermentation-maksym',

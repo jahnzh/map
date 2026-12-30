@@ -606,3 +606,33 @@ test('Central Asian results keep record links, named forms and note scope', asyn
     assert.deepEqual(matches(features, { ...reset, query, site: site(features.find(f => f.id === 'chal-kz')) }), []);
   }
 });
+
+test('Baursak keeps its Kazakhstan landing without taking over regional links', async () => {
+  const kz = features.find(f => f.id === 'asia-east-fermentation-baursak');
+  const siblings = ['first', 'second'].map(id => ({
+    id, geometry: null, properties: {
+      recordId: id, foodId: 'baursak', place: id, precision: 'region', central: { id, aliases: [] },
+    },
+  }));
+  const family = [siblings[0], kz, siblings[1]];
+  for (const order of [family, family.toReversed(), [kz, ...siblings], [...siblings, kz]]) {
+    assert.equal(deepLink(order, navigate('baursak'))?.id, kz.id);
+    for (const row of siblings) assert.equal(deepLink(order, navigate(focusId(row.properties))), row);
+  }
+  assert.equal(deepLink(siblings, navigate('baursak')), undefined);
+  assert.deepEqual(matches(family, { ...reset, food: 'baursak', precision: 'region' }), siblings);
+  assert.deepEqual(matches(family, { ...reset, query: 'Baursak second' }), [siblings[1]]);
+
+  const { sameAssociation } = await import('../../lib/atlas-evidence.ts');
+  const { catalog } = await import('../../lib/food-photos/catalog.ts');
+  const json = path => JSON.parse(readFileSync(new URL('../../../' + path, import.meta.url)));
+  const photo = catalog(json('pipelines/food-photos/ledger.json'));
+  const bread = json('public/data/bread-atlas.geojson').features.find(f => f.id === 'asia-east-bread-baursak');
+  assert.deepEqual(family.filter(f => sameAssociation(bread.properties, f.properties)), [kz]);
+  assert.equal(relatedFoods('bread-atlas', kz.properties, [bread])[0].foodId, 'baursak');
+  assert.ok(photo(kz.properties));
+  for (const row of siblings) {
+    assert.deepEqual(relatedFoods('bread-atlas', row.properties, [bread]), []);
+    assert.equal(photo(row.properties), undefined);
+  }
+});
