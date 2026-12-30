@@ -1,6 +1,20 @@
 # Bread Atlas review, 29 December 2026
 
-The current build includes 485 associations including 81 text-only records, plus a separate glossary. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+The current build covers 623 associations and 599 food IDs across 98 countries and territories. Of these associations, 480 use 304 representative points and 143 are text-only. The glossary is separate. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+
+## World breads and regional practices
+
+[World breads](next) adds 43 associations. [Africa and the Americas](south) adds 51. Each bread.csv records food evidence and named geography. Each sources.csv credits Wikipedia contributors by article, edition, revision, check date and changes. The English source for the French name of Walliser Roggenbrot supplements the existing western record. The six links in next/parents.csv document relationships to previously catalogued families. The other 13 parent links use the cited regional passages. Family links express classification, without implying identical ingredients or a place of origin. Haitian Kasav shares the Casabe key. Luruaco records a festival only.
+
+Both adaptations are available separately under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Retain credits, revision URLs, changes and share-alike terms with each adaptation. See [Wikimedia terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en). The links.csv references are corroboration only. Their content and images are outside these adaptations. Keep any representative coordinates and their [own attribution](../atlas-regions/place-matches) separate. Country evidence and unresolved places stay searchable without a point.
+
+Replay after changing the tables. Verify any changed family links, aliases or locations against the individual sources. Recheck the local-name decision in south/identities.json if its input changes. The regional downloads use the suffixes next-wiki and south-wiki. The additional Swiss credit travels with west-wiki.
+
+## Northern sources
+
+[Regional records and credits](northern) add 44 associations and supplement Lefse and Basler Brot in place. Forty new identities come from the Finnish and Wikimedia collections. Two Swedish identities use separately attributed facts. Maitorieska is the Central Ostrobothnian use of the existing Ohrarieska key. Finnish Chala-leipä introduces the shared challah key as a holiday tradition. Both the original potato Lefse and unleavened Rieska remain specific examples within broader families. The Norwegian Lefse and Finnish Rieskaperinne accounts support this distinction. Shared Spitzweck names retrieve both applicable forms.
+
+The three JSON downloads keep their terms separate. The Finnish inventory adaptations use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Wikipedia and Wikivoyage adaptations and selection use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with revision and contributor links. The two Crescia accounts reuse the [western source ledger](../atlas-regions/west-cleared/wiki/sources.csv). Preserve credits, source links, notices and changes. Swedish records contain original statements of isolated facts credited individually to Levande kulturarv and Institutet för språk och folkminnen. See their [copying notice](https://levandekulturarv.se/om-webbplatsen#h-Kopiering). No licence to the Swedish pages, compilation, archives or images is conveyed. Representative geography has separate attribution.
 
 ## Original collection
 
@@ -59,11 +73,12 @@ Run from the repository root with Python 3 and Node.js with TypeScript support. 
 ```sh
 python3 pipelines/build_bread_atlas.py
 python3 pipelines/bread-atlas/audit.py
-PYTHONPATH=pipelines python3 -m unittest test_bread_atlas test_fermentation_atlas test_microbial_world_of_food
+PYTHONPATH=pipelines:. python3 -m unittest test_bread_atlas test_fermentation_atlas test_microbial_world_of_food test_asia_release test_west_release
+(cd pipelines/atlas-regions/place-matches && python3 -m unittest discover)
 node --test src/lib/view-navigation.test.mjs src/views/bread-atlas/*.test.mjs src/views/fermentation-atlas/*.test.mjs src/views/microbial-world-of-food/*.test.mjs
 VITE_BASE=/map/ npm run build
 ```
 
-For a refresh, check the named food, place, method and spelling against each source and retain its licence and attribution. Use an article revision and data row for list citations. Retain stable food IDs and assign a separate record ID to each documented association. Keep coordinates blank when only the name of a region is known. The builder then uses a country label point and keeps the documented place separate. To reproduce places.csv, pass the Natural Earth GeoJSON file to places.py. The script checks its SHA-256 before writing.
+For a refresh, check the named food, place, method and spelling against each source and retain its licence and attribution. Use an article revision and data row for list citations. Retain stable food IDs and assign a separate record ID to each documented association. Keep coordinates blank when only the name of a region is known. The original world.csv uses country label points. The later regional collections retain named evidence without coordinates unless their geographic decisions authorize a representative point. To reproduce places.csv, pass the Natural Earth GeoJSON file to places.py. The script checks its SHA-256 before writing.
 
 The importer checks aliases, source links, coordinate pairs and association keys. Optional identity decisions bind to a SHA-256 digest of the complete parsed row, encoded as sorted JSON with Unicode preserved. Check for overlapping names across languages and countries and review the evidence before combining two rows. Cross-atlas links require matching IDs and display names in both snapshots.

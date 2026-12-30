@@ -6,7 +6,7 @@ export interface RegionalEvidence {
   citations: {
     roles: string[]; locator?: string; credit: string; title: string; articleUrl: string; sourceUrl: string;
     revision: string; revisionUrl: string; license: string; licenseUrl: string;
-    changes: string; verifiedOn: string; notice?: string; edition?: string; retrievedOn?: string;
+    changes: string; verifiedOn: string; history?: string; termsUrl?: string; notice?: string; edition?: string; retrievedOn?: string;
   }[];
   display?: {
     placeId: string; name: string; displayPrecision: string; attribution: string;
@@ -29,6 +29,8 @@ export function regionalLinks(e?: RegionalEvidence) {
   const links = e.citations.flatMap(c => [
     { label: [c.credit, c.title, c.locator, c.roles.join(', '), c.edition, c.retrievedOn, c.verifiedOn,
       ...(!c.licenseUrl ? [c.license, c.changes] : [])].filter(Boolean).join(' · '), url: c.articleUrl },
+    ...(c.history ? [{ label: 'Contributor history · ' + c.title, url: c.history }] : []),
+    ...(c.termsUrl ? [{ label: 'Reference terms', url: c.termsUrl }] : []),
     ...(c.revisionUrl ? [{ label: 'Revision ' + c.revision, url: c.revisionUrl }] : []),
     ...(c.articleUrl !== c.sourceUrl ? [{ label: 'Original reference · ' + c.title, url: c.sourceUrl }] : []),
     ...(c.licenseUrl ? [{ label: c.license + ' · ' + c.changes, url: c.licenseUrl }] : []),
@@ -70,6 +72,8 @@ const scopes: Record<string, string[]> = {
 export function sameAssociation(bread: PeerFood, ferment: PeerFood) {
   const id = bread.foodId;
   if (id !== ferment.foodId || id === 'puto' || id === 'palappam') return false;
+  if (id === 'lahoh') return bread.id === 'lahoh-som' && bread.country === 'SOM' &&
+    ferment.recordId === 'lahoh-somalia' && ferment.country === 'SO';
   if (bread.west || ferment.west) {
     const a = bread.west, b = ferment.west;
     return !!a && !!b && a.foodId === id && b.foodId === id &&

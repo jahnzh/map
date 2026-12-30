@@ -1,0 +1,34 @@
+country,region,locality,precision,placeIds,basis,reason
+FI,Lappi,,region,geonames:830603,Lapland regional example within Finland,
+FI,Etelä-Karjala,Joutseno,locality,geonames:655563,Joutseno settlement in South Karelia. No former municipality substitution,
+FI,Keski-Suomi,,region,geonames:830685,Central Finland region,
+FI,Etelä-Savo,,region,geonames:830695,South Savo region,
+FI,Etelä-Karjala,,region,geonames:830699,South Karelia region,
+FI,Etelä-Pohjanmaa,,region,geonames:830682,South Ostrobothnia region,
+FI,Keski-Pohjanmaa,,region,geonames:830675,Central Ostrobothnia region,
+FI,,Hartola,locality,geonames:658757,Hartola example in Päijät-Häme. Sysmä is separately named,
+FI,,Heinola,locality,geonames:658288,Heinola settlement in Päijät-Häme,
+FI,Pohjois-Savo,,region,geonames:830690,Northern Savo as context for Orthodox practice in parts of two regions. No region-wide claim,
+FI,Länsi-Suomi,,region,,,Western Finland usage cannot be equated with the former province
+FI,Ahvenanmaa,,region,,,Åland is separately coded AX in geographic data. Preserve FI editorial context without crossing codes
+SE,Västsverige,,region,,,Western Sweden usage does not identify a statistical boundary or island
+SE,Skåne,,region,geonames:2678287,Skåne region. Historical usage without county-wide claim,
+NO,Inntrøndelag,,region,wikidata:Q3440222,Inntrøndelag district in Trøndelag,
+NO,Nord-Norge,,region,,,Northern Norway representative fails both land containment checks. No settlement substituted
+NO,Buskerud,,region,,,Buskerud example enriches existing lefse only. Do not relocate the target
+FI,Pirkanmaa,Tampere,locality,geonames:634963,Tampere in Pirkanmaa,
+FI,Suomen lounaisrannikko,,region,,,Southwestern coast and archipelago without a single representative
+FI,Itä-Suomi,,region,,,Eastern Finland practice without evidence for a specific former province
+DE,,Aachen,locality,geonames:3247449,Aachen in North Rhine-Westphalia,
+DE,,Biberach an der Riß,locality,geonames:2949423,Biberach an der Riß settlement in Baden-Württemberg,
+DE,Schleswig-Holstein,,region,geonames:2838632,Schleswig-Holstein state. No Kiel placement,
+CH,,Basel,locality,geonames:2661604,Basel settlement in Basel-Stadt. Local example without exclusivity,
+AT,Oberösterreich,,region,geonames:2769848,Upper Austria state,
+AT,Steiermark,,region,geonames:2764581,Styria state,
+DE,Altbayern,München,locality,geonames:6559171,Munich municipality within the Altbayern example. No exclusive origin,
+DE,Raum Passau,,region,,,Surroundings of Passau without a verified regional extent. No city or district substitute
+DE,,Hamburg,locality,geonames:2911298,Hamburg locality,
+AT,Wachau,,region,wikidata:Q192201,Wachau valley only. Baker affiliation gives no town location,
+CH,Basel-Stadt and Basel-Landschaft,,region,,,Composite association across two Basel cantons. No single representative
+CH,St. Gallen,,region,geonames:2658821,Canton of St. Gallen. No city substitution,
+IT,Montefeltro,,region,wikidata:Q730858,Montefeltro historical region only. No Urbino or Urbania placement,

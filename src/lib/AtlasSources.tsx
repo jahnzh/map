@@ -44,7 +44,14 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
     'asia-maff': 'Japan · MAFF · PDL 1.0',
     'west-wiki': 'Western regions · CC BY-SA 4.0',
     'west-core': 'Western regions · CC BY 4.0',
-    ...(atlas === 'bread' ? { glossary: 'Glossary · CC BY-SA 4.0' } :
+    ...(atlas === 'bread' ? {
+      'next-wiki': 'World breads · CC BY-SA 4.0',
+      'south-wiki': 'Africa and the Americas · CC BY-SA 4.0',
+      'north-heritage': 'Finnish heritage · CC BY 4.0',
+      'north-wiki': 'Northern regional accounts · CC BY-SA 4.0',
+      'north-facts': 'Swedish facts · individual source notices',
+      glossary: 'Glossary · CC BY-SA 4.0',
+    } :
       { nondairy: 'Africa and Latin America · CC BY 4.0', 'west-cider': 'Cider designations · Licence Ouverte 2.0', areas: 'Cider areas · Licence Ouverte' }),
   };
   return <details>

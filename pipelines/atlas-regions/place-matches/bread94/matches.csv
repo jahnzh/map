@@ -1,0 +1,54 @@
+country,region,locality,precision,placeIds,basis,reason
+US,Southwest,,region,wikidata:Q858847,Southwestern United States region only. No Pueblo settlement selected,
+ZA,Western Cape,,region,geonames:1085599,Western Cape province,
+CA,Newfoundland,,region,geonames:9062329,Newfoundland island within Newfoundland and Labrador. Excludes Saskatchewan namesake,
+US,"Greater Boston, Massachusetts",,region,wikidata:Q1190137,Greater Boston metropolitan region represented in Massachusetts. No city origin,
+US,Massachusetts,Boston,locality,geonames:4930956,Boston in Massachusetts. No hotel location,
+US,West Virginia,,region,geonames:4826850,West Virginia state,
+US,Southern United States,,region,wikidata:Q49042,Southern US cultural region,
+US,New York City area,,region,wikidata:Q683705,New York metropolitan region spans state lines. Representative falls in New Jersey,
+US,New England,,region,wikidata:Q18389,New England region,
+EG,Upper Egypt,,region,,,Gazetteer representatives fall west of the Nile corridor. No reliable regional display point
+NI,Caribbean coast,,region,,,Coastal usage spans Nicaragua’s Caribbean side without a single verified area
+US,"Buffalo area, New York",,region,,,Buffalo area lacks defined extent. City and county substitutes excluded
+IT,Sicily,,region,geonames:2523119,Sicilia regional record. No town claim,
+MX,Oaxaca,,region,geonames:3522509,Oaxacan cuisine at state scale. Excludes Oaxaca city,
+CH,Basel-Stadt and Basel-Landschaft,,region,,,Composite association across two Basel cantons. No single representative
+FR,Nord-Pas-de-Calais,,region,geonames:2990119,Former administrative region preserved at historical scope,
+GB,North East England,,region,wikidata:Q47983,English region. No Newcastle substitution,
+GB,North Staffordshire,,region,,,Northern part of Staffordshire only. No county or city substitute
+GB,West Yorkshire,,region,geonames:2634219,West Yorkshire area of dialect usage,
+GB,Scotland,,region,geonames:2638360,Scotland at constituent country level,
+GB,Northumberland,,region,geonames:11609026,Northumberland region without restricting the custom to a council boundary,
+GB,Somerset,Bath,locality,geonames:2656173,Bath in Bath and North East Somerset within ceremonial Somerset,
+GB,Northern Ireland,Belfast,locality,geonames:2655984,Belfast settlement in Northern Ireland,
+GB,England,Bristol,locality,geonames:2654675,Bristol city in England,
+GB,London,Chelsea,locality,geonames:2653265,Chelsea district in London within Kensington and Chelsea. No bakery location,
+DZ,Eastern Algeria,,region,,,Directional part of Algeria without a verified geographic unit
+DZ,Kabylie,,region,wikidata:Q46178,Kabylie cultural region in northern Algeria,
+DZ,,Dellys,locality,geonames:2500583,Dellys settlement in Boumerdès province,
+DZ,Adrar,,region,,,Adrar town and wider area remain indistinguishable
+DZ,Saoura,,region,wikidata:Q3473104,Saoura valley in Algeria. Former French jurisdiction excluded,
+MA,Middle Atlas,,region,geonames:2541692,Middle Atlas mountain range in Morocco,
+MG,Highlands,,region,wikidata:Q3128625,Malagasy highlands at regional scope only,
+MG,Diana,Ambanja,locality,geonames:1083724,Ambanja settlement in Diana. Excludes other districts and namesakes,
+NG,Kano State,,region,geonames:2335196,Kano State without Kano city substitution,
+TZ,Zanzibar,,region,geonames:148729,Zanzibar region. Excludes city and single island records,
+PE,,Ayacucho,locality,geonames:3947019,City of Ayacucho within Ayacucho department,
+PE,,Arequipa,locality,geonames:3947322,City of Arequipa within Arequipa department,
+EC,Andes,,region,wikidata:Q2404229,Ecuadorian Sierra only. No cross-border Andes point,
+PE,Cusco,,region,geonames:3941583,Cusco region. Excludes city and province,
+BO,Oriente,,region,,,Eastern Bolivia spans multiple departments without a verified regional point
+BO,,La Paz,locality,geonames:3911925,La Paz city in La Paz department,
+CO,Atlántico,Luruaco,locality,geonames:3675826,Luruaco festival association only in Atlántico. No venue or origin,
+CO,Región paisa,,region,,,Cultural region without a verified regional point. No Medellín substitution
+CO,Altiplano cundiboyacense,,region,wikidata:Q3362189,Highland plateau spanning Cundinamarca and Boyacá,
+CO,Los Santanderes,,region,,,Composite Santanderes association. No single department selected
+CO,Valle del Cauca,,region,geonames:3666313,Valle del Cauca department,
+DO,Cibao,,region,wikidata:Q2257629,Dominican Cibao region,
+VE,Amazonas,,region,geonames:3649302,Venezuelan Amazonas state. No community selected,
+CO,Guainía,,region,geonames:3681652,Colombian Guainía department,
+MX,Sinaloa,,region,geonames:3983035,Sinaloa state. Excludes municipality,
+MX,Puebla and Tlaxcala,,region,,,Composite association across Puebla and Tlaxcala. No single representative
+MX,Michoacán,,region,geonames:3995955,Michoacán de Ocampo state,
+CO,Caribbean coast,,region,,,Colombian Caribbean coast without a single verified coastal area

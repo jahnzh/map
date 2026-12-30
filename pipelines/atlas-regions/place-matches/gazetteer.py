@@ -10,7 +10,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-from lookup import Lookup, read_csv
+from lookup import Lookup
 
 
 def records(archive):
@@ -65,11 +65,11 @@ class AdminIndex:
         return matches[0], ''
 
 
-def verify(directory):
-    db = Lookup()
+def verify(directory, *supplements):
+    db = Lookup(*supplements)
     remaining = {i: p for i, p in db.places.items() if i.startswith("geonames:")}
     count = len(remaining)
-    for source in read_csv('sources.csv'):
+    for source in db.index('sources.csv', lambda row: row['country']).values():
         path = directory / (source['country'] + '.zip')
         with path.open('rb') as stream:
             if hashlib.file_digest(stream, 'sha256').hexdigest() != source['sha256']:
@@ -90,4 +90,4 @@ def verify(directory):
 
 
 if __name__ == '__main__':
-    verify(Path(sys.argv[1]))
+    verify(Path(sys.argv[1]), *sys.argv[2:])

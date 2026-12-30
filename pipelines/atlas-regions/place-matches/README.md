@@ -111,3 +111,37 @@ python settlement_check.py --inventory /path/to/clean-nondairy-export
 ```
 
 The second check reads fermentation.csv, dispositions.csv and sources.csv from an optional clean export and reports every settlement decision. It rejects accidental placements on text-only rows. The portable lookup and unit tests require neither input directory.
+
+## Bread additions reviewed 2026-12-29
+
+Use `Lookup("bread94")` or `python lookup.py bread94 < approved.csv` for this opt-in addition. The original four base CSVs stay unchanged. The [supplement](bread94/) follows the same schemas and rejects conflicting definitions. Add `bread94` after the directory argument to gazetteer.py and wikidata_places.py to verify both sets of sources.
+
+Join the approved inventory IDs in [bread_decisions.csv](bread_decisions.csv) after checking all four key fields. Each row records the geographic decision, including every omission. Keep the inventory’s Wikipedia revision credits, CC BY-SA 4.0 notices, changes, supplements and locators with its association text. The geographic lookup supplements those credits. The 41 new points use 29 GeoNames CC BY 4.0 records and 12 Wikidata CC0 entities. Carry the credits and URLs in places.csv with every display join.
+
+| Batch | Rows | Country only | Unresolved regions | Region joins | Locality joins | Distinct points |
+|---|---:|---:|---:|---:|---:|---:|
+| Corrected |43|14|5|19|5|20|
+| South |51|22|8|15|6|21|
+
+Preserve language and evidence scope. Luruaco documents a festival. West Yorkshire concerns dialect usage. Chelsea is a district. The metropolitan examples are regional representatives, including one in New Jersey for the New York City area. The containing unit is a polygon check on a point and does not restrict the association to that unit. Use the former region for Nord-Pas-de-Calais. No inference of a venue, origin, certification, producer or current administrative extent follows.
+
+Optional offline replay from this directory uses the two approved exports or their frozen source files, selecting only listed IDs. Save the two [boundary downloads](bread_boundaries.csv) under their listed filenames. Natural Earth Admin 1 (public domain) supplies the independent containment check except at coastal Dellys, where the generalized shoreline misses the settlement. The detailed geoBoundaries gbOpen Algeria layer (© OpenStreetMap contributors via Wambacher, ODbL 1.0) confirms Boumerdès. These validation layers supply no display geometry. Checks performed 2026-12-29.
+
+```sh
+python bread_check.py --inventory /path/to/corrected/bread.csv /path/to/south/bread.csv --boundaries /path/to/boundaries
+```
+
+## Northern Bread supplement reviewed 2026-12-29
+
+Use `Lookup("northern")` independently or `Lookup("bread94", "northern")` together. The [44 decisions](northern/decisions.csv) are the eligible ID list. Filter by ID first and verify the four fields. Preserve the separate Finnish inventory and Wikimedia credits and adaptation notices supplied with the approved text. Carry place attribution and URLs with every display. The [new geographic records](northern/places.csv) comprise 20 GeoNames CC BY 4.0 and three Wikidata CC0 points. The base lookup supplies Munich municipality, Southern Germany, Swabia and Upper Swabia.
+
+There are 21 regional and ten locality joins to 27 distinct points. Munich uses the existing municipal area representative. The other locality joins use settlements. Four country-only and nine regional rows remain textual, including both evidence additions. Retain world-lefse and next-basler-brot without moving either. Basel locality applies separately to two other breads. Keep Wachau and Montefeltro regional, even where a town appears in a name or biography.
+
+* The [regional council](https://paijat-hame.fi/paijat-hameen-maakunta/jasenkunnat/) groups Hartola, Sysmä and Heinola in Päijät-Häme. This supports the grouped Finnish examples and disambiguates the Kymenlaakso namesake. Keep Sysmä and North Ostrobothnia in the text where relevant. Northern Savo represents one context for a practice reported in some Orthodox communities across two regions.
+* The offline check uses the Natural Earth layer in [bread_boundaries.csv](bread_boundaries.csv). Its units are snapshot labels. A second check used geoBoundaries gbOpen [Finland](https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/FIN/ADM1/geoBoundaries-FIN-ADM1_simplified.geojson) (© OpenStreetMap contributors via Wambacher, ODbL 1.0) and [Norway](https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/NOR/ADM1/geoBoundaries-NOR-ADM1_simplified.geojson) (Kartverket, CC BY 4.0). Inntrøndelag falls in Trøndelag on the 2022 layer and Nord-Trøndelag on Natural Earth. [Northern Norway’s regional point](https://www.wikidata.org/wiki/Special:EntityData/Q214041.json?revision=2550116446) failed both land checks and is omitted.
+
+```sh
+python bread_check.py --batch northern --inventory /path/to/north/bread.csv --boundaries /path/to/boundaries
+python gazetteer.py /path/to/archives bread94 northern
+python wikidata_places.py /path/to/entities bread94 northern
+```
