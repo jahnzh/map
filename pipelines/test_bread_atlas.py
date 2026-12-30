@@ -62,7 +62,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 95)
+        self.assertEqual(len(records), 118)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -79,12 +79,34 @@ class BreadAtlas(unittest.TestCase):
             self.assertEqual(p["coordinateCredit"], d["attribution"])
             self.assertEqual(p["displayPrecision"], d["displayPrecision"])
 
+    def test_crescione_parent(self):
+        index = {f["properties"]["foodId"]: f["properties"] for f in atlas.features()}
+        child, parent = index["it-guscione-fritto"], index["it-crescione-romagnolo"]
+        self.assertTrue(atlas.is_crescione_child(child, parent))
+        for field in ("id", "parentId", "foodId", "country", "entry", "category", "city"):
+            self.assertFalse(atlas.is_crescione_child(dict(child, **{field: "other"}), parent))
+        for field in ("id", "parentId", "foodId", "entry"):
+            self.assertFalse(atlas.is_crescione_child(child, dict(parent, **{field: "other"})))
+        self.assertFalse(atlas.is_crescione_child(child, {}))
+
+    def test_western_editions(self):
+        de, en, it = [{"language": lang} for lang in ("de", "en", "it")]
+        cz = dict(id="europe-west-bread-buchteln-cechy", foodId="buchteln", country="CZ")
+        pinsa = dict(id="europe-west-bread-it-pinsa-romana-area-di-roma", foodId="it-pinsa-romana", country="IT")
+        atlas.validate_editions(cz, [en, de], de)
+        atlas.validate_editions(pinsa, [en], en)
+        for row, refs, primary in [(cz, [de], de), (cz, [de, en], en), (cz, [de, en, it], de),
+                                   (dict(cz, country="DE"), [de, en], de), (pinsa, [it], it),
+                                   (dict(pinsa, id="other"), [en], en)]:
+            with self.assertRaises(ValueError):
+                atlas.validate_editions(row, refs, primary)
+
     def test_western_groups(self):
         with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:
             rows = list(csv.DictReader(stream))
-        atlas.validate_western(list(reversed(rows)), {"farinata"})
+        atlas.validate_western(list(reversed(rows)), {"farinata", "it-panina-aretino"})
         first, second, *others = [r for r in rows if r["foodId"] == "pl-pierogi-pieczone"]
-        country, = [r for r in rows if r["precision"] == "country"]
+        country, = [r for r in rows if r["precision"] == "country" and r["country"] == "PL"]
         self.assertEqual(country["foodId"], "pl-korowaj")
         self.assertEqual(len(others), 4)
         atlas.validate_western([first, second, country], set())

@@ -39,7 +39,7 @@ function describe(r: Bread): SelectedFeature {
       ...(r.regional?.aliases.length ? { 'Local names': r.regional.aliases.join(' · ') } : {}),
       ...(r.documentedPlace ? { 'Documented place': r.documentedPlace } : {}),
       ...(r.north && r.north.id !== r.id ? { 'Additional evidence': r.north.description } : {}),
-      ...(r.italy?.historical ? { Status: 'Historical bread · no current maker association' } : {}),
+      ...((r.italy?.historical || r.regional?.historical) ? { Status: 'Historical bread · no current maker association' } : {}),
       ...(evidence?.associationOnly ? { Scope: 'Additional regional association' } : {}),
       ...(r.italy?.sense ? { Sense: r.italy.sense } : {}),
       ...(evidence?.scopedAliases?.length ? { 'Local names': evidence.scopedAliases.map(a => a.alias + ' · ' + a.scope).join(' / ') } : {}),

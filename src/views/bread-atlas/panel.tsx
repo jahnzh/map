@@ -104,7 +104,7 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
       <p>{current.note}</p>
       <RegionalNotes evidence={current.asia ?? current.west ?? current.breadWiki} id={current.id} />
       {current.regional?.parentId && <small>Parent bread · {current.regional.parentId}</small>}
-      {current.italy?.historical && <p>Historical bread · no current maker association</p>}
+      {(current.italy?.historical || current.regional?.historical) && <p>Historical bread · no current maker association</p>}
       {(current.italy?.associationOnly || current.regional?.associationOnly) && <small>Additional regional association</small>}
       {current.italy?.sense && <small>Sense · {current.italy.sense}</small>}
       <RegionalNotes evidence={current.north ?? current.italy ?? current.regional} id={current.id} />

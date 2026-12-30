@@ -12,12 +12,22 @@ DATA = Path(__file__).resolve().parents[1] / "public/data"
 class WestRelease(unittest.TestCase):
     def test_join(self):
         for atlas, base_count, additions, attached, pins in (
-            ('bread', 615, 122, 7, 88), ('fermentation', 1438, 76, 2, 63)
+            ('bread', 638, 122, 7, 88), ('fermentation', 1438, 76, 2, 63)
         ):
             with self.subTest(atlas=atlas):
-                with patch.object(atlas_regions.west, 'apply'):
+                # Later bread associations depend on these three western anchors.
+                # Keep only the anchors during validation, then count the independent rows.
+                anchors = {"west-wiki-bread-it-panina-aretino", "west-wiki-bread-it-crescione-romagnolo",
+                           "west-cleared-bread-it-piadina-romagnola"}
+                package = atlas_regions.west.package
+
+                def dependencies(collection):
+                    return {k: v for k, v in package(collection).items() if k in anchors}
+
+                with patch.object(atlas_regions.west, 'package', side_effect=dependencies):
                     base = (list(build_bread_atlas.features()) if atlas == 'bread'
                             else build_fermentation_atlas.records())
+                base = [r for r in base if r["id"] not in anchors]
                 self.assertEqual(len(base), base_count)
                 records = json.loads((DATA / f'{atlas}-atlas.geojson').read_text())['features']
                 self.assertEqual(len(records), base_count + additions)

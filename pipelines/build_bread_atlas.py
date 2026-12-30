@@ -44,7 +44,7 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 INPUT = ROOT / "pipelines/bread-atlas"
@@ -612,6 +612,36 @@ def validate_western(rows, existing):
         raise ValueError(f"Missing primary bread association: {sorted(missing)}")
 
 
+def validate_editions(row, refs, main):
+    """The language of a cited article can differ from the local food name."""
+    key = row["id"]
+    expected = {"IT": "it", "PL": "pl"}.get(row["country"])
+    editions = {expected}
+    if key == "europe-west-bread-it-pinsa-romana-area-di-roma":
+        if (row["country"], row["foodId"]) != ("IT", "it-pinsa-romana"):
+            raise ValueError(key)
+        expected, editions = "en", {"en"}
+    elif row["foodId"] == "buchteln":
+        suffix = {"AT": "osterreich", "DE": "bayern", "CZ": "cechy"}.get(row["country"])
+        if not suffix or key != "europe-west-bread-buchteln-" + suffix:
+            raise ValueError(key)
+        expected, editions = "de", {"de", "en"}
+    if main["language"] != expected or {ref["language"] for ref in refs} != editions:
+        raise ValueError(key)
+
+
+def is_crescione_child(child, parent):
+    """Only the fried variant in these two towns has this variety as a parent."""
+    return (child["id"] == "europe-west-bread-it-guscione-fritto-mercato-saraceno-e-sarsina"
+            and child["foodId"] == "it-guscione-fritto" and child["country"] == "ITA"
+            and child["entry"] == "variety" and child["category"] == "Filled"
+            and child["city"] == "Mercato Saraceno e Sarsina"
+            and child.get("parentId") == "it-crescione-romagnolo"
+            and parent.get("id") == "west-wiki-bread-it-crescione-romagnolo"
+            and parent["foodId"] == child["parentId"] and parent["entry"] == "variety"
+            and parent.get("parentId") == "it-piadina-romagnola")
+
+
 def add_regional_breads(items, places, lookup=None):
     """Keep regional names and every supporting reference on their own association."""
     def read(name):
@@ -619,7 +649,7 @@ def add_regional_breads(items, places, lookup=None):
             return list(csv.DictReader(stream))
 
     # Shared labels are independent of the order and presence of sibling batches.
-    canonical = {"farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
+    canonical = {"buchteln": "Buchteln", "farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
                  "pita": "Pita", "malawach": "Malawach",
                  "lavash": "Lavash", "tandoori-roti": "Tandoori roti"}
     for unit, licence in REGIONAL_TERMS.items():
@@ -650,7 +680,10 @@ def add_regional_breads(items, places, lookup=None):
                         raise ValueError(key)
             if western:
                 host = source["language"] + ".wikipedia.org"
-                if (source["language"] not in {"it", "pl"} or source["edition"] != host
+                page = source["articleUrl"].removeprefix(f"https://{host}/wiki/")
+                history = f"https://{host}/w/index.php?title={page}&action=history"
+                if (source["language"] not in {"it", "pl", "de", "en"} or source["edition"] != host
+                        or page == source["articleUrl"] or unquote(source["history"]) != unquote(history)
                         or date.fromisoformat(source["retrievedOn"]) > date.fromisoformat(source["checked"])
                         or source["credit"] != source["title"] + " — " + host + " contributors"
                         or source["sourceUrl"] != source["articleUrl"]):
@@ -672,8 +705,12 @@ def add_regional_breads(items, places, lookup=None):
                 aliases = attrs.pop("scopedAliases")
                 association = attrs.pop("associationOnly")
                 attrs.pop("scope")
-                if (any(row["country"].lower() != ref["language"] for ref in refs.values())
-                        or [a["alias"] for a in aliases] != json.loads(row["aliases"])
+                validate_editions(row, refs.values(), main)
+                historical = row["foodId"] in {"it-piadotto", "it-piada-nella-cenere", "it-piada-unta"}
+                if historical and (attrs.pop("historical", None) is not True
+                                   or attrs.pop("currentMakerEligible", None) is not False):
+                    raise ValueError(key)
+                if ([a["alias"] for a in aliases] != json.loads(row["aliases"])
                         or any(not a["scope"] for a in aliases)):
                     raise ValueError(key)
             if (list(row) != FIELDS or row["lat"] or row["lon"] or row["rights"] != rights
@@ -687,6 +724,10 @@ def add_regional_breads(items, places, lookup=None):
             evidence = atlas_regions.asia.evidence(row, refs, lookup if prefix == "labels" else None)
             if western:
                 evidence.update(associationOnly=association, scopedAliases=aliases)
+                if historical:
+                    evidence.update(historical=True, currentMakerEligible=False)
+                if row["foodId"] == "buchteln":
+                    evidence.update(canonicalName="Buchteln", canonicalLanguage="de")
                 if aliases:
                     main["roles"].append("local names")
             main["roles"].extend(["sourceUrl", "placeSource"])
@@ -751,6 +792,8 @@ def features(releases=None, identities=None):
     # These named varieties also have a documented subtype.
     families.update(f["properties"]["foodId"] for f in items if f["id"] in {
         PALERMO, "europe-west-bread-de-kipf", "europe-west-bread-it-crescia-urbinate"})
+    crescione = next((f["properties"] for f in items
+                      if f["id"] == "west-wiki-bread-it-crescione-romagnolo"), {})
     scoped = {key for key, rule in rules.items() if rule["action"] == "scoped"}
     for f in items:
         p = f["properties"]
@@ -760,7 +803,10 @@ def features(releases=None, identities=None):
         # for the continent filter (https://unstats.un.org/unsd/methodology/m49/).
         continent = "Africa" if p["country"] == "MUS" else place["continent"]
         p.update(continent=continent, countryName=place["countryName"])
-        if key in ids or (p.get("parentId") and (p["parentId"] not in families or p["parentId"] == food)):
+        parent = p.get("parentId")
+        valid_parent = (is_crescione_child(p, crescione) if parent == "it-crescione-romagnolo"
+                        else parent in families)
+        if key in ids or (parent and (not valid_parent or parent == food)):
             raise ValueError(key)
         ids.add(key)
         loc = food, p["country"], p["entry"], p.get("documentedPlace", p["city"])
