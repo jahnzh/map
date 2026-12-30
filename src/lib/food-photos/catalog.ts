@@ -4,6 +4,8 @@ export interface Photo {
   alt: string;
   title: string;
   author: string;
+  authorUrl?: string;
+  adjacentCredit?: boolean;
   source: string;
   license: string;
   licenseUrl: string;

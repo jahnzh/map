@@ -436,7 +436,9 @@
     "changes": "Resized, WebP, cropped previews.",
     "retrieved": "2026-12-30",
     "download": "https://upload.wikimedia.org/wikipedia/commons/5/59/Banh_Xeo_with_fish_sauce_and_vegetables.jpg",
-    "sha256": "d53f49f24a0bdfd4b01efae7ae72ae501f5153028a4507f7996397f2247de712"
+    "sha256": "d53f49f24a0bdfd4b01efae7ae72ae501f5153028a4507f7996397f2247de712",
+    "authorUrl": "https://www.hungryhuy.com/",
+    "adjacentCredit": true
   },
   {
     "id": "bara-brith-e8729f95",
@@ -513,7 +515,7 @@
     "records": [
       "bread/world-biscuit"
     ],
-    "alt": "Basket of golden biscuits",
+    "alt": "A plate of biscuits",
     "title": "Loveless Cafe Biscuits.jpg",
     "author": "Dale Cruse",
     "source": "https://commons.wikimedia.org/wiki/File:Loveless_Cafe_Biscuits.jpg",
@@ -1103,14 +1105,15 @@
     ],
     "alt": "Split toasted English muffin with butter",
     "title": "Harborview Bistro & Bar - January 2024 - Sarah Stierch 08.jpg",
-    "author": "Missvain",
+    "author": "Sarah Stierch",
     "source": "https://commons.wikimedia.org/wiki/File:Harborview_Bistro_%26_Bar_-_January_2024_-_Sarah_Stierch_08.jpg",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "changes": "Resized, WebP, cropped previews.",
     "retrieved": "2026-12-30",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Harborview_Bistro_%26_Bar_-_January_2024_-_Sarah_Stierch_08.jpg/960px-Harborview_Bistro_%26_Bar_-_January_2024_-_Sarah_Stierch_08.jpg",
-    "sha256": "b54328eefbc497029642bd58ebd6bbcb3c3eeeddd1fcbb60edd797ae49870ac6"
+    "sha256": "b54328eefbc497029642bd58ebd6bbcb3c3eeeddd1fcbb60edd797ae49870ac6",
+    "adjacentCredit": true
   },
   {
     "id": "fish-sauce-87f6dbd7",
@@ -1315,7 +1318,8 @@
     "changes": "Resized, WebP, cropped previews.",
     "retrieved": "2026-12-30",
     "download": "https://upload.wikimedia.org/wikipedia/commons/4/42/Hakarl_near_Bjarnah%C3%B6fn_in_Iceland.JPG",
-    "sha256": "a4f7604e73c0a0842aba208f11e96e56d9595bae32321502046a966ead0afc3e"
+    "sha256": "a4f7604e73c0a0842aba208f11e96e56d9595bae32321502046a966ead0afc3e",
+    "authorUrl": "https://en.wikipedia.org/wiki/User:Chris_73"
   },
   {
     "id": "himbasha-003dd4d4",
@@ -1535,7 +1539,7 @@
     ],
     "alt": "Glass of kumis beside a bottle",
     "title": "Kumys-bottle.jpg",
-    "author": "A.Savin",
+    "author": "A.Savin, Wikipedia",
     "source": "https://commons.wikimedia.org/wiki/File:Kumys-bottle.jpg",
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
@@ -2050,7 +2054,7 @@
     "records": [
       "fermentation/pozol-chiapas"
     ],
-    "alt": "Pozol being poured into a clay vessel",
+    "alt": "Pozol being served in a plastic cup above a clay jar",
     "title": "CloseServingPozol.jpg",
     "author": "AlejandroLinaresGarcia",
     "source": "https://commons.wikimedia.org/wiki/File:CloseServingPozol.jpg",
@@ -2067,7 +2071,7 @@
     "records": [
       "fermentation/prahok-kh"
     ],
-    "alt": "Fried prahok on a leaf beside vegetables and rice",
+    "alt": "Prahok on a banana leaf with vegetables and rice.",
     "title": "Fried Prahok meal.jpg",
     "author": "Paxse",
     "source": "https://commons.wikimedia.org/wiki/File:Fried_Prahok_meal.jpg",
@@ -2258,14 +2262,15 @@
     ],
     "alt": "Assorted scones on a plate",
     "title": "Scone varieties.jpg",
-    "author": "User:Dave souza",
+    "author": "User:Dave souza at Wikipedia",
     "source": "https://commons.wikimedia.org/wiki/File:Scone_varieties.jpg",
     "license": "CC BY-SA 2.5",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
     "changes": "Resized, WebP, cropped previews.",
     "retrieved": "2026-12-30",
     "download": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Scone_varieties.jpg",
-    "sha256": "c2edc45cdbb1ebce187cbc93a501cfdcb1065e1b2b42ba9c367e6825657bc745"
+    "sha256": "c2edc45cdbb1ebce187cbc93a501cfdcb1065e1b2b42ba9c367e6825657bc745",
+    "authorUrl": "https://en.wikipedia.org/wiki/User:Dave_souza"
   },
   {
     "id": "selroti-ab064cfe",
@@ -2434,7 +2439,7 @@
       "bread/sourdough-usa",
       "fermentation/sourdough-san-francisco"
     ],
-    "alt": "Two home-baked sourdough loaves cooling on a rack",
+    "alt": "One scored sourdough loaf on a rack",
     "example": "Home-baked example · unrelated to any listed bakery",
     "title": "Sourdough Bread Loaf.jpg",
     "author": "Agelaia",
@@ -2521,7 +2526,7 @@
     "records": [
       "fermentation/tapai-west-java"
     ],
-    "alt": "White sticky rice tapai on a leaf",
+    "alt": "Malaysian tapai pulut on a rubber tree leaf",
     "title": "Tapai pulut 2.jpg",
     "author": "CyberTroopers",
     "source": "https://commons.wikimedia.org/wiki/File:Tapai_pulut_2.jpg",
@@ -2530,7 +2535,8 @@
     "changes": "Resized, WebP, cropped previews.",
     "retrieved": "2026-12-30",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Tapai_pulut_2.jpg/960px-Tapai_pulut_2.jpg",
-    "sha256": "3e539e1b50365db6782900554ba3a1483b7e054c51a85cbe8a91b06ff33a6e4e"
+    "sha256": "3e539e1b50365db6782900554ba3a1483b7e054c51a85cbe8a91b06ff33a6e4e",
+    "example": "Malaysian tapai pulut · example from outside West Java"
   },
   {
     "id": "tarhana-9b46b43a",
@@ -2538,7 +2544,7 @@
     "records": [
       "fermentation/tarhana-turkey"
     ],
-    "alt": "Two piles of dried tarhana granules",
+    "alt": "Tarhana with yogurt and butter on the left and Cretan wholemeal wheat tarhana on the right",
     "title": "Two kinds of tarhana.JPG",
     "author": "Badseed",
     "source": "https://commons.wikimedia.org/wiki/File:Two_kinds_of_tarhana.JPG",
@@ -2547,7 +2553,8 @@
     "changes": "Resized, WebP, cropped previews.",
     "retrieved": "2026-12-30",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Two_kinds_of_tarhana.JPG/960px-Two_kinds_of_tarhana.JPG",
-    "sha256": "9b46b43a82fedc11e146647ef414ce9379cda7bf34ca5af5632916ffee066a45"
+    "sha256": "9b46b43a82fedc11e146647ef414ce9379cda7bf34ca5af5632916ffee066a45",
+    "example": "Regional examples · yogurt tarhana (left) and Cretan wheat tarhana (right)"
   },
   {
     "id": "tejuino-85f800e0",

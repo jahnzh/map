@@ -5,10 +5,21 @@ import './photos.css';
 const asset = (photo: Photo, size: string) =>
   import.meta.env.BASE_URL + 'food-photos/' + photo.id + '-' + size + '.webp';
 
+function Byline({ photo }: { photo: Photo }) {
+  return <span className="photo-byline">
+    {photo.authorUrl
+      ? <a href={photo.authorUrl} target="_blank" rel="noreferrer">
+          {photo.author}{photo.adjacentCredit && ' · ' + new URL(photo.authorUrl).hostname}
+        </a>
+      : photo.author}
+    {' ('}<a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a>{')'}
+  </span>;
+}
+
 function Credit({ photo }: { photo: Photo }) {
   return <div className="photo-credit">
     <a href={photo.source} target="_blank" rel="noreferrer">{photo.title} ↗</a>
-    {' · '}{photo.author} · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license} ↗</a>
+    {' · '}<Byline photo={photo} />
     {' · '}{photo.changes}
   </div>;
 }
@@ -22,14 +33,14 @@ function Portrait({ photo, name }: { photo: Photo; name: string }) {
   if (failed) return null;
   const label = photo.example ?? 'Food example · location may differ';
   return <figure className="photo-portrait">
-    <button className="photo-expand" aria-label={'Enlarge photo of ' + name} aria-haspopup="dialog"
+    <button className="photo-expand" aria-label={'Enlarge photo of ' + name} aria-haspopup="dialog" aria-description={photo.alt}
       onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
       <img loading="lazy" decoding="async" alt={photo.alt} onError={() => setFailed(true)}
         style={photo.contain ? { objectFit: 'contain' } : undefined}
         src={asset(photo, 'panel')} />
       <span aria-hidden="true">⤢ Enlarge</span>
     </button>
-    <figcaption>{name} · {label}</figcaption>
+    <figcaption>{photo.adjacentCredit && <Byline photo={photo} />}{name} · {label}</figcaption>
     <details><summary>Photo credit</summary><Credit photo={photo} /></details>
     <dialog ref={dialog} aria-label={name + ' photo'} onClose={() => { setOpen(false); setZoom(false); }}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
@@ -69,12 +80,15 @@ function Browse<T extends Subject>({ rows, lookup, visit, mapped }: {
     <div className="photo-cards">
       {page.map(row => {
         const photo = lookup(row);
-        return <button key={key(row)} onClick={() => visit(row)}>
-          {photo && <Thumbnail photo={photo} />}
-          <b dir="auto">{row.foodName}</b>
-          <span dir="auto">{row.city ?? row.place}{!mapped(row) && ' · No pin'}</span>
-          {photo?.example && <span>{photo.example}</span>}
-        </button>;
+        return <div className="photo-card" key={key(row)}>
+          <button onClick={() => visit(row)}>
+            {photo && <Thumbnail photo={photo} />}
+            <b dir="auto">{row.foodName}</b>
+            <span dir="auto">{row.city ?? row.place}{!mapped(row) && ' · No pin'}</span>
+            {photo?.example && <span>{photo.example}</span>}
+          </button>
+          {photo?.adjacentCredit && <Byline photo={photo} />}
+        </div>;
       })}
     </div>
     <div className="photo-pages">

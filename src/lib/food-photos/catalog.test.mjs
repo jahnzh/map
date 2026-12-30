@@ -80,3 +80,17 @@ test('shared food IDs support independent reviewed examples without fallback', (
   assert.equal(resolve({ foodId: base.foodId, recordId: first.split('/')[1] }), undefined);
   assert.equal(resolve({ ...subject(first), foodId: 'unrelated', asia: { foodId: 'injera' } }), undefined);
 });
+
+test('requested credits and regional examples stay attached to the approved record', () => {
+  const forRecord = id => photos.find(photo => photo.records.includes(id));
+  const crepe = forRecord('bread/asia-east-bread-banh-xeo');
+  assert.equal(crepe.authorUrl, 'https://www.hungryhuy.com/');
+  assert.equal(crepe.author, 'HungryHuy');
+  assert.ok(crepe.adjacentCredit);
+  const muffin = forRecord('bread/world-english-muffin');
+  assert.equal(muffin.author, 'Sarah Stierch');
+  assert.equal(muffin.license, 'CC BY 4.0');
+  assert.ok(muffin.adjacentCredit);
+  assert.match(forRecord('fermentation/tapai-west-java').example, /Malaysian tapai pulut/);
+  assert.match(forRecord('fermentation/tarhana-turkey').example, /yogurt.*Cretan/);
+});
