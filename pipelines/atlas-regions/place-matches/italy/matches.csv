@@ -1,0 +1,20 @@
+country,region,locality,precision,placeIds,basis,reason
+IT,"zona di Avigliano, Basilicata",,region,,,The Avigliano area has no single confirmed boundary. Neither the town nor all of Basilicata represents it.
+IT,cucina napoletana,,region,,,"Historical culinary context only. The account describes a vanished bread. No contemporary maker, production or Naples city point."
+IT,province di Modena e Reggio Emilia,,region,,,Two named provinces. Neither individual representative nor a midpoint covers the stated scope.
+IT,,Trieste,locality,geonames:3165185,Trieste settlement in Friuli Venezia Giulia. Excludes namesakes in Veneto and Rome,
+IT,,Priverno,locality,geonames:3169811,Priverno settlement in Latina province,
+IT,"Lazio, cucina romana",,region,,,The source specifies Roman cooking. Lazio is context and the passage does not support all Lazio or a Rome settlement pin.
+IT,Liguria,,region,geonames:3174725,Liguria administrative region,
+IT,,Felonica,locality,geonames:6535242,Felonica settlement in the merged municipality of Sermide e Felonica,
+IT,Ogliastra,,region,geonames:2523981,Ogliastra geographic area in Sardinia. Excludes the current and former administrative province records,
+IT,"Ragusano, Sicilia",,region,,,The term describes Ragusa-area usage. Neither city limits nor the free municipal consortium is established. Retain sourcing warning.
+IT,Palermitano,,region,,,Palermitan culinary usage does not define a city or metropolitan boundary.
+IT,Agrigentino,,region,,,"Agrigento-area variant, no evidence of a specific administrative extent. Keep separate from the Palermo association."
+IT,,Bagheria,locality,geonames:2525628,Bagheria settlement within metropolitan Palermo,
+IT,,Troina,locality,geonames:2522849,Troina settlement in Enna. Gazetteer also records Draginai,
+IT,,Regnano,locality,,,The article specifies Regnano village. Keep Casola as name context only and export an empty region. Neither Regnano-Villa nor Regnano-Castello is uniquely supported. The exact-name locality in Reggio Emilia is a homonym.
+IT,,Hône,locality,geonames:6534906,Hône settlement in Valle d’Aosta under its unaccented gazetteer spelling,
+IT,,Issogne,locality,geonames:3175403,Issogne settlement in Valle d’Aosta,
+IT,provincia di Padova,,region,geonames:3171727,Province of Padua in Veneto. No city substitution,
+IT,Colli Euganei,,region,geonames:3177329,Euganean Hills landform in Padua province,

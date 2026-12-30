@@ -12,14 +12,14 @@ const colors = { starter: '#5eead4', yeast: '#ffbd61', plain: '#fd96ab', other: 
 const license = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 function describe(r: Bread): SelectedFeature {
-  const evidence = r.asia ?? r.west ?? r.breadWiki ?? r.north;
+  const evidence = r.asia ?? r.west ?? r.breadWiki ?? r.north ?? r.italy;
   const links = [
     ...(r.evidenceUrl ? [{ label: r.bakery + ' · bakery confirmation', url: r.evidenceUrl }] : []),
     ...(r.recipeUrl ? [{ label: 'Wikibooks · ' + r.recipe + ' formula', url: r.recipeUrl }] : []),
     ...(r.coordinateUrl && !r.displayPrecision ? [{ label: r.precision.includes('city') ? 'Natural Earth · city coordinates' : 'Map position', url: r.coordinateUrl }] : []),
     ...regionalLinks(r.asia ?? r.west ?? r.breadWiki),
-    ...regionalLinks(r.north),
-    ...(r.north?.id === r.id ? [] : [
+    ...regionalLinks(r.north ?? r.italy),
+    ...(r.italy || r.north?.id === r.id ? [] : [
       { label: r.licenseUrl && r.licenseUrl !== license ? 'Source terms' : 'Adapted · CC BY-SA 4.0', url: r.licenseUrl ?? license },
     ]),
     ...(r.supportUrl && r.supportTitle ? [{ label: r.supportTitle, url: r.supportUrl }] : []),
@@ -34,6 +34,10 @@ function describe(r: Bread): SelectedFeature {
     properties: {
       ...(r.documentedPlace ? { 'Documented place': r.documentedPlace } : {}),
       ...(r.north && r.north.id !== r.id ? { 'Additional evidence': r.north.description } : {}),
+      ...(r.italy?.historical ? { Status: 'Historical bread · no current maker association' } : {}),
+      ...(r.italy?.associationOnly ? { Scope: 'Additional regional association' } : {}),
+      ...(r.italy?.sense ? { Sense: r.italy.sense } : {}),
+      ...(r.italy?.scopedAliases ? { 'Local names': r.italy.scopedAliases.map(a => a.alias + ' · ' + a.scope).join(' / ') } : {}),
       Record: r.entry, Category: r.category, 'Name language': r.language === 'und' ? 'Unknown' : r.language,
       ...(evidence ? { 'Evidence scope': scopeLabel(evidence), 'Source section': evidence.locator,
         'Regional evidence': evidence.description, 'Evidence limits': evidence.uncertainty } : {}),

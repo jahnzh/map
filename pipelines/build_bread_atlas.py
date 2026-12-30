@@ -424,6 +424,81 @@ def add_north(items, places, lookup):
         items.append(item)
 
 
+ITALY_TERMS = {"by-sa": WIKI, "by": "https://creativecommons.org/licenses/by/4.0/"}
+PALERMO = "europe-west-bread-it-sfincione"
+
+
+def add_italy(items, places, lookup):
+    def read(unit, name):
+        path = INPUT / "italy" / f"{unit}-{name}.csv"
+        with path.open(encoding="utf8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    geo = atlas_regions.asia.geo
+    approved = {geo.key(m) for m in geo.read_csv("italy/matches.csv")} if lookup else set()
+    for unit, licence in ITALY_TERMS.items():
+        sources = {}
+        for source in read(unit, "sources"):
+            url = web(source["sourceUrl"])
+            web(source["termsUrl"])
+            if (url in sources or source["licenseUrl"] != licence
+                    or not all(source[k] for k in ("title", "credit", "changes", "verifiedOn", "edition"))):
+                raise ValueError(url)
+            if unit == "by-sa":
+                if (not source["revision"].isdecimal()
+                        or not web(source["revisionUrl"]).endswith("oldid=" + source["revision"])
+                        or urlsplit(web(source["history"])).hostname != "it.wikipedia.org"
+                        or urlsplit(url).hostname != "it.wikipedia.org"):
+                    raise ValueError(url)
+            elif (urlsplit(url).hostname != "www.comune.troina.en.it"
+                  or source["revision"] or source["revisionUrl"] or source["history"]):
+                raise ValueError(url)
+            sources[url] = dict(source, articleUrl=url)
+        rows = read(unit, "bread")
+        if set(sources) != {r["sourceUrl"] for r in rows}:
+            raise ValueError(f"Unmatched Italian credit in {unit}")
+        for row in rows:
+            key = row["id"]
+            ref = sources[row["sourceUrl"]]
+            attrs = json.loads(row["attributes"])
+            aliases = attrs.get("scopedAliases", [])
+            if (list(row) != FIELDS or row["lat"] or row["lon"] or row["country"] != "IT"
+                    or row["rights"] != unit or row["placeSource"] != row["sourceUrl"]
+                    or row["sourceTitle"] != ref["title"] or row["verifiedOn"] != ref["verifiedOn"]
+                    or not attrs.get("scope") or any(not a["scope"] for a in aliases)
+                    or [a["alias"] for a in aliases] != json.loads(row["aliases"])):
+                raise ValueError(key)
+            if lookup and geo.key(row) not in approved:
+                raise ValueError(f"Unreviewed Italian scope: {key}")
+            # Keep evidence flags (including an explicit false) separate from method fields.
+            item = record(dict(row, attributes="{}"), "europe-west-bread-it", ITALY_TERMS, places["IT"])
+            p = item["properties"]
+            evidence = atlas_regions.asia.evidence(
+                dict(row, attributes=json.dumps({"locator": row["name"], "scope": attrs["scope"]})),
+                sources, lookup)
+            for field in ("scopedAliases", "historical", "currentMakerEligible", "associationOnly", "sense"):
+                if field in attrs:
+                    evidence[field] = attrs[field]
+            if aliases:
+                evidence["citations"][0]["roles"].append("local names")
+            if key == "europe-west-bread-it-marsigliese":
+                if (evidence.get("historical") is not True or evidence.get("currentMakerEligible") is not False
+                        or evidence.get("display") or p["entry"] == "venue"):
+                    raise ValueError(key)
+            if key == PALERMO + "-agrigentino":
+                if evidence.get("associationOnly") is not True or row["parentId"] or row["foodId"] != "it-sfincione":
+                    raise ValueError(key)
+                p.update(foodName="Sfincione", localName=row["name"])
+            if key == PALERMO + "-di-bagheria":
+                anchor, = [f["properties"] for f in items if f["id"] == PALERMO]
+                if (row["parentId"] != "it-sfincione" or anchor["foodId"] != row["parentId"]
+                        or anchor.get("parentId") or anchor["italy"]["region"] != "Palermitano"):
+                    raise ValueError(key)
+            p["italy"] = evidence
+            position(item, row, evidence)
+            items.append(item)
+
+
 def features(releases=None, identities=None):
     places = read_table("places")
     countries = {p["iso3"]: p for p in places.values()}
@@ -449,6 +524,7 @@ def features(releases=None, identities=None):
     for prefix in COLLECTIONS:
         add_collection(prefix, items, places, lookup)
     add_north(items, places, geo.Lookup("northern") if (geo.HERE / "northern").is_dir() else geo.Lookup())
+    add_italy(items, places, geo.Lookup("italy") if (geo.HERE / "italy").is_dir() else None)
     ids, names, locations, canonical = set(), {}, set(), {}
     families = {f["properties"]["foodId"] for f in items if f["properties"]["entry"] == "family"}
     families.update(p["foodId"] for p in (r["properties"] for r in items) if p["entry"] in {"regional example", "venue"})
@@ -462,7 +538,7 @@ def features(releases=None, identities=None):
                     and f["properties"].get("parentId") == "piadina")
     # These named varieties also have a documented subtype.
     families.update(f["properties"]["foodId"] for f in items if f["id"] in {
-        "europe-west-bread-de-kipf", "europe-west-bread-it-crescia-urbinate"})
+        PALERMO, "europe-west-bread-de-kipf", "europe-west-bread-it-crescia-urbinate"})
     scoped = {key for key, rule in rules.items() if rule["action"] == "scoped"}
     for f in items:
         p = f["properties"]
@@ -520,6 +596,13 @@ def build_bread_atlas():
                    for f in items if (e := f["properties"].get("north"))
                    and e["citations"][0]["rights"] == rights]
         path = OUTPUT.with_name(f"bread-atlas-north-{rights}.json")
+        path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
+                                   separators=(",", ":")) + "\n", encoding="utf8")
+    for unit, licence in ITALY_TERMS.items():
+        records = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=e)
+                   for f in items if (e := f["properties"].get("italy"))
+                   and e["citations"][0]["licenseUrl"] == licence]
+        path = OUTPUT.with_name(f"bread-atlas-italy-{unit}.json")
         path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
                                    separators=(",", ":")) + "\n", encoding="utf8")
     groups = list(chunks(items))

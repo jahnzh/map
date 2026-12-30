@@ -7,7 +7,8 @@ export function RegionalNotes({ evidence, id }: { evidence?: RegionalEvidence; i
   const e = evidence;
   return <>
     <small>Documented · <span dir="auto" lang={e.language}>{e.name}</span> · {scopeLabel(e)}</small>
-    {!!e.aliases.length && <div>Local names · {e.aliases.join(' · ')}</div>}
+    {e.scopedAliases?.map(a => <div key={a.alias}>{a.alias} · {a.scope}</div>)}
+    {!e.scopedAliases && !!e.aliases.length && <div>Local names · {e.aliases.join(' · ')}</div>}
     {e.relatedName && <div>Related name · {e.relatedName} · {e.relatedScope}</div>}
     {e.id !== id && <p>{e.description} {e.uncertainty}</p>}
     <details>
@@ -50,6 +51,8 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
       'north-heritage': 'Finnish heritage · CC BY 4.0',
       'north-wiki': 'Northern regional accounts · CC BY-SA 4.0',
       'north-facts': 'Swedish facts · individual source notices',
+      'italy-by-sa': 'Italy · Wikipedia · CC BY-SA 4.0',
+      'italy-by': 'Troina · municipal account · CC BY 4.0',
       glossary: 'Glossary · CC BY-SA 4.0',
     } :
       { nondairy: 'Africa and Latin America · CC BY 4.0', 'west-cider': 'Cider designations · Licence Ouverte 2.0', areas: 'Cider areas · Licence Ouverte' }),

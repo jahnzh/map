@@ -1,6 +1,6 @@
 # Bread Atlas review, 29 December 2026
 
-The current build covers 623 associations and 599 food IDs across 98 countries and territories. Of these associations, 480 use 304 representative points and 143 are text-only. The glossary is separate. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+The current build covers 642 associations and 617 food IDs across 98 countries and territories. Of these associations, 491 use 315 representative points and 151 are text-only. The glossary is separate. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
 
 ## World breads and regional practices
 
@@ -15,6 +15,12 @@ Replay after changing the tables. Verify any changed family links, aliases or lo
 [Regional records and credits](northern) add 44 associations and supplement Lefse and Basler Brot in place. Forty new identities come from the Finnish and Wikimedia collections. Two Swedish identities use separately attributed facts. Maitorieska is the Central Ostrobothnian use of the existing Ohrarieska key. Finnish Chala-leipä introduces the shared challah key as a holiday tradition. Both the original potato Lefse and unleavened Rieska remain specific examples within broader families. The Norwegian Lefse and Finnish Rieskaperinne accounts support this distinction. Shared Spitzweck names retrieve both applicable forms.
 
 The three JSON downloads keep their terms separate. The Finnish inventory adaptations use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Wikipedia and Wikivoyage adaptations and selection use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with revision and contributor links. The two Crescia accounts reuse the [western source ledger](../atlas-regions/west-cleared/wiki/sources.csv). Preserve credits, source links, notices and changes. Swedish records contain original statements of isolated facts credited individually to Levande kulturarv and Institutet för språk och folkminnen. See their [copying notice](https://levandekulturarv.se/om-webbplatsen#h-Kopiering). No licence to the Swedish pages, compilation, archives or images is conveyed. Representative geography has separate attribution.
+
+## Italy
+
+[Italian regional records](italy) add 19 associations and 18 food IDs. The Palermo and Agrigento accounts share Sfincione. Only the Palermo account carries the two Sicilian alternate names. The white Christmas bread of Bagheria has its own key under Sfincione. Pane marsigliese is a historical reference in Neapolitan cuisine with no current maker association. Regnano is a village reference only.
+
+The italy-by-sa download includes 18 associations adapted from 15 Italian Wikipedia revisions. Preserve contributor links, history, changes and [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The italy-by download credits Città di Troina for [Sagra della Vastedda cu Sammucu](https://www.comune.troina.en.it/it/eventi/sagra-della-vastedda-cu-sammucu), updated 21 May 2026 at 17:48. Only the editorial introduction informs this English summary and local name, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the [municipal notice](https://www.comune.troina.en.it/it/legal_notices). Media and third-party contributions are excluded. Both collections were checked on 29 December 2026. Alias scope and sources travel with the specific association. Where available, geographic references carry separate attribution.
 
 ## Original collection
 
