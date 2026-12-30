@@ -354,10 +354,19 @@ test('local loaves, the historical Kraków ring and the linked Biłgoraj roll re
     assert.equal(row.regional.associationOnly, false);
     assert.deepEqual(row.regional.citations.map(c => c.revision), revisions);
   }
-  const ring = props('pl-bajgiel-krakow-krakow').regional;
+  const bajgiel = props('pl-bajgiel-krakow-krakow');
+  const ring = bajgiel.regional;
   assert.equal(ring.historical, true);
   assert.equal(ring.currentMakerEligible, false);
-  assert.match(ring.description, /1610 mention/);
+  assert.equal(bajgiel.foodId, 'pl-bajgiel-krakow');
+  assert.equal(foodLanding(all, bajgiel.foodId).id, bajgiel.id);
+  assert.equal(ring.description, 'Historical accounts of Kraków mention bajgle, Jewish bread rings.');
+  assert.equal(bajgiel.note, ring.description);
+  const exported = load('-western.json').find(r => r.recordId === bajgiel.id);
+  assert.deepEqual(exported.evidence, ring);
+  assert.doesNotMatch(JSON.stringify([bajgiel, exported]), /1610|childbirth|given to women|gift/i);
+  assert.deepEqual(search('bajgle Krakow'), [bajgiel.id]);
+  for (const term of ['1610', 'childbirth', 'gift']) assert.ok(!search(term).includes(bajgiel.id));
   assert.match(ring.citations[1].accessUrl, /Obwarzanek_krakowski$/);
   const [town, roll] = props('pl-kaszak-bilgoraj-bilgoraj').regional.citations;
   assert.match(town.locator, /kaszaki.*Kaszak \(pieczywo\).*52443967/);
