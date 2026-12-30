@@ -17,14 +17,17 @@ export interface RegionalEvidence {
   };
 }
 
+function roleLabel(e: RegionalEvidence) {
+  return e.placeRole?.replaceAll('_', ' ');
+}
+
 export function regionalText(e?: RegionalEvidence) {
   return e ? [e.name, ...e.aliases, e.foodId, e.country, e.region, e.locality, e.description,
-    e.display?.name, e.scope, e.relatedName, e.relatedScope, e.uncertainty].join(' ') : '';
+    e.display?.name, roleLabel(e), e.scope, e.relatedName, e.relatedScope, e.uncertainty].join(' ') : '';
 }
 
 export function scopeLabel(e: RegionalEvidence) {
-  const role = e.placeRole?.replaceAll('_', ' ');
-  return [e.locality, e.region, e.country, e.precision, role, e.scope].filter(Boolean).join(' · ');
+  return [e.locality, e.region, e.country, e.precision, roleLabel(e), e.scope].filter(Boolean).join(' · ');
 }
 
 export function regionalLinks(e?: Pick<RegionalEvidence, 'citations' | 'display'>) {

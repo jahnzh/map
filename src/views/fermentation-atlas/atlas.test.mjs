@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clusters, groupSites, orderedResults, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
+import { camera, clusters, groupSites, orderedResults, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
 
 const { features } = JSON.parse(readFileSync(new URL('../../../public/data/fermentation-atlas.geojson', import.meta.url)));
 function navigate(food, view = 'fermentation-atlas') {
@@ -411,4 +411,33 @@ test('regional search distinguishes local food names and comparative evidence', 
   const thai = features.find(f => f.id === 'khanom-jeen-th').properties;
   assert.equal(thai.aliases.filter(a => a === 'Khanom chin').length, 1);
   assert.equal(thai.seaNotes.find(n => n.name === 'Khanom chin').action, 'note');
+});
+
+test('displayed roles match only their own evidence and never turn sales into pins', () => {
+  const ids = ['cincalok-id', 'mandai-id', 'tempoyak-id', 'terasi-id'];
+  const search = (query, controls = {}) => matches(features, { ...reset, query, ...controls });
+  for (const query of ['market sale only', 'Market sale', 'Pontianak market sale only', 'Flamboyan sale']) {
+    const hits = search(query);
+    assert.deepEqual(hits.map(f => f.id).sort(), ids);
+    assert.equal(groupSites(hits).size, 0);
+    for (const selection of ids) {
+      const selected = search(query, { selection }).find(f => f.id === selection);
+      assert.equal(selected.properties.noteOnly, true);
+      assert.equal(selected.geometry, null);
+      assert.equal(camera(selected), undefined);
+      const parent = features.find(f => f.id === selection);
+      assert.ok(parent.geometry);
+      assert.deepEqual(search(query, { site: site(parent) }), []);
+    }
+  }
+  for (const term of ['origin', 'Ningsih', 'Metode', 'ប្រហុក']) {
+    assert.deepEqual(search('market sale only ' + term), []);
+  }
+  const row = features.find(f => f.id === ids[0]);
+  const note = row.properties.seaNotes.find(n => n.locality === 'Pontianak');
+  const other = { ...note, placeRole: 'separate_observation', locality: 'Elsewhere', description: '' };
+  const entries = [{ ...row, properties: { ...row.properties, seaNotes: [note, other] } }];
+  assert.equal(matches(entries, { ...reset, query: 'separate observation' })[0].geometry, null);
+  assert.deepEqual(matches(entries, { ...reset, query: 'market sale only Elsewhere' }), []);
+  assert.deepEqual(matches(entries, { ...reset, query: 'separate observation Flamboyan' }), []);
 });
