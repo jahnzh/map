@@ -93,6 +93,10 @@ python3 -m unittest pipelines.test_fermentation_atlas
 python3 pipelines/coffee/curate_region.py oslo nuremberg
 ```
 
+### Food photographs
+
+Bread and Fermentation show representative photographs from Wikimedia Commons contributors and Yilmaz, Bekiroglu and Ozulku (2026). The [photo ledger](pipelines/food-photos/ledger.json) credits each creator and links the source and individual CC BY, CC BY-SA or CC0 terms. Cropped and resized WebP versions retain those terms. [Rebuild or extend the collection](pipelines/food-photos/README.md) with Node and Sharp.
+
 ### Regional evidence in both atlases
 
 The offline builders attach [Asian](pipelines/atlas-regions/asia-cleared) and [western](pipelines/atlas-regions/west-cleared) evidence to existing records and add regional associations. Inspect a record for the place scope, aliases, sources, revisions, contributors, changes and terms. Keep the nested evidence when exporting. Separate downloads preserve the Wikimedia contributors’ [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) adaptations independently of MAFF material, article summaries, Regione Umbria and Polish agriculture ministry records, and INAO designation and area data. Each source retains its own terms. The [place crosswalk](pipelines/atlas-regions/place-matches) uses GeoNames under CC BY 4.0 and Wikidata under CC0. Exact matches provide representative locations. Unresolved associations have no new pin.
