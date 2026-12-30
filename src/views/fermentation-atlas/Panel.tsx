@@ -100,7 +100,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
     {p && <article ref={detailRef} tabIndex={-1} aria-label={p.foodName} style={{ borderColor: palette[p.substrate] }}>
       <div className="fa-line"><b>{p.foodName}</b><span>{p.place}</span></div>
       {p.localName && p.localName !== p.foodName && <div dir="auto" lang={p.language}>{p.localName}</div>}
-      {p.recordId !== p.west?.id && p.recordId !== p.asia?.id && p.aliases && p.aliases.some(a => a !== p.localName) && <small>Search aliases · {p.aliases.filter(a => a !== p.localName).join(' · ')}</small>}
+      {p.recordId !== p.west?.id && p.recordId !== p.asia?.id && !p.latin?.scopedAliases && p.aliases && p.aliases.some(a => a !== p.localName) && <small>Search aliases · {p.aliases.filter(a => a !== p.localName).join(' · ')}</small>}
       <small>{p.kind} · {p.category} · {selected?.geometry ? (p.displayPrecision ?? p.precision) + ' reference' : 'No map point'}<br/>{p.ingredients} · {p.process}</small>
       {detail && <small>{detail.action === 'enrich' ? 'Supporting evidence' : 'Association'}
         {selected?.geometry && ' · Settlement only, no origin or venue implied'}</small>}
@@ -170,7 +170,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       }}>
         <option value="" disabled>{results.length ? 'Visit a record…' : 'No matches'}</option>
         {ordered.map(({ properties: r, geometry }) =>
-          <option key={r.recordId} value={r.recordId}>{r.foodName} · {r.place}{geometry ? '' : ' · No pin'}</option>)}
+          <option key={r.recordId} value={r.recordId}>{r.foodName} · {r.place}{r.latin?.historical && ' · ' + r.latin.scope}{geometry ? '' : ' · No pin'}</option>)}
       </select>
       <button aria-label="Next record" disabled={!results.length} onClick={() => step(1)}>→</button>
     </div>

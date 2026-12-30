@@ -1,4 +1,4 @@
-"""Reconcile the two licence groups and ensure observation-only attachments."""
+"""Reconcile the regional licence groups and ensure observation-only attachments."""
 import json
 import unittest
 from unittest.mock import patch
@@ -12,16 +12,16 @@ class LatinRelease(unittest.TestCase):
             prior = atlas.records()
         after = atlas.records()
         added = after[len(prior):]
-        self.assertEqual(len(added), 22)
+        self.assertEqual(len(added), 26)
         self.assertTrue(all(f['geometry'] is None for f in added))
         for f in after[:len(prior)]:
             f['properties'].pop('latinNotes', None)
         self.assertEqual(after[:len(prior)], prior)
         associations = [f['properties'] for f in after if not f['properties'].get('designation')
                         and f['properties'].get('nondairy', {}).get('action') != 'enrich']
-        self.assertEqual(len(associations), 1468)
-        self.assertEqual(len({p['foodId'] for p in associations}), 1302)
-        self.assertEqual(sum(f['geometry'] is None for f in after), 128)
+        self.assertEqual(len(associations), 1472)
+        self.assertEqual(len({p['foodId'] for p in associations}), 1306)
+        self.assertEqual(sum(f['geometry'] is None for f in after), 132)
 
     def test_exports(self):
         records = {f['id']: f['properties'] for f in atlas.records()}
@@ -43,3 +43,38 @@ class LatinRelease(unittest.TestCase):
                     self.assertTrue(c['locator'] and c['changes'] and c['authors'] in c['credit'])
         self.assertEqual(rows[0]['recordId'], 'chicha-cassava-ec')
         self.assertEqual(rows[0]['evidence']['citations'][0]['notice'], '© 2014 Colehour et al.')
+
+    def test_caribbean_accounts(self):
+        current = atlas.records()
+        records = {f['id']: f['properties'] for f in current if f['id'].startswith('cb-')}
+        self.assertEqual({p['foodId'] for p in records.values()},
+                         {'mobby-sweet-potato', 'cowow', 'perino-barbados', 'mauby-bark'})
+        self.assertTrue(all(p['precision'] == 'country' and p['category'] == 'Beverages' for p in records.values()))
+        mobby = records['cb-bb-mobby']
+        self.assertEqual(mobby['aliases'], ['Mobbie'])
+        self.assertEqual(mobby['ingredients'], 'Potato')
+        self.assertEqual([e['id'] for e in mobby['latinNotes']], ['cb-bb-mobby-colours'])
+        for edition, ids in [('barbados', {'cb-bb-mobby', 'cb-bb-cowow', 'cb-bb-perino', 'cb-bb-mobby-colours'}),
+                             ('puerto-rico', {'cb-pr-mavi'})]:
+            path = atlas.OUT.parent / f'fermentation-atlas-{edition}.json'
+            exported = json.loads(path.read_text())
+            self.assertEqual(len(exported), len(ids))
+            self.assertEqual({r['evidence']['id'] for r in exported}, ids)
+            for r in exported:
+                p = records[r['recordId']]
+                ev = r['evidence']
+                self.assertIn(ev, [p['latin'], *p.get('latinNotes', [])])
+                if edition == 'barbados':
+                    self.assertTrue(ev['historical'] and ev['period'] in ev['scope'])
+                    self.assertEqual(ev['rights'], 'Public domain historical text')
+                    if ev['id'] == 'cb-bb-perino':
+                        self.assertIn('inferred', ev['uncertainty'])
+                        self.assertIn('middle comparison', ev['locator'])
+                else:
+                    self.assertEqual(ev['name'], 'Maví')
+                    self.assertEqual(ev['rights'], 'CC BY-SA 4.0')
+                    self.assertEqual({s['revision'] for s in ev['citations']}, {'1353589067', '166727206'})
+                    for s in ev['citations']:
+                        self.assertIn('action=history', s['history'])
+                        self.assertEqual(s['licenseUrl'], 'https://creativecommons.org/licenses/by-sa/4.0/')
+                        self.assertTrue(s['changes'] and s['credit'] and s['revisionUrl'])

@@ -5,6 +5,8 @@ are CC BY 4.0. Natural Earth labels (28 Dec) are public domain.
 Latin America and Caribbean (30 Dec 2026) adds 22 associations and 28 notes
 under CC BY 4.0, plus one Shuar note under CC BY 3.0. Full URLs and credits
 are in atlas-regions/latin-america/*-sources.csv.
+Barbados historical summaries and the separate Puerto Rico CC BY-SA 4.0
+adaptation use the same directory's source ledgers (30 December 2026).
 See fermentation-atlas/README.md for URLs, pinned editions and transformations.
 
 Retrieved 2026-12-27. English Wikipedia contributors, https://en.wikipedia.org/wiki/

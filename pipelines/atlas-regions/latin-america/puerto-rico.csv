@@ -1,0 +1,2 @@
+id,action,foodId,referenceId,parentId,name,language,aliases,country,region,locality,precision,category,period,role,description,citations,uncertainty,rights,verifiedOn,ingredients,substrate
+cb-pr-mavi,family,mauby-bark,,,Maví,es,[],PR,,,country,Beverages,,Fermented form only,"In Puerto Rico, maví includes a fermented drink made with tree bark. This entry covers the fermented form only.","en:Opening, Etymology (Puerto Rico) and final Puerto Rico passage of Preparation through ref. 18|es:Denominaciones regionales, Puerto Rico entry",,CC BY-SA 4.0,2026-12-30,Tree bark,Plants

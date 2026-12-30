@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1496);
+  assert.equal(foods.length, 1500);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1468);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1472);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 100);
+  assert.equal(associations.filter(f => !f.geometry).length, 104);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -264,5 +264,37 @@ test('Latin American and Caribbean study references stay text-only', () => {
     assert.equal(hit.geometry, null);
     const anchor = features.find(f => f.id === id);
     if (anchor.geometry) assert.equal(matches(features, { ...reset, query, site: site(anchor) }).length, 0);
+  }
+});
+
+test('Caribbean spellings, publication years and indirect evidence remain scoped', () => {
+  const find = query => matches(features, { ...reset, query });
+  const names = query => find(query).map(f => f.id).sort();
+  for (const query of ['Mobby', 'Mobbie', 'red and white']) {
+    assert.deepEqual(names(query), ['cb-bb-mobby']);
+  }
+  for (const query of ['Maví', 'mavi']) assert.deepEqual(names(query), ['cb-pr-mavi']);
+  assert.deepEqual(names('1657'), ['cb-bb-mobby', 'cb-bb-perino']);
+  assert.deepEqual(names('1750'), ['cb-bb-cowow', 'cb-bb-mobby']);
+  assert.deepEqual(names('Perino Barbados'), ['cb-bb-perino']);
+  assert.ok(names('Perino').includes('cb-bb-perino'));
+  const rows = find('Barbados');
+  assert.equal(rows.length, 3);
+  assert.ok(rows.every(f => f.properties.latin.historical && !f.geometry));
+  assert.match(find('Perino Barbados')[0].properties.context, /Fermentation is inferred/);
+  assert.deepEqual(find('Maví')[0].properties.aliases, []);
+});
+
+test('new Caribbean IDs focus only the intended unillustrated record and have no peers', () => {
+  const json = name => JSON.parse(readFileSync(new URL('../../../public/data/' + name + '.geojson', import.meta.url)));
+  const rows = features.filter(f => f.id.startsWith('cb-'));
+  assert.equal(rows.length, 4);
+  // Photo membership for all latin entries is checked against the ledger above.
+  for (const entry of rows) {
+    assert.equal(entry.geometry, null);
+    assert.equal(deepLink(features, navigate(entry.properties.foodId)), entry);
+    for (const name of ['bread-atlas', 'microbial-world-of-food']) {
+      assert.deepEqual(relatedFoods(name, entry.properties, json(name).features), []);
+    }
   }
 });
