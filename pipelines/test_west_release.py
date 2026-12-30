@@ -12,7 +12,7 @@ DATA = Path(__file__).resolve().parents[1] / "public/data"
 class WestRelease(unittest.TestCase):
     def test_join(self):
         for atlas, base_count, additions, attached, pins in (
-            ('bread', 691, 122, 7, 88), ('fermentation', 1561, 76, 2, 63)
+            ('bread', 691, 122, 7, 88), ('fermentation', 1569, 76, 2, 63)
         ):
             with self.subTest(atlas=atlas):
                 # Later associations depend on these western anchors.

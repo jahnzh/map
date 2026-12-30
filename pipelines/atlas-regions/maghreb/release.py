@@ -14,8 +14,9 @@ def apply(features, cite):
     foods = {p['foodId'] for p in records.values()}
     sources = {s['key']: s for s in read('sources')}
     seen = set(records)
-    for edition in ('by', 'by-sa'):
-        for r in read(edition):
+    # Earlier associations in both licence layers can receive later notes.
+    for name, edition in [('by', 'by'), ('by-sa', 'by-sa'), ('follow-by', 'by'), ('follow-by-sa', 'by-sa')]:
+        for r in read(name):
             rid, food, action, country = (r[k] for k in ('id', 'foodId', 'action', 'country'))
             if (rid in seen or not rid.startswith(country.lower() + '-') or
                     country not in {'MA', 'DZ', 'LY', 'MR', 'TN'} or not r['fact'].strip()):
@@ -49,7 +50,8 @@ def apply(features, cite):
             if action == 'association':
                 if not ref or ref['foodId'] != food or ref['country'] == country:
                     raise ValueError(rid)
-                title = ref['foodName']
+                # Lesfeng is Algerian. Use each sibling's own name even in clients that show only foodName.
+                title = r['name'] if food == 'sfenj' else ref['foodName']
             else:
                 if food in foods or bool(ref) != (action == 'variety'):
                     raise ValueError(rid)

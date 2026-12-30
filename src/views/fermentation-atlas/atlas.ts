@@ -115,7 +115,7 @@ const regionalTargets = new Set(['leben-ma', 'leben-tn', 'is-do-mabi', 'is-cu-ch
 const familyTargets = new Map(Object.entries({
   leben: 'leben-cy', 'laban-rayeb': 'laban-rayeb-eg', 'dz-smen': 'west-cleared-fermentation-dz-smen',
   zebda: 'dz-zebda', jben: 'dz-jben', klila: 'dz-klila', kadid: 'tn-kadid', baghrir: 'dz-baghrir',
-  baursak: 'asia-east-fermentation-baursak',
+  sfenj: 'dz-lesfeng', baursak: 'asia-east-fermentation-baursak',
   suzma: 'uz-suzma', chalap: 'kg-chalap', katyk: 'kz-katyk',
   kumis: 'kumis-mongolia', boza: 'boza-istanbul', ayran: 'asia-east-fermentation-ayran',
   kefir: 'kefir-north-caucasus', maksym: 'asia-east-fermentation-maksym',
@@ -176,6 +176,11 @@ export function orderedResults(results: Entry[], query: string) {
     a.properties.foodName.localeCompare(b.properties.foodName));
 }
 
+// A comparison is visible in its record but does not attest a food or place.
+export function isComparison(note: RegionalEvidence) {
+  return ['language contrast', 'terminology contrast', 'historical comparison'].includes(note.placeRole ?? '');
+}
+
 const index = new WeakMap<Tradition, string>();
 function searchable(p: Tradition) {
   let value = index.get(p);
@@ -216,6 +221,7 @@ export function matches(entries: Entry[], controls: ControlValues) {
     if (terms.every(term => searchable(p).includes(term))) return true;
     // A market or study mentioned in one note cannot inherit the parent point.
     if (controls.site || ![...(p.africaNotes ?? []), ...(p.latinNotes ?? []), ...(p.seaNotes ?? []), ...(p.centralNotes ?? []), ...(p.maghrebNotes ?? [])].some(note => {
+      if (isComparison(note)) return false;
       const text = fold(regionalText(note) + (note.precision === 'country' && p.precision === 'country'
         ? ' ' + p.place : ''));
       return terms.every(term => text.includes(term));

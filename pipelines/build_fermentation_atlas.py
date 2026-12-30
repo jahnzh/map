@@ -383,6 +383,13 @@ def validate(features):
             if (food, title, p['country']) != ('mauby-bark', 'Mabí', 'DO'):
                 raise ValueError(record)
             title = 'Maví'
+        if food == 'sfenj':
+            # The regional titles are not aliases in the other countries.
+            regional = {'dz-lesfeng': ('DZ', 'Lesfeng'), 'ly-sfinz': ('LY', 'سفنز'),
+                        'ma-sfenj': ('MA', 'Sfenj'), 'tn-bambalouni': ('TN', 'البمبالوني')}
+            if regional.get(record) != (p['country'], title) or p['localName'] != title:
+                raise ValueError(record)
+            title = 'Lesfeng'
         if (foods.setdefault(food, title) != title or p['kind'] not in KINDS or
                 p['substrate'] not in SUBSTRATES or p['precision'] not in ('country','region','locality','venue') or
                 not re.fullmatch('[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*',p['language']) or

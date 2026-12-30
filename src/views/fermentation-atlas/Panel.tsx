@@ -2,7 +2,7 @@ import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads } from '../../lib/AtlasSources';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
-import { camera, groupSites, orderedResults, site, link, focusId, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
+import { isComparison, camera, groupSites, orderedResults, site, link, focusId, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
 import './atlas.css';
 
 // Only offer sibling links when the build contains the view AND its snapshot
@@ -56,7 +56,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
     const place = recordPlace(row);
     return place === row.place ? row : { ...row, place };
   });
-  const familyTitle = values.food === 'mauby-bark' ? 'Mabí / Maví'
+  const familyTitle = values.food === 'sfenj' ? 'Sfenj family' : values.food === 'mauby-bark' ? 'Mabí / Maví'
     : entries.find(e => e.properties.foodId === values.food)?.properties.foodName;
   const regions = new Map<string, number>();
   for (const {properties: item} of matches(entries, {...values, continent: '', site: ''})) {
@@ -136,7 +136,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       }}>{parent || detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {parent?.properties.foodName ?? reference.properties.place}</button>}
       <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin ?? p.oceania ?? p.sea ?? p.central ?? p.maghreb} id={p.recordId} />
       {[...(p.seaNotes ?? []), ...(p.centralNotes ?? []), ...(p.maghrebNotes ?? [])].map(note => <section key={note.id}>
-        <div><small>{note.action === 'native' ? 'Local spelling' : note.action === 'alias' ? 'Alternate name' : 'Attached observation'} · {note.citations[0].license} · No map point</small></div>
+        <div><small>{isComparison(note) ? 'Comparison only' : note.action === 'native' ? 'Local spelling' : note.action === 'alias' ? 'Alternate name' : 'Attached observation'} · {note.citations[0].license} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
       </section>)}
       {p.latinNotes?.map(note => <section key={note.id}>

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { expandCredits, camera, clusters, groupSites, orderedResults, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
+import { expandCredits, isComparison, camera, clusters, groupSites, orderedResults, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
 
 const { features } = JSON.parse(readFileSync(new URL('../../../public/data/fermentation-atlas.geojson', import.meta.url)));
 function navigate(food, view = 'fermentation-atlas') {
@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1631);
+  assert.equal(foods.length, 1639);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1603);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1611);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 235);
+  assert.equal(associations.filter(f => !f.geometry).length, 243);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -703,7 +703,7 @@ test('Maghreb names, specific links, photo membership and licence layers', async
   const photo = catalog(json('pipelines/food-photos/ledger.json'));
   const bread = json('public/data/bread-atlas.geojson').features;
   const associations = rows.filter(f => f.properties.maghreb);
-  assert.equal(associations.length, 38);
+  assert.equal(associations.length, 46);
   const peers = ['dz-baghrir','dz-matloue','dz-eddar','ma-batbout'];
   for (const f of associations) {
     const p = f.properties;
@@ -754,4 +754,36 @@ test('inventory links survive both label formats and repeated cached reads', () 
   assert.deepEqual(expandCredits(root, expanded), expanded);
   assert.deepEqual(root, original);
   assert.throws(() => expandCredits({ ...root, maghrebCredits: {} }, root.features), /Missing citation/);
+});
+
+test('Sfenj keeps a stable default and each record has its own regional title', () => {
+  const family = features.filter(f => f.properties.foodId === 'sfenj');
+  const microbial = JSON.parse(readFileSync(new URL('../../../public/data/microbial-world-of-food.geojson', import.meta.url))).features;
+  assert.equal(family.length, 4);
+  for (const order of [family, [...family].reverse()]) {
+    assert.equal(deepLink(order, navigate('sfenj')).id, 'dz-lesfeng');
+    for (const f of order) {
+      assert.equal(deepLink(order, navigate(f.id)), f);
+      assert.equal(f.properties.foodName, f.properties.localName);
+      assert.deepEqual(relatedFoods('microbial-world-of-food', f.properties, microbial), []);
+    }
+    const search = query => orderedResults(matches(order, { ...reset, query }), query).map(f => f.id);
+    assert.deepEqual(search('Lesfeng'), ['dz-lesfeng']);
+    assert.equal(search('Sfenj')[0], 'ma-sfenj');
+    assert.deepEqual(search('سِفْنز'), ['ly-sfinz']);
+    assert.deepEqual(search('البمبلوني'), ['tn-bambalouni']);
+    assert.deepEqual(search('Tifenjiyin'), ['ma-sfenj']);
+  }
+  assert.equal(deepLink(family.filter(f => f.id !== 'dz-lesfeng'), navigate('sfenj')), undefined);
+});
+
+test('contrast passages supply no aliases or geographic matches', () => {
+  const notes = features.flatMap(f => f.properties.maghrebNotes ?? []);
+  assert.deepEqual(notes.filter(isComparison).map(n => n.id).sort(), ['dz-ighi-use', 'dz-tiklitt', 'mr-walata']);
+  const search = query => matches(features, { ...reset, query }).map(f => f.id);
+  for (const term of ['Oualata', 'Tiklitt', 'Ibn Battuta']) assert.deepEqual(search(term), []);
+  assert.ok(search('ighi').includes('dz-lben'));
+  assert.ok(search('Tighrifin').includes('dz-baghrir'));
+  assert.match(notes.find(n => n.id === 'mr-walata').uncertainty, /French rendering/);
+  assert.equal(notes.find(n => n.id === 'ly-sfinz-meal').action, 'note');
 });
