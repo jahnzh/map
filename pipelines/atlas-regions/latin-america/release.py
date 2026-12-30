@@ -12,6 +12,7 @@ EDITIONS = {
     'puerto-rico': ('CC BY-SA 4.0', 1),
     'cuba-history': ('Public domain historical text', 9),
     'grenada': ('Public domain historical text (US)', 1),
+    'haiti': ('Original factual summary · ILO source terms', 1),
     'island-accounts': ('CC BY-SA 4.0', 2),
 }
 LABELS = {
@@ -48,6 +49,9 @@ def accounts(edition):
             check(s['licenseUrl'] == 'https://creativecommons.org/licenses/by-sa/4.0/' and
                   s['history'].endswith('action=history') and s['revision'].isdigit() and
                   s['sourceUrl'] == s['revisionUrl'] and s['revisionUrl'].endswith('oldid=' + s['revision']), s['id'])
+        elif edition == 'haiti':
+            check(not s['licenseUrl'] and s['termsUrl'] == 'https://www.ilo.org/rights-and-permissions'
+                  and s['sourceUrl'].startswith('https://www.ilo.org/') and s['language'] in ('en', 'es'), s['id'])
         elif rights.startswith('Public domain historical text'):
             check(not s['licenseUrl'] and s['termsUrl'].startswith('https://') and s['publication'], s['id'])
         else:
@@ -86,6 +90,10 @@ def accounts(edition):
                 check(not ev['period'] and places.get(ev['id']) == location, ev['id'])
             check(ev['category'] == 'Beverages' and ev['language'] == 'es', ev['id'])
             ev['historical'] = historical
+        if edition == 'haiti':
+            check((ev['id'], ev['country'], ev['period'], ev['referenceId']) ==
+                  ('ht24-cacao', 'HT', '2023', 'gd20-cacao'), ev['id'])
+            ev['historical'] = False
         if edition == 'grenada':
             check((ev['id'], ev['country'], ev['period']) == ('gd20-cacao', 'GD', '1920'), ev['id'])
             ev['historical'] = True
@@ -100,13 +108,13 @@ def apply(features, countries):
     taken = set(records)
     rows = [e for edition in EDITIONS for e in accounts(edition)]
     check(Counter(e['action'] for e in rows) ==
-          dict(tradition=14, family=4, variety=7, association=8, note=35), 'actions')
+          dict(tradition=14, family=4, variety=7, association=9, note=35), 'actions')
     # Resolve the Colombian starch association before attaching the Cauca account.
     for e in sorted(rows, key=lambda x: x['action'] == 'note'):
         key, food, action = e['id'], e['foodId'], e['action']
         country = countries[e['country']]
         precision = 'locality' if e['locality'] else 'region' if e['region'] else 'country'
-        check(key.startswith(('lac-', 'cb-', 'is-', 'cu36-', 'gd20-')) and key not in taken and e['precision'] == precision and
+        check(key.startswith(('lac-', 'cb-', 'is-', 'cu36-', 'gd20-', 'ht24-')) and key not in taken and e['precision'] == precision and
               not {'lat', 'lon'} & e.keys(), key)
         taken.add(key)
         if action in ('note', 'association', 'variety'):
@@ -129,10 +137,13 @@ def apply(features, countries):
         # The bare Colombian homonyms belong only to their own evidence.
         local = names[food] if food in ('masato-cereal-colombia', 'kumis-colombia') else e['name']
         place = 'El Seibo municipality' if municipality else e['region']
+        kind = 'tradition' if action == 'association' else action
+        if key == 'ht24-cacao':
+            kind = ref['kind']  # Same ingredient family, different geographic evidence.
         p = dict(recordId=key, foodId=food, foodName=local if municipality else names[food], localName=local, latin=e,
                  language=e['language'], aliases=e['aliases'], country=e['country'], continent=country['continent'],
                  place=', '.join(filter(None, [place, country['place']])), precision=precision,
-                 category=e['category'], kind='tradition' if action == 'association' else action,
+                 category=e['category'], kind=kind,
                  substrate=e['substrate'], ingredients=e['ingredients'], process='Unspecified', timeGroup='Unknown',
                  context=(e['description'] + ' ' + e['uncertainty']).strip(), source=first['credit'],
                  verified=e['verifiedOn'], sourceUrl=first['sourceUrl'], licence=first['licenseUrl'],

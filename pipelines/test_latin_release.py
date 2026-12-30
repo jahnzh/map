@@ -12,16 +12,16 @@ class LatinRelease(unittest.TestCase):
             prior = atlas.records()
         after = atlas.records()
         added = after[len(prior):]
-        self.assertEqual(len(added), 33)
+        self.assertEqual(len(added), 34)
         self.assertTrue(all(f['geometry'] is None for f in added))
         for f in after[:len(prior)]:
             f['properties'].pop('latinNotes', None)
         self.assertEqual(after[:len(prior)], prior)
         associations = [f['properties'] for f in after if not f['properties'].get('designation')
                         and f['properties'].get('nondairy', {}).get('action') != 'enrich']
-        self.assertEqual(len(associations), 1479)
+        self.assertEqual(len(associations), 1480)
         self.assertEqual(len({p['foodId'] for p in associations}), 1311)
-        self.assertEqual(sum(f['geometry'] is None for f in after), 139)
+        self.assertEqual(sum(f['geometry'] is None for f in after), 140)
 
     def test_exports(self):
         records = {f['id']: f['properties'] for f in atlas.records()}
@@ -124,7 +124,7 @@ class LatinRelease(unittest.TestCase):
             note = p['latinNotes'][-1]
             self.assertEqual((note['id'], note['period'], note['aliases']), ('cu36-' + key, '1836', []))
             self.assertEqual([int(c['sourceUrl'].split('#page=')[1]) for c in note['citations']], pages)
-        for group, key, country in [('grenada', 'gd20-cacao', 'GD')]:
+        for group, key, country in [('grenada', 'gd20-cacao', 'GD'), ('haiti', 'ht24-cacao', 'HT')]:
             feature = records[key]
             self.assertIsNone(feature['geometry'])
             p = feature['properties']
@@ -135,3 +135,10 @@ class LatinRelease(unittest.TestCase):
                 dict(recordId=key, foodId='cacao', evidence=p['latin'])])
             for c in p['latin']['citations']:
                 self.assertTrue(c['termsUrl'] and c['locator'] and c['changes'] and not c['licenseUrl'])
+        haiti = records['ht24-cacao']['properties']
+        self.assertEqual(haiti['kind'], 'family')
+        self.assertEqual(haiti['latin']['referenceId'], 'gd20-cacao')
+        report, news = haiti['latin']['citations']
+        self.assertTrue(report['sourceUrl'].endswith('_EN.pdf#page=3'))
+        self.assertEqual((report['language'], news['language']), ('en', 'es'))
+        self.assertIn('/es/resource/news/', news['sourceUrl'])

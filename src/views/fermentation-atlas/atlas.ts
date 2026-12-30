@@ -102,7 +102,7 @@ export function clearFood(outgoing?: string) {
 
 // A family may span places and local titles. Keep existing family URLs stable
 // and let a regional result reopen itself within that family.
-const regionalTargets = new Set(['is-do-mabi', 'is-cu-chicha', 'gd20-cacao']);
+const regionalTargets = new Set(['is-do-mabi', 'is-cu-chicha', 'gd20-cacao', 'ht24-cacao']);
 export function focusId(p: Tradition) {
   return regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
 }

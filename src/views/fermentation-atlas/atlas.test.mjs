@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1507);
+  assert.equal(foods.length, 1508);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1479);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1480);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 111);
+  assert.equal(associations.filter(f => !f.geometry).length, 112);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -324,7 +324,7 @@ test('island spellings, family focus, geographic limits and regional record link
 
 test('cacao links reopen their country without implying Colombian sample coverage', () => {
   const family = features.filter(f => f.properties.foodId === 'cacao');
-  assert.deepEqual(family.map(f => f.id), ['gd20-cacao']);
+  assert.deepEqual(family.map(f => f.id), ['gd20-cacao', 'ht24-cacao']);
   const siblings = ['bread-atlas', 'microbial-world-of-food'].map(name =>
     [name, JSON.parse(readFileSync(new URL('../../../public/data/' + name + '.geojson', import.meta.url))).features]);
   for (const f of family) {
