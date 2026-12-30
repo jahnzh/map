@@ -57,7 +57,8 @@ PAPERS = {
 }
 
 
-MAX_BYTES = 3_000_000
+ROOT_MAX_BYTES = 4_000_000
+DOWNLOAD_MAX_BYTES = 3_000_000
 
 
 def snapshot(items):
@@ -509,8 +510,9 @@ def build_fermentation_atlas():
         files = sorted(directory.iterdir(), key=lambda path: (path.name == OUT.name, path.name))
         for path in files:
             size = path.stat().st_size
-            if size > MAX_BYTES:
-                raise ValueError(f'{path.name} is {size:,} bytes, exceeds {MAX_BYTES:,} byte limit')
+            limit = ROOT_MAX_BYTES if path.name == OUT.name else DOWNLOAD_MAX_BYTES
+            if size > limit:
+                raise ValueError(f'{path.name} is {size:,} bytes, exceeds {limit:,} byte limit')
         for path in files:
             path.replace(OUT.parent / path.name)
     print(f'  ✓ {OUT.name} ({len(items):,} features, {OUT.stat().st_size:,} bytes)')

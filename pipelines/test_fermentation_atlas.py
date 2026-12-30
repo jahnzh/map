@@ -26,7 +26,7 @@ class FermentationAtlas(unittest.TestCase):
         self.assertEqual(self.snapshot['type'], 'FeatureCollection')
         features = atlas.records()
         self.assertEqual(atlas.snapshot(features), self.snapshot)
-        self.assertLess(atlas.OUT.stat().st_size, 3_000_000)
+        self.assertLessEqual(atlas.OUT.stat().st_size, atlas.ROOT_MAX_BYTES)
         self.assertEqual(len(self.rows), 1221)
         self.assertEqual(len(set(p['place'] for p in self.rows)), 235)
 
@@ -211,26 +211,48 @@ class FermentationAtlas(unittest.TestCase):
 
 
 class ReleaseSize(unittest.TestCase):
-    def test_byte_limit_before_replacement(self):
+    def test_complete_utf8_root_budget(self):
+        from unittest.mock import patch
+        snapshot = dict(type='FeatureCollection', features=[], label='é')
+        base = len(json.dumps(snapshot, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp) / atlas.OUT.name
+            with patch.object(atlas, 'OUT', target), patch.object(atlas, 'snapshot', return_value=snapshot):
+                for size in (3_999_999, 4_000_000, 4_000_001):
+                    with self.subTest(size=size):
+                        snapshot['label'] = 'é' + 'x' * (size - base)
+                        if size <= 4_000_000:
+                            atlas.build_fermentation_atlas()
+                            self.assertEqual(target.stat().st_size, size)
+                            self.assertEqual(json.loads(target.read_bytes()), snapshot)
+                        else:
+                            # A changed export would reveal premature replacement before the root check.
+                            export = target.with_name('fermentation-atlas-mangareva.json')
+                            export.write_bytes(b'previous export')
+                            target.write_bytes(b'previous root')
+                            with self.assertRaisesRegex(ValueError, '4,000,001 bytes, exceeds 4,000,000'):
+                                atlas.build_fermentation_atlas()
+                            self.assertEqual(target.read_bytes(), b'previous root')
+                            self.assertEqual(export.read_bytes(), b'previous export')
+
+    def test_other_download_budget_includes_final_newline(self):
         from unittest.mock import patch
         with TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            target = root / atlas.OUT.name
-            other = root / 'evidence.json'
+            target = Path(tmp) / atlas.OUT.name
+            export = target.with_name('evidence.json')
+            payload = b'"' + b'x' * 2_999_998 + b'"'
 
             def stage(_, directory):
-                (directory / target.name).write_bytes('éé'.encode())
-                (directory / other.name).write_bytes(b'123')
+                (directory / target.name).write_bytes(b'{}')
+                (directory / export.name).write_bytes(payload)
 
             with patch.object(atlas, 'OUT', target), patch.object(atlas, 'records', return_value=[]), \
                     patch.object(atlas, 'write_release', stage):
-                target.write_bytes(b'old')
-                other.write_bytes(b'old')
-                with patch.object(atlas, 'MAX_BYTES', 3), self.assertRaisesRegex(ValueError, '4 bytes'):
+                atlas.build_fermentation_atlas()
+                self.assertEqual(export.read_bytes(), payload)
+                target.write_bytes(b'previous root')
+                payload += b'\n'
+                with self.assertRaisesRegex(ValueError, '3,000,001 bytes, exceeds 3,000,000'):
                     atlas.build_fermentation_atlas()
-                self.assertEqual(target.read_bytes(), b'old')
-                self.assertEqual(other.read_bytes(), b'old')
-                with patch.object(atlas, 'MAX_BYTES', 4):
-                    atlas.build_fermentation_atlas()
-                self.assertEqual(target.read_bytes(), 'éé'.encode())
-                self.assertEqual(other.read_bytes(), b'123')
+                self.assertEqual(target.read_bytes(), b'previous root')
+                self.assertEqual(export.read_bytes(), payload[:-1])

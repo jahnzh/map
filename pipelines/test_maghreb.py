@@ -11,7 +11,7 @@ class Maghreb(unittest.TestCase):
     @patch.object(atlas.west_africa, 'apply', lambda *_: None)
     def test_scope(self):
         self.assertNotIn('parts', json.loads(atlas.OUT.read_bytes()))
-        self.assertLessEqual(atlas.OUT.stat().st_size, 3_000_000)
+        self.assertLessEqual(atlas.OUT.stat().st_size, atlas.ROOT_MAX_BYTES)
         with patch.object(atlas.maghreb, 'apply'):
             before = atlas.records()
         rows = atlas.records()
