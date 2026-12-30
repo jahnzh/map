@@ -832,6 +832,8 @@ def add_regional_breads(items, places, lookup=None):
                 evidence.update(associationOnly=association, scopedAliases=aliases)
                 if historical:
                     evidence.update(historical=True, currentMakerEligible=False)
+                if key == "europe-west-bread-focaccia-fasano":
+                    evidence.update(canonicalName="Focaccia", canonicalLanguage="und")
                 if row["foodId"] in {"buchteln", "kifli"}:
                     evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="de")
                 if row["foodId"] in {"it-fazzino-val-bormida", "it-pissalandrea"} or (

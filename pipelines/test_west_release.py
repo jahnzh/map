@@ -12,13 +12,13 @@ DATA = Path(__file__).resolve().parents[1] / "public/data"
 class WestRelease(unittest.TestCase):
     def test_join(self):
         for atlas, base_count, additions, attached, pins in (
-            ('bread', 705, 122, 7, 88), ('fermentation', 1601, 76, 2, 63)
+            ('bread', 714, 122, 7, 88), ('fermentation', 1601, 76, 2, 63)
         ):
             with self.subTest(atlas=atlas):
                 # Later associations depend on these western anchors.
                 # Keep only the anchors during validation, then count the independent rows.
                 anchors = {"west-cleared-fermentation-dz-smen", "west-wiki-bread-it-panina-aretino", "west-wiki-bread-it-crescione-romagnolo",
-                           "west-cleared-bread-it-piadina-romagnola"}
+                           "west-cleared-bread-it-piadina-romagnola", "west-wiki-bread-it-puccia"}
                 package = atlas_regions.west.package
 
                 def dependencies(collection):

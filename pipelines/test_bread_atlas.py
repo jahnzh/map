@@ -81,7 +81,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 185)
+        self.assertEqual(len(records), 194)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -232,7 +232,7 @@ class BreadAtlas(unittest.TestCase):
         with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:
             rows = list(csv.DictReader(stream))
         atlas.validate_western(list(reversed(rows)), {
-            "farinata", "it-panina-aretino", "kifli", "graham-bread", "at-kaisersemmel", "challah",
+            "focaccia", "it-puccia", "farinata", "it-panina-aretino", "kifli", "graham-bread", "at-kaisersemmel", "challah",
         })
         first, second, *others = [r for r in rows if r["foodId"] == "pl-pierogi-pieczone"]
         country, = [r for r in rows if r["foodId"] == "pl-korowaj"]

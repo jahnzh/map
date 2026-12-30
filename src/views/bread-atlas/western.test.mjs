@@ -19,16 +19,16 @@ test('European bread evidence stays local to each unpinned association', () => {
   const wiki = load('-western.json');
   const region = load('-emilia-by.json');
   const records = [...wiki, ...region];
-  assert.equal(wiki.length, 103);
+  assert.equal(wiki.length, 112);
   assert.equal(region.length, 12);
   const photo = catalog(ledger);
-  assert.equal(added.length, 115);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 98);
+  assert.equal(added.length, 124);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 107);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 82);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 43);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 55);
-  assert.equal(records.filter(r => r.evidence.associationOnly).length, 24);
+  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 89);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 50);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 56);
+  assert.equal(records.filter(r => r.evidence.associationOnly).length, 26);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
@@ -448,4 +448,37 @@ test('Val Tidone and Tuscan names open only their documented place and edition',
   assert.deepEqual(search('bataro'), search('batarò'));
   assert.equal(search('Val Tidone').length, 2);
   assert.equal(search('Lucchese').length, 2);
+});
+
+test('Puglia regional links and photo ownership stay distinct from the food defaults', () => {
+  const photo = catalog(ledger);
+  for (const [food, original, place] of [
+    ['it-puccia', 'west-wiki-bread-it-puccia', 'it-puccia-brindisi'],
+    ['focaccia', 'focaccia-ita', 'focaccia-fasano'],
+  ]) {
+    const local = props(place);
+    const rows = all.filter(f => f.properties.foodId === food);
+    assert.equal(rows.length, 2);
+    for (const group of [rows, [...rows].reverse()]) {
+      const base = foodLanding(group, food);
+      assert.equal(base.id, original);
+      assert.equal(foodLanding(group, local.id).properties, local);
+      assert.equal(foodLanding(group, food).id, original);
+      assert.ok(photo(base.properties));
+      assert.equal(photo(local), undefined);
+      assert.equal(local.regional.associationOnly, true);
+      assert.equal(foodLanding([rows.find(f => f.id === local.id)], food), undefined);
+    }
+  }
+  const fasano = props('focaccia-fasano').regional;
+  assert.equal(fasano.canonicalLanguage, 'und');
+  assert.equal(fasano.language, 'it');
+  const bitonto = props('it-focaccia-patate-bitonto-bitonto');
+  assert.match(bitonto.note, /potato in the dough/);
+  assert.doesNotMatch(bitonto.note, /tomato/i);
+  for (const q of ["pèttl'", 'Pizza Schett', 'Pizza a Vamp', 'focaccia a origano', 'fecàzze', 'cùcle', 'pane con le olive']) {
+    const [id, ...rest] = search(q);
+    assert.deepEqual(rest, []);
+    assert.ok(all.find(f => f.id === id).properties.regional.aliases.includes(q));
+  }
 });
