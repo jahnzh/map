@@ -16,12 +16,12 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 68);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 56);
+  assert.equal(added.length, 74);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 62);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 44);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 20);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 37);
+  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 51);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 22);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 41);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 15);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
@@ -203,4 +203,35 @@ test('the Trapanese feast bread and the Sicily variety have independent landings
   assert.doesNotMatch(child.note, /sesame|sandwich/i);
   assert.ok(!predicate({ food: parent.foodId })(child));
   assert.ok(!predicate({ food: child.foodId })(parent));
+});
+
+test('Italian bread names stay within their documented culinary and geographic scope', () => {
+  for (const [key, category, city, revisions] of [
+    ['miseria-parmense-parmense', 'Bread', 'Parmense', ['153421305']],
+    ['brustengolo-umbro-umbria', 'Sweet bread', 'Umbria', ['146124583']],
+    ['arvoltolo-perugino', 'Fried', 'Perugino', ['151531364', '152089397']],
+    ['pane-di-terni-terni', 'Bread', 'Terni', ['153954135', '152089397']],
+    ['pizza-dolce-di-pasqua-terni-terni-e-provincia', 'Sweet bread', 'Terni e provincia', ['152089397']],
+    ['pastacresciute-napoli', 'Fried', 'Napoli', ['148135212', '151656851']],
+  ]) {
+    const row = props('it-' + key);
+    assert.deepEqual([row.entry, row.category, row.city, row.language, row.parentId],
+      ['variety', category, city, 'it', undefined]);
+    assert.deepEqual(row.regional.citations.map(c => c.revision), revisions);
+    // "Pane" also matches the panettone comparison in the other Terni account.
+    assert.ok(search(row.foodName).includes(row.id));
+    assert.deepEqual(all.filter(f => predicate({ query: row.foodName, category })(f.properties))
+      .map(f => f.id), [row.id]);
+    assert.ok(predicate({ countryName: 'Italy', continent: 'Europe', category })(row));
+    assert.ok(!predicate({ food: 'it-pizza-di-pasqua' })(row));
+    assert.ok(!predicate({ food: 'it-pane-di-strettura' })(row));
+  }
+  const sweet = props('it-brustengolo-umbro-umbria'), fried = props('it-pastacresciute-napoli');
+  assert.deepEqual(sweet.regional.scopedAliases, [{ alias: 'bustrengolo', language: 'it', scope: 'Umbria' }]);
+  assert.deepEqual(fried.regional.scopedAliases, [{ alias: 'pastacrisciùte', language: 'nap', scope: 'Napoli' }]);
+  assert.deepEqual(search('pastacrisciute'), [fried.id]);
+  assert.deepEqual(search('bustrengolo Napoli'), []);
+  assert.deepEqual(search('pastacrisciùte Umbria'), []);
+  assert.match(sweet.note, /apple and raisins/);
+  assert.match(fried.note, /batter/);
 });
