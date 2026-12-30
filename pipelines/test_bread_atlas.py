@@ -52,6 +52,33 @@ class BreadAtlas(unittest.TestCase):
                         self.assertNotIn("coordinateUrl", props)
             self.assertFalse(decisions)
 
+    def test_regional_scope(self):
+        expected = {
+            "labels-ug-chapati": ("UG", "", "Kampala", "locality", "geonames:232422", 32.58219, 0.31628),
+            "labels-za-roti": ("ZA", "", "Durban", "locality", "geonames:1007311", 31.0292, -29.8579),
+            "labels-tt-dhalpuri-roti": ("TT", "Trinidad", "", "region", "geonames:3573592", -61.25702, 10.46114),
+            "labels-us-new-york-style-bagel": ("US", "", "New York City", "locality", "geonames:5128581", -74.00597, 40.71427),
+            "labels-us-cornbread": ("US", "North Carolina", "", "region", "geonames:4482348", -80.00032, 35.50069),
+            "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
+        }
+        records = [f for f in atlas.features() if "regional" in f["properties"]]
+        self.assertEqual(len(records), 38)
+        self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
+        for f in records:
+            p = f["properties"]
+            e = p["regional"]
+            if f["id"] not in expected:
+                self.assertIsNone(f["geometry"])
+                self.assertNotIn("display", e)
+                self.assertNotIn("coordinateUrl", p)
+                continue
+            d = e["display"]
+            self.assertEqual((e["country"], e["region"], e["locality"], e["precision"],
+                              d["placeId"], *f["geometry"]["coordinates"]), expected[f["id"]])
+            self.assertEqual(p["coordinateUrl"], d["sourceUrl"])
+            self.assertEqual(p["coordinateCredit"], d["attribution"])
+            self.assertEqual(p["displayPrecision"], d["displayPrecision"])
+
     def test_geography(self):
         points = {f["id"]: f["geometry"]["coordinates"] for f in atlas.features() if f["geometry"] is not None}
         self.assertEqual(points["injera-eth"], [38.698, 9.035])
@@ -80,7 +107,7 @@ class BreadAtlas(unittest.TestCase):
                 self.assertEqual(r["precision"], "country · label point")
                 self.assertIn("countryName", r)
                 self.assertIn("language", r)
-            elif "italy" not in r and "north" not in r and "breadWiki" not in r and "asia" not in r and "west" not in r:
+            elif "regional" not in r and "italy" not in r and "north" not in r and "breadWiki" not in r and "asia" not in r and "west" not in r:
                 self.assertIn("city", r["precision"])
 
     def test_contract(self):

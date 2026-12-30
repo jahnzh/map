@@ -1,0 +1,5 @@
+country,url,retrieved,sha256
+TT,https://download.geonames.org/export/dump/TT.zip,2026-12-30,7f990bf8096d0ccc54bab20f771315018bea2297f63162fc6257db2216e6a2ce
+UG,https://download.geonames.org/export/dump/UG.zip,2026-12-30,7e28114b2d22b86932cd5b706782b6d83d9586d3cd383e4e3a820d806ee6d962
+US,https://download.geonames.org/export/dump/US.zip,2026-12-29,eb0e284e9e019e2302839dea45bc6bc16298939a74ff7f486de0a69223533db9
+ZA,https://download.geonames.org/export/dump/ZA.zip,2026-12-29,2117732a75260c87a35bf17b6c02033a3ca31ab5861828792da06c012e754be3

@@ -51,6 +51,8 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
       'north-heritage': 'Finnish heritage · CC BY 4.0',
       'north-wiki': 'Northern regional accounts · CC BY-SA 4.0',
       'north-facts': 'Swedish facts · individual source notices',
+      'regional-wiki': 'Regional bread traditions · CC BY-SA 4.0',
+      'basotho-by': 'Basotho cereal breads · CC BY 4.0',
       'italy-by-sa': 'Italy · Wikipedia · CC BY-SA 4.0',
       'italy-by': 'Troina · municipal account · CC BY 4.0',
       glossary: 'Glossary · CC BY-SA 4.0',

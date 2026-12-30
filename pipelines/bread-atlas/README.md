@@ -1,6 +1,16 @@
-# Bread Atlas review, 29 December 2026
+# Bread Atlas review, 30 December 2026
 
-The current build covers 642 associations and 617 food IDs across 98 countries and territories. Of these associations, 491 use 315 representative points and 151 are text-only. The glossary is separate. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+The current build covers 680 associations and 638 food IDs across 105 countries and territories. Of these associations, 497 use 321 representative points and 183 are text-only. The glossary is separate. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+
+## Regional breads and Basotho cereal breads
+
+The [regional inputs](regional) add 38 associations across 19 countries and territories. Six existing food IDs cover 13 of these associations. The other 25 associations introduce 21 food IDs. The Mauritius region filter follows [UN M49](https://unstats.un.org/unsd/methodology/m49/) Eastern Africa. Country and broad cultural references are searchable without an inferred point. Association, family and place have different meanings. For example, the North Carolina Lumbee account and the Atlanta skillet example share the cornbread key.
+
+The [regional lookup](../atlas-regions/place-matches/bread38) supplies six GeoNames representatives under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Use this supplement alone for these records. The three cities, Trinidad island, North Carolina and Hawaii have separate geographic credits. Western Kenya, New England and the Southern United States retain broad textual scopes.
+
+Keep both downloads and their credits separate. The 29 regional-wiki records adapt Wikipedia contributor text under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) with [Wikimedia terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use). The ledger preserves all primary and supplementary references, edition language, article, accessed URL, revision, history, check date and modifications. Paragraphs count nonempty article paragraphs from zero. The language of the headword can differ from that of the account. Eswatini displays the English Mealie bread under the shared Afrikaans name Mieliebrood. The English gloss for Māori parāoa parai is descriptive only.
+
+The nine basotho-by records credit Pulane Nkhabutlane, Henriëtte L. de Kock and Gerrie E. du Rand, [Culinary practices: preparation techniques and consumption of Basotho cereal breads in Lesotho](https://doi.org/10.1186/s42779-019-0012-8), Journal of Ethnic Foods 6, 12 (2019). These selections and English summaries are adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep section locators, author credit and modification notices. Two blends share the composite name Mochahlama. The longer maize-only name has a separate record. The green maize name follows the article text, with the heading variation noted in the record.
 
 ## World breads and regional practices
 

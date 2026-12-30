@@ -1,5 +1,8 @@
 """Offline Bread Atlas. For 2026-12-29 additions see bread-atlas/README.md,
 world.csv (per-entry URLs and CC BY-SA 4.0), places.py (public domain).
+Regional inputs checked 2026-12-30 in bread-atlas/regional/*-sources.csv
+(Wikipedia contributor adaptations CC BY-SA 4.0 and Nkhabutlane et al.,
+https://doi.org/10.1186/s42779-019-0012-8, CC BY 4.0).
 Legacy data follows. Sources checked 2026-12-27. URLs expanded per row below.
 
 Wikipedia contributors, https://en.wikipedia.org/wiki/{article} supplies bread,
@@ -499,6 +502,71 @@ def add_italy(items, places, lookup):
             items.append(item)
 
 
+REGIONAL_TERMS = {"regional-wiki": WIKI, "basotho-by": "https://creativecommons.org/licenses/by/4.0/"}
+
+
+def add_regional_breads(items, places, lookup=None):
+    """Keep regional names and every supporting reference on their own association."""
+    def read(name):
+        with (INPUT / "regional" / (name + ".csv")).open(encoding="utf8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    for unit, licence in REGIONAL_TERMS.items():
+        journal = unit == "basotho-by"
+        rights = "journal-by-4" if journal else "wiki"
+        citations = {}
+        for source in read(unit + "-sources"):
+            key = source["id"]
+            if (not all(source.values()) or source["licenseUrl"] != licence
+                    or source["role"] not in ("primary", "supplement")):
+                raise ValueError(key)
+            for field in ("articleUrl", "sourceUrl", "termsUrl"):
+                web(source[field])
+            if journal:
+                if (source["license"] != "CC BY 4.0" or source["role"] != "primary"
+                        or source["sourceUrl"] != "https://doi.org/10.1186/s42779-019-0012-8"):
+                    raise ValueError(key)
+                citation = dict(source, roles=[source["role"]], revision="", revisionUrl="",
+                                verifiedOn=source["checked"])
+                for field in ("id", "role", "checked"):
+                    del citation[field]
+            else:
+                citation = wiki_citation(source)
+                for field in ("accessUrl", "history"):
+                    if urlsplit(web(source[field])).hostname != source["language"] + ".wikipedia.org":
+                        raise ValueError(key)
+            refs = citations.setdefault(key, {})
+            if source["sourceUrl"] in refs:
+                raise ValueError(key)
+            refs[source["sourceUrl"]] = citation
+
+        for row in read(unit):
+            key = row["id"]
+            refs = citations.pop(key)
+            main, = [s for s in refs.values() if "primary" in s["roles"]]
+            if (list(row) != FIELDS or row["lat"] or row["lon"] or row["rights"] != rights
+                    or row["placeSource"] != row["sourceUrl"] or row["sourceUrl"] != main["sourceUrl"]
+                    or row["sourceTitle"] != main["title" if journal else "credit"]
+                    or row["verifiedOn"] != main["verifiedOn"]
+                    or json.loads(row["attributes"]) != {"locator": main["locator"]}
+                    or journal != (row["country"] == "LS")):
+                raise ValueError(key)
+            item = record(row, "labels", {rights: licence}, places[row["country"]])
+            evidence = atlas_regions.asia.evidence(row, refs, lookup)
+            main["roles"].extend(["sourceUrl", "placeSource"])
+            evidence["citations"] = list(refs.values())
+            props = item["properties"]
+            if key == "labels-sz-mieliebrood":
+                # The common key keeps its Afrikaans name, the Eswatini account uses English.
+                props.update(foodName="Mieliebrood", localName=row["name"])
+                evidence.update(canonicalName="Mieliebrood", canonicalLanguage="af")
+            props["regional"] = evidence
+            position(item, row, evidence)
+            items.append(item)
+        if citations:
+            raise ValueError(f"Unmatched credits in {unit}")
+
+
 def features(releases=None, identities=None):
     places = read_table("places")
     countries = {p["iso3"]: p for p in places.values()}
@@ -525,6 +593,7 @@ def features(releases=None, identities=None):
         add_collection(prefix, items, places, lookup)
     add_north(items, places, geo.Lookup("northern") if (geo.HERE / "northern").is_dir() else geo.Lookup())
     add_italy(items, places, geo.Lookup("italy") if (geo.HERE / "italy").is_dir() else None)
+    add_regional_breads(items, places, geo.Lookup("bread38"))
     ids, names, locations, canonical = set(), {}, set(), {}
     families = {f["properties"]["foodId"] for f in items if f["properties"]["entry"] == "family"}
     families.update(p["foodId"] for p in (r["properties"] for r in items) if p["entry"] in {"regional example", "venue"})
@@ -544,7 +613,10 @@ def features(releases=None, identities=None):
         p = f["properties"]
         food, key = p["foodId"], f["id"]
         place = countries[p["country"]]
-        p.update(continent=place["continent"], countryName=place["countryName"])
+        # Natural Earth groups Mauritius with open ocean. Use UN M49 Eastern Africa
+        # for the continent filter (https://unstats.un.org/unsd/methodology/m49/).
+        continent = "Africa" if p["country"] == "MUS" else place["continent"]
+        p.update(continent=continent, countryName=place["countryName"])
         if key in ids or (p.get("parentId") and (p["parentId"] not in families or p["parentId"] == food)):
             raise ValueError(key)
         ids.add(key)
@@ -603,6 +675,13 @@ def build_bread_atlas():
                    for f in items if (e := f["properties"].get("italy"))
                    and e["citations"][0]["licenseUrl"] == licence]
         path = OUTPUT.with_name(f"bread-atlas-italy-{unit}.json")
+        path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
+                                   separators=(",", ":")) + "\n", encoding="utf8")
+    for unit, licence in REGIONAL_TERMS.items():
+        records = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=e)
+                   for f in items if (e := f["properties"].get("regional"))
+                   and e["citations"][0]["licenseUrl"] == licence]
+        path = OUTPUT.with_name(f"bread-atlas-{unit}.json")
         path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
                                    separators=(",", ":")) + "\n", encoding="utf8")
     groups = list(chunks(items))

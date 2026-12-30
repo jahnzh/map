@@ -6,7 +6,7 @@ import { sameAssociation, type PeerFood } from '../../lib/atlas-evidence';
 import { peers } from './peers';
 import './bread.css';
 
-import { facets, keys, predicate, reset, value, type Atlas, type Bread } from './index';
+import { displayName, facets, keys, predicate, reset, value, type Atlas, type Bread } from './index';
 export { predicate, reset, type Bread } from './index';
 
 export const slug = 'bread-atlas';
@@ -62,7 +62,7 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
       if (!active) return;
       setPoints(new Map(data.features.flatMap(f => f.geometry ? [[f.properties.id, f.geometry.coordinates.join(',')] as const] : [])));
       setRows(data.features.map(f => f.properties)
-        .sort((a, b) => a.foodName.localeCompare(b.foodName)));
+        .sort((a, b) => displayName(a).localeCompare(displayName(b))));
     }).catch(() => {}); // Stage reports fetch failures.
     return () => { active = false; };
   }, []);
@@ -75,11 +75,13 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
     const start = index < 0 && delta < 0 ? 0 : index;
     setControls({ record: results[(start + delta + results.length) % results.length].id });
   }
+  const photoRows = results.map(row => displayName(row) === row.foodName
+    ? row : { ...row, foodName: displayName(row) });
   return <div className="bread-panel">
-    <Photos detailRef={detailRef} rows={results} selected={current} mapped={row => points.has(row.id)}
+    <Photos detailRef={detailRef} rows={photoRows} selected={current} mapped={row => points.has(row.id)}
       visit={row => setControls({ record: row.id })} />
     <div className="bread-nav">
-      <strong aria-live="polite">{values.food ? (results[0]?.foodName ?? String(values.food)) : 'Bread index'} · {results.length}</strong>
+      <strong aria-live="polite">{values.food ? (results.length ? displayName(results[0]) : String(values.food)) : 'Bread index'} · {results.length}</strong>
       <button onClick={() => { setControls(reset); flyTo(home); }}>Clear all</button>
     </div>
     <input type="search" aria-label="Search breads" placeholder="Name, script, place or method…"
@@ -92,19 +94,19 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
       <button aria-label="Previous bread" disabled={!results.length} onClick={() => step(-1)}>←</button>
       <select aria-label="Find a bread" value={current?.id ?? ''} onChange={e => setControls({ record: e.target.value })}>
         <option value="">Explore a bread…</option>
-        {results.map(r => <option value={r.id} key={r.id}>{r.foodName} · {r.bakery ?? r.city}{points.has(r.id) ? '' : ' · No pin'}</option>)}
+        {results.map(r => <option value={r.id} key={r.id}>{displayName(r)} · {r.bakery ?? r.city}{points.has(r.id) ? '' : ' · No pin'}</option>)}
       </select>
       <button aria-label="Next bread" disabled={!results.length} onClick={() => step(1)}>→</button>
     </div>
-    {current && <article ref={detailRef} tabIndex={-1} aria-label={current.foodName} aria-live="polite">
-      <strong>{current.bakery || current.foodName}</strong> · {current.city}
-      {current.localName && current.localName !== current.foodName && !current.italy && !current.breadWiki && !current.north && current.id !== current.west?.id && <div dir="auto">{current.localName}</div>}
+    {current && <article ref={detailRef} tabIndex={-1} aria-label={displayName(current)} aria-live="polite">
+      <strong>{current.bakery || displayName(current)}</strong> · {current.city}
+      {current.localName && current.localName !== current.foodName && !current.regional && !current.italy && !current.breadWiki && !current.north && current.id !== current.west?.id && <div dir="auto">{current.localName}</div>}
       <p>{current.note}</p>
       <RegionalNotes evidence={current.asia ?? current.west ?? current.breadWiki} id={current.id} />
       {current.italy?.historical && <p>Historical bread · no current maker association</p>}
       {current.italy?.associationOnly && <small>Additional regional association</small>}
       {current.italy?.sense && <small>Sense · {current.italy.sense}</small>}
-      <RegionalNotes evidence={current.north ?? current.italy} id={current.id} />
+      <RegionalNotes evidence={current.north ?? current.italy ?? current.regional} id={current.id} />
       {here && here.length > 1 && here.length < results.length &&
         <button onClick={() => setControls({ group: here.map(r => r.id).join(',') })}>
           Browse this pin · {here.length}

@@ -7,7 +7,7 @@ export interface RegionalEvidence {
   scope?: string; placeRole?: string; relatedName?: string; relatedScope?: string;
   citations: {
     roles: string[]; locator?: string; credit: string; title: string; articleUrl: string; sourceUrl: string;
-    revision: string; revisionUrl: string; license: string; licenseUrl: string;
+    accessUrl?: string; revision: string; revisionUrl: string; license: string; licenseUrl: string;
     changes: string; verifiedOn: string; history?: string; termsUrl?: string; notice?: string; edition?: string; retrievedOn?: string;
   }[];
   display?: {
@@ -31,6 +31,7 @@ export function regionalLinks(e?: RegionalEvidence) {
   const links = e.citations.flatMap(c => [
     { label: [c.credit, c.title, c.locator, c.roles.join(', '), c.edition, c.retrievedOn, c.verifiedOn,
       ...(!c.licenseUrl ? [c.license, c.changes] : [])].filter(Boolean).join(' · '), url: c.articleUrl },
+    ...(c.accessUrl && c.accessUrl !== c.articleUrl ? [{ label: 'Accessed article · ' + c.title, url: c.accessUrl }] : []),
     ...(c.history ? [{ label: 'Contributor history · ' + c.title, url: c.history }] : []),
     ...(c.termsUrl ? [{ label: 'Reference terms', url: c.termsUrl }] : []),
     ...(c.revisionUrl ? [{ label: 'Revision ' + c.revision, url: c.revisionUrl }] : []),

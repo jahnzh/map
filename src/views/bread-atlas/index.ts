@@ -11,8 +11,12 @@ export interface Bread {
   localName?: string; bakery?: string; grain?: string; leaven?: string; heat?: string; shape?: string;
   recipe?: string; hydration?: number; flourG?: string; waterG?: string;
   precision: string; sourceUrl: string; citation: string; checked: string;
-  italy?: RegionalEvidence; north?: RegionalEvidence; breadWiki?: RegionalEvidence; asia?: RegionalEvidence; west?: RegionalEvidence; displayPrecision?: string; coordinateUrl?: string; recipeUrl?: string; evidenceUrl?: string;
+  regional?: RegionalEvidence; italy?: RegionalEvidence; north?: RegionalEvidence; breadWiki?: RegionalEvidence; asia?: RegionalEvidence; west?: RegionalEvidence; displayPrecision?: string; coordinateUrl?: string; recipeUrl?: string; evidenceUrl?: string;
 }
+export function displayName(row: Bread) {
+  return row.regional?.name ?? row.foodName;
+}
+
 export type Atlas = FeatureCollection<Point | null, Bread>;
 
 export const facets = {
@@ -48,7 +52,7 @@ export function predicate(controls: ControlValues, except?: Facet) {
     if (!query.length) return true;
     const text = searchText.get(row) ?? fold([row.foodName, row.localName, row.city, row.country,
       row.countryName, row.documentedPlace, row.continent, row.grain, row.bakery, row.category, row.note, row.shape, row.heat,
-      regionalText(row.asia), regionalText(row.west), regionalText(row.breadWiki), regionalText(row.north), regionalText(row.italy), row.leaven, row.alternateId, row.foodId].join(' '));
+      regionalText(row.asia), regionalText(row.west), regionalText(row.breadWiki), regionalText(row.north), regionalText(row.italy), regionalText(row.regional), row.leaven, row.alternateId, row.foodId].join(' '));
     searchText.set(row, text);
     return query.every(term => text.includes(term));
   };

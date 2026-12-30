@@ -1,0 +1,8 @@
+country,region,locality,precision,placeIds,basis,reason
+KE,Western Kenya,,region,,,Directional region with no defined boundary
+UG,,Kampala,locality,geonames:232422,Kampala city,
+ZA,,Durban,locality,geonames:1007311,Durban city in KwaZulu-Natal,
+TT,Trinidad,,region,geonames:3573592,Island of Trinidad,
+US,,New York City,locality,geonames:5128581,New York City settlement,
+US,North Carolina,,region,geonames:4482348,North Carolina state,
+US,Hawaii,,region,geonames:5855797,Hawaii state,

@@ -1,0 +1,7 @@
+placeId,country,adminCodes,type,name,asciiName,displayLat,displayLon,displayPrecision,sourceUrl,modified,retrieved,attribution,localNames
+geonames:3573592,TT,TT.00,ISL,Trinidad,Trinidad,10.46114,-61.25702,representative-area,https://www.geonames.org/3573592/,2019-04-13,2026-12-30,GeoNames CC BY 4.0 https://creativecommons.org/licenses/by/4.0/,Trinidad
+geonames:232422,UG,UG.C.37.8644170.8658346,PPLC,Kampala,Kampala,0.31628,32.58219,representative-settlement,https://www.geonames.org/232422/,2025-12-14,2026-12-30,GeoNames CC BY 4.0 https://creativecommons.org/licenses/by/4.0/,Kampala
+geonames:4482348,US,US.NC,ADM1,North Carolina,North Carolina,35.50069,-80.00032,representative-area,https://www.geonames.org/4482348/,2026-04-16,2026-12-29,GeoNames CC BY 4.0 https://creativecommons.org/licenses/by/4.0/,North Carolina
+geonames:5128581,US,US.NY,PPL,New York City,New York City,40.71427,-74.00597,representative-settlement,https://www.geonames.org/5128581/,2026-03-07,2026-12-29,GeoNames CC BY 4.0 https://creativecommons.org/licenses/by/4.0/,New York City
+geonames:5855797,US,US.HI,ADM1,Hawaii,Hawaii,20.78785,-156.38612,representative-area,https://www.geonames.org/5855797/,2026-04-16,2026-12-29,GeoNames CC BY 4.0 https://creativecommons.org/licenses/by/4.0/,Hawaii
+geonames:1007311,ZA,ZA.02.ETH.ETH,PPLA2,Durban,Durban,-29.8579,31.0292,representative-settlement,https://www.geonames.org/1007311/,2025-02-24,2026-12-29,GeoNames CC BY 4.0 https://creativecommons.org/licenses/by/4.0/,Durban

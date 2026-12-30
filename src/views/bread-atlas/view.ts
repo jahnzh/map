@@ -3,7 +3,7 @@ import { Popup } from 'maplibre-gl';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues, type SelectedFeature } from '../../lib/view-types';
 import { home, checkLinks, loadAtlas, predicate, Panel, related, reset, slug, type Bread } from './panel';
-import { markers } from './index';
+import { displayName, markers } from './index';
 
 const dots = slug + '-dots';
 const counts = slug + '-counts';
@@ -12,14 +12,15 @@ const colors = { starter: '#5eead4', yeast: '#ffbd61', plain: '#fd96ab', other: 
 const license = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 function describe(r: Bread): SelectedFeature {
-  const evidence = r.asia ?? r.west ?? r.breadWiki ?? r.north ?? r.italy;
+  const alternate = r.regional ? r.foodName : r.localName;
+  const evidence = r.asia ?? r.west ?? r.breadWiki ?? r.north ?? r.italy ?? r.regional;
   const links = [
     ...(r.evidenceUrl ? [{ label: r.bakery + ' · bakery confirmation', url: r.evidenceUrl }] : []),
     ...(r.recipeUrl ? [{ label: 'Wikibooks · ' + r.recipe + ' formula', url: r.recipeUrl }] : []),
     ...(r.coordinateUrl && !r.displayPrecision ? [{ label: r.precision.includes('city') ? 'Natural Earth · city coordinates' : 'Map position', url: r.coordinateUrl }] : []),
     ...regionalLinks(r.asia ?? r.west ?? r.breadWiki),
-    ...regionalLinks(r.north ?? r.italy),
-    ...(r.italy || r.north?.id === r.id ? [] : [
+    ...regionalLinks(r.north ?? r.italy ?? r.regional),
+    ...(r.regional || r.italy || r.north?.id === r.id ? [] : [
       { label: r.licenseUrl && r.licenseUrl !== license ? 'Source terms' : 'Adapted · CC BY-SA 4.0', url: r.licenseUrl ?? license },
     ]),
     ...(r.supportUrl && r.supportTitle ? [{ label: r.supportTitle, url: r.supportUrl }] : []),
@@ -30,8 +31,9 @@ function describe(r: Bread): SelectedFeature {
     ...related(r),
   ];
   return {
-    title: r.foodName, subtitle: [r.localName, r.bakery, r.city, r.country].filter(Boolean).join(' · '),
+    title: displayName(r), subtitle: [alternate !== displayName(r) && alternate, r.bakery, r.city, r.country].filter(Boolean).join(' · '),
     properties: {
+      ...(r.regional?.aliases.length ? { 'Local names': r.regional.aliases.join(' · ') } : {}),
       ...(r.documentedPlace ? { 'Documented place': r.documentedPlace } : {}),
       ...(r.north && r.north.id !== r.id ? { 'Additional evidence': r.north.description } : {}),
       ...(r.italy?.historical ? { Status: 'Historical bread · no current maker association' } : {}),
@@ -147,7 +149,7 @@ export default defineView({
       const r = feature.properties;
       const content = document.createElement('div');
       const name = document.createElement('strong');
-      name.textContent = count > 1 ? count + ' records · select group' : r.foodName;
+      name.textContent = count > 1 ? count + ' records · select group' : displayName(r);
       content.append(name, [r.bakery ?? r.city, r.grain, r.heat].filter(Boolean).join(' · '));
       label.setLngLat(feature.geometry.coordinates as [number, number]).setDOMContent(content);
       if (!label.isOpen()) label.addTo(map);
