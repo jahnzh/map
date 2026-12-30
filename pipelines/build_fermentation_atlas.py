@@ -14,6 +14,7 @@ See cuba-history and grenada source ledgers for public domain scope.
 Haiti project facts and ILO terms checked 30 December 2026 in haiti-sources.csv.
 Flexner, p. 76, https://pacificarchaeology.org/index.php/journal/article/view/347
 checked 2026-12-30, CC BY 4.0. Historical summary in mangareva.csv.
+Maghreb evidence checked 30 December 2026. URLs and CC BY and CC BY-SA 4.0 credits in atlas-regions/maghreb/sources.csv.
 Central Asian evidence checked 30 December 2026. URLs, CC BY and CC BY-SA 4.0 credits in atlas-regions/central-asia/sources.csv.
 Southeast Asian culinary evidence checked 30 December 2026. See atlas-regions/southeast-asia/sources.csv and local-sources.csv for article URLs and separate CC BY and CC BY-SA 4.0 notices.
 See fermentation-atlas/README.md for URLs, pinned editions and transformations.
@@ -55,8 +56,10 @@ PAPERS = {
 }
 
 
-def write_geojson(path: Path, features: list[dict[str, Any]], parts=()) -> None:
+def write_geojson(path: Path, features: list[dict[str, Any]], parts=(), credits=None) -> None:
     fc = {"type": "FeatureCollection", "features": features}
+    if credits:
+        fc["maghrebCredits"] = credits
     if parts:
         fc["parts"] = list(parts)
     text = json.dumps(fc, separators=(",", ":"), ensure_ascii=False)
@@ -418,6 +421,7 @@ nondairy = import_module(atlas_regions.prefix + 'atlas-regions.nondairy.release'
 africa = import_module(atlas_regions.prefix + "atlas-regions.africa-foods.release")
 latin = import_module(atlas_regions.prefix + "atlas-regions.latin-america.release")
 sea = import_module(atlas_regions.prefix + "atlas-regions.southeast-asia.release")
+maghreb = import_module(atlas_regions.prefix + "atlas-regions.maghreb.release")
 central = import_module(atlas_regions.prefix + "atlas-regions.central-asia.release")
 
 
@@ -463,6 +467,7 @@ def records():
     features.append(mangareva(anchors))
     sea.apply(features)
     central.apply(features, sea.local_credit)
+    maghreb.apply(features, sea.local_credit)
     validate(features)
     return features
 
@@ -495,13 +500,16 @@ def build_fermentation_atlas():
         json.dumps(download, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
     sea.downloads(items, OUT.parent)
     central.downloads(items, OUT.parent)
-    first, *remaining = chunks(items)
+    maghreb.downloads(items, OUT.parent)
+    credits = maghreb.compact(items)
+    overhead = len(json.dumps(credits, ensure_ascii=False, separators=(',', ':')).encode())
+    first, *remaining = chunks(items, budget=2_998_000 - overhead)
     parts = []
     for index, part in enumerate(remaining, start=2):
         path = OUT.with_name(f'{OUT.stem}-{index}.geojson')
         write_geojson(path, part)
         parts.append(path.name)
-    write_geojson(OUT, first, parts)
+    write_geojson(OUT, first, parts, credits)
 
 
 if __name__ == '__main__':

@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1593);
+  assert.equal(foods.length, 1631);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1565);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1603);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 197);
+  assert.equal(associations.filter(f => !f.geometry).length, 235);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -691,4 +691,52 @@ test('optional Arabic vocalization does not change the displayed name', () => {
   const e = {properties:{foodName:'كسكس الحْمُوم', localName:'المزيْت'}};
   for (const query of ['كسكس الحموم','المزيت']) assert.deepEqual(matches([e], {query}), [e]);
   assert.equal(e.properties.foodName,'كسكس الحْمُوم');
+});
+
+test('Maghreb names, specific links, photo membership and licence layers', async () => {
+  const { expandCredits } = await import('./atlas.ts');
+  const { breadPeer } = await import('../../lib/atlas-evidence.ts');
+  const { catalog } = await import('../../lib/food-photos/catalog.ts');
+  const json = path => JSON.parse(readFileSync(new URL('../../../' + path, import.meta.url)));
+  const root = json('public/data/fermentation-atlas.geojson');
+  const rows = expandCredits(root, root.features);
+  const photo = catalog(json('pipelines/food-photos/ledger.json'));
+  const bread = json('public/data/bread-atlas.geojson').features;
+  const associations = rows.filter(f => f.properties.maghreb);
+  assert.equal(associations.length, 38);
+  const peers = ['dz-baghrir','dz-matloue','dz-eddar','ma-batbout'];
+  for (const f of associations) {
+    const p = f.properties;
+    assert.equal(photo(p), undefined);
+    assert.equal(f.geometry, null);
+    const hits = bread.filter(b => breadPeer(b.properties, p));
+    assert.equal(hits.length, Number(peers.includes(f.id)), f.id);
+    assert.deepEqual(relatedFoods('bread-atlas',p,bread).map(x => x.foodName), hits.map(b => b.properties.foodName));
+    for (const order of [rows, [...rows].reverse(), [...rows].sort((a,b) => a.id.localeCompare(b.id))]) {
+      assert.equal(deepLink(order,navigate(focusId(p))), f);
+      if (hits.length) assert.equal(deepLink(order,navigate(p.foodId)), f);
+    }
+  }
+  for (const layer of ['by','by-sa']) {
+    for (const {recordId, evidence} of json('public/data/fermentation-atlas-maghreb-' + layer + '.json')) {
+      const p = rows.find(f => f.id === recordId).properties;
+      const restored = [p.maghreb, ...(p.maghrebNotes ?? [])].find(e => e?.id === evidence.id);
+      assert.deepEqual(restored, evidence);
+    }
+  }
+  const search = query => orderedResults(matches(rows,{query,continent:'Africa'}),query);
+  for (const [term,id] of Object.entries({
+    'كسكس الحموم':'dz-hamoum','كسكس الحْمُوم':'dz-hamoum','المزيت':'dz-hamoum',
+    'المزيْت':'dz-hamoum', hatita:'ma-baghrir','حتيته':'ma-baghrir',thighrifine:'dz-baghrir',
+    'تيبوجاجين':'dz-baghrir','زريك':'mr-zrig','زريق':'mr-zrig', ighi:'dz-lben',ikkil:'dz-raib',
+  })) {
+    const hits = search(term);
+    assert.equal(hits[0].id,id,term);
+    assert.deepEqual(hits.filter(f => f.properties.maghreb).map(f => f.id), [id],term);
+  }
+  assert.deepEqual(search('البغرير').map(f => f.id).sort(), ['dz-baghrir','ma-baghrir']);
+  const hoggar = search('Hoggar').find(f => f.id === 'aoules-dz');
+  assert.ok(hoggar.properties.noteOnly);
+  assert.equal(hoggar.geometry,null);
+  assert.equal(photo(hoggar.properties),undefined);
 });

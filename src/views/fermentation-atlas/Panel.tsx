@@ -52,7 +52,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   const sites = groupSites(matches(entries, { ...values, site: '' }));
   const ordered = useMemo(() => orderedResults(results, String(values.query)), [results, values.query]);
   const cards = ordered.map(({ properties: row }) => {
-    if (row.sea || row.central) return { ...row, foodName: row.localName };
+    if (row.sea || row.central || row.maghreb) return { ...row, foodName: row.localName };
     const place = recordPlace(row);
     return place === row.place ? row : { ...row, place };
   });
@@ -71,10 +71,11 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   const selected = results.find(e => e.id === values.selection);
   const p = selected?.properties;
   const detail = p?.nondairy;
+  const regional = p?.central ?? p?.maghreb;
   const parent = p?.latin?.historical && p.latin.parentId
     ? entries.find(e => e.id === p.latin?.referenceId && e.properties.foodId === p.latin?.parentId)
-    : p?.central?.parentId
-      ? entries.find(e => e.id === p.central?.referenceId && e.properties.foodId === p.central?.parentId)
+    : regional?.parentId
+      ? entries.find(e => e.id === regional.referenceId && e.properties.foodId === regional.parentId)
       : undefined;
   const reference = parent ?? (detail?.referenceId && entries.find(e => e.id === detail.referenceId));
   const nearby = selected ? sites.get(site(selected)) ?? [] : [];
@@ -122,6 +123,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       {detail && <small>{detail.action === 'enrich' ? 'Supporting evidence' : 'Association'}
         {selected?.geometry && ' · Settlement only, no origin or venue implied'}</small>}
       <p>{p.context}</p>
+      {p.maghreb?.uncertainty && <p>{p.maghreb.uncertainty}</p>}
       {detail?.terms.map(t => <small key={t.term}>
         {t.scope === 'article' ? 'Review-wide term' : 'Term in this account'} · <span lang={t.language}>{t.term}</span>
       </small>)}
@@ -132,8 +134,8 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         const destination = camera(reference);
         if (destination) flyTo(destination);
       }}>{parent || detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {parent?.properties.foodName ?? reference.properties.place}</button>}
-      <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin ?? p.oceania ?? p.sea ?? p.central} id={p.recordId} />
-      {[...(p.seaNotes ?? []), ...(p.centralNotes ?? [])].map(note => <section key={note.id}>
+      <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin ?? p.oceania ?? p.sea ?? p.central ?? p.maghreb} id={p.recordId} />
+      {[...(p.seaNotes ?? []), ...(p.centralNotes ?? []), ...(p.maghrebNotes ?? [])].map(note => <section key={note.id}>
         <div><small>{note.action === 'native' ? 'Local spelling' : note.action === 'alias' ? 'Alternate name' : 'Attached observation'} · {note.citations[0].license} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
       </section>)}
@@ -191,7 +193,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       }}>
         <option value="" disabled>{results.length ? 'Visit a record…' : 'No matches'}</option>
         {ordered.map(({ properties: r, geometry }) =>
-          <option key={r.recordId} value={r.recordId}>{r.sea || r.central ? r.localName : r.foodName} · {recordPlace(r)}{geometry ? '' : ' · No pin'}</option>)}
+          <option key={r.recordId} value={r.recordId}>{r.sea || r.central || r.maghreb ? r.localName : r.foodName} · {recordPlace(r)}{geometry ? '' : ' · No pin'}</option>)}
       </select>
       <button aria-label="Next record" disabled={!results.length} onClick={() => step(1)}>→</button>
     </div>

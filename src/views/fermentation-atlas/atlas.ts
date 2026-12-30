@@ -76,12 +76,37 @@ export interface Tradition {
 }
 
 export type Entry = Feature<Point | null, Tradition>;
-type Snapshot = FeatureCollection<Point | null, Tradition> & { parts?: string[] };
+type Citation = RegionalEvidence['citations'][number];
+type Snapshot = FeatureCollection<Point | null, Tradition> & {
+  parts?: string[];
+  maghrebCredits?: Record<string, Omit<Citation, 'locator' | 'roles'>>;
+};
+
+// The snapshot stores one copy per work. Keep each use's own role and locator.
+// Clone the affected records so repeated loads never modify the fetch cache.
+export function expandCredits(root: Snapshot, entries: Entry[]) {
+  const credits = root.maghrebCredits;
+  if (!credits) return entries;
+  function expand<T extends RegionalEvidence>(e: T): T {
+    return { ...e, citations: e.citations.map((c: Citation & {key?: string}) => {
+      const source = c.key && credits?.[c.key];
+      if (!source) throw new Error('Missing citation for ' + e.id);
+      return { ...source, ...c };
+    }) };
+  }
+  return entries.map(f => {
+    const p = f.properties;
+    if (!p.maghreb && !p.maghrebNotes) return f;
+    return { ...f, properties: { ...p, maghreb: p.maghreb && expand(p.maghreb),
+      maghrebNotes: p.maghrebNotes?.map(expand) } };
+  });
+}
+
 export async function load() {
   const root = await fetchCachedJson<Snapshot>(dataUrl(slug + '.geojson'));
-  if (!root.parts?.length) return root;
-  const others = await Promise.all(root.parts.map(part => fetchCachedJson<Snapshot>(dataUrl(part))));
-  return { ...root, features: root.features.concat(...others.map(data => data.features)) };
+  const others = await Promise.all((root.parts ?? []).map(part => fetchCachedJson<Snapshot>(dataUrl(part))));
+  const entries = root.features.concat(...others.map(data => data.features));
+  return { ...root, features: expandCredits(root, entries) };
 }
 export const reset = { scope: '', continent: '', site: '', category: '', kind: '', precision: '', query: '', substrate: '', process: '', timeGroup: '', food: '', selection: '' };
 

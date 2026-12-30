@@ -7,6 +7,7 @@ from pipelines import build_fermentation_atlas as atlas
 
 
 class CentralAsia(unittest.TestCase):
+    @patch.object(atlas.maghreb, 'apply', lambda *_: None)
     def test_preservation(self):
         with patch.object(atlas.central, 'apply'):
             before = atlas.records()

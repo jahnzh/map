@@ -17,14 +17,16 @@ class FermentationAtlas(unittest.TestCase):
         cls.snapshot = json.loads(atlas.OUT.read_text(encoding='utf-8'))
         cls.all_features = cls.snapshot['features']
         # Keep the original inventory regression checks separate from regional additions.
-        cls.features = [f for f in cls.all_features if 'latin' not in f['properties'] and 'sea' not in f['properties'] and 'central' not in f['properties'] and
+        cls.features = [f for f in cls.all_features if 'maghreb' not in f['properties'] and 'latin' not in f['properties'] and 'sea' not in f['properties'] and 'central' not in f['properties'] and
                         not f['id'].startswith(('asia-east-fermentation-', 'west-', 'nondairy-', 'af88-', 'pf-mangareva-'))]
         cls.rows = [f['properties'] for f in cls.features]
         cls.by_record = {p['recordId']:p for p in cls.rows}
 
     def test_snapshot_replays(self):
         self.assertEqual(self.snapshot['type'], 'FeatureCollection')
-        self.assertEqual(list(atlas.records()), self.all_features)
+        features = atlas.records()
+        self.assertEqual(atlas.maghreb.compact(features), self.snapshot['maghrebCredits'])
+        self.assertEqual(features, self.all_features)
         self.assertLess(atlas.OUT.stat().st_size, 3_000_000)
         self.assertEqual(len(self.rows), 1221)
         self.assertEqual(len(set(p['place'] for p in self.rows)), 235)

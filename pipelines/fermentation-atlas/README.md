@@ -1,6 +1,6 @@
 # Fermentation Atlas · inventory and source ledger
 
-The current build includes 1,565 food associations including 197 text-only records, 28 separately counted [supporting records and their credits](../atlas-regions/nondairy), plus six unpinned cider designations. The 18 [African observations](../atlas-regions/africa-foods) attached to these records have no points of their own and do not increase the totals. The [Maloha source](../atlas-regions/africa-foods/sudan-sources.csv) has a separate Creative Commons Attribution notice with no specified version. Replay with `python3 pipelines/build_fermentation_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+The current build includes 1,603 food associations including 235 text-only records, 28 separately counted [supporting records and their credits](../atlas-regions/nondairy), plus six unpinned cider designations. The 18 [African observations](../atlas-regions/africa-foods) attached to these records have no points of their own and do not increase the totals. The [Maloha source](../atlas-regions/africa-foods/sudan-sources.csv) has a separate Creative Commons Attribution notice with no specified version. Replay with `python3 pipelines/build_fermentation_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
 
 ## Original collection
 
@@ -123,3 +123,10 @@ The 29 text-only associations include one named variety. 19 notes and 13 alterna
 Country listings describe culinary use, without assigning an origin or a production site. The grouping of pişme with baursak and the match between スズマ and süzme are editorial. Spelling notes belong to the cited country association only. The [ShareAlike export](../../public/data/fermentation-atlas-central-by-sa.json) retains per-item contributors, edition links, revision histories, source passages by locator, access dates and changes under [Wikimedia’s licensing terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en#7._Licensing_of_Content).
 
 The Kyrgyz bread listing establishes a fried bread. The [Boortsog article](https://en.wikipedia.org/w/index.php?oldid=1391530431) gives a leavened example without an inline citation. That limitation travels with the country record and the download.
+
+
+### Maghreb
+
+The [source ledger](../atlas-regions/maghreb/sources.csv) identifies eight journal articles and 17 Wikipedia revisions, checked 30 December 2026. Preserve the [CC BY 4.0 layer](../atlas-regions/maghreb/by.csv) and [CC BY-SA 4.0 layer](../atlas-regions/maghreb/by-sa.csv) separately. Recheck the article, edition and linked terms for each change. Refresh with the command above and run `python3 -m unittest pipelines.test_maghreb`. Each use references its source by key in the GeoJSON collection’s `maghrebCredits` dictionary. The two JSON downloads expand those references with each use’s locator and role.
+
+These 38 associations are text only. The 36 spellings and 12 notes attach to existing or new records without adding locations. Interview and sampling areas document the scope of studies. Linguistic forms do not define geographic boundaries. Only four country-level pairs link to Bread. Moroccan Baghrir and the narrower leavened Kesra have no matching regional Bread entry.

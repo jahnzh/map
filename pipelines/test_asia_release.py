@@ -10,6 +10,7 @@ from pipelines import asia_release as batch, build_bread_atlas, build_fermentati
 
 class AsiaRelease(unittest.TestCase):
     # The later Malaysian evidence references the Pekasam record added in this step.
+    @patch.object(build_fermentation_atlas.maghreb, "apply", lambda *_: None)
     @patch.object(build_fermentation_atlas.central, "apply", lambda *_: None)
     @patch.object(build_fermentation_atlas.sea, "apply", lambda *_: None)
     def test_delta(self):
