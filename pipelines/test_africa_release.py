@@ -7,6 +7,7 @@ from pipelines import build_fermentation_atlas as atlas
 
 
 class CulinaryEvidence(unittest.TestCase):
+    @patch.object(atlas.latin, "apply", lambda *_: None)
     def test_prior_associations(self):
         with patch.object(atlas.africa, 'apply'):
             prior = atlas.records()

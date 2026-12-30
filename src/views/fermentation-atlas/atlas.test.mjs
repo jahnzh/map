@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1474);
+  assert.equal(foods.length, 1496);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1446);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1468);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 78);
+  assert.equal(associations.filter(f => !f.geometry).length, 100);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -223,4 +223,46 @@ test('Terkeen finds the unpinned Sudanese consumption account with its own notic
   assert.equal(hits[0].geometry, null);
   assert.equal(hits[0].properties.licence, undefined);
   assert.equal(hits[0].properties.africa.citations[0].licenseUrl, '');
+});
+
+test('Colombian namesakes have independent searches, links and photo membership', async () => {
+  const { catalog } = await import('../../lib/food-photos/catalog.ts');
+  const json = path => JSON.parse(readFileSync(new URL('../../../' + path, import.meta.url)));
+  const photo = catalog(json('pipelines/food-photos/ledger.json'));
+  const find = query => matches(features, { ...reset, query });
+  for (const [name, food, other, title] of [
+    ['Masato', 'masato-cereal-colombia', 'masato-peru', 'Masato (Colombia, maize or rice)'],
+    ['Kumis', 'kumis-colombia', 'kumis-mongolia', 'Kumis (Colombia, cow’s milk)'],
+  ]) {
+    const current = deepLink(features, navigate(food));
+    const previous = features.find(f => f.id === other);
+    assert.deepEqual(find(name).map(f => f.id).sort(), [other, current.id].sort());
+    assert.equal(current.properties.foodName, title);
+    assert.equal(current.properties.latin.name, name);
+    assert.deepEqual(find(title), [current]);
+    assert.deepEqual(matches(features, { ...reset, food }), [current]);
+    assert.equal(deepLink(features, navigate(previous.properties.foodId)), previous);
+    for (const view of ['bread-atlas', 'microbial-world-of-food']) {
+      assert.deepEqual(relatedFoods(view, current.properties, json('public/data/' + view + '.geojson').features), []);
+    }
+    assert.equal(photo(current.properties), undefined);
+    assert.equal(photo(previous.properties)?.id, name === 'Kumis' ? 'kumis-495933a5' : undefined);
+  }
+  for (const query of ['Айраг', 'Airag', 'Masato de yuca', 'Koumiss']) {
+    assert.ok(!find(query).some(f => f.properties.country === 'CO'));
+  }
+  assert.ok(features.filter(f => f.properties.latin).every(f => !photo(f.properties)));
+});
+
+test('Latin American and Caribbean study references stay text-only', () => {
+  for (const [query, id] of [
+    ['Cundinamarca-Tolima', 'lac-co-masato'], ['Flamstead', 'lac-jm-roots'],
+    ['Pifo', 'chicha-de-jora-ec'], ['Cross-Cutucu', 'chicha-cassava-ec'],
+    ['Acapulco', 'lac-mx-tuba'], ['Tena', 'lac-ec-chonta'],
+  ]) {
+    const hit = matches(features, { ...reset, query }).find(f => f.id === id);
+    assert.equal(hit.geometry, null);
+    const anchor = features.find(f => f.id === id);
+    if (anchor.geometry) assert.equal(matches(features, { ...reset, query, site: site(anchor) }).length, 0);
+  }
 });

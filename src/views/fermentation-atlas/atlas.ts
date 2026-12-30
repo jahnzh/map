@@ -40,6 +40,8 @@ export interface Tradition {
   source: string;
   asia?: RegionalEvidence; west?: RegionalEvidence;
   africa?: RegionalEvidence;
+  latin?: RegionalEvidence;
+  latinNotes?: RegionalEvidence[];
   africaNotes?: (RegionalEvidence & { basis: string })[];
   nondairy?: PracticeEvidence;
   displayPrecision?: string;
@@ -134,7 +136,7 @@ function searchable(p: Tradition) {
   let value = index.get(p);
   if (value === undefined) {
     value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), regionalText(p.asia), regionalText(p.west),
-      regionalText(p.nondairy), regionalText(p.africa),
+      regionalText(p.nondairy), regionalText(p.africa), regionalText(p.latin),
       ...(p.nondairy?.terms.filter(t => t.scope === 'evidence').map(t => t.term) ?? []),
       p.ingredients, p.place, p.legacyPlace, p.country,
       p.continent, p.context, p.producer, p.category, p.process, p.foodId, p.source].join(' '));
@@ -168,7 +170,7 @@ export function matches(entries: Entry[], controls: ControlValues) {
       (!controls.timeGroup || controls.timeGroup === p.timeGroup))) return false;
     if (terms.every(term => searchable(p).includes(term))) return true;
     // A market or study mentioned in one note cannot inherit the parent point.
-    if (controls.site || !p.africaNotes?.some(note => {
+    if (controls.site || ![...(p.africaNotes ?? []), ...(p.latinNotes ?? [])].some(note => {
       const text = fold(regionalText(note));
       return terms.every(term => text.includes(term));
     })) return false;

@@ -2,6 +2,9 @@
 """Build the curated baseline and reviewed inventory offline.
 FermDB (28 Dec 2026), Zinno et al. Table S1 and Guerra et al. (29 Dec 2026)
 are CC BY 4.0. Natural Earth labels (28 Dec) are public domain.
+Latin America and Caribbean (30 Dec 2026) adds 22 associations and 28 notes
+under CC BY 4.0, plus one Shuar note under CC BY 3.0. Full URLs and credits
+are in atlas-regions/latin-america/*-sources.csv.
 See fermentation-atlas/README.md for URLs, pinned editions and transformations.
 
 Retrieved 2026-12-27. English Wikipedia contributors, https://en.wikipedia.org/wiki/
@@ -396,6 +399,7 @@ def validate(features):
 
 nondairy = import_module(atlas_regions.prefix + 'atlas-regions.nondairy.release')
 africa = import_module(atlas_regions.prefix + "atlas-regions.africa-foods.release")
+latin = import_module(atlas_regions.prefix + "atlas-regions.latin-america.release")
 
 
 def records():
@@ -407,6 +411,7 @@ def records():
     atlas_regions.apply("fermentation", features, anchors)
     features.extend(nondairy.records(features, anchors))
     africa.apply(features, anchors)
+    latin.apply(features, anchors)
     validate(features)
     return features
 
@@ -432,6 +437,7 @@ def build_fermentation_atlas():
     atlas_regions.downloads("fermentation", items, OUT.parent)
     nondairy.download(items, OUT.parent)
     africa.downloads(items, OUT.parent)
+    latin.downloads(items, OUT.parent)
     first, *remaining = chunks(items)
     parts = []
     for index, part in enumerate(remaining, start=2):

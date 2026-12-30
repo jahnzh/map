@@ -1,0 +1,2 @@
+id,action,foodId,referenceId,parentId,name,language,aliases,country,region,locality,precision,category,role,description,citations,uncertainty,rights,verifiedOn,ingredients,substrate
+lac-ec-shuar,note,chicha-cassava,chicha-cassava-ec,,Chicha,und,[],EC,"Cross-Cutucú, Morona Santiago",,region,Beverages,community use,A Shuar study documents cassava chicha in the Ecuadorian Amazon.,"shuar:Abstract first sentence, Population and location and Sample collection",The study does not name the villages.,CC BY 3.0,2026-12-30,,
