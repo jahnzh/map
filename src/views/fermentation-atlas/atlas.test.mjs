@@ -887,3 +887,26 @@ test('West African alternate names stay attached to their own records', () => {
     }
   }
 });
+
+test('West African palm wine accounts do not identify Nigerian samples', async () => {
+  const { related } = await import('../microbial-world-of-food/atlas.ts');
+  const samples = JSON.parse(readFileSync(new URL('../../../public/data/microbial-world-of-food.geojson', import.meta.url))).features;
+  const base = new URL('https://example.org/map/');
+  const destination = 'microbial-world-of-food';
+  const ids = new Set(samples.map(f => f.properties.foodId));
+  const reverse = [...ids].filter(id => related(id,base).some(l => new URL(l.url).searchParams.get('view') === 'fermentation-atlas'));
+  assert.equal(reverse.length, 18);
+  assert.deepEqual(related('palm-wine', base), []);
+  const scoped = {foodId: 'palm-wine', country: 'NG', westAfrica: {}};
+  assert.deepEqual(relatedFoods(destination, scoped, samples), []);
+  assert.equal(relatedFoods(destination, {...scoped, westAfrica: undefined}, samples).length, 1);
+  const orders = rows => [rows, [...rows].reverse(), [...rows].sort((a,b) => a.id.localeCompare(b.id))];
+  const expected = features.filter(f => relatedFoods(destination, f.properties, samples).length).map(f => f.id).sort();
+  assert.equal(expected.length, 30);
+  for (const [i, rows] of orders(features).entries()) {
+    const peers = orders(samples)[i];
+    const matches = rows.filter(f => relatedFoods(destination, f.properties, peers).length);
+    assert.deepEqual(matches.map(f => f.id).sort(), expected);
+    for (const id of reverse) assert.equal(deepLink(rows, navigate(id)).properties.foodId, id);
+  }
+});

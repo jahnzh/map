@@ -150,6 +150,8 @@ export function deepLink(entries: Entry[], initialFood: string | null) {
 }
 
 export function relatedFoods(view: string, entry: Tradition, records: { properties: PeerFood }[]) {
+  // These regional accounts do not identify the Nigerian palm wine samples.
+  if (view === 'microbial-world-of-food' && entry.foodId === 'palm-wine' && entry.westAfrica) return [];
   // Kyrgyz use and the Yaghnob staple have no corresponding sampling sites.
   if (view === 'microbial-world-of-food' && entry.central) return [];
   // Microbial's cacao record describes Colombian samples only.
