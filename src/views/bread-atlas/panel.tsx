@@ -1,3 +1,4 @@
+import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads, Glossary } from '../../lib/AtlasSources';
 import { useEffect, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
@@ -74,6 +75,8 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
     setControls({ record: results[(start + delta + results.length) % results.length].id });
   }
   return <div className="bread-panel">
+    <Photos rows={results} selected={current} mapped={row => points.has(row.id)}
+      visit={row => setControls({ record: row.id })} />
     <div className="bread-nav">
       <strong aria-live="polite">{values.food ? (results[0]?.foodName ?? String(values.food)) : 'Bread index'} · {results.length}</strong>
       <button onClick={() => { setControls(reset); flyTo(home); }}>Clear all</button>

@@ -1,0 +1,44 @@
+.photo-browse, .photo-portrait { margin: 0; overflow-wrap: anywhere; font-size: 12px; }
+.photo-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.photo-browse .photo-cards button {
+  padding: 0 0 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  overflow: hidden;
+  white-space: normal;
+}
+.photo-cards img { width: 100%; height: 74px; object-fit: cover; background: #08090a; }
+.photo-cards :is(b, span) { padding: 4px 5px 0; line-height: 1.2; font-size: 12px; }
+.photo-cards span { color: var(--fg-muted); }
+.photo-pages, .photo-portrait header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.photo-pages { margin-top: 5px; }
+.photo-browse .photo-pages button { min-width: 44px; font-size: 20px; }
+.photo-pages button:disabled { opacity: .45; }
+.photo-credit { margin-block: 6px; color: var(--fg-muted); line-height: 1.5; }
+:is(.photo-browse, .photo-portrait) .photo-credit a { display: inline; text-decoration: underline; }
+.photo-portrait .photo-expand { display: block; position: relative; width: 100%; overflow: hidden; padding: 0; cursor: zoom-in; }
+.photo-expand img { display: block; width: 100%; height: clamp(128px, 21dvh, 184px); object-fit: cover; background: #08090a; }
+.photo-expand span { position: absolute; bottom: 6px; right: 6px; border-radius: 6px; padding: 6px 9px; color: white; background: #08090ad9; }
+.photo-portrait figcaption { margin-top: 5px; }
+.photo-portrait dialog {
+  margin: auto;
+  padding: 0;
+  width: min(94vw, 960px);
+  max-height: 94dvh;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--fg);
+  border-radius: 14px;
+}
+.photo-portrait dialog > div { padding: 14px; }
+.photo-portrait dialog::backdrop { background: #02050bd9; }
+.photo-portrait dialog img { display: block; margin: 10px auto; max-width: 100%; max-height: 66dvh; }
+.photo-portrait dialog header { font-size: 16px; }
+.photo-portrait dialog button { min-height: 44px; white-space: nowrap; }
+.photo-cards button:focus-visible { outline-offset: -2px; }
+.photo-cards button:hover img { filter: brightness(1.08); }
+.photo-cards button > b:first-child { padding-top: 8px; }
+.photo-portrait summary, .photo-browse summary { color: var(--accent-text); }
+.photo-portrait summary:focus-visible, .photo-browse summary:focus-visible { outline-offset: -2px; }

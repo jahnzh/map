@@ -1,3 +1,4 @@
+import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads } from '../../lib/AtlasSources';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
@@ -77,6 +78,9 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   ] as const;
 
   return <div className="fa-panel">
+    <Photos rows={ordered.map(e => e.properties)} selected={p}
+      mapped={row => !!ordered.find(e => e.properties === row)?.geometry}
+      visit={row => visit(ordered.find(e => e.properties === row)!)} />
     <div className="fa-line">
       <strong aria-live="polite">{values.food ? entries.find(e => e.properties.foodId === values.food)?.properties.foodName : 'Records'} · {results.length}</strong>
       <button onClick={() => { setControls(reset); flyTo({ center: [31, 24], zoom: 1.96 }); }}>Clear all</button>
