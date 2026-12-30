@@ -16,6 +16,8 @@ Flexner, p. 76, https://pacificarchaeology.org/index.php/journal/article/view/34
 checked 2026-12-30, CC BY 4.0. Historical summary in mangareva.csv.
 Wiktionary, Wikipedia and Wikivoyage (CC BY-SA 4.0) and Awoyale et al. (CC BY 4.0)
 checked 30 December 2026. URLs and notices in atlas-regions/west-africa/{sahel,liberia}-sources.csv.
+Central African Wikipedia inventories (CC BY-SA 4.0), checked 30 December 2026.
+See atlas-regions/west-africa/central-sources.csv for URLs and notices.
 West African studies checked 30 December 2026. CC BY 4.0 credits and URLs in atlas-regions/west-africa/sources.csv.
 Regional Wikipedia and Wikivoyage accounts (CC BY-SA 4.0) and the Ouagadougou survey (CC BY 3.0)
 checked 30 December 2026. URLs and notices in atlas-regions/west-africa/{regional,ouagadougou}-sources.csv.
