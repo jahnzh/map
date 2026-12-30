@@ -787,3 +787,23 @@ test('contrast passages supply no aliases or geographic matches', () => {
   assert.match(notes.find(n => n.id === 'mr-walata').uncertainty, /French rendering/);
   assert.equal(notes.find(n => n.id === 'ly-sfinz-meal').action, 'note');
 });
+
+test('West African family defaults and regional returns are independent of row order', () => {
+  for (const [foodId, id] of Object.entries({
+    mawe:'mawe-bj', fura:'fura-ng', ogi:'ogi-nigeria', agbelima:'agbelima-bj',
+    attieke:'attieke-ivory-coast', garri:'garri-ghana', degue:'degue-bf', otika:'otika-ng',
+  })) {
+    const target = features.find(f => f.id === id);
+    assert.ok(target);
+    const sibling = prefix => ({ properties: { foodId, recordId: prefix + foodId, africa: { id: prefix + foodId } } });
+    const left = sibling('wf-aa-'), right = sibling('wf-zz-');
+    for (const rows of [[left,target,right],[right,target,left],[target,left,right]]) {
+      assert.equal(deepLink(rows, navigate(foodId)), target);
+      for (const f of [left,right]) {
+        assert.equal(focusId(f.properties), f.properties.recordId);
+        assert.equal(deepLink(rows, navigate(focusId(f.properties))), f);
+      }
+    }
+    assert.equal(deepLink([left,right], navigate(foodId)), undefined);
+  }
+});

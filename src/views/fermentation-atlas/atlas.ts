@@ -113,6 +113,8 @@ export function clearFood(outgoing?: string) {
 // and let a regional result reopen itself within that family.
 const regionalTargets = new Set(['leben-ma', 'leben-tn', 'is-do-mabi', 'is-cu-chicha', 'gd20-cacao', 'ht24-cacao']);
 const familyTargets = new Map(Object.entries({
+  mawe: 'mawe-bj', fura: 'fura-ng', ogi: 'ogi-nigeria', agbelima: 'agbelima-bj',
+  attieke: 'attieke-ivory-coast', garri: 'garri-ghana', degue: 'degue-bf', otika: 'otika-ng',
   leben: 'leben-cy', 'laban-rayeb': 'laban-rayeb-eg', 'dz-smen': 'west-cleared-fermentation-dz-smen',
   zebda: 'dz-zebda', jben: 'dz-jben', klila: 'dz-klila', kadid: 'tn-kadid', baghrir: 'dz-baghrir',
   sfenj: 'dz-lesfeng', baursak: 'asia-east-fermentation-baursak',
@@ -123,7 +125,7 @@ const familyTargets = new Map(Object.entries({
 }));
 
 export function focusId(p: Tradition) {
-  return p.maghreb || p.central || p.sea || regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
+  return p.recordId.startsWith('wf-') || p.maghreb || p.central || p.sea || regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
 }
 
 export function deepLink(entries: Entry[], initialFood: string | null) {
@@ -131,7 +133,7 @@ export function deepLink(entries: Entry[], initialFood: string | null) {
   const family = id && familyTargets.get(id);
   const focus = id && id === initialFood ? entries.find(e =>
     family ? e.properties.foodId === id && e.properties.recordId === family :
-    regionalTargets.has(id) || e.properties.maghreb?.id === id || e.properties.central?.id === id || e.properties.sea?.id === id ? e.properties.recordId === id :
+    id.startsWith('wf-') || regionalTargets.has(id) || e.properties.maghreb?.id === id || e.properties.central?.id === id || e.properties.sea?.id === id ? e.properties.recordId === id :
     id === 'appam' ? e.properties.recordId === 'appam-kerala' && e.properties.foodId === id
       : id === 'selroti' ? e.properties.recordId === 'selroti-np'
       : e.properties.foodId === id || e.properties.asia?.foodId === id) : undefined;
