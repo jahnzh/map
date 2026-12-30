@@ -1,0 +1,89 @@
+.studio-open { margin-top: 10px }
+.studio-trigger { min-height: 32px }
+@media (max-width: 1100px) {
+  .topbar-left .trigger-cat, .topbar-left .pill-badge { display: none }
+  .topbar-left { max-width: 100%; padding-inline: 5px; gap: 4px }
+  .view-switcher, .catalog-trigger, .trigger-title { min-width: 0 }
+  .trigger-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .sidebar { top: 124px }
+}
+@media (max-width: 530px) {
+  .topbar-left { width: 100% }
+  .topbar-left .brand, .topbar-left .divider, .topbar-right .divider { display: none }
+  .view-switcher, .catalog-trigger { flex: 1 }
+  .topbar-right { max-width: 100%; overflow-x: auto; white-space: nowrap }
+}
+
+.studio {
+  --ink: #162f40;
+  --teal: #006861;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  border: none; background: #f2f6f7; color: var(--ink);
+  font: 15px/1.5 system-ui, sans-serif;
+}
+.studio[open] { display: flex; flex-direction: column; overflow: hidden }
+.studio header {
+  display: flex; align-items: center; gap: 10px; padding: 8px 16px;
+  background: #102b39; color: white;
+}
+.studio header strong { margin-right: auto }
+.studio button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border: 1px solid #72909d; border-radius: 8px;
+  font: 600 14px system-ui; color: inherit; background: transparent;
+  cursor: pointer; min-height: 42px;
+}
+.studio button:disabled { opacity: .55; cursor: default }
+.studio button:hover:enabled { background: #245363; color: white }
+.studio :focus-visible { outline: 3px solid #eb942b; outline-offset: 2px }
+.studio main { overflow-y: auto; padding: clamp(16px, 3vw, 38px) max(16px, (100% - 820px)/2) }
+.studio h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.2; letter-spacing: -.04em }
+.studio p { margin-top: 8px }
+.studio fieldset {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 10px; margin: 24px 0 18px; border: none; min-width: 0;
+}
+.studio legend, .studio h2 { font-weight: 700; font-size: 16px }
+.studio legend { display: flex; align-items: center; gap: 8px; margin-bottom: 10px }
+.studio-layer {
+  background: white; border: 1px solid #bdcdd3; border-radius: 12px;
+  padding: 0 14px 12px; font-size: 13px; color: #38566a;
+}
+.studio-layer:has(:checked) { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); background: #ecfaf6 }
+.studio-layer label { display: flex; gap: 12px; align-items: flex-start; padding-block: 14px 4px; cursor: pointer }
+.studio-layer input { flex: none; width: 20px; height: 20px; accent-color: var(--teal); margin-top: 2px }
+.studio-layer b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 3px }
+.studio-layer i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px }
+.studio-layer a { display: block; margin-left: 32px; color: var(--teal); text-underline-offset: 3px }
+.studio section { font-size: 14px }
+.studio [role=alert] { color: #a0240c; font-weight: 600 }
+.studio footer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px }
+.studio .studio-launch { color: white; background: var(--teal); border: none; padding: 14px 24px }
+.studio-canvas { flex: 1; min-height: 0; display: flex; flex-direction: column }
+.studio-canvas p { background: #fff3cd; color: var(--ink); padding: 8px 16px; margin: 0 }
+.studio iframe { border: 0; width: 100%; flex: 1; min-height: 0 }
+@media (max-width: 550px) {
+  .studio header { padding-inline: 8px; gap: 5px; justify-content: space-between }
+  .studio:has(iframe) header strong { display: none }
+  .studio header button { padding-inline: 8px; font-size: 13px }
+}
+
+.studio, .studio * { box-sizing: border-box }
+.studio { margin: 0; padding: 0 }
+.studio-guide, .studio-credits {
+  padding: 6px 14px; font-size: 13px; line-height: 1.35;
+  color: #183947; background: #e0eeef;
+}
+.studio-phone { display: none }
+.studio-credits { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px }
+.studio-credits a { color: #005650; text-underline-offset: 2px }
+.studio-credits button { font-size: 12px; margin-left: auto; min-height: 30px; padding: 5px 8px }
+@media (max-width: 640px) {
+  .studio-phone { display: block; font-weight: 700 }
+  .studio-guide, .studio-credits { padding: 5px 8px; font-size: 12px }
+  .studio-credits { max-height: 18dvh; overflow-y: auto }
+  .studio header button { padding-inline: 6px; gap: 4px; font-size: 12px }
+  .studio header button svg { width: 14px }
+  .studio header { flex-wrap: wrap }
+}
+.studio .studio-resume { background: #006861; color: white; border-radius: 0 }

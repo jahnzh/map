@@ -29,6 +29,8 @@ import {
   type ViewCategory,
 } from './lib/view-types';
 import './styles.css';
+import { Studio } from './studio/Studio';
+import { layers } from './studio/project';
 
 function getInitialViewId(): string {
   const params = new URLSearchParams(window.location.search);
@@ -52,6 +54,7 @@ export function App() {
   const [controls, setControls] = useState<ControlValues>(() => getDefaultControlValues(initialView));
   const [selectedFeature, setSelectedFeature] = useState<SelectedFeature | null>(null);
   const [status, setStatus] = useState<string>('');
+  const [studio, setStudio] = useState(false);
   const [panelOpen, setPanelOpen] = useState<boolean>(true);
   const [catalogOpen, setCatalogOpen] = useState(() => new URLSearchParams(location.search).get('catalog') === 'open');
   useEffect(() => {
@@ -116,6 +119,7 @@ export function App() {
 
   // Cmd+K / Ctrl+K opens searchable View Catalog; Escape closes it
   useEffect(() => {
+    if (studio) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -126,7 +130,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [studio]);
 
   const filteredCatalogViews = useMemo(() => {
     const q = catalogQuery.trim().toLowerCase();
@@ -195,6 +199,8 @@ export function App() {
         onCameraChange={setTelemetry}
       />
 
+      {studio && <Studio view={viewId} close={() => setStudio(false)} />}
+
       {/* Top Floating Navigation & Stage Controls */}
       <header className="topbar">
         <div className="glass topbar-left">
@@ -239,6 +245,7 @@ export function App() {
               <ChevronRight size={15} />
             </button>
           </div>
+          <button className="stage-btn active studio-trigger" onClick={() => setStudio(true)}>Studio</button>
         </div>
 
         <div className="glass topbar-right">
@@ -367,6 +374,11 @@ export function App() {
               </div>
               <h1>{activeView.title}</h1>
               <p>{activeView.subtitle}</p>
+              {layers.some(layer => layer.id === viewId) && (
+                <button className="stage-btn active studio-open" onClick={() => setStudio(true)}>
+                  <Layers size={14} /> Open in Studio
+                </button>
+              )}
               {status && <div className="status-line">{status}</div>}
             </div>
 

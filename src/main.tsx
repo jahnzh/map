@@ -3,7 +3,17 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const root = createRoot(document.getElementById('root')!);
-if (isKaifeng(location.search)) {
+if (location.search === '?studio') {
+  document.title = 'RustGIS Studio';
+  void import('./studio/Studio').then(async ({ Studio, receiveSelection }) => {
+    const selection = await receiveSelection();
+    const close = () => {
+      root.unmount(); // Remove the unload guard after an explicit discard confirmation.
+      location.replace(location.pathname);
+    };
+    root.render(<Studio view="" selection={selection} close={close} />);
+  });
+} else if (isKaifeng(location.search)) {
   document.title = 'Beneath Kaifeng · China and the rivers that shaped power';
   document.body.style.background = '#101917';
   if (!new URLSearchParams(location.search).has('chapter')) {

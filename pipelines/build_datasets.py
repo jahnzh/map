@@ -301,7 +301,8 @@ def build_active_fires():
 
 def build_languages():
     print("7. Glottolog World Languages...")
-    raw = fetch_bytes("https://raw.githubusercontent.com/glottolog/glottolog-cldf/master/cldf/languages.csv").decode("utf-8", errors="replace")
+    # Keep this release in sync with the citation and DOI in public/studio-credits.html.
+    raw = fetch_bytes("https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/languages.csv").decode("utf-8", errors="replace")
     reader = csv.DictReader(io.StringIO(raw))
     # First pass: collect family names by ID
     rows = list(reader)
