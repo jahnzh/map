@@ -113,9 +113,9 @@ export function clearFood(outgoing?: string) {
 
 // A family may span places and local titles. Keep existing family URLs stable
 // and let a regional result reopen itself within that family.
-const regionalTargets = new Set(['leben-ma', 'leben-tn', 'is-do-mabi', 'is-cu-chicha', 'gd20-cacao', 'ht24-cacao']);
+const regionalTargets = new Set(['degue-ml', 'leben-ma', 'leben-tn', 'is-do-mabi', 'is-cu-chicha', 'gd20-cacao', 'ht24-cacao']);
 const familyTargets = new Map(Object.entries({
-  'palm-wine': 'wf-sl-poyo',
+  lakh: 'wf-sn-lakh', 'palm-wine': 'wf-sl-poyo',
   aklui: 'wf-bj-aklui', dolo: 'wf-bf-dolo', kenkey: 'kenkey-ghana', tchoukoutou: 'tchoukoutou-bj',
   mawe: 'mawe-bj', fura: 'fura-ng', ogi: 'ogi-nigeria', agbelima: 'agbelima-bj',
   attieke: 'attieke-ivory-coast', garri: 'garri-ghana', degue: 'degue-bf', otika: 'otika-ng',

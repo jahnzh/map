@@ -14,6 +14,8 @@ See cuba-history and grenada source ledgers for public domain scope.
 Haiti project facts and ILO terms checked 30 December 2026 in haiti-sources.csv.
 Flexner, p. 76, https://pacificarchaeology.org/index.php/journal/article/view/347
 checked 2026-12-30, CC BY 4.0. Historical summary in mangareva.csv.
+Wiktionary, Wikipedia and Wikivoyage (CC BY-SA 4.0) and Awoyale et al. (CC BY 4.0)
+checked 30 December 2026. URLs and notices in atlas-regions/west-africa/{sahel,liberia}-sources.csv.
 West African studies checked 30 December 2026. CC BY 4.0 credits and URLs in atlas-regions/west-africa/sources.csv.
 Regional Wikipedia and Wikivoyage accounts (CC BY-SA 4.0) and the Ouagadougou survey (CC BY 3.0)
 checked 30 December 2026. URLs and notices in atlas-regions/west-africa/{regional,ouagadougou}-sources.csv.
@@ -375,6 +377,7 @@ def normalized(s):
 
 # Compare family names without replacing a scoped local title.
 WEST_TITLES = {
+    'wf-ml-sangle': ('ML', 'lakh', 'Sanglé', 'Lakh'),
     'wf-gm-chakery': ('GM', 'degue', 'Chakery', 'Degue'),
     'wf-sn-thiakry': ('SN', 'degue', 'Thiakry', 'Degue'),
     'wf-gm-palm': ('GM', 'palm-wine', 'Palm wine', 'Poyo'),

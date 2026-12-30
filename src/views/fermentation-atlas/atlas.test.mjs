@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1699);
+  assert.equal(foods.length, 1703);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1671);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1675);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 6);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 303);
+  assert.equal(associations.filter(f => !f.geometry).length, 307);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -496,7 +496,7 @@ test('local terms preserve script, country, ingredient and serving distinctions'
   for (const term of ['market sale only', 'Flamboyan market sale only', 'February 2024 market sale only']) {
     assert.deepEqual(ids(term), market);
   }
-  assert.equal(ids('sale').length, 8);
+  assert.equal(ids('sale').length, 9);
   assert.ok(ids('sale').includes('wf-cv-manecom'));
   assert.deepEqual(ids('Flamboyan Singapore'), []);
   for (const scope of ['designations', 'enrichments']) {
@@ -817,7 +817,7 @@ test('West African rows retain exact scope, references, search and inline credit
   const bread = read('public/data/bread-atlas.geojson').features;
   const microbial = read('public/data/microbial-world-of-food.geojson').features;
   const additions = features.filter(f => f.properties.westAfrica);
-  assert.equal(additions.length, 60);
+  assert.equal(additions.length, 64);
   const defaults = new Map(features.map(f => [f.properties.foodId, f.id]).reverse());
   const orders = [features, [...features].reverse(), [...features].sort((a,b) => a.id.localeCompare(b.id))];
   for (const rows of orders) {
@@ -926,7 +926,7 @@ test('West African dessert names, area spellings and survey credits stay scoped'
   const ids = query => matches(features, {query}).map(f => f.id).sort();
   assert.deepEqual(ids('Thiakry'), ['degue-bf', 'wf-gm-chakery', 'wf-sn-thiakry']);
   assert.deepEqual(ids('Manecon'), ['wf-cv-manecom']);
-  assert.deepEqual(ids('Lakh'), ['wf-sn-lakh']);
+  assert.deepEqual(ids('Lakh'), ['wf-ml-sangle', 'wf-sn-lakh']);
   const byId = id => features.find(f => f.id === id).properties;
   for (const id of ['wf-lr-palm', 'wf-gm-palm']) {
     const row = byId(id);
@@ -939,4 +939,37 @@ test('West African dessert names, area spellings and survey credits stay scoped'
   const survey = regionalLinks(byId('wf-bf-dolo').westAfricaNotes.find(e => e.id === 'bf-dolo'));
   assert.ok(survey.some(l => l.url.endsWith('#page=2')));
   assert.ok(survey.some(l => l.url.endsWith('/by/3.0/')));
+});
+
+test('Malian spellings keep their regional destination and Lakh opens in Senegal', () => {
+  const mali = features.find(f => f.id === 'degue-ml');
+  const senegal = features.find(f => f.id === 'wf-sn-lakh');
+  const sibling = features.find(f => f.id === 'wf-ml-sangle');
+  for (const rows of [features, [...features].reverse(), [...features].sort((a, b) => a.id.localeCompare(b.id))]) {
+    assert.equal(focusId(mali.properties), mali.id);
+    assert.equal(deepLink(rows, navigate('degue-ml')), mali);
+    assert.equal(deepLink(rows, navigate('degue')).id, 'degue-bf');
+    assert.equal(deepLink(rows, navigate('lakh')), senegal);
+    assert.equal(familyName(rows, 'lakh'), 'Lakh');
+    assert.equal(deepLink(rows, navigate(sibling.id)), sibling);
+  }
+});
+
+test('Niger vocabulary and sales, dessert names and earlier credits remain scoped', async () => {
+  const { regionalLinks } = await import('../../lib/atlas-evidence.ts');
+  const ids = query => matches(features, { query }).map(f => f.id);
+  const row = id => features.find(f => f.id === id).properties;
+  assert.deepEqual(ids('foura'), ['wf-ne-fura']);
+  assert.deepEqual(ids('Laax'), ['wf-sn-lakh']);
+  assert.deepEqual(ids('Sangle'), ['wf-ml-sangle']);
+  assert.equal(row('wf-ml-sangle').localName, 'Sanglé');
+  assert.ok(ids('Hausa vocabulary').includes('wf-ne-fura'));
+  assert.deepEqual(ids('drink sale only'), ['wf-ne-degue']);
+  assert.ok(ids('Dégué').includes('degue-ml'));
+  assert.ok(!ids('Dégué').includes('wf-bf-gapal'));
+  assert.equal(row('degue-ml').westAfricaNotes.find(e => e.id === 'ml-degue').name, 'Dégué');
+  assert.ok(regionalLinks(row('wf-ml-sangle').westAfrica).some(l => l.url.includes('Ngalakh&action=history')));
+  assert.ok(regionalLinks(row('wf-ne-degue').westAfrica).some(l => l.url.endsWith('/by-sa/3.0/')));
+  assert.ok(regionalLinks(row('wf-lr-garri').westAfricaNotes.find(e => e.id === 'lr-gari-study'))
+    .some(l => l.url.endsWith('#page=2')));
 });

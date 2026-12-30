@@ -5,7 +5,8 @@ from pathlib import Path
 
 COUNTRIES = {'BJ': 'Benin', 'BF': 'Burkina Faso', 'CI': 'Côte d’Ivoire', 'GH': 'Ghana',
              'TG': 'Togo', 'ML': 'Mali', 'NG': 'Nigeria', 'SN': 'Senegal', 'GW': 'Guinea-Bissau',
-             'GN': 'Guinea', 'SL': 'Sierra Leone', 'CV': 'Cabo Verde', 'GM': 'The Gambia', 'LR': 'Liberia'}
+             'GN': 'Guinea', 'SL': 'Sierra Leone', 'CV': 'Cabo Verde', 'GM': 'The Gambia', 'LR': 'Liberia',
+             'NE': 'Niger'}
 
 
 def read(name):
@@ -18,6 +19,8 @@ def apply(features):
     apply_edition(features, 'inventories', 'revisions', 'West African inventories')
     apply_edition(features, 'regional', 'regional-sources', 'West African inventories')
     apply_edition(features, 'ouagadougou', 'ouagadougou-sources', 'West African studies')
+    apply_edition(features, 'sahel', 'sahel-sources', 'West African culinary and language inventories')
+    apply_edition(features, 'liberia', 'liberia-sources', 'West African studies')
 
 
 def apply_edition(features, foods, credits, label):
@@ -75,6 +78,8 @@ def download(features, directory):
         ('foods', 'africa-west', 34, 'CC BY 4.0'),
         ('inventories', 'africa-west-by-sa', 33, 'CC BY-SA 4.0'),
         ('regional', 'africa-west-regional', 11, 'CC BY-SA 4.0'),
+        ('sahel', 'africa-west-sahel', 8, 'CC BY-SA 4.0'),
+        ('liberia', 'africa-west-liberia', 1, 'CC BY 4.0'),
         ('ouagadougou', 'africa-west-dolo', 1, 'CC BY 3.0'),
     ):
         ids = {r['id'] for r in read(ledger)}

@@ -6,7 +6,7 @@ export interface RegionalEvidence {
   scopedAliases?: { alias: string; scope: string }[];
   scope?: string; placeRole?: string; relatedName?: string; relatedScope?: string;
   citations: {
-    legacyNotice?: string; legacyLicenseUrl?: string;
+    earlierHistory?: string; legacyNotice?: string; legacyLicenseUrl?: string;
     roles: string[]; locator?: string; credit: string; title: string; articleUrl: string; sourceUrl: string;
     accessUrl?: string; updated?: string; revision?: string; revisionUrl?: string; license: string; licenseUrl: string;
     changes: string; verifiedOn: string; history?: string; termsUrl?: string; notice?: string; edition?: string; retrievedOn?: string;
@@ -38,6 +38,7 @@ export function regionalLinks(e?: Pick<RegionalEvidence, 'citations' | 'display'
       ...(!c.licenseUrl ? [c.license, c.changes] : [])].filter(Boolean).join(' · '), url: c.articleUrl },
     ...(c.accessUrl && c.accessUrl !== c.articleUrl ? [{ label: 'Accessed article · ' + c.title, url: c.accessUrl }] : []),
     ...(c.history ? [{ label: 'Contributor history · ' + c.title, url: c.history }] : []),
+    ...(c.earlierHistory ? [{ label: 'Earlier contributor history · ' + c.title, url: c.earlierHistory }] : []),
     ...(c.termsUrl ? [{ label: 'Reference terms', url: c.termsUrl }] : []),
     ...(c.revisionUrl ? [{ label: 'Revision ' + c.revision, url: c.revisionUrl }] : []),
     ...(c.articleUrl !== c.sourceUrl ? [{ label: 'Original reference · ' + c.title, url: c.sourceUrl }] : []),
