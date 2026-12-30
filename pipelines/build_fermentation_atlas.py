@@ -14,6 +14,7 @@ See cuba-history and grenada source ledgers for public domain scope.
 Haiti project facts and ILO terms checked 30 December 2026 in haiti-sources.csv.
 Flexner, p. 76, https://pacificarchaeology.org/index.php/journal/article/view/347
 checked 2026-12-30, CC BY 4.0. Historical summary in mangareva.csv.
+West African studies checked 30 December 2026. CC BY 4.0 credits and URLs in atlas-regions/west-africa/sources.csv.
 Maghreb evidence checked 30 December 2026. URLs and CC BY and CC BY-SA 4.0 credits in atlas-regions/maghreb/sources.csv.
 Central Asian evidence checked 30 December 2026. URLs, CC BY and CC BY-SA 4.0 credits in atlas-regions/central-asia/sources.csv.
 Southeast Asian culinary evidence checked 30 December 2026. See atlas-regions/southeast-asia/sources.csv and local-sources.csv for article URLs and separate CC BY and CC BY-SA 4.0 notices.
@@ -383,6 +384,12 @@ def validate(features):
             if (food, title, p['country']) != ('mauby-bark', 'Mabí', 'DO'):
                 raise ValueError(record)
             title = 'Maví'
+        if record in ('wf-gh-brukina', 'wf-bj-gari'):
+            expected = {'wf-gh-brukina': ('GH', 'degue', 'Brukina', 'Degue'),
+                        'wf-bj-gari': ('BJ', 'garri', 'Gari', 'Garri')}
+            cc, family, local, title = expected[record]
+            if (p['country'], food, p['foodName'], p['localName']) != (cc, family, local, local):
+                raise ValueError(record)
         if food == 'sfenj':
             # The regional titles are not aliases in the other countries.
             regional = {'dz-lesfeng': ('DZ', 'Lesfeng'), 'ly-sfinz': ('LY', 'سفنز'),
@@ -423,6 +430,7 @@ nondairy = import_module(atlas_regions.prefix + 'atlas-regions.nondairy.release'
 africa = import_module(atlas_regions.prefix + "atlas-regions.africa-foods.release")
 latin = import_module(atlas_regions.prefix + "atlas-regions.latin-america.release")
 sea = import_module(atlas_regions.prefix + "atlas-regions.southeast-asia.release")
+west_africa = import_module(atlas_regions.prefix + "atlas-regions.west-africa.release")
 maghreb = import_module(atlas_regions.prefix + "atlas-regions.maghreb.release")
 central = import_module(atlas_regions.prefix + "atlas-regions.central-asia.release")
 
@@ -470,6 +478,7 @@ def records():
     sea.apply(features)
     central.apply(features, sea.local_credit)
     maghreb.apply(features, sea.local_credit)
+    west_africa.apply(features)
     validate(features)
     return features
 
@@ -478,6 +487,7 @@ def write_release(items, directory):
     atlas_regions.downloads("fermentation", items, directory)
     nondairy.download(items, directory)
     africa.downloads(items, directory)
+    west_africa.download(items, directory)
     latin.downloads(items, directory)
     evidence, = (f['properties']['oceania'] for f in items if 'oceania' in f['properties'])
     download = [dict(recordId=evidence['id'], foodId=evidence['foodId'], evidence=evidence)]

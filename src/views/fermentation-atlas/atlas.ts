@@ -42,6 +42,8 @@ export interface Tradition {
   source: string;
   asia?: RegionalEvidence; west?: RegionalEvidence;
   africa?: RegionalEvidence;
+  westAfrica?: RegionalEvidence & { referenceId: string };
+  westAfricaNotes?: (RegionalEvidence & { referenceId: string; basis: string })[];
   oceania?: RegionalEvidence;
   latin?: RegionalEvidence & { referenceId?: string };
   maghreb?: RegionalEvidence & { referenceId: string };
@@ -188,7 +190,7 @@ function searchable(p: Tradition) {
   let value = index.get(p);
   if (value === undefined) {
     value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), regionalText(p.asia), regionalText(p.west),
-      regionalText(p.nondairy), regionalText(p.africa), regionalText(p.latin), regionalText(p.oceania), regionalText(p.sea), regionalText(p.central), regionalText(p.maghreb),
+      regionalText(p.nondairy), regionalText(p.africa), p.westAfrica?.placeRole, p.westAfrica?.region, regionalText(p.latin), regionalText(p.oceania), regionalText(p.sea), regionalText(p.central), regionalText(p.maghreb),
       ...(p.nondairy?.terms.filter(t => t.scope === 'evidence').map(t => t.term) ?? []),
       p.ingredients, p.place, p.legacyPlace, p.country,
       p.continent, p.context, p.producer, p.category, p.process, p.foodId, p.source].join(' '));
@@ -222,9 +224,10 @@ export function matches(entries: Entry[], controls: ControlValues) {
       (!controls.timeGroup || controls.timeGroup === p.timeGroup))) return false;
     if (terms.every(term => searchable(p).includes(term))) return true;
     // A market or study mentioned in one note cannot inherit the parent point.
-    if (controls.site || ![...(p.africaNotes ?? []), ...(p.latinNotes ?? []), ...(p.seaNotes ?? []), ...(p.centralNotes ?? []), ...(p.maghrebNotes ?? [])].some(note => {
+    if (controls.site || ![...(p.westAfricaNotes ?? []), ...(p.africaNotes ?? []), ...(p.latinNotes ?? []), ...(p.seaNotes ?? []), ...(p.centralNotes ?? []), ...(p.maghrebNotes ?? [])].some(note => {
       if (isComparison(note)) return false;
-      const text = fold(regionalText(note) + (note.precision === 'country' && p.precision === 'country'
+      const evidence = p.westAfricaNotes?.some(n => n === note) ? { ...note, uncertainty: "" } : note;
+      const text = fold(regionalText(evidence) + (note.precision === 'country' && p.precision === 'country'
         ? ' ' + p.place : ''));
       return terms.every(term => text.includes(term));
     })) return false;

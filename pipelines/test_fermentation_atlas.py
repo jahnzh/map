@@ -18,7 +18,7 @@ class FermentationAtlas(unittest.TestCase):
         cls.all_features = cls.snapshot['features']
         # Keep the original inventory regression checks separate from regional additions.
         cls.features = [f for f in cls.all_features if 'maghreb' not in f['properties'] and 'latin' not in f['properties'] and 'sea' not in f['properties'] and 'central' not in f['properties'] and
-                        not f['id'].startswith(('asia-east-fermentation-', 'west-', 'nondairy-', 'af88-', 'pf-mangareva-'))]
+                        not f['id'].startswith(('asia-east-fermentation-', 'west-', 'nondairy-', 'af88-', 'wf-', 'pf-mangareva-'))]
         cls.rows = [f['properties'] for f in cls.features]
         cls.by_record = {p['recordId']:p for p in cls.rows}
 

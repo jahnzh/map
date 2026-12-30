@@ -71,7 +71,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   const selected = results.find(e => e.id === values.selection);
   const p = selected?.properties;
   const detail = p?.nondairy;
-  const regional = p?.central ?? p?.maghreb;
+  const regional = p?.westAfrica ?? p?.central ?? p?.maghreb;
   const parent = p?.latin?.historical && p.latin.parentId
     ? entries.find(e => e.id === p.latin?.referenceId && e.properties.foodId === p.latin?.parentId)
     : regional?.parentId
@@ -123,6 +123,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       {detail && <small>{detail.action === 'enrich' ? 'Supporting evidence' : 'Association'}
         {selected?.geometry && ' · Settlement only, no origin or venue implied'}</small>}
       <p>{p.context}</p>
+      {p.westAfrica && <p>{p.westAfrica.uncertainty}</p>}
       {p.maghreb?.uncertainty && <p>{p.maghreb.uncertainty}</p>}
       {detail?.terms.map(t => <small key={t.term}>
         {t.scope === 'article' ? 'Review-wide term' : 'Term in this account'} · <span lang={t.language}>{t.term}</span>
@@ -134,7 +135,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         const destination = camera(reference);
         if (destination) flyTo(destination);
       }}>{parent || detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {parent?.properties.foodName ?? reference.properties.place}</button>}
-      <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin ?? p.oceania ?? p.sea ?? p.central ?? p.maghreb} id={p.recordId} />
+      <RegionalNotes evidence={p.asia ?? p.west ?? p.westAfrica ?? detail ?? p.africa ?? p.latin ?? p.oceania ?? p.sea ?? p.central ?? p.maghreb} id={p.recordId} />
       {[...(p.seaNotes ?? []), ...(p.centralNotes ?? []), ...(p.maghrebNotes ?? [])].map(note => <section key={note.id}>
         <div><small>{isComparison(note) ? 'Comparison only' : note.action === 'native' ? 'Local spelling' : note.action === 'alias' ? 'Alternate name' : 'Attached observation'} · {note.citations[0].license} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
@@ -143,7 +144,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         <div><small>Attached observation · {note.citations[0].license} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
       </section>)}
-      {p.africaNotes?.map(note => <section key={note.id}>
+      {[...(p.africaNotes ?? []), ...(p.westAfricaNotes ?? [])].map(note => <section key={note.id}>
         <div><small>Attached observation · {note.basis} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
       </section>)}

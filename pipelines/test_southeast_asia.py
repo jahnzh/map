@@ -8,6 +8,7 @@ from pipelines import build_fermentation_atlas as atlas
 
 
 class SoutheastAsia(unittest.TestCase):
+    @patch.object(atlas.west_africa, 'apply', lambda *_: None)
     @patch.object(atlas.maghreb, 'apply', lambda *_: None)
     @patch.object(atlas.central, 'apply', lambda *_: None)
     def test_preservation(self):
