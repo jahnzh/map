@@ -19,14 +19,14 @@ test('European bread evidence stays local to each unpinned association', () => {
   const wiki = load('-western.json');
   const region = load('-emilia-by.json');
   const records = [...wiki, ...region];
-  assert.equal(wiki.length, 112);
+  assert.equal(wiki.length, 113);
   assert.equal(region.length, 12);
   const photo = catalog(ledger);
-  assert.equal(added.length, 124);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 107);
+  assert.equal(added.length, 125);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 108);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 89);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 50);
+  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 90);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 51);
   assert.equal(records.filter(r => r.evidence.precision === 'region').length, 56);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 26);
   for (const { id, properties: p, geometry } of added) {
@@ -50,6 +50,16 @@ test('European bread evidence stays local to each unpinned association', () => {
     for (const q of [e.name, e.region, e.locality].filter(Boolean)) assert.ok(search(q).includes(id));
     const links = regionalLinks(e);
     for (const c of e.citations) {
+      if (c.credit === 'Comune di Bisceglie') {
+        assert.equal(id, 'europe-west-bread-it-calzone-bisceglie-bisceglie');
+        assert.equal(c.license, 'CC BY 4.0');
+        assert.equal(c.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/');
+        assert.ok(!c.history && !c.revisionUrl && !c.revision);
+        assert.ok(links.some(l => l.url === c.articleUrl && [c.credit, c.title, c.locator, c.updated].every(t => l.label.includes(t))));
+        assert.ok(links.some(l => l.url === c.termsUrl));
+        assert.ok(links.some(l => l.url === c.licenseUrl && l.label.includes(c.changes)));
+        continue;
+      }
       if (region.some(record => record.recordId === id)) {
         assert.equal(c.license, 'CC BY 4.0');
         assert.equal(c.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/');
@@ -481,4 +491,18 @@ test('Puglia regional links and photo ownership stay distinct from the food defa
     assert.deepEqual(rest, []);
     assert.ok(all.find(f => f.id === id).properties.regional.aliases.includes(q));
   }
+});
+
+test('Bisceglie preserves the local name and both source notices in the Western download', () => {
+  const p = props('it-calzone-bisceglie-bisceglie');
+  assert.deepEqual(search('u calzaune'), [p.id]);
+  const entry = load('-western.json').find(r => r.recordId === p.id);
+  const [article, town] = entry.evidence.citations;
+  assert.equal(entry.evidence.citations.length, 2);
+  assert.equal(article.revision, '153741191');
+  assert.equal(article.license, 'CC BY-SA 4.0');
+  assert.equal(town.credit, 'Comune di Bisceglie');
+  assert.equal(town.updated, '11/06/2025');
+  assert.match(town.locator, /CUCINA TIPICA/);
+  assert.equal(p.parentId, 'focaccia');
 });

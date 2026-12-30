@@ -54,7 +54,7 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
       'regional-wiki': 'Regional bread traditions · CC BY-SA 4.0',
       'eu-gi-facts': 'EU protected bread · registration facts and source notices',
       'emilia-by': 'Emilia-Romagna · regional accounts · CC BY 4.0',
-      western: 'European regional breads · CC BY-SA 4.0',
+      western: 'European regional breads · CC BY-SA 4.0 with a CC BY 4.0 municipal source',
       practices: 'Local breads and practices · CC BY-SA 4.0',
       'tiger-name': 'Dutch Crunch usage · CC BY-SA 4.0 with a CC BY-SA 3.0 notice',
       'swazi-name': 'Swazi meal naming note · EU reuse with acknowledgement',

@@ -731,6 +731,35 @@ def is_crescione_child(child, parent):
             and parent.get("parentId") == "it-piadina-romagnola")
 
 
+BISCEGLIE = "europe-west-bread-it-calzone-bisceglie-bisceglie"
+
+
+def attach_bisceglie_credit(citations, supplements):
+    """Keep the municipal account alongside the credited Italian adaptation."""
+    refs = citations.get(BISCEGLIE, {})
+    article = "https://it.wikipedia.org/wiki/Bisceglie"
+    municipal = "https://www.comune.bisceglie.bt.it/vivere-il-comune/conoscere-il-territorio/cultura/"
+    if set(refs) != {article} or len(supplements) != 1:
+        raise ValueError(BISCEGLIE)
+    primary = refs[article]
+    town = supplements[0]
+    if (primary["roles"] != ["primary"] or primary["revision"] != "153741191"
+            or primary["credit"] != "Bisceglie — it.wikipedia.org contributors"
+            or primary["licenseUrl"] != WIKI or "212" not in primary["locator"]
+            or town["id"] != BISCEGLIE or town["role"] != "supplement"
+            or town["articleUrl"] != municipal or town["sourceUrl"] != municipal
+            or town["credit"] != "Comune di Bisceglie" or town["title"] != "Cultura — Cucina tipica"
+            or town["updated"] != "11/06/2025" or town["language"] != "it"
+            or town["verifiedOn"] != town["retrievedOn"] or town["verifiedOn"] != primary["verifiedOn"]
+            or town["termsUrl"] != "https://www.comune.bisceglie.bt.it/note-legali/"
+            or town["license"] != "CC BY 4.0" or town["licenseUrl"] != ITALY_TERMS["by"]
+            or town["locator"] != "CUCINA TIPICA, calzone sentence"
+            or not town["changes"].strip() or "revision" in town or "revisionUrl" in town):
+        raise ValueError(BISCEGLIE)
+    refs[municipal] = {**{k: v for k, v in town.items() if k not in {"role", "id"}},
+                       "roles": ["supplement"]}
+
+
 def add_regional_breads(items, places, lookup=None):
     """Keep regional names and every supporting reference on their own association."""
     def read(name):
@@ -792,6 +821,8 @@ def add_regional_breads(items, places, lookup=None):
                 raise ValueError(key)
             refs[source["sourceUrl"]] = citation
 
+        if unit == "western":
+            attach_bisceglie_credit(citations, read("bisceglie-source"))
         rows = read(unit)
         if emilia and (len(rows) != len(EMILIA_PAGES) or {r["foodId"] for r in rows} != EMILIA_PAGES.keys()):
             raise ValueError("Unexpected Emilia-Romagna coverage")

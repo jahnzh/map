@@ -25,6 +25,26 @@ class BreadAtlas(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     atlas.validate_emilia(row, {**source, **change})
 
+    def test_bisceglie_requires_both_credits(self):
+        def read(name):
+            with (atlas.INPUT / "regional" / name).open(encoding="utf8") as stream:
+                return list(csv.DictReader(stream))
+        primary, = [atlas.wiki_citation(r) for r in read("western-sources.csv") if r["id"] == atlas.BISCEGLIE]
+        town, = read("bisceglie-source.csv")
+        def join(article, supplements):
+            refs = {atlas.BISCEGLIE: {article["sourceUrl"]: article}} if article else {}
+            atlas.attach_bisceglie_credit(refs, supplements)
+            return list(refs[atlas.BISCEGLIE].values())
+        pair = join(primary, [town])
+        self.assertEqual([c["license"] for c in pair], ["CC BY-SA 4.0", "CC BY 4.0"])
+        for article, supplements in [(None, [town]), (primary, []), (primary, [town, town]),
+                                     (dict(primary, revision="1"), [town]), (dict(primary, credit=""), [town])]:
+            with self.assertRaises(ValueError):
+                join(article, supplements)
+        for field in ("credit", "changes", "licenseUrl", "updated", "locator", "id", "termsUrl", "sourceUrl"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                join(primary, [{**town, field: ""}])
+
     def test_replay(self):
         groups = list(atlas.chunks(list(atlas.features())))
         self.assertEqual(json.loads(atlas.OUTPUT.with_suffix(".json").read_text())["parts"], len(groups))
@@ -81,7 +101,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 194)
+        self.assertEqual(len(records), 195)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
