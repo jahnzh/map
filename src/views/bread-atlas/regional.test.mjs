@@ -82,3 +82,40 @@ test('each regional download carries its own evidence and reuse terms', () => {
     }
   }
 });
+
+test('one protected municipal bread has a separate factual download and no inferred links', () => {
+  const id = 'eu-gi-bread-it-pane-casareccio-genzano';
+  const f = all.find(row => row.id === id);
+  const p = f.properties, e = p.regional;
+  assert.deepEqual(read('-eu-gi-facts.json'), [{ recordId: id, foodId: p.foodId, evidence: e }]);
+  assert.equal(p.foodId, 'it-pane-casareccio-genzano');
+  assert.equal(f.geometry, null);
+  assert.equal(e.currentMakerEligible, false);
+  assert.equal(p.entry, 'product');
+  assert.equal(e.placeRole, 'production area');
+  assert.equal(e.registration.status, 'REGISTERED');
+  assert.equal(e.registration.registrationDate, '1997-11-25');
+  assert.match(e.registration.notice, /certification rights/);
+  assert.match(p.uncertainty, /No producer or individual loaf/);
+  assert.deepEqual(e.aliases, []);
+  for (const field of ['parentId', 'localName', 'leaven', 'coordinateUrl', 'bakery', 'designation', 'recipe'])
+    assert.equal(p[field], undefined);
+  for (const query of ['PGI-IT-1553', 'EUGI00000013334', 'Pane casareccio Genzano', 'Genzano di Roma Lazio'])
+    assert.deepEqual(all.filter(row => predicate({ query })(row.properties)).map(row => row.id), [id]);
+  const italian = all.filter(row => predicate({ entry: 'product', countryName: 'Italy', continent: 'Europe' })(row.properties));
+  assert.deepEqual(italian.map(row => row.properties.foodId).sort(), ['it-pane-casareccio-genzano', 'it-piadina-romagnola']);
+  assert.equal(all.filter(row => row.properties.entry === 'product').length, 55);
+  assert.equal(catalog(photos)(p), undefined);
+  assert.ok(!peers.some(peer => peer.foods.includes(p.foodId)));
+  const links = regionalLinks(e);
+  assert.equal(e.citations.length, 5);
+  for (const c of e.citations) {
+    assert.ok(links.some(l => l.url === c.sourceUrl && l.label.includes(c.credit) && l.label.includes(c.locator)));
+    assert.ok(links.some(l => l.label.includes(c.changes)));
+  }
+  assert.ok(links.some(l => l.url === 'https://commission.europa.eu/legal-notice_en'));
+  assert.ok(!links.some(l => l.url.includes('by-sa')));
+  assert.ok(e.citations.slice(1).every(c => !c.licenseUrl));
+  for (const group of ['western', 'regional-wiki', 'west-core', 'west-wiki'])
+    assert.ok(!read('-' + group + '.json').some(row => row.recordId === id));
+});

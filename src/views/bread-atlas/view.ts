@@ -3,7 +3,7 @@ import { Popup } from 'maplibre-gl';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues, type SelectedFeature } from '../../lib/view-types';
 import { home, checkLinks, loadAtlas, predicate, Panel, related, reset, slug, type Bread } from './panel';
-import { displayName, markers } from './index';
+import { displayName, markers, registrationLabel } from './index';
 
 const dots = slug + '-dots';
 const counts = slug + '-counts';
@@ -34,6 +34,9 @@ function describe(r: Bread): SelectedFeature {
   return {
     title: displayName(r), subtitle: [alternate !== displayName(r) && alternate, r.bakery, r.city, r.country].filter(Boolean).join(' · '),
     properties: {
+      ...(r.regional?.registration ? {
+        Registration: registrationLabel(r.regional.registration), 'Reuse limits': r.regional.registration.notice,
+      } : {}),
       ...(r.nameNote ? { 'Name in context': r.nameNote.description } : {}),
       ...(r.regional?.parentId ? { 'Parent bread': r.regional.parentId } : {}),
       ...(r.regional?.aliases.length ? { 'Local names': r.regional.aliases.join(' · ') } : {}),
@@ -52,7 +55,7 @@ function describe(r: Bread): SelectedFeature {
       'Recipe only': r.hydration ? r.hydration + '% hydration' : 'Hydration unknown',
       Checked: r.checked,
     },
-    citation: 'Bread & method · ' + r.citation.split(' · https:')[0], url: r.sourceUrl, links: uniqueLinks(links),
+    citation: (r.regional?.registration ? 'Protected name · ' : 'Bread & method · ') + r.citation.split(' · https:')[0], url: r.sourceUrl, links: uniqueLinks(links),
   };
 }
 

@@ -2,6 +2,15 @@ import { regionalText, type RegionalEvidence } from '../../lib/atlas-evidence.ts
 import type { FeatureCollection, Point } from 'geojson';
 import type { ControlValues } from '../../lib/view-types';
 
+interface Registration {
+  scheme: string; fileNumber: string; giIdentifier: string; status: string;
+  registrationDate: string; verifiedOn: string; notice: string;
+}
+
+export function registrationLabel(r: Registration) {
+  return [r.scheme, r.fileNumber, r.giIdentifier, r.status, r.registrationDate, 'Checked ' + r.verifiedOn].join(' · ');
+}
+
 export interface Bread {
   continent: string; countryName: string; category: string; entry: string; language: string;
   supportTitle?: string; supportUrl?: string; supportLicense?: string; alternateId?: string;
@@ -12,7 +21,7 @@ export interface Bread {
   recipe?: string; hydration?: number; flourG?: string; waterG?: string;
   precision: string; sourceUrl: string; citation: string; checked: string;
   nameNote?: Pick<RegionalEvidence, 'name' | 'language' | 'description' | 'scope' | 'citations'>;
-  regional?: RegionalEvidence; italy?: RegionalEvidence; north?: RegionalEvidence; breadWiki?: RegionalEvidence; asia?: RegionalEvidence; west?: RegionalEvidence; displayPrecision?: string; coordinateUrl?: string; recipeUrl?: string; evidenceUrl?: string;
+  regional?: RegionalEvidence & { registration?: Registration }; italy?: RegionalEvidence; north?: RegionalEvidence; breadWiki?: RegionalEvidence; asia?: RegionalEvidence; west?: RegionalEvidence; displayPrecision?: string; coordinateUrl?: string; recipeUrl?: string; evidenceUrl?: string;
 }
 export function displayName(row: Bread) {
   return row.regional?.name ?? row.foodName;
@@ -53,7 +62,8 @@ export function predicate(controls: ControlValues, except?: Facet) {
     if (!query.length) return true;
     const text = searchText.get(row) ?? fold([row.foodName, row.localName, row.city, row.country,
       row.nameNote?.description, row.nameNote?.scope, row.countryName, row.documentedPlace, row.continent, row.grain, row.bakery, row.category, row.note, row.shape, row.heat,
-      regionalText(row.asia), regionalText(row.west), regionalText(row.breadWiki), regionalText(row.north), regionalText(row.italy), regionalText(row.regional), row.leaven, row.alternateId, row.foodId].join(' '));
+      regionalText(row.asia), regionalText(row.west), regionalText(row.breadWiki), regionalText(row.north), regionalText(row.italy), regionalText(row.regional),
+      row.regional?.registration && registrationLabel(row.regional.registration), row.leaven, row.alternateId, row.foodId].join(' '));
     searchText.set(row, text);
     return query.every(term => text.includes(term));
   };

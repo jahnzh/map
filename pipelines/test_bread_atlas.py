@@ -62,7 +62,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 132)
+        self.assertEqual(len(records), 133)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -132,6 +132,30 @@ class BreadAtlas(unittest.TestCase):
                                    (dict(row, country="DE"), [pl, en], pl)):
             with self.assertRaises(ValueError):
                 atlas.validate_editions(bad, refs, primary)
+
+    def test_protected_bread_identity(self):
+        places = atlas.read_table("places")
+        items = []
+        atlas.add_protected_bread(items, places)
+        product = items[0]["properties"]["regional"]
+        dossier = dict(fileNumber="PGI-IT-1553")
+        identifier = dict(giIdentifier="EUGI00000013334")
+        for conflicting in (dict(dossier, giIdentifier="other"), dict(identifier, fileNumber="other")):
+            with self.assertRaises(ValueError):
+                atlas.protected_match(product, conflicting)
+        for candidate in (dossier, identifier, {**dossier, **identifier}, dict(regional=dict(registration=dossier)),
+                          dict(foodId="it-pane-casareccio-genzano"),
+                          dict(name="Pane Casareccio Genzano", country="IT", locality="Genzano di Roma"),
+                          dict(foodName="Pane casareccio di Genzano", country="ITA", city="Genzano di Roma")):
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                atlas.add_protected_bread([dict(id="duplicate", properties=candidate)], places)
+        with self.assertRaises(ValueError):
+            atlas.add_protected_bread(items, places)
+        for unrelated in (dict(fileNumber="1553"), dict(giIdentifier="13334"), dict(legalInstrument="31997R2325"),
+                          dict(name="Pane di Genzano", country="IT", locality="Genzano di Roma"),
+                          dict(name="Pane casareccio", country="IT", locality="Genzano di Roma"),
+                          dict(name=product["name"], country="IT", locality="Genzano di Lucania")):
+            self.assertFalse(atlas.protected_match(product, unrelated))
 
     def test_western_groups(self):
         with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:

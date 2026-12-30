@@ -6,7 +6,7 @@ import { regionalLinks, sameAssociation, uniqueLinks, type PeerFood } from '../.
 import { peers } from './peers';
 import './bread.css';
 
-import { displayName, facets, keys, predicate, reset, value, type Atlas, type Bread } from './index';
+import { displayName, registrationLabel, facets, keys, predicate, reset, value, type Atlas, type Bread } from './index';
 export { predicate, reset, type Bread } from './index';
 
 export const slug = 'bread-atlas';
@@ -102,6 +102,10 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
       <strong>{current.bakery || displayName(current)}</strong> · {current.city}
       {current.localName && current.localName !== current.foodName && !current.regional && !current.italy && !current.breadWiki && !current.north && current.id !== current.west?.id && <div dir="auto">{current.localName}</div>}
       <p>{current.note}</p>
+      {current.regional?.registration && <>
+        <small>{registrationLabel(current.regional.registration)}</small>
+        <p>{current.regional.registration.notice}</p>
+      </>}
       <RegionalNotes evidence={current.asia ?? current.west ?? current.breadWiki} id={current.id} />
       {current.regional?.parentId && <small>Parent bread · {current.regional.parentId}</small>}
       {(current.italy?.historical || current.regional?.historical) && <p>Historical bread · no current maker association</p>}

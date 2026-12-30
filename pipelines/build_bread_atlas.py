@@ -8,6 +8,9 @@ and regional/tiger-name.json (Wikipedia and Wikivoyage contributors, CC BY-SA 4.
 including the Belmont article’s additional CC BY-SA 3.0 notice).
 regional/swazi-name.json credits the European Union, 2019, https://doi.org/10.2871/239634
 under Decision 2011/833/EU with acknowledgement. No images or recipes.
+regional/eu-gi-facts.json lists the registration and place references checked 2026-12-30.
+Commission-owned content where applicable under CC BY 4.0, https://commission.europa.eu/legal-notice_en.
+Third-party publications linked for factual checks only.
 Legacy data follows. Sources checked 2026-12-27. URLs expanded per row below.
 
 Wikipedia contributors, https://en.wikipedia.org/wiki/{article} supplies bread,
@@ -770,6 +773,74 @@ def add_regional_breads(items, places, lookup=None):
             raise ValueError(f"Unmatched credits in {unit}")
 
 
+def protected_match(product, candidate):
+    """Match either exact official key. A conflicting pair needs manual review."""
+    registration = product["registration"]
+    keys = ("fileNumber", "giIdentifier")
+    supplied = [k for k in keys if candidate.get(k)]
+    if any(candidate[k] == registration[k] for k in supplied):
+        if any(candidate[k] != registration[k] for k in supplied):
+            raise ValueError("Conflicting protected product identifiers")
+        return True
+    if candidate.get("foodId") == product["foodId"]:
+        return True
+    # Earlier proposals used the specification heading without the preposition.
+    name = folded(candidate.get("name") or candidate.get("foodName", ""))
+    locality = candidate.get("locality") or candidate.get("city", "")
+    return (candidate.get("country") in {"IT", "ITA"} and folded(locality) == "genzanodiroma"
+            and name in {"panecasarecciodigenzano", "panecasarecciogenzano"})
+
+
+def add_protected_bread(items, places):
+    """One reviewed registration. Keep legal notices separate from article licences."""
+    e = json.loads((INPUT / "regional/eu-gi-facts.json").read_text(encoding="utf8"))
+    reg = e["registration"]
+    key = "eu-gi-bread-" + e["foodId"]
+    fields = {"foodId", "name", "language", "country", "region", "locality", "description",
+              "uncertainty", "registration", "citations"}
+    if (set(e) != fields or e["language"] != "it" or not e["description"]
+            or e["foodId"] != "it-pane-casareccio-genzano" or e["name"] != "Pane casareccio di Genzano"
+            or (e["country"], e["region"], e["locality"]) != ("IT", "Lazio", "Genzano di Roma")
+            or (reg["scheme"], reg["fileNumber"], reg["giIdentifier"]) != ("PGI", "PGI-IT-1553", "EUGI00000013334")
+            or reg["status"] != "REGISTERED" or not reg["notice"] or not e["uncertainty"]
+            or date.fromisoformat(reg["registrationDate"]) > date.fromisoformat(reg["verifiedOn"])):
+        raise ValueError(key)
+    for item in items:
+        p = item["properties"]
+        regional = p.get("regional", {})
+        candidates = (p, p.get("registration", {}), regional, regional.get("registration", {}))
+        if any(protected_match(e, row) for row in candidates):
+            raise ValueError(f"Duplicate protected bread: {item['id']}")
+    citations = e["citations"]
+    register, spec = citations[:2]
+    hosts = ("webgate.ec.europa.eu", "webgate.ec.europa.eu", "www.masaf.gov.it",
+             "www.comune.genzanodiroma.roma.it", "eur-lex.europa.eu")
+    for c, host in zip(citations, hosts, strict=True):
+        if (urlsplit(web(c["sourceUrl"])).hostname != host
+                or not all(c.get(k) for k in ("credit", "title", "locator", "roles", "changes"))):
+            raise ValueError(key)
+        c.update(articleUrl=c["sourceUrl"], retrievedOn=reg["verifiedOn"], verifiedOn=reg["verifiedOn"],
+                 revision="", revisionUrl="")
+        if c is not register:
+            c.update(license="Reference only · no reuse grant", licenseUrl="")
+    api = "https://webgate.ec.europa.eu/eambrosia-api/api/geographical-indications/"
+    if (register["sourceUrl"] != api + reg["giIdentifier"] or register["accessUrl"] != api + reg["fileNumber"]
+            or spec["sourceUrl"] != "https://webgate.ec.europa.eu/eambrosia-api/api/v1/attachments/59721"
+            or register["termsUrl"] != "https://commission.europa.eu/legal-notice_en"
+            or register["licenseUrl"] != "https://creativecommons.org/licenses/by/4.0/"):
+        raise ValueError(key)
+    e.update(id=key, aliases=[], kind="product", category="Bread", precision="locality",
+             placeRole="production area", currentMakerEligible=False, locator=register["locator"],
+             sourceUrl=register["sourceUrl"], placeSource=spec["sourceUrl"])
+    props = dict(id=key, foodId=e["foodId"], foodName=e["name"], language=e["language"],
+                 country=places[e["country"]]["iso3"], city=e["locality"], precision=e["precision"],
+                 entry=e["kind"], category=e["category"], checked=reg["verifiedOn"], regional=e,
+                 note=e["description"], uncertainty=e["uncertainty"], placeSource=e["placeSource"],
+                 sourceUrl=e["sourceUrl"], sourceTitle=register["title"],
+                 citation=" · ".join([register["credit"], register["title"], e["sourceUrl"]]))
+    items.append(dict(type="Feature", id=key, geometry=None, properties=props))
+
+
 def features(releases=None, identities=None):
     places = read_table("places")
     countries = {p["iso3"]: p for p in places.values()}
@@ -798,6 +869,7 @@ def features(releases=None, identities=None):
     add_italy(items, places, geo.Lookup("italy") if (geo.HERE / "italy").is_dir() else None)
     add_regional_breads(items, places, geo.Lookup("bread38"))
     add_name_notes(items)
+    add_protected_bread(items, places)
     ids, names, locations, canonical = set(), {}, set(), {}
     families = {f["properties"]["foodId"] for f in items if f["properties"]["entry"] == "family"}
     families.update(p["foodId"] for p in (r["properties"] for r in items) if p["entry"] in {"regional example", "venue"})
@@ -894,6 +966,11 @@ def build_bread_atlas():
         path = OUTPUT.with_name(f"bread-atlas-{unit}.json")
         path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
                                    separators=(",", ":")) + "\n", encoding="utf8")
+    products = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=f["properties"]["regional"])
+                for f in items if f["id"].startswith("eu-gi-bread-")]
+    path = OUTPUT.with_name("bread-atlas-eu-gi-facts.json")
+    path.write_text(json.dumps(products, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n",
+                    encoding="utf8")
     for unit, target in NAME_NOTES.items():
         note = next(f["properties"]["nameNote"] for f in items if f["id"] == target)
         path = OUTPUT.with_name(f"bread-atlas-{unit}.json")
