@@ -29,7 +29,7 @@ class WestAfrica(unittest.TestCase):
         africa = [p for p in foods if p['continent'] == 'Africa']
         west = [p for p in africa if p['country'] in 'BJ BF CI CV GH GM GN GW LR ML NE NG SL SN TG'.split()
                 or p['recordId'] == 'iru-west-africa']
-        for group, count, ids in [(foods, 1656, 1413), (africa, 288, 211), (west, 116, 74)]:
+        for group, count, ids in [(foods, 1664, 1414), (africa, 296, 212), (west, 124, 75)]:
             self.assertEqual((len(group), len({p['foodId'] for p in group})), (count, ids))
 
     def test_credits(self):
@@ -50,7 +50,7 @@ class WestAfrica(unittest.TestCase):
         records = {f['id']: f['properties'] for f in rows}
         works = {r['key']: r for r in atlas.west_africa.read('revisions')}
         self.assertEqual(Counter(r['evidence']['action'] for r in uses),
-                         dict(association=8, tradition=4, variety=1, alias=7, note=3))
+                         dict(family=1, association=15, tradition=4, variety=1, alias=9, note=3))
         citations = []
         for use in uses:
             p = records[use['recordId']]
@@ -62,7 +62,7 @@ class WestAfrica(unittest.TestCase):
             else:
                 self.assertEqual(e, p['westAfrica'])
             citations.extend(e['citations'])
-        self.assertEqual((len(citations), len(works)), (24, 9))
+        self.assertEqual((len(citations), len(works)), (42, 15))
         self.assertEqual({c['key'] for c in citations}, set(works))
         for c in citations:
             self.assertTrue(c.pop('locator') and c.pop('roles'))

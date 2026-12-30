@@ -43,7 +43,7 @@ test('destinations cover every geographically compatible shared food', () => {
     // Also check the actual sibling snapshots when all views are installed.
     if (existsSync(path(view))) {
       const sibling = new Map(rows(view).map(({properties: p}) => [p.foodId, p.foodName]));
-      assert.deepEqual(new Set([...foods.keys()].filter(id => sibling.has(id))), new Set(view === 'fermentation-atlas' ? [...ids, 'cacao'] : ids));
+      assert.deepEqual(new Set([...foods.keys()].filter(id => sibling.has(id))), new Set(view === 'fermentation-atlas' ? [...ids, 'cacao', 'palm-wine'] : ids));
       for (const id of ids) assert.equal(sibling.get(id), foods.get(id));
     }
   }

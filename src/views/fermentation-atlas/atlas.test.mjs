@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1684);
+  assert.equal(foods.length, 1692);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1656);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1664);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 5);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 288);
+  assert.equal(associations.filter(f => !f.geometry).length, 296);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -816,11 +816,12 @@ test('West African rows retain exact scope, references, search and inline credit
   const bread = read('public/data/bread-atlas.geojson').features;
   const microbial = read('public/data/microbial-world-of-food.geojson').features;
   const additions = features.filter(f => f.properties.westAfrica);
-  assert.equal(additions.length, 45);
+  assert.equal(additions.length, 53);
   const defaults = new Map(features.map(f => [f.properties.foodId, f.id]).reverse());
   const orders = [features, [...features].reverse(), [...features].sort((a,b) => a.id.localeCompare(b.id))];
   for (const rows of orders) {
     for (const [family, id] of Object.entries({
+      'palm-wine': 'wf-sl-poyo',
       aklui: 'wf-bj-aklui', dolo: 'wf-bf-dolo', kenkey: 'kenkey-ghana', tchoukoutou: 'tchoukoutou-bj',
     })) {
       assert.equal(deepLink(rows, navigate(family)).id, id);
@@ -852,7 +853,7 @@ test('West African rows retain exact scope, references, search and inline credit
   const exported = read('public/data/fermentation-atlas-africa-west.json');
   assert.equal(exported.length, 34);
   const inventories = read('public/data/fermentation-atlas-africa-west-by-sa.json');
-  assert.equal(inventories.length, 23);
+  assert.equal(inventories.length, 33);
   for (const {evidence} of inventories) {
     const links = regionalLinks(evidence);
     for (const c of evidence.citations) {
@@ -871,6 +872,11 @@ test('West African rows retain exact scope, references, search and inline credit
 
 test('West African alternate names stay attached to their own records', () => {
   const query = (query, extra = {}) => matches(features, {query, ...extra});
+  assert.deepEqual(query('Bandji').map(f => f.id).sort(), ['wf-ci-bandji', 'wf-gn-tougui']);
+  const [seung] = query('Seung');
+  assert.equal(seung.id, 'wf-sn-bunuk');
+  assert.equal(seung.properties.noteOnly, true);
+  assert.equal(seung.properties.westAfricaNotes[0].precision, 'country');
   const [kom] = query(' come ');
   assert.deepEqual(query('come').map(f => f.id), ['wf-tg-kom']);
   assert.equal(kom.properties.noteOnly, true);
@@ -897,6 +903,9 @@ test('West African palm wine accounts do not identify Nigerian samples', async (
   const reverse = [...ids].filter(id => related(id,base).some(l => new URL(l.url).searchParams.get('view') === 'fermentation-atlas'));
   assert.equal(reverse.length, 18);
   assert.deepEqual(related('palm-wine', base), []);
+  const palms = features.filter(f => f.properties.foodId === 'palm-wine');
+  assert.equal(palms.length, 8);
+  for (const f of palms) assert.deepEqual(relatedFoods(destination, f.properties, samples), []);
   const scoped = {foodId: 'palm-wine', country: 'NG', westAfrica: {}};
   assert.deepEqual(relatedFoods(destination, scoped, samples), []);
   assert.equal(relatedFoods(destination, {...scoped, westAfrica: undefined}, samples).length, 1);

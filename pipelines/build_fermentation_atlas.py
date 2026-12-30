@@ -378,6 +378,14 @@ WEST_TITLES = {
     'wf-ci-degue': ('CI', 'degue', 'Dègué', 'Degue'),
     'wf-tg-kom': ('TG', 'kenkey', 'Kom', 'Kenkey'),
     'wf-tg-aklui': ('TG', 'aklui', 'Aklui zogbon', 'Aklui'),
+    'wf-sl-poyo': ('SL', 'palm-wine', 'Poyo', 'Poyo'),
+    'wf-sn-bunuk': ('SN', 'palm-wine', 'bunuk', 'Poyo'),
+    'wf-ci-bandji': ('CI', 'palm-wine', 'Bandji', 'Poyo'),
+    'wf-gn-tougui': ('GN', 'palm-wine', 'tougui yé', 'Poyo'),
+    'wf-tg-deha': ('TG', 'palm-wine', 'Dé-ha', 'Poyo'),
+    'wf-gh-nsafufuo': ('GH', 'palm-wine', 'nsafufuo', 'Poyo'),
+    'wf-gw-vinho': ('GW', 'palm-wine', 'Vinho de palma', 'Poyo'),
+    'wf-ng-mmanya': ('NG', 'palm-wine', 'Mmanya nkwụ', 'Poyo'),
     'wf-ci-tchapalo': ('CI', 'dolo', 'Tchapalo', 'Dolo'),
 }
 

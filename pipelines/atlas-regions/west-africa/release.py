@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 
 COUNTRIES = {'BJ': 'Benin', 'BF': 'Burkina Faso', 'CI': 'Côte d’Ivoire', 'GH': 'Ghana',
-             'TG': 'Togo', 'ML': 'Mali', 'NG': 'Nigeria', 'SN': 'Senegal', 'GW': 'Guinea-Bissau'}
+             'TG': 'Togo', 'ML': 'Mali', 'NG': 'Nigeria', 'SN': 'Senegal', 'GW': 'Guinea-Bissau',
+             'GN': 'Guinea', 'SL': 'Sierra Leone'}
 
 
 def read(name):
@@ -45,7 +46,7 @@ def apply_edition(features, foods, credits, label):
         p = dict(recordId=key, foodId=food, foodName=name, localName=name, language=row['language'],
                  country=country, continent='Africa', place=row['region'] or COUNTRIES[country],
                  precision=row['precision'], kind='tradition' if action == 'association' else action,
-                 category=category, substrate='Plants' if category == 'Roots' or food == 'canjira' else 'Grain',
+                 category=category, substrate='Plants' if category == 'Roots' or food in {'palm-wine', 'canjira'} else 'Grain',
                  ingredients=row['ingredients'], process='Unspecified', timeGroup='Unknown',
                  context=row["fact"], verified=source['verifiedOn'],
                  citation=' · '.join((source['credit'], source['title'], source['sourceUrl'])),
@@ -70,7 +71,7 @@ def download(features, directory):
         raise ValueError('Duplicate West African evidence')
     for ledger, suffix, count, licence in (
         ('foods', 'africa-west', 34, 'CC BY 4.0'),
-        ('inventories', 'africa-west-by-sa', 23, 'CC BY-SA 4.0'),
+        ('inventories', 'africa-west-by-sa', 33, 'CC BY-SA 4.0'),
     ):
         ids = {r['id'] for r in read(ledger)}
         edition = [by_id.pop(r['evidence']['id']) for r in rows if r['evidence']['id'] in ids]
