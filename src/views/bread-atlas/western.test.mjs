@@ -16,13 +16,13 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 62);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 50);
+  assert.equal(added.length, 63);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 51);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 39);
+  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 41);
   assert.equal(records.flatMap(r => r.evidence.aliases).length, 20);
   assert.equal(records.filter(r => r.evidence.precision === 'region').length, 33);
-  assert.equal(records.filter(r => r.evidence.associationOnly).length, 14);
+  assert.equal(records.filter(r => r.evidence.associationOnly).length, 15);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
@@ -139,4 +139,31 @@ test('Italian local names retain their place, spelling and source scope', () => 
   for (const key of ['criscioletta-cascio-cascio', 'sa-costedda-villasimius',
     'pitticella-frittuwi-sant-agata-di-esaro', 'pizzolo-sortino-sortino'])
     assert.equal(props('it-' + key).parentId, 'focaccia');
+});
+
+test('Polish Rogal shares the Kipferl key with Austria and keeps its own evidence', () => {
+  const pl = props('kifli-polska');
+  const matches = all.filter(f => predicate({ food: 'kifli' })(f.properties));
+  const ids = ['world-kifli', pl.id];
+  assert.deepEqual(matches.map(f => f.id), ids);
+  assert.deepEqual(search('Kifli'), ids);
+  assert.deepEqual(search('Kipferl'), ids);
+  for (const term of ['Rogal', 'Rogal Poland', 'Kipferl Poland', 'Kifli Polska'])
+    assert.deepEqual(search(term), [pl.id]);
+  assert.deepEqual(search('Kipferl Austria'), ['world-kifli']);
+  assert.deepEqual(search('Rogal Austria'), []);
+  assert.deepEqual(search('Čechy'), search('Cechy'));
+  assert.deepEqual([pl.foodName, pl.localName, pl.language, pl.country, pl.city, pl.category, pl.entry],
+    ['Kipferl', 'Rogal', 'pl', 'POL', 'Poland', 'Roll', 'variety']);
+  const e = pl.regional;
+  assert.deepEqual([e.canonicalName, e.canonicalLanguage, e.scope, e.precision, e.associationOnly],
+    ['Kipferl', 'de', 'Polska', 'country', true]);
+  assert.deepEqual(e.aliases, []);
+  assert.deepEqual(e.citations.map(c => [c.language, c.roles[0]]), [['pl', 'primary'], ['en', 'supplement']]);
+  assert.equal(pl.parentId, undefined);
+  assert.equal(pl.leaven, undefined);
+  const austria = matches[0].properties;
+  assert.equal(austria.leaven, 'Yeast');
+  assert.ok(catalog(ledger)(austria));
+  assert.equal(catalog(ledger)(pl), undefined);
 });

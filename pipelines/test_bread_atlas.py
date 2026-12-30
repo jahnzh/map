@@ -62,7 +62,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 131)
+        self.assertEqual(len(records), 132)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -101,13 +101,45 @@ class BreadAtlas(unittest.TestCase):
             with self.assertRaises(ValueError):
                 atlas.validate_editions(row, refs, primary)
 
+    def test_polish_roll_repeat(self):
+        with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:
+            row, = [r for r in csv.DictReader(stream) if r["foodId"] == "kifli"]
+        attrs = json.loads(row["attributes"])
+        atlas.validate_western([row], {"kifli"})
+        with self.assertRaises(ValueError):
+            atlas.validate_western([row], set())
+        for other in (row, dict(row, id="copy"), dict(row, country="AT")):
+            with self.assertRaises(ValueError):
+                atlas.validate_western([row, other], {"kifli"})
+        for changes in (dict(id="other"), dict(foodId="other"), dict(kind="product"), dict(name="Rogal PGI"),
+                        dict(aliases='["Protected specialty"]'), dict(language="de"), dict(category="Sweet bread"),
+                        dict(country="DE"), dict(precision="locality", locality="City"), dict(parentId="other"),
+                        dict(attributes=json.dumps(dict(attrs, associationOnly=False))),
+                        dict(attributes=json.dumps(dict(attrs, scope="City")))):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                atlas.validate_western([dict(row, **changes)], {"kifli", "other"})
+
+    def test_polish_roll_sources(self):
+        with (atlas.INPUT / "regional/western-sources.csv").open(encoding="utf8") as stream:
+            pl, en = [atlas.wiki_citation(r) for r in csv.DictReader(stream) if r["id"] == atlas.ROGAL]
+        row = dict(id=atlas.ROGAL, foodId="kifli", country="PL")
+        atlas.validate_editions(row, [en, pl], pl)
+        for bad, refs, primary in ((row, [pl], pl), (row, [pl, en], en), (row, [pl, pl, en], pl),
+                                   (row, [pl, dict(en, revision="1")], pl),
+                                   (row, [pl, dict(en, articleUrl="https://en.wikipedia.org/wiki/Other")], pl),
+                                   (dict(row, id="other"), [pl, en], pl),
+                                   (dict(row, foodId="other"), [pl, en], pl),
+                                   (dict(row, country="DE"), [pl, en], pl)):
+            with self.assertRaises(ValueError):
+                atlas.validate_editions(bad, refs, primary)
+
     def test_western_groups(self):
         with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:
             rows = list(csv.DictReader(stream))
-        atlas.validate_western(list(reversed(rows)), {"farinata", "it-panina-aretino"})
+        atlas.validate_western(list(reversed(rows)), {"farinata", "it-panina-aretino", "kifli"})
         first, second, *others = [r for r in rows if r["foodId"] == "pl-pierogi-pieczone"]
-        country, = [r for r in rows if r["precision"] == "country" and r["country"] == "PL"]
-        self.assertEqual(country["foodId"], "pl-korowaj")
+        country, = [r for r in rows if r["foodId"] == "pl-korowaj"]
+        self.assertEqual((country["precision"], country["country"]), ("country", "PL"))
         self.assertEqual(len(others), 4)
         atlas.validate_western([first, second, country], set())
         for bad in (

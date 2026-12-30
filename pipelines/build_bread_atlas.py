@@ -577,6 +577,9 @@ def add_name_notes(items):
         props["nameNote"] = note
 
 
+ROGAL = "europe-west-bread-kifli-polska"
+
+
 def validate_western(rows, existing):
     """One primary per new food, with distinct, explicitly scoped repeats."""
     ids, locations, primary, identities = set(), set(), set(), {}
@@ -586,6 +589,14 @@ def validate_western(rows, existing):
         attrs = json.loads(row["attributes"])
         kind, precision = row["kind"], row["precision"]
         region, locality = row["region"].strip(), row["locality"].strip()
+        # Only the ordinary Polish roll shares the Austrian record’s identity.
+        if key == ROGAL or food == "kifli" or (row["country"] == "PL" and folded(row["name"]) == "rogal"):
+            if (key != ROGAL or food != "kifli" or food not in existing
+                    or row["country"] != "PL" or precision != "country" or attrs.get("scope") != "Polska"
+                    or row["name"] != "Rogal" or row["language"] != "pl" or row["parentId"]
+                    or kind != "variety" or row["category"] != "Roll" or attrs.get("associationOnly") is not True
+                    or json.loads(row["aliases"]) != [] or attrs.get("scopedAliases") != []):
+                raise ValueError(key)
         place = (food, row["country"], folded(region), folded(locality))
         scope = (food, row["country"], folded(attrs.get("scope", "")))
         if (key in ids or place in locations or scope in scopes or not scope[-1]
@@ -617,6 +628,14 @@ def validate_editions(row, refs, main):
     key = row["id"]
     expected = {"IT": "it", "PL": "pl"}.get(row["country"])
     editions = {expected}
+    if key == ROGAL:
+        # Require both the local bread sense and the specific cross-language name.
+        sources = sorted((s["language"], s["articleUrl"], s["revision"]) for s in refs)
+        if ((row["country"], row["foodId"]) != ("PL", "kifli") or main["language"] != "pl"
+                or sources != [("en", "https://en.wikipedia.org/wiki/Kifli", "1388103690"),
+                               ("pl", "https://pl.wikipedia.org/wiki/Rogal", "81052713")]):
+            raise ValueError(key)
+        return
     if key == "europe-west-bread-it-pinsa-romana-area-di-roma":
         if (row["country"], row["foodId"]) != ("IT", "it-pinsa-romana"):
             raise ValueError(key)
@@ -649,7 +668,8 @@ def add_regional_breads(items, places, lookup=None):
             return list(csv.DictReader(stream))
 
     # Shared labels are independent of the order and presence of sibling batches.
-    canonical = {"buchteln": "Buchteln", "farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
+    canonical = {"buchteln": "Buchteln", "kifli": "Kipferl",
+                 "farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
                  "pita": "Pita", "malawach": "Malawach",
                  "lavash": "Lavash", "tandoori-roti": "Tandoori roti"}
     for unit, licence in REGIONAL_TERMS.items():
@@ -726,8 +746,8 @@ def add_regional_breads(items, places, lookup=None):
                 evidence.update(associationOnly=association, scopedAliases=aliases)
                 if historical:
                     evidence.update(historical=True, currentMakerEligible=False)
-                if row["foodId"] == "buchteln":
-                    evidence.update(canonicalName="Buchteln", canonicalLanguage="de")
+                if row["foodId"] in {"buchteln", "kifli"}:
+                    evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="de")
                 if aliases:
                     main["roles"].append("local names")
             main["roles"].extend(["sourceUrl", "placeSource"])
