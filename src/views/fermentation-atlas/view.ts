@@ -2,7 +2,7 @@ import { regionalLinks, scopeLabel, uniqueLinks } from '../../lib/atlas-evidence
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { defineView, type ControlValues } from '../../lib/view-types';
-import { camera, clearFood, clusters, groupSites, site, deepLink, load, matches, palette, practiceLinks, requestedFood, reset, slug, type Entry } from './atlas';
+import { camera, clearFood, clusters, groupSites, site, deepLink, focusId, load, matches, palette, practiceLinks, requestedFood, reset, slug, type Entry } from './atlas';
 import { Panel } from './Panel';
 
 // The public registry loads all views on page entry. Ordinary catalog changes
@@ -227,7 +227,7 @@ export default defineView({
         if (new URLSearchParams(location.search).get('view') !== slug) {
           // Do not re-apply the entry ID on a later ordinary catalog return.
           initialFood = null;
-          if (focus) clearFood(focus.properties.foodId);
+          if (focus) clearFood(focusId(focus.properties));
         }
         map.off('idle', retireImages);
         map.off('zoomend', zoom);

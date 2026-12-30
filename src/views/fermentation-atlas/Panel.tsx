@@ -2,7 +2,7 @@ import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads } from '../../lib/AtlasSources';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
-import { camera, groupSites, site, link, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
+import { camera, groupSites, site, link, focusId, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
 import './atlas.css';
 
 // Only offer sibling links when the build contains the view AND its snapshot
@@ -46,6 +46,10 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   const results = useMemo(() => matches(entries, values), [entries, values]);
   const sites = groupSites(matches(entries, { ...values, site: '' }));
   const ordered = [...results].sort((a,b) => a.properties.foodName.localeCompare(b.properties.foodName));
+  const cards = ordered.map(({ properties: row }) => row.latin?.historical
+    ? { ...row, place: row.place + ' · ' + row.latin.scope } : row);
+  const familyTitle = values.food === 'mauby-bark' ? 'Mabí / Maví'
+    : entries.find(e => e.properties.foodId === values.food)?.properties.foodName;
   const regions = new Map<string, number>();
   for (const {properties: item} of matches(entries, {...values, continent: '', site: ''})) {
     regions.set(item.continent, (regions.get(item.continent) ?? 0) + 1);
@@ -59,7 +63,10 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   const selected = results.find(e => e.id === values.selection);
   const p = selected?.properties;
   const detail = p?.nondairy;
-  const reference = detail?.referenceId && entries.find(e => e.id === detail.referenceId);
+  const parent = p?.latin?.historical && p.latin.parentId
+    ? entries.find(e => e.id === p.latin?.referenceId && e.properties.foodId === p.latin?.parentId)
+    : undefined;
+  const reference = parent ?? (detail?.referenceId && entries.find(e => e.id === detail.referenceId));
   const nearby = selected ? sites.get(site(selected)) ?? [] : [];
   function visit(entry: Entry) {
     setControls({ selection: entry.properties.recordId });
@@ -79,11 +86,11 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   ] as const;
 
   return <div className="fa-panel">
-    <Photos detailRef={detailRef} rows={ordered.map(e => e.properties)} selected={p}
-      mapped={row => !!ordered.find(e => e.properties === row)?.geometry}
-      visit={row => visit(ordered.find(e => e.properties === row)!)} />
+    <Photos detailRef={detailRef} rows={cards} selected={p}
+      mapped={row => !!ordered.find(e => e.id === row.recordId)?.geometry}
+      visit={row => visit(ordered.find(e => e.id === row.recordId)!)} />
     <div className="fa-line">
-      <strong aria-live="polite">{values.food ? entries.find(e => e.properties.foodId === values.food)?.properties.foodName : 'Records'} · {results.length}</strong>
+      <strong aria-live="polite">{values.food ? familyTitle : 'Records'} · {results.length}</strong>
       <button onClick={() => { setControls(reset); flyTo({ center: [31, 24], zoom: 1.96 }); }}>Clear all</button>
     </div>
     <small>{foods.size} foods {products > 0 && <>· {products} products </>}
@@ -97,7 +104,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       <option value="enrichments">Supporting records only</option>
       <option value="designations">Only designations</option>
     </select>}
-    {p && <article ref={detailRef} tabIndex={-1} aria-label={p.foodName} style={{ borderColor: palette[p.substrate] }}>
+    {p && <article ref={detailRef} tabIndex={-1} aria-label={p.recordId === 'is-do-mabi' ? p.foodName + ' · ' + p.place : p.foodName} style={{ borderColor: palette[p.substrate] }}>
       <div className="fa-line"><b>{p.foodName}</b><span>{p.place}</span></div>
       {p.localName && p.localName !== p.foodName && <div dir="auto" lang={p.language}>{p.localName}</div>}
       {p.recordId !== p.west?.id && p.recordId !== p.asia?.id && !p.latin?.scopedAliases && p.aliases && p.aliases.some(a => a !== p.localName) && <small>Search aliases · {p.aliases.filter(a => a !== p.localName).join(' · ')}</small>}
@@ -114,7 +121,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         setControls({ ...reset, selection: reference.properties.recordId });
         const destination = camera(reference);
         if (destination) flyTo(destination);
-      }}>{detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {reference.properties.place}</button>}
+      }}>{parent || detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {parent?.properties.foodName ?? reference.properties.place}</button>}
       <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin} id={p.recordId} />
       {p.latinNotes?.map(note => <section key={note.id}>
         <div><small>Attached observation · {note.citations[0].license} · No map point</small></div>
@@ -132,7 +139,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         </select>
       </label>}
       <Related key={p.recordId} entry={p} entries={entries} />
-      {!values.food && <a href={link(slug, p.foodId)}>Focus this food</a>}
+      {!values.food && <a href={link(slug, focusId(p))}>Focus this food</a>}
       <button onClick={e => {
         const box = e.currentTarget.closest('aside')?.querySelector('.feature-box');
         box?.querySelector('a')?.focus({ preventScroll: true });

@@ -10,6 +10,8 @@ EDITIONS = {
     'shuar': ('CC BY 3.0', 1),
     'barbados': ('Public domain historical text', 4),
     'puerto-rico': ('CC BY-SA 4.0', 1),
+    'cuba-history': ('Public domain historical text', 5),
+    'island-accounts': ('CC BY-SA 4.0', 2),
 }
 LABELS = {
     'masato-cereal-colombia': 'Masato (Colombia, maize or rice)',
@@ -36,13 +38,16 @@ def accounts(edition):
     check(len(rows) == count and len(sources) == len(credits), edition)
     check({item.split(':')[0] for row in rows for item in row['citations'].split('|')} == sources.keys(), edition)
     for s in credits:
-        check(s['license'] == rights and s['sourceUrl'].startswith('https://') and
+        expected = rights
+        if edition == 'cuba-history' and s['id'] != 'hazard':
+            expected += ' (US)'
+        check(s['license'] == expected and s['sourceUrl'].startswith('https://') and
               all(s[k] for k in ('authors', 'sourceTitle', 'changes', 'verifiedOn')), s['id'])
-        if edition == 'puerto-rico':
+        if rights == 'CC BY-SA 4.0':
             check(s['licenseUrl'] == 'https://creativecommons.org/licenses/by-sa/4.0/' and
                   s['history'].endswith('action=history') and s['revision'].isdigit() and
                   s['sourceUrl'] == s['revisionUrl'] and s['revisionUrl'].endswith('oldid=' + s['revision']), s['id'])
-        elif edition == 'barbados':
+        elif rights == 'Public domain historical text':
             check(not s['licenseUrl'] and s['termsUrl'].startswith('https://') and s['publication'], s['id'])
         else:
             check(s['licenseUrl'] == f'https://creativecommons.org/licenses/by/{rights.split()[-1]}/' and
@@ -68,6 +73,18 @@ def accounts(edition):
             ev['historical'] = historic
             if ev['aliases']:
                 ev['scopedAliases'] = [{'alias': a, 'scope': 'Historical English spelling'} for a in ev['aliases']]
+        if edition in ('cuba-history', 'island-accounts'):
+            historical = edition == 'cuba-history'
+            location = (ev['country'], ev['region'], ev['locality'])
+            if historical:
+                check(location == ('CU', '', '') and ev['period'] in ('1876', '1921', '1928'), ev['id'])
+                if ev['aliases']:
+                    ev['scopedAliases'] = [{'alias': a, 'scope': 'Historical Spanish spelling'} for a in ev['aliases']]
+            else:
+                places = {'is-cu-pru': ('CU', 'Eastern Cuba', ''), 'is-do-mabi': ('DO', '', 'El Seibo')}
+                check(not ev['period'] and places.get(ev['id']) == location, ev['id'])
+            check(ev['category'] == 'Beverages' and ev['language'] == 'es', ev['id'])
+            ev['historical'] = historical
         if ev['id'] == 'lac-br-marajo':
             ev['scopedAliases'] = [{'alias': 'Marajó cheese', 'scope': 'English name'}]
         yield ev
@@ -79,13 +96,13 @@ def apply(features, countries):
     taken = set(records)
     rows = [e for edition in EDITIONS for e in accounts(edition)]
     check(Counter(e['action'] for e in rows) ==
-          dict(tradition=11, family=3, variety=6, association=6, note=30), 'actions')
+          dict(tradition=14, family=3, variety=7, association=8, note=31), 'actions')
     # Resolve the Colombian starch association before attaching the Cauca account.
     for e in sorted(rows, key=lambda x: x['action'] == 'note'):
         key, food, action = e['id'], e['foodId'], e['action']
         country = countries[e['country']]
         precision = 'locality' if e['locality'] else 'region' if e['region'] else 'country'
-        check(key.startswith(('lac-', 'cb-')) and key not in taken and e['precision'] == precision and
+        check(key.startswith(('lac-', 'cb-', 'is-')) and key not in taken and e['precision'] == precision and
               not {'lat', 'lon'} & e.keys(), key)
         taken.add(key)
         if action in ('note', 'association', 'variety'):
@@ -95,7 +112,10 @@ def apply(features, countries):
             check(ref['foodId'] == food and ref['country'] == e['country'], key)
             ref.setdefault('latinNotes', []).append(e)
             continue
-        check(not e['locality'] and e['rights'] != 'CC BY 3.0', key)
+        municipality = key == 'is-do-mabi'
+        check(bool(e['locality']) == municipality and e['rights'] != 'CC BY 3.0', key)
+        if municipality:
+            check((food, e['name'], e['country'], e['locality']) == ('mauby-bark', 'Mabí', 'DO', 'El Seibo'), key)
         if action != 'association':
             check(food not in names, key)
             names[food] = LABELS.get(food, e['name'])
@@ -104,9 +124,10 @@ def apply(features, countries):
         first = e['citations'][0]
         # The bare Colombian homonyms belong only to their own evidence.
         local = names[food] if food in ('masato-cereal-colombia', 'kumis-colombia') else e['name']
-        p = dict(recordId=key, foodId=food, foodName=names[food], localName=local, latin=e,
+        place = 'El Seibo municipality' if municipality else e['region']
+        p = dict(recordId=key, foodId=food, foodName=local if municipality else names[food], localName=local, latin=e,
                  language=e['language'], aliases=e['aliases'], country=e['country'], continent=country['continent'],
-                 place=', '.join(filter(None, [e['region'], country['place']])), precision=precision,
+                 place=', '.join(filter(None, [place, country['place']])), precision=precision,
                  category=e['category'], kind='tradition' if action == 'association' else action,
                  substrate=e['substrate'], ingredients=e['ingredients'], process='Unspecified', timeGroup='Unknown',
                  context=(e['description'] + ' ' + e['uncertainty']).strip(), source=first['credit'],
@@ -122,12 +143,15 @@ def apply(features, countries):
 
 
 def downloads(features, directory):
-    for edition, (rights, count) in EDITIONS.items():
+    for edition, (_, count) in EDITIONS.items():
+        # Editions can share terms. Route by membership, never by licence alone.
+        terms = {r['id']: r['rights'] for r in read(edition)}
         rows = []
         for f in features:
             p = f['properties']
             for e in ([p['latin']] if 'latin' in p else []) + p.get('latinNotes', []):
-                if e['rights'] == rights:
+                if e['id'] in terms:
+                    check(e['rights'] == terms[e['id']], e['id'])
                     rows.append(dict(recordId=f['id'], foodId=p['foodId'], evidence=e))
         data = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n'
         check(len(rows) == count and len(data.encode()) <= 3_000_000, edition)

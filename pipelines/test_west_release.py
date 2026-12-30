@@ -12,7 +12,7 @@ DATA = Path(__file__).resolve().parents[1] / "public/data"
 class WestRelease(unittest.TestCase):
     def test_join(self):
         for atlas, base_count, additions, attached, pins in (
-            ('bread', 601, 122, 7, 88), ('fermentation', 1430, 76, 2, 63)
+            ('bread', 601, 122, 7, 88), ('fermentation', 1436, 76, 2, 63)
         ):
             with self.subTest(atlas=atlas):
                 with patch.object(atlas_regions.west, 'apply'):

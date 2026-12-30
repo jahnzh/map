@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clusters, groupSites, site, clearFood, deepLink, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
+import { clusters, groupSites, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
 
 const { features } = JSON.parse(readFileSync(new URL('../../../public/data/fermentation-atlas.geojson', import.meta.url)));
 function navigate(food, view = 'fermentation-atlas') {
@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1500);
+  assert.equal(foods.length, 1506);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1472);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1478);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 104);
+  assert.equal(associations.filter(f => !f.geometry).length, 110);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -296,5 +296,28 @@ test('new Caribbean IDs focus only the intended unillustrated record and have no
     for (const name of ['bread-atlas', 'microbial-world-of-food']) {
       assert.deepEqual(relatedFoods(name, entry.properties, json(name).features), []);
     }
+  }
+});
+
+test('island spellings, family focus, geographic limits and regional record links', () => {
+  const ids = query => matches(features, { ...reset, query }).map(f => f.id);
+  for (const [query, id] of [
+    ['Maví', 'cb-pr-mavi'], ['Mavi', 'cb-pr-mavi'], ['Mabí El Seibo', 'is-do-mabi'],
+    ['Mabi municipality', 'is-do-mabi'], ['Prú oriental', 'is-cu-pru'], ['Pru Cuba', 'is-cu-pru'],
+    ['Garapina', 'is-cu-garapina'], ['Garapiña', 'is-cu-garapina'], ['Chicha Cuba', 'is-cu-chicha'],
+    ['Zambumbia', 'is-cu-sambumbia'], ['Frucanga', 'is-cu-frucanga'],
+  ]) assert.deepEqual(ids(query), [id], query);
+  assert.deepEqual(ids('Sambumbia').sort(), ['is-cu-frucanga', 'is-cu-sambumbia']);
+  assert.ok(!ids('Mabí').includes('is-cu-pru'));
+  assert.deepEqual(ids('Mauby'), ['cb-pr-mavi', 'is-do-mabi']);
+  assert.equal(deepLink(features, navigate('mauby-bark')).id, 'cb-pr-mavi');
+  const siblings = ['bread-atlas', 'microbial-world-of-food'].map(name =>
+    [name, JSON.parse(readFileSync(new URL('../../../public/data/' + name + '.geojson', import.meta.url))).features]);
+  const additions = features.filter(f => f.id.startsWith('is-'));
+  assert.equal(additions.length, 6);
+  for (const row of additions) {
+    assert.equal(row.geometry, null);
+    assert.equal(deepLink(features, navigate(focusId(row.properties))), row);
+    for (const [name, records] of siblings) assert.deepEqual(relatedFoods(name, row.properties, records), []);
   }
 });

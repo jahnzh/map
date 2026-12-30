@@ -12,16 +12,16 @@ class LatinRelease(unittest.TestCase):
             prior = atlas.records()
         after = atlas.records()
         added = after[len(prior):]
-        self.assertEqual(len(added), 26)
+        self.assertEqual(len(added), 32)
         self.assertTrue(all(f['geometry'] is None for f in added))
         for f in after[:len(prior)]:
             f['properties'].pop('latinNotes', None)
         self.assertEqual(after[:len(prior)], prior)
         associations = [f['properties'] for f in after if not f['properties'].get('designation')
                         and f['properties'].get('nondairy', {}).get('action') != 'enrich']
-        self.assertEqual(len(associations), 1472)
-        self.assertEqual(len({p['foodId'] for p in associations}), 1306)
-        self.assertEqual(sum(f['geometry'] is None for f in after), 132)
+        self.assertEqual(len(associations), 1478)
+        self.assertEqual(len({p['foodId'] for p in associations}), 1310)
+        self.assertEqual(sum(f['geometry'] is None for f in after), 138)
 
     def test_exports(self):
         records = {f['id']: f['properties'] for f in atlas.records()}
@@ -78,3 +78,40 @@ class LatinRelease(unittest.TestCase):
                         self.assertIn('action=history', s['history'])
                         self.assertEqual(s['licenseUrl'], 'https://creativecommons.org/licenses/by-sa/4.0/')
                         self.assertTrue(s['changes'] and s['credit'] and s['revisionUrl'])
+
+    def test_island_editions(self):
+        props = {f['id']: f['properties'] for f in atlas.records() if f['id'].startswith('is-')}
+        self.assertEqual(len(props), 6)
+        parent = props['is-cu-sambumbia']
+        self.assertEqual(parent['aliases'], ['Zambumbia'])
+        self.assertEqual([n['id'] for n in parent['latinNotes']], ['is-cu-zambumbia'])
+        variety = props['is-cu-frucanga']
+        self.assertEqual((variety['kind'], variety['parentId']), ('variety', parent['foodId']))
+        self.assertIn('inferred', variety['context'])
+        self.assertTrue(variety['sourceUrl'].endswith('#page=270'))
+        self.assertTrue(parent['latinNotes'][0]['citations'][1]['articleUrl'].endswith('#page=568'))
+        self.assertEqual(props['is-cu-chicha']['foodId'], 'chicha')
+        self.assertEqual(props['is-cu-pru']['place'], 'Eastern Cuba, Cuba')
+        self.assertEqual(props['is-cu-pru']['ingredients'], 'Unknown')
+        m = props['is-do-mabi']
+        self.assertEqual((m['foodId'], m['foodName'], m['localName']), ('mauby-bark', 'Mabí', 'Mabí'))
+        self.assertEqual((m['place'], m['precision']), ('El Seibo municipality, Dominican Republic', 'locality'))
+        for edition, size in [('cuba-history', 5), ('island-accounts', 2)]:
+            rows = json.loads((atlas.OUT.parent / f'fermentation-atlas-{edition}.json').read_text())
+            self.assertEqual(len({r['evidence']['id'] for r in rows}), size)
+            for row in rows:
+                p = props[row['recordId']]
+                e = row['evidence']
+                self.assertIn(e, [p['latin'], *p.get('latinNotes', [])])
+                self.assertEqual(e['historical'], edition == 'cuba-history')
+                for c in e['citations']:
+                    self.assertTrue(c['locator'] and c['changes'] and c['verifiedOn'] and c['credit'])
+                    self.assertEqual(c['license'], e['rights'])
+                    if e['historical']:
+                        self.assertIn('commons.wikimedia.org/wiki/File:', c['termsUrl'])
+                        self.assertFalse(c['licenseUrl'])
+                        self.assertEqual(c['license'].endswith('(US)'), c['id'] != 'hazard')
+                    else:
+                        self.assertIn('action=history', c['history'])
+                        self.assertIn('oldid=' + c['revision'], c['revisionUrl'])
+                        self.assertEqual(c['licenseUrl'], 'https://creativecommons.org/licenses/by-sa/4.0/')

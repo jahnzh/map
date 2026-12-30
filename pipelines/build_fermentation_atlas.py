@@ -7,6 +7,8 @@ under CC BY 4.0, plus one Shuar note under CC BY 3.0. Full URLs and credits
 are in atlas-regions/latin-america/*-sources.csv.
 Barbados historical summaries and the separate Puerto Rico CC BY-SA 4.0
 adaptation use the same directory's source ledgers (30 December 2026).
+Cuban historical editions and separately credited Spanish Wikipedia records
+for eastern Cuba and El Seibo use cuba-history and island-accounts there.
 See fermentation-atlas/README.md for URLs, pinned editions and transformations.
 
 Retrieved 2026-12-27. English Wikipedia contributors, https://en.wikipedia.org/wiki/
@@ -370,7 +372,13 @@ def validate(features):
                                     for s in (food,record,p.get('parentId') or food)):
             raise ValueError(record)
         ids.add(record)
-        if (foods.setdefault(food,p['foodName']) != p['foodName'] or p['kind'] not in KINDS or
+        # The Dominican and Puerto Rican forms share a family but have different local titles.
+        title = p['foodName']
+        if record == 'is-do-mabi':
+            if (food, title, p['country']) != ('mauby-bark', 'Mabí', 'DO'):
+                raise ValueError(record)
+            title = 'Maví'
+        if (foods.setdefault(food, title) != title or p['kind'] not in KINDS or
                 p['substrate'] not in SUBSTRATES or p['precision'] not in ('country','region','locality','venue') or
                 not re.fullmatch('[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*',p['language']) or
                 date.fromisoformat(p['verified']) > date.today() or

@@ -62,6 +62,8 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
       glossary: 'Glossary · CC BY-SA 4.0',
     } :
       { sudan: 'Maloha · Creative Commons Attribution (version unspecified)',
+        'cuba-history': 'Cuba · Historical accounts · Source terms by edition',
+        'island-accounts': 'Eastern Cuba and El Seibo · CC BY-SA 4.0',
         barbados: 'Barbados · Historical accounts · Public domain sources',
         'puerto-rico': 'Puerto Rico · Maví · CC BY-SA 4.0',
         'latin-america': 'Latin America and the Caribbean · CC BY 4.0',

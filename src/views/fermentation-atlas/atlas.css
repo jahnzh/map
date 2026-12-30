@@ -27,6 +27,7 @@
 .fa-filters select { display: block; margin-top: 3px; padding: 4px; font-size: 12px; }
 .fa-panel article { background: var(--pill-bg); padding: 12px; border-radius: 10px; border-left: 4px solid; overflow-wrap: anywhere; }
 .fa-panel article b { font: bold 19px Georgia, serif; }
+.fa-panel article .fa-line b { min-inline-size: 5ch; }
 .fa-panel article .fa-line span { text-align: right; }
 .fa-panel article p { margin: 7px 0; }
 .fa-panel article > small, .fa-panel article > a { display: block; margin: 4px 0; }

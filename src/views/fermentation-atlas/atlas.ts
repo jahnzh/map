@@ -40,7 +40,7 @@ export interface Tradition {
   source: string;
   asia?: RegionalEvidence; west?: RegionalEvidence;
   africa?: RegionalEvidence;
-  latin?: RegionalEvidence;
+  latin?: RegionalEvidence & { referenceId?: string };
   latinNotes?: RegionalEvidence[];
   africaNotes?: (RegionalEvidence & { basis: string })[];
   nondairy?: PracticeEvidence;
@@ -100,9 +100,17 @@ export function clearFood(outgoing?: string) {
   history.replaceState(history.state, '', url);
 }
 
+// A family may span places and local titles. Keep existing family URLs stable
+// and let a regional result reopen itself within that family.
+const regionalTargets = new Set(['is-do-mabi', 'is-cu-chicha']);
+export function focusId(p: Tradition) {
+  return regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
+}
+
 export function deepLink(entries: Entry[], initialFood: string | null) {
   const id = requestedFood(new URLSearchParams(location.search));
   const focus = id && id === initialFood ? entries.find(e =>
+    regionalTargets.has(id) ? e.properties.recordId === id :
     id === 'selroti' ? e.properties.recordId === 'selroti-np'
       : e.properties.foodId === id || e.properties.asia?.foodId === id) : undefined;
   if (!focus) clearFood();
