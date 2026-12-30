@@ -7,6 +7,26 @@ import build_bread_atlas as atlas
 
 
 class BreadAtlas(unittest.TestCase):
+    def test_campania_requires_the_correct_public_body(self):
+        read = atlas.regional_rows
+        sources = read("campania-by-sources")
+        self.assertEqual(len(sources), 2)
+
+        def check_invalid(replacements):
+            def changed(name):
+                return replacements if name == "campania-by-sources" else read(name)
+            with patch.object(atlas, "regional_rows", changed), self.assertRaises(ValueError):
+                list(atlas.features())
+
+        for source, other in (sources, sources[::-1]):
+            check_invalid([other])
+            for field in ("credit", "title", "articleUrl", "updated", "termsUrl"):
+                with self.subTest(credit=source["credit"], field=field):
+                    check_invalid([{**source, field: other[field]}, other])
+            for changes in ({"credit": ""}, {"licenseUrl": atlas.WIKI}, {"changes": " "},
+                            {"role": "supplement"}, {"revisionUrl": "https://example.org"}):
+                check_invalid([{**source, **changes}, other])
+
     def test_emilia_scope_and_attribution(self):
         def read(name):
             with (atlas.INPUT / "regional" / name).open(encoding="utf8") as stream:
@@ -101,7 +121,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 195)
+        self.assertEqual(len(records), 199)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]

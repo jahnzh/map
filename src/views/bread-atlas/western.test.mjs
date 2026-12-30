@@ -18,14 +18,16 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const wiki = load('-western.json');
   const region = load('-emilia-by.json');
-  const records = [...wiki, ...region];
-  assert.equal(wiki.length, 113);
+  const campania = load('-campania-by.json');
+  assert.equal(campania.length, 2);
+  const records = [...wiki, ...region, ...campania];
+  assert.equal(wiki.length, 115);
   assert.equal(region.length, 12);
   const photo = catalog(ledger);
-  assert.equal(added.length, 125);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 108);
+  assert.equal(added.length, 129);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 112);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 90);
+  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 92);
   assert.equal(records.flatMap(r => r.evidence.aliases).length, 51);
   assert.equal(records.filter(r => r.evidence.precision === 'region').length, 56);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 26);
@@ -60,10 +62,10 @@ test('European bread evidence stays local to each unpinned association', () => {
         assert.ok(links.some(l => l.url === c.licenseUrl && l.label.includes(c.changes)));
         continue;
       }
-      if (region.some(record => record.recordId === id)) {
+      if ([...region, ...campania].some(record => record.recordId === id)) {
         assert.equal(c.license, 'CC BY 4.0');
         assert.equal(c.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/');
-        assert.equal(c.credit, 'Regione Emilia-Romagna, Agricoltura, caccia e pesca');
+        if (region.some(r => r.recordId === id)) assert.equal(c.credit, 'Regione Emilia-Romagna, Agricoltura, caccia e pesca');
         assert.equal(c.articleUrl, c.sourceUrl);
         assert.equal(c.verifiedOn, '2026-12-30');
         assert.equal(c.retrievedOn, c.verifiedOn);
@@ -505,4 +507,31 @@ test('Bisceglie preserves the local name and both source notices in the Western 
   assert.equal(town.updated, '11/06/2025');
   assert.match(town.locator, /CUCINA TIPICA/);
   assert.equal(p.parentId, 'focaccia');
+});
+
+test('Campania and Ceglie records retain the local evidence, credits and direct links', () => {
+  for (const [id, credit, version] of [
+    ['it-sciusciello-pellezzano-pellezzano', 'Comune di Pellezzano', '2026-08-06 16:35'],
+    ['it-pane-di-calitri-calitri', 'Comunità Montana Alta Irpinia', '2025-03-19 16:49'],
+    ['it-pane-di-panicocoli-villaricca', 'Villaricca — it.wikipedia.org contributors', '152993368'],
+    ['it-focaccia-cegliese-ceglie-messapica', 'Ceglie Messapica — it.wikipedia.org contributors', '153412826'],
+  ]) {
+    const p = props(id);
+    const e = p.regional;
+    assert.equal(e.precision, 'locality');
+    assert.deepEqual(e.aliases, []);
+    assert.equal(e.citations.length, 1);
+    const [c] = e.citations;
+    assert.equal(c.credit, credit);
+    assert.equal(c.updated ?? c.revision, version);
+    assert.equal(c.articleUrl, p.sourceUrl);
+    assert.ok(c.roles.includes("placeSource"));
+    assert.ok(p.citation.includes(c.credit));
+    assert.equal(foodLanding(all, p.id).id, p.id);
+    assert.equal(foodLanding(all, p.foodId).id, p.id);
+    for (const query of [e.name, e.locality]) assert.deepEqual(search(query), [p.id]);
+  }
+  assert.equal(props('it-focaccia-cegliese-ceglie-messapica').parentId, 'focaccia');
+  assert.match(props('it-pane-di-panicocoli-villaricca').note, /formerly called Panicocoli/);
+  assert.equal(props('it-pane-di-calitri-calitri').note, 'Pane di Calitri is a round loaf with a lengthwise cut.');
 });

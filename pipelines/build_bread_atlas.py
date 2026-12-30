@@ -1,5 +1,7 @@
 """Offline Bread Atlas. For 2026-12-29 additions see bread-atlas/README.md,
 world.csv (per-entry URLs and CC BY-SA 4.0), places.py (public domain).
+Pellezzano and Alta Irpinia public pages checked 2026-12-30, CC BY 4.0.
+See regional/campania-by-sources.csv for page URLs, updates and legal notices.
 Emilia-Romagna regional pages checked 2026-12-30, regional/emilia-by-sources.csv,
 CC BY 4.0 under https://www.regione.emilia-romagna.it/note-legali.
 Regional inputs checked 2026-12-30 in bread-atlas/regional/*-sources.csv
@@ -513,9 +515,11 @@ def add_italy(items, places, lookup):
 
 
 REGIONAL_TERMS = {"regional-wiki": WIKI, "basotho-by": "https://creativecommons.org/licenses/by/4.0/",
-                  "practices": WIKI, "western": WIKI, "emilia-by": "https://creativecommons.org/licenses/by/4.0/"}
+                  "practices": WIKI, "western": WIKI, "campania-by": ITALY_TERMS["by"],
+                  "emilia-by": "https://creativecommons.org/licenses/by/4.0/"}
 REGIONAL_PREFIX = {"regional-wiki": "labels", "basotho-by": "labels", "practices": "queue",
-                   "western": "europe-west-bread", "emilia-by": "europe-west-bread"}
+                   "western": "europe-west-bread", "campania-by": "europe-west-bread",
+                   "emilia-by": "europe-west-bread"}
 NAME_NOTES = {"tiger-name": "world-tiger-bread", "swazi-name": "labels-sz-mieliebrood"}
 
 
@@ -760,12 +764,45 @@ def attach_bisceglie_credit(citations, supplements):
                        "roles": ["supplement"]}
 
 
+CAMPANIA_PAGES = {
+    "it-sciusciello-pellezzano": (
+        "Pellezzano", "Comune di Pellezzano", "Sagra do' Sciusciello", "2026-08-06 16:35",
+        "https://comune.pellezzano.sa.it/it/eventi/723636", "https://comune.pellezzano.sa.it/it/legal_notices",
+    ),
+    "it-pane-di-calitri": (
+        "Calitri", "Comunità Montana Alta Irpinia", "Prodotti Tipici del Comune di Calitri", "2025-03-19 16:49",
+        "https://www.cmaltairpinia.it/page/prodotti-tipici-del-comune-di-calitri", "https://www.cmaltairpinia.it/notelegali",
+    ),
+}
+
+
+def validate_campania(row, source):
+    """Bind the local account to its public issuer, page and reuse notice."""
+    food = row["foodId"]
+    if food not in CAMPANIA_PAGES:
+        raise ValueError(food)
+    town, author, title, updated, page, terms = CAMPANIA_PAGES[food]
+    attrs = json.loads(row["attributes"])
+    expected = dict(credit=author, title=title, updated=updated, articleUrl=page, sourceUrl=page,
+                    termsUrl=terms, language="it", license="CC BY 4.0", licenseUrl=ITALY_TERMS["by"],
+                    verifiedOn="2026-12-30", retrievedOn="2026-12-30", roles=["primary"])
+    if (any(source.get(k) != v for k, v in expected.items())
+            or set(source) != set(expected) | {"changes", "locator"}
+            or not source["changes"].strip() or not source["locator"].strip()
+            or row["id"] != f"europe-west-bread-{food}-{town.lower()}"
+            or (row["country"], row["region"], row["locality"], row["precision"]) != ("IT", "Campania", town, "locality")
+            or row["language"] != "it" or row["kind"] != "variety" or row["parentId"]
+            or attrs["scope"] != town or attrs["associationOnly"] or attrs["scopedAliases"]):
+        raise ValueError(row["id"])
+
+
+def regional_rows(name):
+    with (INPUT / "regional" / (name + ".csv")).open(encoding="utf8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
 def add_regional_breads(items, places, lookup=None):
     """Keep regional names and every supporting reference on their own association."""
-    def read(name):
-        with (INPUT / "regional" / (name + ".csv")).open(encoding="utf8", newline="") as stream:
-            return list(csv.DictReader(stream))
-
     # Shared labels are independent of the order and presence of sibling batches.
     canonical = {"it-pagnotta-pasquale": "Pagnotta pasquale",
                  "buchteln": "Buchteln", "kifli": "Kipferl",
@@ -776,19 +813,20 @@ def add_regional_breads(items, places, lookup=None):
                  "lavash": "Lavash", "tandoori-roti": "Tandoori roti"}
     for unit, licence in REGIONAL_TERMS.items():
         emilia = unit == "emilia-by"
-        western = unit == "western" or emilia
+        public_body = emilia or unit == "campania-by"
+        western = unit == "western" or public_body
         prefix = REGIONAL_PREFIX[unit]
         journal = unit == "basotho-by"
-        rights = unit if emilia else "journal-by-4" if journal else "wiki"
+        rights = unit if public_body else "journal-by-4" if journal else "wiki"
         citations = {}
-        for source in read(unit + "-sources"):
+        for source in regional_rows(unit + "-sources"):
             key = source["id"]
             if (not all(source.values()) or source["licenseUrl"] != licence
                     or source["role"] not in ("primary", "supplement")):
                 raise ValueError(key)
             for field in ("articleUrl", "sourceUrl", "termsUrl"):
                 web(source[field])
-            if emilia:
+            if public_body:
                 if source["role"] != "primary" or key in citations:
                     raise ValueError(key)
                 citation = dict(source, roles=["primary"])
@@ -822,10 +860,14 @@ def add_regional_breads(items, places, lookup=None):
             refs[source["sourceUrl"]] = citation
 
         if unit == "western":
-            attach_bisceglie_credit(citations, read("bisceglie-source"))
-        rows = read(unit)
-        if emilia and (len(rows) != len(EMILIA_PAGES) or {r["foodId"] for r in rows} != EMILIA_PAGES.keys()):
-            raise ValueError("Unexpected Emilia-Romagna coverage")
+            attach_bisceglie_credit(citations, regional_rows("bisceglie-source"))
+        rows = regional_rows(unit)
+        if public_body:
+            pages = EMILIA_PAGES if emilia else CAMPANIA_PAGES
+            if citations.keys() != {r["id"] for r in rows}:
+                raise ValueError(f"Missing or unmatched credits in {unit}")
+            if len(rows) != len(pages) or {r["foodId"] for r in rows} != pages.keys():
+                raise ValueError(f"Unexpected coverage in {unit}")
         if western:
             validate_western(rows, {f["properties"]["foodId"] for f in items})
         for row in rows:
@@ -839,6 +881,8 @@ def add_regional_breads(items, places, lookup=None):
                 attrs.pop("scope")
                 if emilia:
                     validate_emilia(row, main)
+                elif unit == "campania-by":
+                    validate_campania(row, main)
                 else:
                     validate_editions(row, refs.values(), main)
                 historical = key == "europe-west-bread-it-pagnotta-pasquale-monte-colombo" or row["foodId"] in {
@@ -852,7 +896,7 @@ def add_regional_breads(items, places, lookup=None):
                     raise ValueError(key)
             if (list(row) != FIELDS or row["lat"] or row["lon"] or row["rights"] != rights
                     or row["placeSource"] != row["sourceUrl"] or row["sourceUrl"] != main["sourceUrl"]
-                    or row["sourceTitle"] != main["title" if journal or emilia else "credit"]
+                    or row["sourceTitle"] != main["title" if journal or public_body else "credit"]
                     or row["verifiedOn"] != main["verifiedOn"]
                     or attrs != {"locator": main["locator"]}
                     or journal != (row["country"] == "LS")):
@@ -875,6 +919,8 @@ def add_regional_breads(items, places, lookup=None):
             main["roles"].extend(["sourceUrl", "placeSource"])
             evidence["citations"] = list(refs.values())
             props = item["properties"]
+            if unit == "campania-by":
+                props["citation"] = f'{main["credit"]} · {props["citation"]}'
             if key == "labels-sz-mieliebrood":
                 # The common key keeps its Afrikaans name, the Eswatini account uses English.
                 props.update(foodName="Mieliebrood", localName=row["name"])
@@ -1084,10 +1130,13 @@ def build_bread_atlas():
         path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
                                    separators=(",", ":")) + "\n", encoding="utf8")
     for unit, licence in REGIONAL_TERMS.items():
+        # Regional collections can share both an ID prefix and a licence.
+        members = {row["id"] for row in regional_rows(unit)}
         records = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=e)
-                   for f in items if (e := f["properties"].get("regional"))
-                   and f["id"].startswith(REGIONAL_PREFIX[unit] + "-")
+                   for f in items if f["id"] in members and (e := f["properties"].get("regional"))
                    and e["citations"][0]["licenseUrl"] == licence]
+        if len(records) != len(members):
+            raise ValueError(f"Incomplete regional download: {unit}")
         path = OUTPUT.with_name(f"bread-atlas-{unit}.json")
         path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
                                    separators=(",", ":")) + "\n", encoding="utf8")
