@@ -3,6 +3,10 @@ world.csv (per-entry URLs and CC BY-SA 4.0), places.py (public domain).
 Regional inputs checked 2026-12-30 in bread-atlas/regional/*-sources.csv
 (Wikipedia contributor adaptations CC BY-SA 4.0 and Nkhabutlane et al.,
 https://doi.org/10.1186/s42779-019-0012-8, CC BY 4.0).
+Further associations and naming evidence checked 2026-12-30 in regional/practices-sources.csv
+and regional/tiger-name.json (Wikipedia contributors, CC BY-SA 4.0).
+regional/swazi-name.json credits the European Union, 2019, https://doi.org/10.2871/239634
+under Decision 2011/833/EU with acknowledgement. No images or recipes.
 Legacy data follows. Sources checked 2026-12-27. URLs expanded per row below.
 
 Wikipedia contributors, https://en.wikipedia.org/wiki/{article} supplies bread,
@@ -502,7 +506,27 @@ def add_italy(items, places, lookup):
             items.append(item)
 
 
-REGIONAL_TERMS = {"regional-wiki": WIKI, "basotho-by": "https://creativecommons.org/licenses/by/4.0/"}
+REGIONAL_TERMS = {"regional-wiki": WIKI, "basotho-by": "https://creativecommons.org/licenses/by/4.0/",
+                  "practices": WIKI}
+NAME_NOTES = {"tiger-name": "world-tiger-bread", "swazi-name": "labels-sz-mieliebrood"}
+
+
+def add_name_notes(items):
+    by_id = {item["id"]: item["properties"] for item in items}
+    for unit, target in NAME_NOTES.items():
+        note = json.loads((INPUT / "regional" / (unit + ".json")).read_text(encoding="utf8"))
+        props = by_id[target]
+        citation, = note["citations"]
+        if (note["id"] != target or note["foodId"] != props["foodId"]
+                or not note["scope"] or not citation["credit"] or not citation["changes"]):
+            raise ValueError(target)
+        for field in ("articleUrl", "licenseUrl", "sourceUrl"):
+            web(citation[field])
+        if unit == "tiger-name":
+            wiki_citation({**citation, "role": citation["roles"][0], "checked": citation["verifiedOn"]})
+        elif not (citation["articleUrl"].endswith("#page=22") and citation["licenseUrl"].endswith("#page=3")):
+            raise ValueError(target)
+        props["nameNote"] = note
 
 
 def add_regional_breads(items, places, lookup=None):
@@ -511,7 +535,11 @@ def add_regional_breads(items, places, lookup=None):
         with (INPUT / "regional" / (name + ".csv")).open(encoding="utf8", newline="") as stream:
             return list(csv.DictReader(stream))
 
+    # Shared labels are independent of the order and presence of sibling batches.
+    canonical = {"at-kaisersemmel": "Kaisersemmel", "pita": "Pita", "malawach": "Malawach",
+                 "lavash": "Lavash", "tandoori-roti": "Tandoori roti"}
     for unit, licence in REGIONAL_TERMS.items():
+        practices = unit == "practices"
         journal = unit == "basotho-by"
         rights = "journal-by-4" if journal else "wiki"
         citations = {}
@@ -551,8 +579,8 @@ def add_regional_breads(items, places, lookup=None):
                     or json.loads(row["attributes"]) != {"locator": main["locator"]}
                     or journal != (row["country"] == "LS")):
                 raise ValueError(key)
-            item = record(row, "labels", {rights: licence}, places[row["country"]])
-            evidence = atlas_regions.asia.evidence(row, refs, lookup)
+            item = record(row, "queue" if practices else "labels", {rights: licence}, places[row["country"]])
+            evidence = atlas_regions.asia.evidence(row, refs, None if practices else lookup)
             main["roles"].extend(["sourceUrl", "placeSource"])
             evidence["citations"] = list(refs.values())
             props = item["properties"]
@@ -560,6 +588,12 @@ def add_regional_breads(items, places, lookup=None):
                 # The common key keeps its Afrikaans name, the Eswatini account uses English.
                 props.update(foodName="Mieliebrood", localName=row["name"])
                 evidence.update(canonicalName="Mieliebrood", canonicalLanguage="af")
+            if practices:
+                name = canonical.get(row["foodId"], row["name"])
+                if name != row["name"]:
+                    evidence["canonicalName"] = name
+                    props["foodName"] = name
+                    props["localName"] = " · ".join([row["name"], *evidence["aliases"]])
             props["regional"] = evidence
             position(item, row, evidence)
             items.append(item)
@@ -594,6 +628,7 @@ def features(releases=None, identities=None):
     add_north(items, places, geo.Lookup("northern") if (geo.HERE / "northern").is_dir() else geo.Lookup())
     add_italy(items, places, geo.Lookup("italy") if (geo.HERE / "italy").is_dir() else None)
     add_regional_breads(items, places, geo.Lookup("bread38"))
+    add_name_notes(items)
     ids, names, locations, canonical = set(), {}, set(), {}
     families = {f["properties"]["foodId"] for f in items if f["properties"]["entry"] == "family"}
     families.update(p["foodId"] for p in (r["properties"] for r in items) if p["entry"] in {"regional example", "venue"})
@@ -680,10 +715,15 @@ def build_bread_atlas():
     for unit, licence in REGIONAL_TERMS.items():
         records = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=e)
                    for f in items if (e := f["properties"].get("regional"))
+                   and f["id"].startswith("queue-") == (unit == "practices")
                    and e["citations"][0]["licenseUrl"] == licence]
         path = OUTPUT.with_name(f"bread-atlas-{unit}.json")
         path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,
                                    separators=(",", ":")) + "\n", encoding="utf8")
+    for unit, target in NAME_NOTES.items():
+        note = next(f["properties"]["nameNote"] for f in items if f["id"] == target)
+        path = OUTPUT.with_name(f"bread-atlas-{unit}.json")
+        path.write_text(json.dumps(note, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf8")
     groups = list(chunks(items))
     for index, group in enumerate(groups):
         path = OUTPUT if not index else OUTPUT.with_name(f"bread-atlas-{index}.geojson")

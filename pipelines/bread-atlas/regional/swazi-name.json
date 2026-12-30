@@ -1,0 +1,26 @@
+{
+  "id": "labels-sz-mieliebrood",
+  "foodId": "mieliebrood",
+  "name": "Sinkhwa semmbila lesibilisiwe",
+  "language": "ss",
+  "scope": "Eswatini · Traditional Swazi Meal",
+  "description": "In one Swazi meal, the steamed mealie bread is called Sinkhwa semmbila lesibilisiwe.",
+  "citations": [
+    {
+      "roles": [
+        "steamed example"
+      ],
+      "credit": "European Union Delegation to the African Union · Luxembourg, Publications Office of the European Union · © European Union 2019",
+      "title": "Africa-Europe Cookbook, 1st edition",
+      "locator": "Traditional Swazi Meal, printed p. 43, PDF p. 22",
+      "articleUrl": "https://www.eeas.europa.eu/sites/default/files/cookbook_final_july_18_2019_nn.pdf#page=22",
+      "sourceUrl": "https://doi.org/10.2871/239634",
+      "license": "EU reuse with acknowledgement · Decision 2011/833/EU",
+      "licenseUrl": "https://www.eeas.europa.eu/sites/default/files/cookbook_final_july_18_2019_nn.pdf#page=3",
+      "changes": "Selected the name and summarized the meal context in English. No photos, recipes or third-party material included.",
+      "verifiedOn": "2026-12-30",
+      "revision": "",
+      "revisionUrl": ""
+    }
+  ]
+}

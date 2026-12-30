@@ -1,0 +1,30 @@
+{
+  "citations": [
+    {
+      "accessUrl": "https://en.wikipedia.org/wiki/Tiger_bread",
+      "articleUrl": "https://en.wikipedia.org/wiki/Tiger_bread",
+      "changes": "Selected and classified regional evidence, translated where needed, summarized in English and corrected scope and wording.",
+      "credit": "Wikipedia contributors · Tiger bread - Wikipedia",
+      "history": "https://en.wikipedia.org/w/index.php?title=Tiger_bread&action=history",
+      "language": "en",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "locator": "Article paragraphs (zero-based) 2",
+      "revision": "1392348959",
+      "revisionUrl": "https://en.wikipedia.org/w/index.php?oldid=1392348959",
+      "roles": [
+        "regional name"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tiger_bread",
+      "termsUrl": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+      "title": "Tiger bread - Wikipedia",
+      "verifiedOn": "2026-12-30"
+    }
+  ],
+  "description": "Dutch Crunch is the San Francisco Bay Area name for tiger bread.",
+  "foodId": "tiger-bread",
+  "id": "world-tiger-bread",
+  "language": "en",
+  "name": "Dutch Crunch",
+  "scope": "San Francisco Bay Area"
+}

@@ -9,7 +9,7 @@ import photos from '../../../pipelines/food-photos/ledger.json' with { type: 'js
 
 const read = suffix => JSON.parse(readFileSync(new URL('../../../public/data/bread-atlas' + suffix, import.meta.url)));
 const all = read('.geojson').features;
-const rows = all.filter(f => f.properties.regional);
+const rows = all.filter(f => f.id.startsWith('labels-'));
 const get = key => rows.find(f => f.id === 'labels-' + key).properties;
 const search = query => rows.filter(f => predicate({ query })(f.properties)).map(f => f.id.slice(7)).sort();
 

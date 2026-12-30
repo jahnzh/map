@@ -18,6 +18,7 @@ function describe(r: Bread): SelectedFeature {
     ...(r.evidenceUrl ? [{ label: r.bakery + ' · bakery confirmation', url: r.evidenceUrl }] : []),
     ...(r.recipeUrl ? [{ label: 'Wikibooks · ' + r.recipe + ' formula', url: r.recipeUrl }] : []),
     ...(r.coordinateUrl && !r.displayPrecision ? [{ label: r.precision.includes('city') ? 'Natural Earth · city coordinates' : 'Map position', url: r.coordinateUrl }] : []),
+    ...regionalLinks(r.nameNote),
     ...regionalLinks(r.asia ?? r.west ?? r.breadWiki),
     ...regionalLinks(r.north ?? r.italy ?? r.regional),
     ...(r.regional || r.italy || r.north?.id === r.id ? [] : [
@@ -33,6 +34,7 @@ function describe(r: Bread): SelectedFeature {
   return {
     title: displayName(r), subtitle: [alternate !== displayName(r) && alternate, r.bakery, r.city, r.country].filter(Boolean).join(' · '),
     properties: {
+      ...(r.nameNote ? { 'Name in context': r.nameNote.description } : {}),
       ...(r.regional?.aliases.length ? { 'Local names': r.regional.aliases.join(' · ') } : {}),
       ...(r.documentedPlace ? { 'Documented place': r.documentedPlace } : {}),
       ...(r.north && r.north.id !== r.id ? { 'Additional evidence': r.north.description } : {}),

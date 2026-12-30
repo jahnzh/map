@@ -1,6 +1,12 @@
 # Bread Atlas review, 30 December 2026
 
-The current build covers 680 associations and 638 food IDs across 105 countries and territories. Of these associations, 497 use 321 representative points and 183 are text-only. The glossary is separate. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+The current build covers 710 associations and 647 food IDs across 111 countries and territories. Of these associations, 497 use 321 representative points and 213 are text-only. The glossary is separate. Replay with `python3 pipelines/build_bread_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+
+## Local breads and naming evidence
+
+The [local bread accounts](regional/practices.csv) add 30 searchable records without pins. The [citations](regional/practices-sources.csv) and [Dutch Crunch naming note](regional/tiger-name.json) credit Wikipedia contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The separate siSwati note selects and summarizes one steamed bread from the [Africa-Europe Cookbook](https://www.eeas.europa.eu/sites/default/files/cookbook_final_july_18_2019_nn.pdf#page=22), Traditional Swazi Meal, p. 43, European Union Delegation to the African Union, Publications Office of the European Union, © European Union 2019. Keep this acknowledgement under the [EU reuse notice](https://www.eeas.europa.eu/sites/default/files/cookbook_final_july_18_2019_nn.pdf#page=3).
+
+The practices download includes 41 references with paragraph or list locators, revisions, history links, [terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use) and changes. Its nine varieties and 21 traditions add nine food IDs. Preserve the canonical name for shared links and the local display for search. The 18 country, four regional and eight locality records have no coordinate lookup. The two naming downloads add no associations. Dutch Crunch describes Bay Area terminology on the Netherlands record. The steamed example is separate from the Eswatini street-food account.
 
 ## Regional breads and Basotho cereal breads
 

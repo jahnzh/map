@@ -26,7 +26,7 @@ export function scopeLabel(e: RegionalEvidence) {
   return [e.locality, e.region, e.country, e.precision, role, e.scope].filter(Boolean).join(' · ');
 }
 
-export function regionalLinks(e?: RegionalEvidence) {
+export function regionalLinks(e?: Pick<RegionalEvidence, 'citations' | 'display'>) {
   if (!e) return [];
   const links = e.citations.flatMap(c => [
     { label: [c.credit, c.title, c.locator, c.roles.join(', '), c.edition, c.retrievedOn, c.verifiedOn,
@@ -74,7 +74,7 @@ const scopes: Record<string, string[]> = {
 
 export function sameAssociation(bread: PeerFood, ferment: PeerFood) {
   const id = bread.foodId;
-  if (id !== ferment.foodId || id === 'puto' || id === 'palappam') return false;
+  if (id !== ferment.foodId || id === 'puto' || id === 'palappam' || id === 'pane-di-laterza') return false;
   if (id === 'lahoh') return bread.id === 'lahoh-som' && bread.country === 'SOM' &&
     ferment.recordId === 'lahoh-somalia' && ferment.country === 'SO';
   if (bread.west || ferment.west) {
