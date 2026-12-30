@@ -42,6 +42,7 @@ export interface Tradition {
   africa?: RegionalEvidence;
   oceania?: RegionalEvidence;
   latin?: RegionalEvidence & { referenceId?: string };
+  central?: RegionalEvidence & { referenceId: string; parentId?: string };
   sea?: RegionalEvidence;
   seaNotes?: (RegionalEvidence & { action: "note" | "alias" | "native" })[];
   noteOnly?: boolean;
@@ -107,14 +108,22 @@ export function clearFood(outgoing?: string) {
 // A family may span places and local titles. Keep existing family URLs stable
 // and let a regional result reopen itself within that family.
 const regionalTargets = new Set(['is-do-mabi', 'is-cu-chicha', 'gd20-cacao', 'ht24-cacao']);
+const familyTargets = new Map(Object.entries({
+  kumis: 'kumis-mongolia', boza: 'boza-istanbul', ayran: 'asia-east-fermentation-ayran',
+  kefir: 'kefir-north-caucasus', maksym: 'asia-east-fermentation-maksym',
+  kurut: 'asia-east-fermentation-kurut', yogurt: 'yogurt-istanbul',
+}));
+
 export function focusId(p: Tradition) {
-  return p.sea || regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
+  return p.central || p.sea || regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
 }
 
 export function deepLink(entries: Entry[], initialFood: string | null) {
   const id = requestedFood(new URLSearchParams(location.search));
+  const family = id && familyTargets.get(id);
   const focus = id && id === initialFood ? entries.find(e =>
-    regionalTargets.has(id) || e.properties.sea?.id === id ? e.properties.recordId === id :
+    family ? e.properties.foodId === id && e.properties.recordId === family :
+    regionalTargets.has(id) || e.properties.central?.id === id || e.properties.sea?.id === id ? e.properties.recordId === id :
     id === 'appam' ? e.properties.recordId === 'appam-kerala' && e.properties.foodId === id
       : id === 'selroti' ? e.properties.recordId === 'selroti-np'
       : e.properties.foodId === id || e.properties.asia?.foodId === id) : undefined;
@@ -123,6 +132,8 @@ export function deepLink(entries: Entry[], initialFood: string | null) {
 }
 
 export function relatedFoods(view: string, entry: Tradition, records: { properties: PeerFood }[]) {
+  // Kyrgyz use and the Yaghnob staple have no corresponding sampling sites.
+  if (view === 'microbial-world-of-food' && entry.central) return [];
   // Microbial's cacao record describes Colombian samples only.
   if (view === 'microbial-world-of-food' && entry.foodId === 'cacao' && entry.country !== 'CO') return [];
   // Bread catalogues these two variants individually as well as the wider family.

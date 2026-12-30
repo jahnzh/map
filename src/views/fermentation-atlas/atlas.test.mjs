@@ -528,3 +528,42 @@ test('Singapore Appam has a direct landing and a local spelling independent of t
   assert.ok(photo(bread));
   for (const row of family.filter(f => f !== sg)) assert.ok(photo(row.properties));
 });
+
+test('regional additions cannot take over established links or unrelated peers', async () => {
+  const { sameAssociation } = await import('../../lib/atlas-evidence.ts');
+  const { peers } = await import('../bread-atlas/peers.ts');
+  const { related } = await import('../microbial-world-of-food/atlas.ts');
+  const rows = view => JSON.parse(readFileSync(new URL('../../../public/data/' + view + '.geojson', import.meta.url))).features;
+  const bread = rows('bread-atlas');
+  const microbes = rows('microbial-world-of-food');
+  const destinations = {
+    kumis: 'kumis-mongolia', boza: 'boza-istanbul', ayran: 'asia-east-fermentation-ayran',
+    kefir: 'kefir-north-caucasus', maksym: 'asia-east-fermentation-maksym',
+    kurut: 'asia-east-fermentation-kurut', yogurt: 'yogurt-istanbul',
+  };
+  const regional = (recordId, foodId) => features.find(f => f.id === recordId) ??
+    { id: recordId, properties: { recordId, foodId, central: { id: recordId } } };
+  const additions = Object.entries(destinations).map(([id, target]) =>
+    features.find(f => f.properties.central && f.properties.foodId === id) ?? regional('new-' + target, id));
+  for (const order of [[...additions, ...features], [...features, ...additions].reverse(), [...features, ...additions]]) {
+    for (const [id, target] of Object.entries(destinations)) {
+      assert.equal(deepLink(order, navigate(id))?.id, target);
+    }
+    for (const row of additions) assert.equal(deepLink(order, navigate(focusId(row.properties))), row);
+    for (const id of ['kefir', 'yogurt']) {
+      const back = related(id, new URL('https://example.org/map/')).find(l => new URL(l.url).searchParams.get('view') === 'fermentation-atlas');
+      const target = deepLink(order, navigate(new URL(back.url).searchParams.get('food')));
+      assert.equal(target.id, destinations[id]);
+      assert.equal(relatedFoods('microbial-world-of-food', target.properties, microbes).length, 1);
+    }
+  }
+  for (const [record, food] of [['kg-kefir','kefir'], ['tj-yaghnob','yogurt']]) {
+    assert.deepEqual(relatedFoods('microbial-world-of-food', regional(record, food).properties, microbes), []);
+  }
+  const obi = regional('uz-obi', 'obi-non').properties;
+  assert.deepEqual(relatedFoods('bread-atlas', obi, bread), []);
+  assert.equal(sameAssociation(bread.find(f => f.properties.foodId === 'obi-non').properties, obi), false);
+  assert.ok(!peers.find(p => p.slug === 'fermentation-atlas').foods.includes('obi-non'));
+  const kz = features.find(f => f.id === 'asia-east-fermentation-baursak').properties;
+  assert.equal(relatedFoods('bread-atlas', kz, bread).length, 1);
+});
