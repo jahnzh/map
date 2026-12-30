@@ -1,5 +1,7 @@
 """Offline Bread Atlas. For 2026-12-29 additions see bread-atlas/README.md,
 world.csv (per-entry URLs and CC BY-SA 4.0), places.py (public domain).
+Emilia-Romagna regional pages checked 2026-12-30, regional/emilia-by-sources.csv,
+CC BY 4.0 under https://www.regione.emilia-romagna.it/note-legali.
 Regional inputs checked 2026-12-30 in bread-atlas/regional/*-sources.csv
 (Wikipedia contributor adaptations CC BY-SA 4.0 and Nkhabutlane et al.,
 https://doi.org/10.1186/s42779-019-0012-8, CC BY 4.0).
@@ -511,9 +513,9 @@ def add_italy(items, places, lookup):
 
 
 REGIONAL_TERMS = {"regional-wiki": WIKI, "basotho-by": "https://creativecommons.org/licenses/by/4.0/",
-                  "practices": WIKI, "western": WIKI}
+                  "practices": WIKI, "western": WIKI, "emilia-by": "https://creativecommons.org/licenses/by/4.0/"}
 REGIONAL_PREFIX = {"regional-wiki": "labels", "basotho-by": "labels", "practices": "queue",
-                   "western": "europe-west-bread"}
+                   "western": "europe-west-bread", "emilia-by": "europe-west-bread"}
 NAME_NOTES = {"tiger-name": "world-tiger-bread", "swazi-name": "labels-sz-mieliebrood"}
 
 
@@ -581,6 +583,45 @@ def add_name_notes(items):
 
 
 ROGAL = "europe-west-bread-kifli-polska"
+
+
+# Only these individual pages have been checked for the regional reuse notice.
+EMILIA_ROOT = ("https://agricoltura.regione.emilia-romagna.it/dop-igp/altri-regimi-di-qualita/"
+               "prodotti-tradizionali/pat-suddivisi-per-categoria/"
+               "paste-fresche-panetteria-biscotteria-pasticceria-e-confetteria/")
+EMILIA_PAGES = {
+    "it-bizula-cattolica": ("bizula", "Cattolica"),
+    "it-bracciatello-bidente": ("bracciatello", "Forlì-Cesena, Valle del Bidente"),
+    "it-cantarelle-forli-cesena": ("cantarelle-al-cantareli", "provincia di Forlì-Cesena"),
+    "it-sulada-dragone": ("sulada", "Vallata del torrente Dragone, Modena"),
+    "it-pane-di-castrocaro": ("pane-di-castrocaro-pan-2018d-castruchera", "Castrocaro Terme e Terra del Sole"),
+    "it-pane-di-zucca-monticelli": ("pane-di-zucca-pan-ad-zucca", "Monticelli d’Ongina"),
+    "it-pane-casereccio-alta-val-stirone": ("pane-casereccio-pan-casalen", "Alta Val Stirone, Parma"),
+    "it-pane-dolce-fichi-albarola": ("pane-dolce-con-i-fichi-pan-dulz-cun-i-figh", "Albarola"),
+    "it-chisola-val-tidone": ("focaccia-con-ciccioli-chisola", "Val Tidone, Piacenza"),
+    "borlengo": ("borlengo-burleng-burlang", "Guiglia"),
+    "it-pagnotta-pasquale": ("pagnotta-pasquale-di-monte-colombo-pagnota-ad-pasqua-ad-mount-clomb", "Monte Colombo"),
+}
+
+
+def validate_emilia(row, source):
+    """Bind each credited heading and its alternate names to the reviewed place."""
+    food = row["foodId"]
+    slug, place = EMILIA_PAGES[food]
+    attrs = json.loads(row["attributes"])
+    names = source["title"].rstrip(".").split(", ")
+    aliases = [{"alias": name, "language": "und", "scope": place} for name in names[1:]]
+    if (source["sourceUrl"] != EMILIA_ROOT + slug or source["articleUrl"] != source["sourceUrl"]
+            or source["credit"] != "Regione Emilia-Romagna, Agricoltura, caccia e pesca"
+            or source["termsUrl"] != "https://www.regione.emilia-romagna.it/note-legali"
+            or source["license"] != "CC BY 4.0" or source["language"] != "it"
+            or source["retrievedOn"] != source["verifiedOn"]
+            or not re.fullmatch(r"\d{2}-\d{2}-\d{4} \d{2}:\d{2}", source["updated"])
+            or row["country"] != "IT" or row["kind"] != "variety" or row["name"] != names[0]
+            or (row["locality"] or row["region"]) != place or attrs["scope"] != place
+            or attrs["scopedAliases"] != aliases
+            or attrs["associationOnly"] != (food in {"borlengo", "it-pagnotta-pasquale"})):
+        raise ValueError(row["id"])
 
 
 def validate_western(rows, existing):
@@ -696,17 +737,19 @@ def add_regional_breads(items, places, lookup=None):
             return list(csv.DictReader(stream))
 
     # Shared labels are independent of the order and presence of sibling batches.
-    canonical = {"buchteln": "Buchteln", "kifli": "Kipferl",
+    canonical = {"it-pagnotta-pasquale": "Pagnotta pasquale",
+                 "buchteln": "Buchteln", "kifli": "Kipferl",
                  "it-fazzino-val-bormida": "Fazzino", "it-pissalandrea": "Pissalandrea",
                  "farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
                  "challah": "Chala-leipä", "graham-bread": "Graham bread",
                  "pita": "Pita", "malawach": "Malawach",
                  "lavash": "Lavash", "tandoori-roti": "Tandoori roti"}
     for unit, licence in REGIONAL_TERMS.items():
-        western = unit == "western"
+        emilia = unit == "emilia-by"
+        western = unit == "western" or emilia
         prefix = REGIONAL_PREFIX[unit]
         journal = unit == "basotho-by"
-        rights = "journal-by-4" if journal else "wiki"
+        rights = unit if emilia else "journal-by-4" if journal else "wiki"
         citations = {}
         for source in read(unit + "-sources"):
             key = source["id"]
@@ -715,7 +758,12 @@ def add_regional_breads(items, places, lookup=None):
                 raise ValueError(key)
             for field in ("articleUrl", "sourceUrl", "termsUrl"):
                 web(source[field])
-            if journal:
+            if emilia:
+                if source["role"] != "primary" or key in citations:
+                    raise ValueError(key)
+                citation = dict(source, roles=["primary"])
+                del citation["role"], citation["id"]
+            elif journal:
                 if (source["license"] != "CC BY 4.0" or source["role"] != "primary"
                         or source["sourceUrl"] != "https://doi.org/10.1186/s42779-019-0012-8"):
                     raise ValueError(key)
@@ -728,7 +776,7 @@ def add_regional_breads(items, places, lookup=None):
                 for field in ("accessUrl", "history"):
                     if urlsplit(web(source[field])).hostname != source["language"] + ".wikipedia.org":
                         raise ValueError(key)
-            if western:
+            if unit == "western":
                 host = source["language"] + ".wikipedia.org"
                 page = source["articleUrl"].removeprefix(f"https://{host}/wiki/")
                 history = f"https://{host}/w/index.php?title={page}&action=history"
@@ -744,6 +792,8 @@ def add_regional_breads(items, places, lookup=None):
             refs[source["sourceUrl"]] = citation
 
         rows = read(unit)
+        if emilia and (len(rows) != len(EMILIA_PAGES) or {r["foodId"] for r in rows} != EMILIA_PAGES.keys()):
+            raise ValueError("Unexpected Emilia-Romagna coverage")
         if western:
             validate_western(rows, {f["properties"]["foodId"] for f in items})
         for row in rows:
@@ -755,8 +805,11 @@ def add_regional_breads(items, places, lookup=None):
                 aliases = attrs.pop("scopedAliases")
                 association = attrs.pop("associationOnly")
                 attrs.pop("scope")
-                validate_editions(row, refs.values(), main)
-                historical = row["foodId"] in {
+                if emilia:
+                    validate_emilia(row, main)
+                else:
+                    validate_editions(row, refs.values(), main)
+                historical = key == "europe-west-bread-it-pagnotta-pasquale-monte-colombo" or row["foodId"] in {
                     "de-kommissbrot", "it-piadotto", "it-piada-nella-cenere", "it-piada-unta", "pl-bajgiel-krakow",
                 }
                 if historical and (attrs.pop("historical", None) is not True
@@ -767,7 +820,7 @@ def add_regional_breads(items, places, lookup=None):
                     raise ValueError(key)
             if (list(row) != FIELDS or row["lat"] or row["lon"] or row["rights"] != rights
                     or row["placeSource"] != row["sourceUrl"] or row["sourceUrl"] != main["sourceUrl"]
-                    or row["sourceTitle"] != main["title" if journal else "credit"]
+                    or row["sourceTitle"] != main["title" if journal or emilia else "credit"]
                     or row["verifiedOn"] != main["verifiedOn"]
                     or attrs != {"locator": main["locator"]}
                     or journal != (row["country"] == "LS")):
@@ -780,7 +833,8 @@ def add_regional_breads(items, places, lookup=None):
                     evidence.update(historical=True, currentMakerEligible=False)
                 if row["foodId"] in {"buchteln", "kifli"}:
                     evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="de")
-                if row["foodId"] in {"it-fazzino-val-bormida", "it-pissalandrea"}:
+                if row["foodId"] in {"it-fazzino-val-bormida", "it-pissalandrea"} or (
+                        emilia and row["foodId"] == "it-pagnotta-pasquale"):
                     evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="it")
                 if aliases:
                     main["roles"].append("local names")
@@ -791,7 +845,7 @@ def add_regional_breads(items, places, lookup=None):
                 # The common key keeps its Afrikaans name, the Eswatini account uses English.
                 props.update(foodName="Mieliebrood", localName=row["name"])
                 evidence.update(canonicalName="Mieliebrood", canonicalLanguage="af")
-            if unit in {"practices", "western"}:
+            if unit == "practices" or western:
                 name = canonical.get(row["foodId"], row["name"])
                 if name != row["name"]:
                     evidence["canonicalName"] = name

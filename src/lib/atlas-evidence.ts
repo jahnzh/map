@@ -8,7 +8,7 @@ export interface RegionalEvidence {
   citations: {
     legacyNotice?: string; legacyLicenseUrl?: string;
     roles: string[]; locator?: string; credit: string; title: string; articleUrl: string; sourceUrl: string;
-    accessUrl?: string; revision: string; revisionUrl: string; license: string; licenseUrl: string;
+    accessUrl?: string; updated?: string; revision?: string; revisionUrl?: string; license: string; licenseUrl: string;
     changes: string; verifiedOn: string; history?: string; termsUrl?: string; notice?: string; edition?: string; retrievedOn?: string;
   }[];
   display?: {
@@ -33,7 +33,8 @@ export function scopeLabel(e: RegionalEvidence) {
 export function regionalLinks(e?: Pick<RegionalEvidence, 'citations' | 'display'>) {
   if (!e) return [];
   const links = e.citations.flatMap(c => [
-    { label: [c.credit, c.title, c.locator, c.roles.join(', '), c.edition, c.retrievedOn, c.verifiedOn,
+    { label: [c.credit, c.title, c.locator, c.roles.join(', '), c.edition,
+      c.updated && 'Updated ' + c.updated, c.retrievedOn, c.verifiedOn,
       ...(!c.licenseUrl ? [c.license, c.changes] : [])].filter(Boolean).join(' · '), url: c.articleUrl },
     ...(c.accessUrl && c.accessUrl !== c.articleUrl ? [{ label: 'Accessed article · ' + c.title, url: c.accessUrl }] : []),
     ...(c.history ? [{ label: 'Contributor history · ' + c.title, url: c.history }] : []),

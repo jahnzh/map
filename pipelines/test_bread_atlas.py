@@ -7,6 +7,24 @@ import build_bread_atlas as atlas
 
 
 class BreadAtlas(unittest.TestCase):
+    def test_emilia_scope_and_attribution(self):
+        def read(name):
+            with (atlas.INPUT / "regional" / name).open(encoding="utf8") as stream:
+                return {r["id"]: r for r in csv.DictReader(stream)}
+        rows = read("emilia-by.csv")
+        sources = read("emilia-by-sources.csv")
+        self.assertEqual(rows.keys(), sources.keys())
+        self.assertEqual(len(rows), 11)
+        for key, row in rows.items():
+            source = sources[key]
+            atlas.validate_emilia(row, source)
+            for change in ({"country": "FR"}, {"locality": "Elsewhere"}, {"name": "Other"}):
+                with self.assertRaises(ValueError):
+                    atlas.validate_emilia({**row, **change}, source)
+            for change in ({"license": "CC BY-SA 4.0"}, {"credit": ""}, {"sourceUrl": ""}, {"updated": ""}):
+                with self.assertRaises(ValueError):
+                    atlas.validate_emilia(row, {**source, **change})
+
     def test_replay(self):
         groups = list(atlas.chunks(list(atlas.features())))
         self.assertEqual(json.loads(atlas.OUTPUT.with_suffix(".json").read_text())["parts"], len(groups))
@@ -63,7 +81,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 171)
+        self.assertEqual(len(records), 182)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]

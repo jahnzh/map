@@ -29,11 +29,19 @@ export function displayName(row: Bread) {
 
 export type Atlas = FeatureCollection<Point | null, Bread>;
 
-// A return from Fermentation must still select Vienna if the results are reordered.
+// Keep established landings stable when the same food has several local accounts.
+const defaults = new Map([
+  ['at-kaisersemmel', 'west-wiki-bread-at-kaisersemmel'],
+  ['borlengo', 'world-borlengo'],
+  ['it-pagnotta-pasquale', 'europe-west-bread-it-pagnotta-pasquale-cesena-e-valle-del-savio'],
+]);
+
 export function foodLanding(features: Atlas['features'], food: string | false | null) {
   if (!food) return;
-  if (food === 'at-kaisersemmel') {
-    return features.find(({ properties: p }) => p.foodId === food && p.id === 'west-wiki-bread-at-kaisersemmel');
+  const preferred = defaults.get(food);
+  if (preferred) return features.find(({ properties: p }) => p.foodId === food && p.id === preferred);
+  if (food.startsWith('europe-west-bread-')) {
+    return features.find(({ properties: p }) => p.id === food && p.regional?.id === food);
   }
   if (maghrebFoods.includes(food)) {
     return features.find(({ properties: p }) => p.foodId === food && reviewedBread(p));

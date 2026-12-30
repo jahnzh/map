@@ -16,15 +16,19 @@ const search = query => all.filter(f => predicate({ query })(f.properties)).map(
 const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properties;
 
 test('European bread evidence stays local to each unpinned association', () => {
-  const records = load('-western.json');
+  const wiki = load('-western.json');
+  const region = load('-emilia-by.json');
+  const records = [...wiki, ...region];
+  assert.equal(wiki.length, 101);
+  assert.equal(region.length, 11);
   const photo = catalog(ledger);
-  assert.equal(added.length, 101);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 85);
+  assert.equal(added.length, 112);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 95);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 80);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 33);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 48);
-  assert.equal(records.filter(r => r.evidence.associationOnly).length, 22);
+  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 80);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 42);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 53);
+  assert.equal(records.filter(r => r.evidence.associationOnly).length, 24);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
@@ -46,6 +50,19 @@ test('European bread evidence stays local to each unpinned association', () => {
     for (const q of [e.name, e.region, e.locality].filter(Boolean)) assert.ok(search(q).includes(id));
     const links = regionalLinks(e);
     for (const c of e.citations) {
+      if (region.some(record => record.recordId === id)) {
+        assert.equal(c.license, 'CC BY 4.0');
+        assert.equal(c.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/');
+        assert.equal(c.credit, 'Regione Emilia-Romagna, Agricoltura, caccia e pesca');
+        assert.equal(c.articleUrl, c.sourceUrl);
+        assert.equal(c.verifiedOn, '2026-12-30');
+        assert.equal(c.retrievedOn, c.verifiedOn);
+        assert.ok(!c.history && !c.revision && !c.revisionUrl && !c.edition);
+        assert.ok(links.some(l => l.url === c.sourceUrl && [c.title, c.credit, c.locator, c.updated].every(t => t && l.label.includes(t))));
+        assert.ok(links.some(l => l.url === c.licenseUrl && l.label.includes(c.changes)));
+        assert.ok(links.some(l => l.url === c.termsUrl));
+        continue;
+      }
       assert.equal(c.license, 'CC BY-SA 4.0');
       assert.equal(c.retrievedOn, ['153906868', '138357235', '153284593', '148970442', '153224774', '153828961'].includes(c.revision) ? '2026-12-29' : '2026-12-30');
       assert.ok(c.credit && c.changes && c.locator);
@@ -375,4 +392,36 @@ test('local loaves, the historical Kraków ring and the linked Biłgoraj roll re
   const napoli = props('it-pane-dei-camaldoli-napoli-napoli').regional;
   assert.deepEqual(napoli.scopedAliases, [{alias: 'Pane cafone napoletano', language: 'it', scope: 'Napoli'}]);
   assert.match(napoli.citations[0].accessUrl, /Pane_cafone$/);
+});
+
+test('Emilia-Romagna shared foods preserve default and explicit landings in either order', () => {
+  const photo = catalog(ledger);
+  for (const [id, original, local] of [
+    ['borlengo', 'world-borlengo', 'europe-west-bread-borlengo-guiglia'],
+    ['it-pagnotta-pasquale', 'europe-west-bread-it-pagnotta-pasquale-cesena-e-valle-del-savio',
+      'europe-west-bread-it-pagnotta-pasquale-monte-colombo'],
+  ]) {
+    const rows = all.filter(f => f.properties.foodId === id);
+    assert.equal(rows.length, 2);
+    for (const group of [rows, [...rows].reverse()]) {
+      const base = foodLanding(group, id);
+      const place = foodLanding(group, local);
+      assert.equal(base.id, original);
+      assert.equal(place.id, local);
+      assert.equal(place.properties.foodName, base.properties.foodName);
+      assert.equal(place.properties.regional.associationOnly, true);
+      assert.equal(photo(place.properties), undefined);
+      assert.equal(Boolean(photo(base.properties)), id === 'borlengo');
+      assert.equal(foodLanding([place], id), undefined);
+    }
+  }
+  const parish = props('it-pagnotta-pasquale-monte-colombo').regional;
+  assert.equal(parish.canonicalName, 'Pagnotta pasquale');
+  assert.equal(parish.canonicalLanguage, 'it');
+  assert.equal(parish.historical, true);
+  assert.equal(parish.currentMakerEligible, false);
+  assert.match(parish.description, /former Monte Colombo parish before 1934/);
+  assert.ok(!props('it-pagnotta-pasquale-cesena-e-valle-del-savio').regional.historical);
+  assert.deepEqual(search('burlang'), ['europe-west-bread-borlengo-guiglia']);
+  assert.equal(search('Borlengo').length, 2);
 });
