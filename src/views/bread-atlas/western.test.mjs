@@ -16,12 +16,12 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 63);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 51);
+  assert.equal(added.length, 67);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 55);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 41);
+  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 44);
   assert.equal(records.flatMap(r => r.evidence.aliases).length, 20);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 33);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 36);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 15);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
@@ -166,4 +166,22 @@ test('Polish Rogal shares the Kipferl key with Austria and keeps its own evidenc
   assert.equal(austria.leaven, 'Yeast');
   assert.ok(catalog(ledger)(austria));
   assert.equal(catalog(ledger)(pl), undefined);
+});
+
+test('local names retain their own category and regional scope', () => {
+  for (const [key, name, city, category, language, parent] of [
+    ['cabbucio-trapanese', 'Cabbucio', 'Trapanese', 'Bread', 'it'],
+    ['pane-squaratu-di-marsala-marsala', 'Pane squaratu di Marsala', 'Marsala', 'Ceremonial', 'it'],
+    ['brioscia-cco-tuppu-catania-e-dintorni', 'Brioscia cco tuppu', 'Catania e dintorni', 'Enriched', 'und', 'brioche'],
+    ['cuccalar-valle-dei-mocheni', 'Cuccalar', 'Valle dei Mocheni', 'Flatbread', 'it'],
+  ]) {
+    const row = props('it-' + key);
+    assert.deepEqual([row.foodName, row.city, row.category, row.language, row.parentId],
+      [name, city, category, language, parent]);
+    assert.equal(row.regional.citations[0].language, 'it');
+    assert.deepEqual(row.regional.aliases, []);
+    assert.deepEqual(search(name), [row.id]);
+    assert.ok(predicate({ countryName: 'Italy', continent: 'Europe', category })(row));
+  }
+  assert.deepEqual(search('Cabbucio Marsala'), []);
 });
