@@ -16,13 +16,13 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('Italian and Polish evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 12);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 10);
+  assert.equal(added.length, 26);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 17);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.map(r => r.evidence.citations[0].revision)).size, 8);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 7);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 7);
-  assert.equal(records.filter(r => r.evidence.associationOnly).length, 3);
+  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 16);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 10);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 16);
+  assert.equal(records.filter(r => r.evidence.associationOnly).length, 10);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
@@ -38,13 +38,15 @@ test('Italian and Polish evidence stays local to each unpinned association', () 
       assert.deepEqual(search(alias.alias), [id]);
     }
     for (const q of [e.name, e.region, e.locality].filter(Boolean)) assert.ok(search(q).includes(id));
-    const [c] = e.citations;
-    assert.equal(c.license, 'CC BY-SA 4.0');
-    assert.equal(c.retrievedOn, c.revision === '153906868' ? '2026-12-29' : '2026-12-30');
-    assert.ok(c.credit && c.changes && c.locator);
     const links = regionalLinks(e);
-    for (const url of [c.articleUrl, c.history, c.revisionUrl, c.termsUrl, c.licenseUrl])
-      assert.ok(links.some(l => l.url === url));
+    for (const c of e.citations) {
+      assert.equal(c.license, 'CC BY-SA 4.0');
+      assert.equal(c.retrievedOn, c.revision === '153906868' ? '2026-12-29' : '2026-12-30');
+      assert.ok(c.credit && c.changes && c.locator);
+      for (const url of [c.articleUrl, c.accessUrl, c.history, c.revisionUrl, c.termsUrl, c.licenseUrl])
+        assert.ok(links.some(l => l.url === url));
+      assert.ok(links.some(l => l.label.includes(c.credit) && l.label.includes(c.locator)));
+    }
   }
 });
 
@@ -69,4 +71,26 @@ test('Sicilian, Sardinian and Savona food identities preserve their scope', () =
   assert.equal(props('it-farinata-bianca').foodId, 'it-farinata-bianca');
   assert.equal(props('it-farinata-bianca').parentId, undefined);
   assert.deepEqual(search('Koza prostynska'), [props('pl-koza-prostynska').id]);
+});
+
+test('Polish family searches return separate text associations and local spellings', () => {
+  for (const [food, name, primary, count] of [
+    ['pl-pierogi-pieczone', 'Pierogi pieczone', 'Lubelskie', 6],
+    ['pl-drozdzowka', 'Drożdżówka', 'Wielkopolska', 3],
+  ]) {
+    const rows = all.filter(f => predicate({ food })(f.properties));
+    assert.equal(rows.length, count);
+    assert.deepEqual(search(name), rows.map(f => f.id));
+    assert.deepEqual(rows.filter(f => !f.properties.regional.associationOnly)
+      .map(f => f.properties.regional.region), [primary]);
+    assert.ok(rows.every(f => f.properties.entry === 'family' && !f.properties.parentId));
+  }
+  for (const [name, place] of [['szneka', 'wielkopolska'], ['bulka slodka', 'podlasie'], ['koloczyki', 'slask']])
+    assert.deepEqual(search(name), [props('pl-drozdzowka-' + place).id]);
+  assert.match(props('pl-drozdzowka-podlasie').uncertainty, /dead link/);
+  assert.deepEqual(search('Pierogi Wlodawy'), [props('pl-pierogi-pieczone-okolice-wlodawy').id]);
+  const country = props('pl-korowaj');
+  assert.deepEqual([country.city, country.precision, country.regional.scope], ['Poland', 'country', 'Polska']);
+  assert.equal(props('it-brazadel-dla-cros').language, 'und');
+  assert.deepEqual(props('it-brazadel-dla-cros').regional.citations.map(c => c.revision), ['153715077', '153213587']);
 });

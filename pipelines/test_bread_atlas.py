@@ -62,7 +62,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 81)
+        self.assertEqual(len(records), 95)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -78,6 +78,36 @@ class BreadAtlas(unittest.TestCase):
             self.assertEqual(p["coordinateUrl"], d["sourceUrl"])
             self.assertEqual(p["coordinateCredit"], d["attribution"])
             self.assertEqual(p["displayPrecision"], d["displayPrecision"])
+
+    def test_western_groups(self):
+        with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:
+            rows = list(csv.DictReader(stream))
+        atlas.validate_western(list(reversed(rows)), {"farinata"})
+        first, second, *others = [r for r in rows if r["foodId"] == "pl-pierogi-pieczone"]
+        country, = [r for r in rows if r["precision"] == "country"]
+        self.assertEqual(country["foodId"], "pl-korowaj")
+        self.assertEqual(len(others), 4)
+        atlas.validate_western([first, second, country], set())
+        for bad in (
+                [second],  # orphaned additional association
+                [first, dict(second, attributes=first["attributes"])],  # two primaries
+                [first, dict(second, id=first["id"])],
+                [first, dict(second, region=first["region"].upper())],
+                [first, dict(second, attributes=json.dumps(dict(json.loads(second["attributes"]), scope="Lubelskie")))],
+                [first, dict(second, kind="variety")],
+                [first, dict(second, category="Bread")],
+                [dict(first, parentId="chapati")],
+                [dict(first, kind="recipe")],
+                [dict(first, region="")],
+                [dict(first, locality="City")],
+                [dict(country, region="District")],
+                [dict(country, locality="City")],
+                [dict(country, precision="locality")],
+                [country, dict(country, id="another-id")]):
+            with self.subTest(key=bad[-1]["id"]), self.assertRaises(ValueError):
+                atlas.validate_western(bad, set())
+        with self.assertRaises(ValueError):
+            atlas.validate_western([first], {"pl-pierogi-pieczone"})
 
     def test_name_note_credits(self):
         def load(unit):

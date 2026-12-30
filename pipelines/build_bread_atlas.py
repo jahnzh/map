@@ -577,6 +577,41 @@ def add_name_notes(items):
         props["nameNote"] = note
 
 
+def validate_western(rows, existing):
+    """One primary per new food, with distinct, explicitly scoped repeats."""
+    ids, locations, primary, identities = set(), set(), set(), {}
+    scopes = set()
+    for row in rows:
+        key, food = row["id"], row["foodId"]
+        attrs = json.loads(row["attributes"])
+        kind, precision = row["kind"], row["precision"]
+        region, locality = row["region"].strip(), row["locality"].strip()
+        place = (food, row["country"], folded(region), folded(locality))
+        scope = (food, row["country"], folded(attrs.get("scope", "")))
+        if (key in ids or place in locations or scope in scopes or not scope[-1]
+                or type(attrs.get("associationOnly")) is not bool
+                or kind not in {"family", "variety"}
+                or precision not in {"country", "region", "locality"}
+                or (precision == "country" and (region or locality))
+                or (precision == "region" and (not region or locality))
+                or (precision == "locality" and not locality)
+                or (kind == "family" and row["parentId"])):
+            raise ValueError(key)
+        ids.add(key)
+        locations.add(place)
+        scopes.add(scope)
+        identity = (kind, row["parentId"], row["category"])
+        if identities.setdefault(food, identity) != identity:
+            raise ValueError(key)
+        if not attrs["associationOnly"]:
+            if food in existing or food in primary:
+                raise ValueError(key)
+            primary.add(food)
+    missing = identities.keys() - primary - existing
+    if missing:
+        raise ValueError(f"Missing primary bread association: {sorted(missing)}")
+
+
 def add_regional_breads(items, places, lookup=None):
     """Keep regional names and every supporting reference on their own association."""
     def read(name):
@@ -625,7 +660,10 @@ def add_regional_breads(items, places, lookup=None):
                 raise ValueError(key)
             refs[source["sourceUrl"]] = citation
 
-        for row in read(unit):
+        rows = read(unit)
+        if western:
+            validate_western(rows, {f["properties"]["foodId"] for f in items})
+        for row in rows:
             key = row["id"]
             refs = citations.pop(key)
             main, = [s for s in refs.values() if "primary" in s["roles"]]
@@ -633,13 +671,10 @@ def add_regional_breads(items, places, lookup=None):
             if western:
                 aliases = attrs.pop("scopedAliases")
                 association = attrs.pop("associationOnly")
-                scope = attrs.pop("scope")
-                extra = row["foodId"] == "farinata" or key.endswith("-cudduruni-siracusa")
-                if (not scope or row["precision"] not in {"region", "locality"}
-                        or row["country"].lower() != main["language"] or row["kind"] != "variety"
+                attrs.pop("scope")
+                if (any(row["country"].lower() != ref["language"] for ref in refs.values())
                         or [a["alias"] for a in aliases] != json.loads(row["aliases"])
-                        or any(not a["scope"] for a in aliases)
-                        or association is not extra):
+                        or any(not a["scope"] for a in aliases)):
                     raise ValueError(key)
             if (list(row) != FIELDS or row["lat"] or row["lon"] or row["rights"] != rights
                     or row["placeSource"] != row["sourceUrl"] or row["sourceUrl"] != main["sourceUrl"]
