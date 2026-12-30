@@ -672,11 +672,26 @@ def validate_western(rows, existing):
         raise ValueError(f"Missing primary bread association: {sorted(missing)}")
 
 
+OZIERI = "europe-west-bread-it-spianata-ozieri-ozieri"
+DORGALI = "europe-west-bread-pane-carasau-dorgali"
+
+
 def validate_editions(row, refs, main):
     """The language of a cited article can differ from the local food name."""
     key = row["id"]
     expected = {"IT": "it", "PL": "pl"}.get(row["country"])
     editions = {expected}
+    if key == OZIERI and (row["foodId"], row["name"], row["country"], row["region"], row["locality"]) != (
+            "it-spianata-ozieri", "Spianata", "IT", "Sardegna", "Ozieri"):
+        raise ValueError(key)
+    if key in {OZIERI, DORGALI}:
+        editions = {"it", "sc"}
+        sardinian = ("Otieri", "191304") if key == OZIERI else ("Durgali", "181415")
+        local = [s for s in refs if s["language"] == "sc"]
+        if (row["country"] != "IT" or len(local) != 1 or local[0]["roles"] != ["supplement"]
+                or local[0]["articleUrl"] != "https://sc.wikipedia.org/wiki/" + sardinian[0]
+                or local[0]["revision"] != sardinian[1] or local[0]["title"] != sardinian[0]):
+            raise ValueError(key)
     if key == ROGAL:
         # Require both the local bread sense and the specific cross-language name.
         sources = sorted((s["language"], s["articleUrl"], s["revision"]) for s in refs)
@@ -733,6 +748,31 @@ def is_crescione_child(child, parent):
             and parent.get("id") == "west-wiki-bread-it-crescione-romagnolo"
             and parent["foodId"] == child["parentId"] and parent["entry"] == "variety"
             and parent.get("parentId") == "it-piadina-romagnola")
+
+
+def attach_ozieri_credit(citations, supplements):
+    """Keep the municipal name evidence distinct from the historical description."""
+    refs = citations.get(OZIERI, {})
+    article = "https://it.wikipedia.org/wiki/Pane_%27e_poddine"
+    municipal = "https://comune.ozieri.ss.it/notizie/3659331/consegnati-marchi-de-co-10-imprese-due-eventi"
+    if set(refs) != {article, "https://sc.wikipedia.org/wiki/Otieri"} or len(supplements) != 1:
+        raise ValueError(OZIERI)
+    primary = refs[article]
+    town = supplements[0]
+    if (primary["roles"] != ["primary"] or primary["revision"] != "147828595"
+            or primary["title"] != "Pane 'e poddine" or "La Marmora" not in primary["locator"]
+            or town["id"] != OZIERI or town["role"] != "supplement"
+            or town["sourceUrl"] != municipal or town["articleUrl"] != municipal
+            or town["credit"] != "Comune di Ozieri" or town["language"] != "it"
+            or town["title"] != "Consegnato il marchio De.Co. a 10 imprese e due eventi identitari | Comune di Ozieri"
+            or town["updated"] != "2026-10-07" or town["termsUrl"] != "https://comune.ozieri.ss.it/note-legali"
+            or town["verifiedOn"] != town["retrievedOn"] or town["verifiedOn"] != primary["verifiedOn"]
+            or town["license"] != "CC BY 4.0" or town["licenseUrl"] != ITALY_TERMS["by"]
+            or town["locator"] != "Commissione Comunale De.Co., registry list"
+            or not town["changes"].strip() or "revision" in town or "revisionUrl" in town):
+        raise ValueError(OZIERI)
+    refs[municipal] = {**{k: v for k, v in town.items() if k not in {"role", "id"}},
+                       "roles": ["supplement"]}
 
 
 BISCEGLIE = "europe-west-bread-it-calzone-bisceglie-bisceglie"
@@ -848,7 +888,7 @@ def add_regional_breads(items, places, lookup=None):
                 host = source["language"] + ".wikipedia.org"
                 page = source["articleUrl"].removeprefix(f"https://{host}/wiki/")
                 history = f"https://{host}/w/index.php?title={page}&action=history"
-                if (source["language"] not in {"it", "pl", "de", "en"} or source["edition"] != host
+                if (source["language"] not in {"it", "pl", "de", "en", "sc"} or source["edition"] != host
                         or page == source["articleUrl"] or unquote(source["history"]) != unquote(history)
                         or date.fromisoformat(source["retrievedOn"]) > date.fromisoformat(source["checked"])
                         or source["credit"] != source["title"] + " — " + host + " contributors"
@@ -861,6 +901,7 @@ def add_regional_breads(items, places, lookup=None):
 
         if unit == "western":
             attach_bisceglie_credit(citations, regional_rows("bisceglie-source"))
+            attach_ozieri_credit(citations, regional_rows("ozieri-source"))
         rows = regional_rows(unit)
         if public_body:
             pages = EMILIA_PAGES if emilia else CAMPANIA_PAGES
@@ -909,6 +950,8 @@ def add_regional_breads(items, places, lookup=None):
                     evidence.update(historical=True, currentMakerEligible=False)
                 if key in {"europe-west-bread-focaccia-fasano", "europe-west-bread-focaccia-potenza"}:
                     evidence.update(canonicalName=canonical["focaccia"], canonicalLanguage="und")
+                if row["foodId"] == "pane-carasau":
+                    evidence.update(canonicalName="Pane carasau", canonicalLanguage="it")
                 if row["foodId"] in {"buchteln", "kifli"}:
                     evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="de")
                 if row["foodId"] in {"it-fazzino-val-bormida", "it-pissalandrea"} or (
@@ -1079,6 +1122,9 @@ def features(releases=None, identities=None):
         for name in [p["foodName"], *p.get("localName", "").split(" · ")]:
             norm = folded(name)
             scope = (p["country"], p["language"], p.get("documentedPlace")) if key in scoped else None
+            # Spianata is also a local name in Romagna. Only scope the Ozieri headword.
+            if key == OZIERI and name == "Spianata":
+                scope = (p["country"], p["language"], p["city"])
             if norm and names.setdefault((norm, scope), food) != food:
                 raise ValueError(f"Resolve alias collision: {key}, {names[norm, scope]}")
         yield f

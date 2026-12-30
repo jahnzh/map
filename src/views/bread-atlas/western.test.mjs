@@ -21,16 +21,16 @@ test('European bread evidence stays local to each unpinned association', () => {
   const campania = load('-campania-by.json');
   assert.equal(campania.length, 2);
   const records = [...wiki, ...region, ...campania];
-  assert.equal(wiki.length, 119);
+  assert.equal(wiki.length, 124);
   assert.equal(region.length, 12);
   const photo = catalog(ledger);
-  assert.equal(added.length, 133);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 115);
+  assert.equal(added.length, 138);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 118);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 96);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 51);
+  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 104);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 54);
   assert.equal(records.filter(r => r.evidence.precision === 'region').length, 57);
-  assert.equal(records.filter(r => r.evidence.associationOnly).length, 27);
+  assert.equal(records.filter(r => r.evidence.associationOnly).length, 30);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
@@ -52,8 +52,10 @@ test('European bread evidence stays local to each unpinned association', () => {
     for (const q of [e.name, e.region, e.locality].filter(Boolean)) assert.ok(search(q).includes(id));
     const links = regionalLinks(e);
     for (const c of e.citations) {
-      if (c.credit === 'Comune di Bisceglie') {
-        assert.equal(id, 'europe-west-bread-it-calzone-bisceglie-bisceglie');
+      if (c.credit === 'Comune di Bisceglie' || c.credit === 'Comune di Ozieri') {
+        assert.equal(id, c.credit === 'Comune di Ozieri'
+          ? 'europe-west-bread-it-spianata-ozieri-ozieri'
+          : 'europe-west-bread-it-calzone-bisceglie-bisceglie');
         assert.equal(c.license, 'CC BY 4.0');
         assert.equal(c.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/');
         assert.ok(!c.history && !c.revisionUrl && !c.revision);
@@ -577,4 +579,55 @@ test('a Nuoro account cannot replace the established Pane carasau landing', () =
     assert.equal(foodLanding(rows, id).id, id);
   }
   assert.equal(foodLanding([nuoro], 'pane-carasau'), undefined);
+});
+
+test('Sardinian place links and local names keep the original Pane carasau photo isolated', () => {
+  const photo = catalog(ledger);
+  const rows = all.filter(f => f.properties.foodId === 'pane-carasau');
+  assert.equal(rows.length, 4);
+  const original = 'world-pane-carasau';
+  const locals = ['bitti', 'dorgali', 'nuoro'].map(town => props('pane-carasau-' + town));
+  const shuffled = [rows[1], rows[3], rows[0], rows[2]];
+  for (const group of [rows, [...rows].reverse(), shuffled]) {
+    const base = foodLanding(group, 'pane-carasau');
+    assert.equal(base.id, original);
+    assert.ok(photo(base.properties));
+    assert.equal(foodLanding(group.filter(f => f.id !== original), 'pane-carasau'), undefined);
+    for (const p of locals) {
+      assert.equal(foodLanding(group, p.id).properties, p);
+      assert.equal(foodLanding(group, p.foodId).id, original);
+      assert.equal(photo(p), undefined);
+      assert.equal(p.regional.canonicalName, 'Pane carasau');
+      assert.equal(p.regional.canonicalLanguage, 'it');
+      assert.equal(p.regional.language, 'sc');
+      assert.equal(p.regional.associationOnly, true);
+      assert.equal(p.category, 'Flatbread');
+    }
+  }
+  const [bitti, dorgali, nuoro] = locals;
+  const ozieri = props('it-spianata-ozieri-ozieri');
+  for (const [p, alias] of [[ozieri, 'pane fine'], [bitti, 'pane carasatu'], [dorgali, 'pane carasadu']]) {
+    assert.deepEqual(search(alias), [p.id]);
+    assert.deepEqual(p.regional.scopedAliases, [{alias, language: 'sc', scope: p.city}]);
+  }
+  assert.deepEqual(nuoro.regional.aliases, []);
+  assert.match(nuoro.note, /bonfires/);
+  const romagna = props('it-spianata-romagnola-romagna');
+  assert.notEqual(ozieri.foodId, romagna.foodId);
+  assert.deepEqual(search('Spianata Romagna'), [romagna.id]);
+  assert.equal(ozieri.category, 'Flatbread');
+  assert.match(ozieri.note, /historical/);
+  assert.deepEqual(ozieri.regional.citations.map(c => c.revision ?? c.updated), ['147828595', '191304', '2026-10-07']);
+  assert.deepEqual(dorgali.regional.citations.map(c => c.revision), ['152159551', '181415', '153495824']);
+  assert.deepEqual(bitti.regional.citations.map(c => c.revision), ['153456213', '153495824']);
+  assert.equal(nuoro.regional.citations[0].revision, '153423089');
+  const cuglieri = props('it-pane-de-santu-tilippu-cuglieri');
+  assert.equal(cuglieri.category, 'Bread');
+  assert.equal(cuglieri.regional.citations[0].revision, '151173899');
+  for (const p of [ozieri, cuglieri, ...locals]) {
+    assert.equal(p.regional.region, 'Sardegna');
+    assert.equal(p.precision, 'locality');
+    assert.equal(p.entry, 'variety');
+    assert.deepEqual(search(displayName(p) + ' ' + p.city), [p.id]);
+  }
 });

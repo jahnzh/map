@@ -65,6 +65,33 @@ class BreadAtlas(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 join(primary, [{**town, field: ""}])
 
+    def test_ozieri_and_sardinian_supplements(self):
+        sources = atlas.regional_rows("western-sources")
+        for key in (atlas.OZIERI, atlas.DORGALI):
+            row, = [r for r in atlas.regional_rows("western") if r["id"] == key]
+            refs = {r["sourceUrl"]: atlas.wiki_citation(r) for r in sources if r["id"] == key}
+            primary = refs[row["sourceUrl"]]
+            local, = [s for s in refs.values() if s["language"] == "sc"]
+            if key == atlas.OZIERI:
+                for field in ("foodId", "name", "country", "region", "locality"):
+                    with self.assertRaises(ValueError):
+                        atlas.validate_editions({**row, field: "other"}, refs.values(), primary)
+                town, = atlas.regional_rows("ozieri-source")
+                for bad in ([], [town, town], [dict(town, credit="Other")], [dict(town, licenseUrl=atlas.WIKI)],
+                            [dict(town, changes="")], [dict(town, updated="")]):
+                    with self.assertRaises(ValueError):
+                        atlas.attach_ozieri_credit({key: refs.copy()}, bad)
+                for missing in refs:
+                    with self.assertRaises(ValueError):
+                        atlas.attach_ozieri_credit({key: {k: v for k, v in refs.items() if k != missing}}, [town])
+                atlas.attach_ozieri_credit({key: refs}, [town])
+                self.assertEqual(refs[town["articleUrl"]]["license"], "CC BY 4.0")
+            atlas.validate_editions(row, refs.values(), primary)
+            others = [r for r in refs.values() if r is not local]
+            for bad in (others, others + [dict(local, revision="1")], others + [dict(local, roles=["primary"])]):
+                with self.assertRaises(ValueError):
+                    atlas.validate_editions(row, bad, primary)
+
     def test_replay(self):
         groups = list(atlas.chunks(list(atlas.features())))
         self.assertEqual(json.loads(atlas.OUTPUT.with_suffix(".json").read_text())["parts"], len(groups))
@@ -121,7 +148,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 203)
+        self.assertEqual(len(records), 208)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -272,7 +299,7 @@ class BreadAtlas(unittest.TestCase):
         with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:
             rows = list(csv.DictReader(stream))
         atlas.validate_western(list(reversed(rows)), {
-            "focaccia", "it-puccia", "farinata", "it-panina-aretino", "kifli", "graham-bread", "at-kaisersemmel", "challah",
+            "pane-carasau", "focaccia", "it-puccia", "farinata", "it-panina-aretino", "kifli", "graham-bread", "at-kaisersemmel", "challah",
         })
         first, second, *others = [r for r in rows if r["foodId"] == "pl-pierogi-pieczone"]
         country, = [r for r in rows if r["foodId"] == "pl-korowaj"]
