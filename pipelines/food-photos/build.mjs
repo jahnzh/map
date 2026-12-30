@@ -47,7 +47,7 @@ for (const photo of batch) {
     const dest = join(output, photo.id + '-' + size + '.webp');
     const thumb = size === 'thumb';
     const result = await image.clone().resize({
-      width, height, fit: thumb ? 'cover' : 'inside', withoutEnlargement: true,
+      width, height, fit: thumb && !photo.contain ? 'cover' : 'inside', withoutEnlargement: true,
     }).webp({ quality }).toBuffer();
     await writeFile(dest + '.tmp', result);
     await rename(dest + '.tmp', dest);

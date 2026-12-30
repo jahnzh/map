@@ -16,6 +16,7 @@ function Credit({ photo }: { photo: Photo }) {
 function Portrait({ photo, name }: { photo: Photo; name: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const [zoom, setZoom] = useState(false);
   const [failed, setFailed] = useState(false);
   const [largeFailed, setLargeFailed] = useState(false);
   if (failed) return null;
@@ -30,12 +31,18 @@ function Portrait({ photo, name }: { photo: Photo; name: string }) {
     </button>
     <figcaption>{name} · {label}</figcaption>
     <details><summary>Photo credit</summary><Credit photo={photo} /></details>
-    <dialog ref={dialog} aria-label={name + ' photo'} onClose={() => setOpen(false)}
+    <dialog ref={dialog} aria-label={name + ' photo'} onClose={() => { setOpen(false); setZoom(false); }}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div>
-        <header><strong>{name}</strong><button onClick={() => dialog.current?.close()}>Close ×</button></header>
-        {open && <img alt={photo.alt} src={asset(photo, largeFailed ? 'panel' : 'large')}
-          onError={() => setLargeFailed(true)} />}
+        <header>
+          <strong>{name}</strong>
+          <button onClick={() => setZoom(!zoom)} aria-pressed={zoom}>{zoom ? 'Fit' : 'Zoom +'}</button>
+          <button onClick={() => dialog.current?.close()}>Close ×</button>
+        </header>
+        {open && <div className="photo-viewport" role="region" aria-label="Photo" tabIndex={zoom ? 0 : undefined}>
+          <img alt={photo.alt} src={asset(photo, largeFailed ? 'panel' : 'large')}
+            className={zoom ? 'zoomed' : undefined} onError={() => setLargeFailed(true)} />
+        </div>}
         <p>{label}</p>
         <Credit photo={photo} />
       </div>

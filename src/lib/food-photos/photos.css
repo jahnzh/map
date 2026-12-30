@@ -42,3 +42,6 @@
 .photo-cards button > b:first-child { padding-top: 8px; }
 .photo-portrait summary, .photo-browse summary { color: var(--accent-text); }
 .photo-portrait summary:focus-visible, .photo-browse summary:focus-visible { outline-offset: -2px; }
+.photo-portrait dialog header strong { margin-right: auto; }
+.photo-viewport { max-height: 66dvh; overflow: auto; overscroll-behavior: contain; }
+.photo-viewport img.zoomed { width: 180%; max-width: none; max-height: none; }

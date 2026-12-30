@@ -15,7 +15,7 @@ node pipelines/food-photos/build.mjs
 node --test src/lib/food-photos/catalog.test.mjs
 ```
 
-A repeat run reuses verified cached sources. Supply food IDs after the command to build a subset, e.g. `node pipelines/food-photos/build.mjs injera aakhone`. Missing sources download serially. A changed checksum stops the run for review. Commons occasionally regenerates thumbnails. Keep verified originals until a replacement is reviewed. The three sizes are a 192 × 136 centre crop, a panel image within 600 × 480, and an enlarged image within 1000 × 1100. Smaller inputs keep their native resolution. The browser requests only current previews, the selected photo and, on demand, its larger version.
+A repeat run reuses verified cached sources. Supply food IDs after the command to build a subset, e.g. `node pipelines/food-photos/build.mjs injera aakhone`. Missing sources download serially. A changed checksum stops the run for review. Commons occasionally regenerates thumbnails. Keep verified originals until a replacement is reviewed. The three sizes are a 192 × 136 thumbnail (centre crop unless marked contain), a panel image within 600 × 480, and an enlarged image within 1000 × 1100. Smaller inputs keep their native resolution. The browser requests only current previews, the selected photo and, on demand, its larger version.
 
 ## Add an example
 
