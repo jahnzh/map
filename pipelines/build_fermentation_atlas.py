@@ -15,6 +15,8 @@ Haiti project facts and ILO terms checked 30 December 2026 in haiti-sources.csv.
 Flexner, p. 76, https://pacificarchaeology.org/index.php/journal/article/view/347
 checked 2026-12-30, CC BY 4.0. Historical summary in mangareva.csv.
 West African studies checked 30 December 2026. CC BY 4.0 credits and URLs in atlas-regions/west-africa/sources.csv.
+Regional Wikipedia and Wikivoyage accounts (CC BY-SA 4.0) and the Ouagadougou survey (CC BY 3.0)
+checked 30 December 2026. URLs and notices in atlas-regions/west-africa/{regional,ouagadougou}-sources.csv.
 West African Wikipedia inventories checked 30 December 2026. CC BY-SA 4.0 URLs in atlas-regions/west-africa/revisions.csv.
 Maghreb evidence checked 30 December 2026. URLs and CC BY and CC BY-SA 4.0 credits in atlas-regions/maghreb/sources.csv.
 Central Asian evidence checked 30 December 2026. URLs, CC BY and CC BY-SA 4.0 credits in atlas-regions/central-asia/sources.csv.
@@ -373,6 +375,10 @@ def normalized(s):
 
 # Compare family names without replacing a scoped local title.
 WEST_TITLES = {
+    'wf-gm-chakery': ('GM', 'degue', 'Chakery', 'Degue'),
+    'wf-sn-thiakry': ('SN', 'degue', 'Thiakry', 'Degue'),
+    'wf-gm-palm': ('GM', 'palm-wine', 'Palm wine', 'Poyo'),
+    'wf-lr-palm': ('LR', 'palm-wine', 'Palm wine', 'Poyo'),
     'wf-gh-brukina': ('GH', 'degue', 'Brukina', 'Degue'),
     'wf-bj-gari': ('BJ', 'garri', 'Gari', 'Garri'),
     'wf-ci-degue': ('CI', 'degue', 'Dègué', 'Degue'),

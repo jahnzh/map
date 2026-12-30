@@ -65,6 +65,8 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
     } :
       { sudan: 'Maloha · Creative Commons Attribution (version unspecified)',
         mangareva: 'Mangareva Islands · Historical popoe · CC BY 4.0',
+        'africa-west-regional': 'West African regional accounts · CC BY-SA 4.0 with earlier CC BY-SA 3.0 notices',
+        'africa-west-dolo': 'Ouagadougou Dolo survey · CC BY 3.0',
         'africa-west-by-sa': 'West African inventories and names · CC BY-SA 4.0',
         'africa-west': 'West African studies · CC BY 4.0',
         'maghreb-by': 'Maghreb · Regional studies · CC BY 4.0',

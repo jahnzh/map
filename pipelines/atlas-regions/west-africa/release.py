@@ -1,11 +1,11 @@
-"""West African culinary associations and attached names and observations, CC BY and CC BY-SA 4.0."""
+"""West African culinary associations and attached names and observations, CC BY 3.0, CC BY 4.0 and CC BY-SA 4.0."""
 import csv
 import json
 from pathlib import Path
 
 COUNTRIES = {'BJ': 'Benin', 'BF': 'Burkina Faso', 'CI': 'Côte d’Ivoire', 'GH': 'Ghana',
              'TG': 'Togo', 'ML': 'Mali', 'NG': 'Nigeria', 'SN': 'Senegal', 'GW': 'Guinea-Bissau',
-             'GN': 'Guinea', 'SL': 'Sierra Leone'}
+             'GN': 'Guinea', 'SL': 'Sierra Leone', 'CV': 'Cabo Verde', 'GM': 'The Gambia', 'LR': 'Liberia'}
 
 
 def read(name):
@@ -16,6 +16,8 @@ def read(name):
 def apply(features):
     apply_edition(features, 'foods', 'sources', 'West African studies')
     apply_edition(features, 'inventories', 'revisions', 'West African inventories')
+    apply_edition(features, 'regional', 'regional-sources', 'West African inventories')
+    apply_edition(features, 'ouagadougou', 'ouagadougou-sources', 'West African studies')
 
 
 def apply_edition(features, foods, credits, label):
@@ -34,7 +36,7 @@ def apply_edition(features, foods, credits, label):
         source = citations[0]
         evidence = dict(id=key, foodId=food, action=action, referenceId=ref, name=name,
                         aliases=[], language=row['language'], country=country, region=row['region'],
-                        locality='', precision=row['precision'], placeRole=row['role'],
+                        locality=row.get('locality', ''), precision=row['precision'], placeRole=row['role'],
                         description=row['fact'], uncertainty=row['limit'], citations=citations,
                         locator=' · '.join(c['locator'] for c in citations))
         if action in ('alias', 'note'):
@@ -46,7 +48,7 @@ def apply_edition(features, foods, credits, label):
         p = dict(recordId=key, foodId=food, foodName=name, localName=name, language=row['language'],
                  country=country, continent='Africa', place=row['region'] or COUNTRIES[country],
                  precision=row['precision'], kind='tradition' if action == 'association' else action,
-                 category=category, substrate='Plants' if category == 'Roots' or food in {'palm-wine', 'canjira'} else 'Grain',
+                 category=category, substrate='Plants' if category == 'Roots' or food in {'palm-wine', 'canjira', 'manecom'} else 'Grain',
                  ingredients=row['ingredients'], process='Unspecified', timeGroup='Unknown',
                  context=row["fact"], verified=source['verifiedOn'],
                  citation=' · '.join((source['credit'], source['title'], source['sourceUrl'])),
@@ -72,6 +74,8 @@ def download(features, directory):
     for ledger, suffix, count, licence in (
         ('foods', 'africa-west', 34, 'CC BY 4.0'),
         ('inventories', 'africa-west-by-sa', 33, 'CC BY-SA 4.0'),
+        ('regional', 'africa-west-regional', 11, 'CC BY-SA 4.0'),
+        ('ouagadougou', 'africa-west-dolo', 1, 'CC BY 3.0'),
     ):
         ids = {r['id'] for r in read(ledger)}
         edition = [by_id.pop(r['evidence']['id']) for r in rows if r['evidence']['id'] in ids]

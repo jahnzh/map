@@ -29,7 +29,7 @@ class WestAfrica(unittest.TestCase):
         africa = [p for p in foods if p['continent'] == 'Africa']
         west = [p for p in africa if p['country'] in 'BJ BF CI CV GH GM GN GW LR ML NE NG SL SN TG'.split()
                 or p['recordId'] == 'iru-west-africa']
-        for group, count, ids in [(foods, 1664, 1414), (africa, 296, 212), (west, 124, 75)]:
+        for group, count, ids in [(foods, 1671, 1416), (africa, 303, 214), (west, 131, 77)]:
             self.assertEqual((len(group), len({p['foodId'] for p in group})), (count, ids))
 
     def test_credits(self):
@@ -79,3 +79,42 @@ class WestAfrica(unittest.TestCase):
                 for key in ('country', 'foodId', 'foodName', 'localName'):
                     with self.subTest(record=row['id'], key=key), self.assertRaises(ValueError):
                         atlas.validate([dict(row, properties={**row['properties'], key: 'wrong'})])
+
+    def test_regional_editions(self):
+        records = {f['id']: f['properties'] for f in atlas.records()}
+        self.assertEqual(records['wf-cv-manecom']['substrate'], 'Plants')
+        self.assertEqual(records['wf-sn-lakh']['kind'], 'tradition')
+        keys = {row['key'] for ledger in ('sources', 'revisions') for row in atlas.west_africa.read(ledger)}
+        for edition, suffix, counts, total, work_count, license_name in (
+            ('regional', 'regional', dict(tradition=2, association=5, alias=3, note=1), 19, 14, 'CC BY-SA 4.0'),
+            ('ouagadougou', 'dolo', dict(note=1), 1, 1, 'CC BY 3.0'),
+        ):
+            path = atlas.OUT.with_name(f'fermentation-atlas-africa-west-{suffix}.json')
+            uses = json.loads(path.read_bytes())
+            self.assertEqual({r['evidence']['id'] for r in uses},
+                             {r['id'] for r in atlas.west_africa.read(edition)})
+            self.assertEqual(Counter(r['evidence']['action'] for r in uses), counts)
+            works = {c['key']: c for c in atlas.west_africa.read(edition + '-sources')}
+            self.assertTrue(keys.isdisjoint(works))
+            keys.update(works)
+            citations = []
+            for use in uses:
+                p, e = records[use['recordId']], use['evidence']
+                if e['action'] in ('alias', 'note'):
+                    self.assertIn(e, p['westAfricaNotes'])
+                    self.assertEqual(e['referenceId'], p['recordId'])
+                else:
+                    self.assertEqual(e, p['westAfrica'])
+                citations.extend(e['citations'])
+            self.assertEqual((len(citations), len(works)), (total, work_count))
+            self.assertEqual({c['key'] for c in citations}, set(works))
+            for c in citations:
+                self.assertTrue(c.pop('locator') and c.pop('roles'))
+                self.assertEqual(c, works[c['key']])
+                self.assertEqual(c['license'], license_name)
+                if 'Wikivoyage' in c['credit']:
+                    self.assertTrue(c['legacyNotice'] and c['legacyLicenseUrl'].endswith('/by-sa/3.0/'))
+        notes = records['wf-bf-dolo']['westAfricaNotes']
+        self.assertEqual(len(notes), 2)
+        self.assertEqual(notes[-1]['locality'], 'Ouagadougou')
+        self.assertTrue(notes[-1]['citations'][0]['accessUrl'].endswith('#page=2'))

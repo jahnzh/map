@@ -1,0 +1,2 @@
+cc,id,foodId,name,language,action,ref,category,region,role,fact,limit,citations,precision,ingredients,locality
+BF,bf-dolo,dolo,Dolo,und,note,wf-bf-dolo,Beverages,,producer survey,In 2000 a survey in Ouagadougou interviewed 154 women who produced red sorghum beer.,Survey locality only. The producer term is not a beverage name.,"follow-eco-full:p. 2 §2, producer terminology and 2000 survey",locality,,Ouagadougou
