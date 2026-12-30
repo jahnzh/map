@@ -2,7 +2,7 @@ import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads, Glossary } from '../../lib/AtlasSources';
 import { useEffect, useRef, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
-import { regionalLinks, sameAssociation, uniqueLinks, type PeerFood } from '../../lib/atlas-evidence';
+import { regionalLinks, breadPeer, uniqueLinks, type PeerFood } from '../../lib/atlas-evidence';
 import { peers } from './peers';
 import './bread.css';
 
@@ -42,7 +42,7 @@ export function checkLinks() {
 }
 
 export function related(row: Bread) {
-  return installed.filter(peer => peer.foods.includes(row.foodId) && enabled.get(peer.slug)?.some(p => p.foodName === row.foodName && sameAssociation(row, p)))
+  return installed.filter(peer => peer.foods.includes(row.foodId) && enabled.get(peer.slug)?.some(p => breadPeer(row, p)))
     .map(({ slug: view, title }) => {
       const url = new URL(import.meta.env.BASE_URL, location.origin);
       url.search = new URLSearchParams({ view, food: row.foodId }).toString();

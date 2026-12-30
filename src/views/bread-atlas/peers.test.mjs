@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { peers, optional } from './peers.ts';
+import { peers, optional, maghreb } from './peers.ts';
 
 function foods(slug) {
   const file = new URL('../../../public/data/' + slug + '.geojson', import.meta.url);
@@ -19,7 +19,24 @@ for (const peer of peers) {
     const live = peer.foods.filter(id => !optional.includes(id) || (target.has(id) && bread.has(id)));
     assert.deepEqual(live, [...bread.keys()].filter(id => target.has(id) &&
       // National coverage cannot establish the specific Laterza or Tashkent association.
-      !(peer.slug === 'fermentation-atlas' && ['pane-di-laterza', 'obi-non'].includes(id))).sort());
-    for (const id of live) assert.equal(bread.get(id), target.get(id), id);
+      !(peer.slug === 'fermentation-atlas' && ['pane-di-laterza', 'obi-non', 'kesra'].includes(id))).sort());
+    for (const id of live) if (!maghreb.includes(id)) assert.equal(bread.get(id), target.get(id), id);
   });
 }
+
+test('only reviewed national Maghreb pairs permit bilingual links in both directions', async () => {
+  const { breadPeer, sameAssociation } = await import('../../lib/atlas-evidence.ts');
+  const rows = JSON.parse(readFileSync(new URL('../../../public/data/bread-atlas.geojson', import.meta.url))).features;
+  for (const [foodId, recordId, country] of [['baghrir','dz-baghrir','DZ'], ['matloue','dz-matloue','DZ'],
+    ['khobz-eddar','dz-eddar','DZ'], ['batbout','ma-batbout','MA'], ['kesra','dz-kesra','DZ'], ['baghrir','ma-baghrir','MA']]) {
+    const b = rows.find(f => f.properties.foodId === foodId).properties;
+    const e = { id:recordId, foodId, country, precision:'country', region:'', locality:'' };
+    const f = { recordId, foodId, country, place:b.city, precision:'country', maghreb:e, foodName:'alternate' };
+    for (const match of [breadPeer, sameAssociation]) {
+      assert.equal(match(b, f), !['dz-kesra','ma-baghrir'].includes(recordId), recordId);
+      for (const change of [{country:'XX'}, {recordId:'other'}, {maghreb:undefined},
+        {maghreb:{...e, id:'other'}}, {maghreb:{...e, region:'other'}}]) assert.ok(!match(b, {...f,...change}));
+      for (const change of [{id:'other'}, {country:'XXX'}, {precision:'region'}]) assert.ok(!match({...b,...change}, f));
+    }
+  }
+});

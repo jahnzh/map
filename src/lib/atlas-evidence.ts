@@ -63,6 +63,7 @@ export function uniqueLinks(links: { label: string; url: string }[]) {
 
 export interface PeerFood {
   foodId: string; foodName: string; id?: string; recordId?: string;
+  maghreb?: RegionalEvidence; precision?: string; city?: string;
   country?: string; place?: string; asia?: RegionalEvidence; west?: RegionalEvidence;
 }
 
@@ -77,11 +78,34 @@ const scopes: Record<string, string[]> = {
   'chakuli-pitha': ['IN', 'Odisha', '', 'region'],
 };
 
+// These four country-level pairs have bilingual titles. No inferred links for
+// Moroccan Baghrir or for the narrower leavened version of Kesra.
+const maghrebPairs = new Map([
+  ['baghrir', ['world-baghrir', 'dz-baghrir', 'DZA', 'Algeria', 'country · label point']],
+  ['matloue', ['south-dz-matloue', 'dz-matloue', 'DZA', 'Algeria', 'country']],
+  ['khobz-eddar', ['south-dz-khobz-eddar', 'dz-eddar', 'DZA', 'Algeria', 'country']],
+  ['batbout', ['south-ma-batbout', 'ma-batbout', 'MAR', 'Morocco', 'country']],
+]);
+
+export function breadPeer(bread: PeerFood, target: PeerFood) {
+  return (bread.foodName === target.foodName || maghrebPairs.has(bread.foodId)) && sameAssociation(bread, target);
+}
+
 export function sameAssociation(bread: PeerFood, ferment: PeerFood) {
   const id = bread.foodId;
   if (id !== ferment.foodId || id === 'puto' || id === 'palappam' || id === 'pane-di-laterza') return false;
   // Bread documents Tashkent specifically, Fermentation only a national listing.
-  if (id === 'obi-non') return false;
+  if (id === 'obi-non' || id === 'kesra') return false;
+  const pair = maghrebPairs.get(id);
+  if (pair || ferment.maghreb) {
+    const e = ferment.maghreb;
+    if (!pair || !e) return false;
+    const [breadId, recordId, iso, place, precision] = pair;
+    return bread.id === breadId && bread.country === iso && bread.city === place && bread.precision === precision &&
+      ferment.recordId === recordId && e.id === recordId && e.foodId === id &&
+      e.country === iso.slice(0, 2) && ferment.country === e.country && ferment.place === place &&
+      e.precision === 'country' && ferment.precision === e.precision && !e.region && !e.locality;
+  }
   // The reviewed Appam family link covers these two records only. A new
   // regional use of the same name needs its own peer review.
   if (id === 'appam') return bread.id === 'world-appam' && bread.country === 'LKA' &&

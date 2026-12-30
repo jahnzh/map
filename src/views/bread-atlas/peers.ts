@@ -1,6 +1,7 @@
 // Release these links only when both snapshots actually contain their shared IDs.
 export const paired = ['amboli', 'baursak', 'bhatooru', 'chakuli-pitha', 'khambir', 'sake-manju', 'selroti', 'siddu'];
-export const optional = ['ftira', 'mantou', 'naan'];
+export const maghreb = ['baghrir', 'matloue', 'khobz-eddar', 'batbout'];
+export const optional = [...maghreb, 'ftira', 'mantou', 'naan'];
 
 // index.test.mjs checks every installed sibling snapshot for additions and removals.
 export const western = [
@@ -39,7 +40,7 @@ export const western = [
 export const peers = [
   {
     slug: 'fermentation-atlas', title: 'Fermentation Atlas',
-    foods: [...paired, ...western, 'appam', 'dosa', 'ftira', 'injera', 'kisra', 'lahoh', 'mantou', 'naan', 'rewena', 'rye-sourdough', 'sourdough'].sort(),
+    foods: [...maghreb, ...paired, ...western, 'appam', 'dosa', 'ftira', 'injera', 'kisra', 'lahoh', 'mantou', 'naan', 'rewena', 'rye-sourdough', 'sourdough'].sort(),
   },
   {
     slug: 'microbial-world-of-food', title: 'Microbial World of Food',

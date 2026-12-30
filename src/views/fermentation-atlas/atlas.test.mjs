@@ -665,3 +665,30 @@ test('country spellings stay scoped and reorderings preserve family destinations
     for (const f of order) assert.equal(deepLink(order, navigate(focusId(f.properties))), f);
   }
 });
+
+test('Maghreb family defaults and explicit records survive reordered associations', () => {
+  for (const [foodId, id] of Object.entries({
+    leben:'leben-cy', 'laban-rayeb':'laban-rayeb-eg', 'dz-smen':'west-cleared-fermentation-dz-smen',
+    zebda:'dz-zebda', jben:'dz-jben', klila:'dz-klila', kadid:'tn-kadid', baghrir:'dz-baghrir',
+  })) {
+    const row = recordId => ({ properties: { foodId, recordId, maghreb: {id:recordId} } });
+    const target = features.find(f => f.id === id) ?? row(id);
+    const other = row('other-' + foodId);
+    for (const entries of [[target,other], [other,target]]) {
+      assert.equal(deepLink(entries, navigate(foodId)), target);
+      assert.equal(deepLink(entries, navigate(focusId(other.properties))), other);
+    }
+    assert.equal(deepLink([other], navigate(foodId)), undefined);
+  }
+});
+test('Leben returns preserve the selected country', () => {
+  for (const id of ['leben-ma','leben-tn']) {
+    const e = features.find(f => f.id === id);
+    assert.equal(deepLink(features, navigate(focusId(e.properties))), e);
+  }
+});
+test('optional Arabic vocalization does not change the displayed name', () => {
+  const e = {properties:{foodName:'كسكس الحْمُوم', localName:'المزيْت'}};
+  for (const query of ['كسكس الحموم','المزيت']) assert.deepEqual(matches([e], {query}), [e]);
+  assert.equal(e.properties.foodName,'كسكس الحْمُوم');
+});
