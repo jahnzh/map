@@ -2,7 +2,7 @@ export interface RegionalEvidence {
   id: string; foodId: string; name: string; aliases: string[]; language: string;
   country: string; region: string; locality: string; precision: string;
   description: string; uncertainty: string; locator: string;
-  historical?: boolean; currentMakerEligible?: boolean; associationOnly?: boolean; sense?: string;
+  parentId?: string; historical?: boolean; currentMakerEligible?: boolean; associationOnly?: boolean; sense?: string;
   scopedAliases?: { alias: string; scope: string }[];
   scope?: string; placeRole?: string; relatedName?: string; relatedScope?: string;
   citations: {

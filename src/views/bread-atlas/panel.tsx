@@ -103,8 +103,9 @@ export function Panel({ values, setControls, flyTo }: ControlPanelProps) {
       {current.localName && current.localName !== current.foodName && !current.regional && !current.italy && !current.breadWiki && !current.north && current.id !== current.west?.id && <div dir="auto">{current.localName}</div>}
       <p>{current.note}</p>
       <RegionalNotes evidence={current.asia ?? current.west ?? current.breadWiki} id={current.id} />
+      {current.regional?.parentId && <small>Parent bread · {current.regional.parentId}</small>}
       {current.italy?.historical && <p>Historical bread · no current maker association</p>}
-      {current.italy?.associationOnly && <small>Additional regional association</small>}
+      {(current.italy?.associationOnly || current.regional?.associationOnly) && <small>Additional regional association</small>}
       {current.italy?.sense && <small>Sense · {current.italy.sense}</small>}
       <RegionalNotes evidence={current.north ?? current.italy ?? current.regional} id={current.id} />
       {current.nameNote && <section>

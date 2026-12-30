@@ -508,7 +508,9 @@ def add_italy(items, places, lookup):
 
 
 REGIONAL_TERMS = {"regional-wiki": WIKI, "basotho-by": "https://creativecommons.org/licenses/by/4.0/",
-                  "practices": WIKI}
+                  "practices": WIKI, "western": WIKI}
+REGIONAL_PREFIX = {"regional-wiki": "labels", "basotho-by": "labels", "practices": "queue",
+                   "western": "europe-west-bread"}
 NAME_NOTES = {"tiger-name": "world-tiger-bread", "swazi-name": "labels-sz-mieliebrood"}
 
 
@@ -582,10 +584,12 @@ def add_regional_breads(items, places, lookup=None):
             return list(csv.DictReader(stream))
 
     # Shared labels are independent of the order and presence of sibling batches.
-    canonical = {"chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel", "pita": "Pita", "malawach": "Malawach",
+    canonical = {"farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
+                 "pita": "Pita", "malawach": "Malawach",
                  "lavash": "Lavash", "tandoori-roti": "Tandoori roti"}
     for unit, licence in REGIONAL_TERMS.items():
-        practices = unit == "practices"
+        western = unit == "western"
+        prefix = REGIONAL_PREFIX[unit]
         journal = unit == "basotho-by"
         rights = "journal-by-4" if journal else "wiki"
         citations = {}
@@ -609,6 +613,13 @@ def add_regional_breads(items, places, lookup=None):
                 for field in ("accessUrl", "history"):
                     if urlsplit(web(source[field])).hostname != source["language"] + ".wikipedia.org":
                         raise ValueError(key)
+            if western:
+                host = source["language"] + ".wikipedia.org"
+                if (source["language"] not in {"it", "pl"} or source["edition"] != host
+                        or date.fromisoformat(source["retrievedOn"]) > date.fromisoformat(source["checked"])
+                        or source["credit"] != source["title"] + " — " + host + " contributors"
+                        or source["sourceUrl"] != source["articleUrl"]):
+                    raise ValueError(key)
             refs = citations.setdefault(key, {})
             if source["sourceUrl"] in refs:
                 raise ValueError(key)
@@ -618,15 +629,31 @@ def add_regional_breads(items, places, lookup=None):
             key = row["id"]
             refs = citations.pop(key)
             main, = [s for s in refs.values() if "primary" in s["roles"]]
+            attrs = json.loads(row["attributes"])
+            if western:
+                aliases = attrs.pop("scopedAliases")
+                association = attrs.pop("associationOnly")
+                scope = attrs.pop("scope")
+                extra = row["foodId"] == "farinata" or key.endswith("-cudduruni-siracusa")
+                if (not scope or row["precision"] not in {"region", "locality"}
+                        or row["country"].lower() != main["language"] or row["kind"] != "variety"
+                        or [a["alias"] for a in aliases] != json.loads(row["aliases"])
+                        or any(not a["scope"] for a in aliases)
+                        or association is not extra):
+                    raise ValueError(key)
             if (list(row) != FIELDS or row["lat"] or row["lon"] or row["rights"] != rights
                     or row["placeSource"] != row["sourceUrl"] or row["sourceUrl"] != main["sourceUrl"]
                     or row["sourceTitle"] != main["title" if journal else "credit"]
                     or row["verifiedOn"] != main["verifiedOn"]
-                    or json.loads(row["attributes"]) != {"locator": main["locator"]}
+                    or attrs != {"locator": main["locator"]}
                     or journal != (row["country"] == "LS")):
                 raise ValueError(key)
-            item = record(row, "queue" if practices else "labels", {rights: licence}, places[row["country"]])
-            evidence = atlas_regions.asia.evidence(row, refs, None if practices else lookup)
+            item = record(dict(row, attributes=json.dumps(attrs)), prefix, {rights: licence}, places[row["country"]])
+            evidence = atlas_regions.asia.evidence(row, refs, lookup if prefix == "labels" else None)
+            if western:
+                evidence.update(associationOnly=association, scopedAliases=aliases)
+                if aliases:
+                    main["roles"].append("local names")
             main["roles"].extend(["sourceUrl", "placeSource"])
             evidence["citations"] = list(refs.values())
             props = item["properties"]
@@ -634,7 +661,7 @@ def add_regional_breads(items, places, lookup=None):
                 # The common key keeps its Afrikaans name, the Eswatini account uses English.
                 props.update(foodName="Mieliebrood", localName=row["name"])
                 evidence.update(canonicalName="Mieliebrood", canonicalLanguage="af")
-            if practices:
+            if unit in {"practices", "western"}:
                 name = canonical.get(row["foodId"], row["name"])
                 if name != row["name"]:
                     evidence["canonicalName"] = name
@@ -761,7 +788,7 @@ def build_bread_atlas():
     for unit, licence in REGIONAL_TERMS.items():
         records = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=e)
                    for f in items if (e := f["properties"].get("regional"))
-                   and f["id"].startswith("queue-") == (unit == "practices")
+                   and f["id"].startswith(REGIONAL_PREFIX[unit] + "-")
                    and e["citations"][0]["licenseUrl"] == licence]
         path = OUTPUT.with_name(f"bread-atlas-{unit}.json")
         path.write_text(json.dumps(records, ensure_ascii=False, sort_keys=True,

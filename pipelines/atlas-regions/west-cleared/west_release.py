@@ -6,6 +6,7 @@ Import with importlib.import_module('pipelines.atlas-regions.west-cleared.west_r
 import argparse
 import hashlib
 import json
+from urllib.parse import urlsplit
 from collections import Counter
 
 if __package__:
@@ -16,7 +17,7 @@ else:
 COLLECTIONS = ('core', 'cider', 'wiki')
 MANIFESTS = {
     'SHA256SUMS': 'f0f801d292fb8f25424e257728adb46f869baac86da75a17eeb1542d784f61f4',
-    'wiki/SHA256SUMS': 'a20561b481eb3749baa2077ca0d9e320f40d5c6675b78ad1db30d0471b369618',
+    'wiki/SHA256SUMS': 'f5238863f6d75fc91b4d649705cc582dc1bc9b765a4cda743ca3a406d67bc51a',
 }
 # Pass these rules to the Bread lead's fingerprint check before loading product children.
 BREAD_PARENTS = {
@@ -91,8 +92,10 @@ def wiki_entries():
     for row in rows:
         url = row['sourceUrl']
         s = sources[url]
+        page = urlsplit(url)
+        base = f'https://{page.netloc}/w/index.php' if page.fragment else url
         require(s['licenseUrl'] == 'https://creativecommons.org/licenses/by-sa/4.0/'
-                and s['revision'].isdigit() and s['revisionUrl'] == url + '?oldid=' + s['revision']
+                and s['revision'].isdigit() and s['revisionUrl'] == base + '?oldid=' + s['revision']
                 and 'contributors' in s['credit'] and s['changes'] and row['locator'], row['id'])
         credits = [citation(s, ['sourceUrl', 'placeSource'], row['verifiedOn'])]
         attrs = {'locator': row['locator']}
