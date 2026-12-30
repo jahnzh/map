@@ -2,7 +2,7 @@ import { Photos } from '../../lib/food-photos/Photos';
 import { RegionalNotes, AtlasDownloads } from '../../lib/AtlasSources';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { dataUrl, fetchCachedJson, type ControlPanelProps } from '../../lib/view-types';
-import { isComparison, camera, groupSites, orderedResults, site, link, focusId, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
+import { isComparison, camera, familyName, groupSites, orderedResults, site, link, focusId, load, matches, palette, practiceLinks, relatedFoods, reset, slug, type Entry, type Tradition } from './atlas';
 import './atlas.css';
 
 // Only offer sibling links when the build contains the view AND its snapshot
@@ -57,7 +57,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
     return place === row.place ? row : { ...row, place };
   });
   const familyTitle = values.food === 'sfenj' ? 'Sfenj family' : values.food === 'mauby-bark' ? 'Mabí / Maví'
-    : entries.find(e => e.properties.foodId === values.food)?.properties.foodName;
+    : familyName(entries, String(values.food));
   const regions = new Map<string, number>();
   for (const {properties: item} of matches(entries, {...values, continent: '', site: ''})) {
     regions.set(item.continent, (regions.get(item.continent) ?? 0) + 1);
@@ -144,7 +144,11 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         <div><small>Attached observation · {note.citations[0].license} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
       </section>)}
-      {[...(p.africaNotes ?? []), ...(p.westAfricaNotes ?? [])].map(note => <section key={note.id}>
+      {p.westAfricaNotes?.map(note => <section key={note.id}>
+        <small>{note.action === 'alias' ? 'Alternate name' : 'Attached observation'} · {note.language === 'und' ? 'Language unspecified' : note.language} · {note.citations[0].license} · No map point</small>
+        <RegionalNotes evidence={note} id={p.recordId} />
+      </section>)}
+      {p.africaNotes?.map(note => <section key={note.id}>
         <div><small>Attached observation · {note.basis} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
       </section>)}

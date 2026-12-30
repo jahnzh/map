@@ -1,10 +1,10 @@
-"""West African culinary associations and attached observations, CC BY 4.0."""
+"""West African culinary associations and attached names and observations, CC BY and CC BY-SA 4.0."""
 import csv
 import json
 from pathlib import Path
 
 COUNTRIES = {'BJ': 'Benin', 'BF': 'Burkina Faso', 'CI': 'Côte d’Ivoire', 'GH': 'Ghana',
-             'TG': 'Togo', 'ML': 'Mali', 'NG': 'Nigeria', 'SN': 'Senegal'}
+             'TG': 'Togo', 'ML': 'Mali', 'NG': 'Nigeria', 'SN': 'Senegal', 'GW': 'Guinea-Bissau'}
 
 
 def read(name):
@@ -13,13 +13,18 @@ def read(name):
 
 
 def apply(features):
-    sources = {c['key']: c for c in read('sources')}
+    apply_edition(features, 'foods', 'sources', 'West African studies')
+    apply_edition(features, 'inventories', 'revisions', 'West African inventories')
+
+
+def apply_edition(features, foods, credits, label):
+    sources = {c['key']: c for c in read(credits)}
     records = {f['id']: f['properties'] for f in features}
-    for row in read('foods'):
+    for row in read(foods):
         key, food, action = row['id'], row['foodId'], row['action']
         ref, country, name = row['ref'], row['cc'], row['name']
         parent = records[ref] if ref else None
-        if action in ('association', 'note') and (not parent or parent['foodId'] != food):
+        if action in ('association', 'note', 'alias') and (not parent or parent['foodId'] != food):
             raise ValueError(key)
         citations = []
         for use in row['citations'].split(';'):
@@ -31,7 +36,7 @@ def apply(features):
                         locality='', precision=row['precision'], placeRole=row['role'],
                         description=row['fact'], uncertainty=row['limit'], citations=citations,
                         locator=' · '.join(c['locator'] for c in citations))
-        if action == 'note':
+        if action in ('alias', 'note'):
             if parent['country'] != country:
                 raise ValueError(key)
             parent.setdefault('westAfricaNotes', []).append(dict(evidence, basis=row['role']))
@@ -40,11 +45,11 @@ def apply(features):
         p = dict(recordId=key, foodId=food, foodName=name, localName=name, language=row['language'],
                  country=country, continent='Africa', place=row['region'] or COUNTRIES[country],
                  precision=row['precision'], kind='tradition' if action == 'association' else action,
-                 category=category, substrate='Plants' if category == 'Roots' else 'Grain',
+                 category=category, substrate='Plants' if category == 'Roots' or food == 'canjira' else 'Grain',
                  ingredients=row['ingredients'], process='Unspecified', timeGroup='Unknown',
                  context=row["fact"], verified=source['verifiedOn'],
                  citation=' · '.join((source['credit'], source['title'], source['sourceUrl'])),
-                 source='West African studies',
+                 source=label,
                  sourceUrl=source['articleUrl'], licence=source['licenseUrl'], westAfrica=evidence)
         if action == 'variety':
             p['parentId'] = evidence['parentId'] = parent['foodId']
@@ -59,7 +64,20 @@ def download(features, directory):
         for ev in [p.get("westAfrica"), *p.get('westAfricaNotes', [])]:
             if ev:
                 rows.append(dict(recordId=f['id'], foodId=p['foodId'], evidence=ev))
-    if len(rows) != 34 or len({r['evidence']['id'] for r in rows}) != 34:
-        raise ValueError('Incomplete West African evidence')
-    (directory / 'fermentation-atlas-africa-west.json').write_text(
-        json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+    # A record may contain attachments from a different edition.
+    by_id = {r['evidence']['id']: r for r in rows}
+    if len(by_id) != len(rows):
+        raise ValueError('Duplicate West African evidence')
+    for ledger, suffix, count, licence in (
+        ('foods', 'africa-west', 34, 'CC BY 4.0'),
+        ('inventories', 'africa-west-by-sa', 23, 'CC BY-SA 4.0'),
+    ):
+        ids = {r['id'] for r in read(ledger)}
+        edition = [by_id.pop(r['evidence']['id']) for r in rows if r['evidence']['id'] in ids]
+        if len(edition) != count or len(ids) != count or any(
+                c['license'] != licence for r in edition for c in r['evidence']['citations']):
+            raise ValueError(f'Incomplete or mixed West African evidence in {ledger}')
+        (directory / f'fermentation-atlas-{suffix}.json').write_text(
+            json.dumps(edition, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+    if by_id:
+        raise ValueError('Unassigned West African evidence')

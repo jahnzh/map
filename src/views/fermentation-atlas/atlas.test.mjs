@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { expandCredits, isComparison, camera, clusters, groupSites, orderedResults, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
+import { expandCredits, familyName, isComparison, camera, clusters, groupSites, orderedResults, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
 
 const { features } = JSON.parse(readFileSync(new URL('../../../public/data/fermentation-atlas.geojson', import.meta.url)));
 function navigate(food, view = 'fermentation-atlas') {
@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1671);
+  assert.equal(foods.length, 1684);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1643);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1656);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 5);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 275);
+  assert.equal(associations.filter(f => !f.geometry).length, 288);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -816,9 +816,17 @@ test('West African rows retain exact scope, references, search and inline credit
   const bread = read('public/data/bread-atlas.geojson').features;
   const microbial = read('public/data/microbial-world-of-food.geojson').features;
   const additions = features.filter(f => f.properties.westAfrica);
-  assert.equal(additions.length, 32);
+  assert.equal(additions.length, 45);
   const defaults = new Map(features.map(f => [f.properties.foodId, f.id]).reverse());
   const orders = [features, [...features].reverse(), [...features].sort((a,b) => a.id.localeCompare(b.id))];
+  for (const rows of orders) {
+    for (const [family, id] of Object.entries({
+      aklui: 'wf-bj-aklui', dolo: 'wf-bf-dolo', kenkey: 'kenkey-ghana', tchoukoutou: 'tchoukoutou-bj',
+    })) {
+      assert.equal(deepLink(rows, navigate(family)).id, id);
+      assert.equal(familyName(rows, family), features.find(f => f.id === id).properties.foodName);
+    }
+  }
   for (const f of additions) {
     const p = f.properties;
     assert.equal(f.geometry, null);
@@ -843,9 +851,39 @@ test('West African rows retain exact scope, references, search and inline credit
   assert.deepEqual(hits('Brukina'), ['wf-gh-brukina']);
   const exported = read('public/data/fermentation-atlas-africa-west.json');
   assert.equal(exported.length, 34);
+  const inventories = read('public/data/fermentation-atlas-africa-west-by-sa.json');
+  assert.equal(inventories.length, 23);
+  for (const {evidence} of inventories) {
+    const links = regionalLinks(evidence);
+    for (const c of evidence.citations) {
+      for (const key of ['revisionUrl', 'articleUrl', 'history', 'termsUrl', 'licenseUrl']) {
+        assert.ok(links.some(link => link.url === c[key]));
+      }
+      assert.ok(links.some(link => link.label.includes(c.credit) && link.label.includes(c.locator)));
+    }
+  }
   for (const {recordId, evidence} of exported) {
     const p = features.find(f => f.id === recordId).properties;
     assert.deepEqual(p.westAfrica ?? p.westAfricaNotes.find(n => n.id === evidence.id), evidence);
     assert.ok(regionalLinks(evidence).every(l => l.url.startsWith('https://')));
+  }
+});
+
+test('West African alternate names stay attached to their own records', () => {
+  const query = (query, extra = {}) => matches(features, {query, ...extra});
+  const [kom] = query(' come ');
+  assert.deepEqual(query('come').map(f => f.id), ['wf-tg-kom']);
+  assert.equal(kom.properties.noteOnly, true);
+  assert.equal(kom.geometry, null);
+  assert.deepEqual(query('come', {continent:'Europe'}), []);
+  assert.deepEqual(query('come', {scope:'designations'}), []);
+  for (const term of ['Kome', 'Come', 'COME', 'come Togo']) {
+    assert.ok(!query(term).some(f => f.id === kom.id));
+  }
+  assert.deepEqual(query('Tchapalo').filter(f => f.id === 'wf-bf-dolo').map(f => f.properties.noteOnly), [true]);
+  for (const f of features) {
+    for (const e of f.properties.westAfricaNotes ?? []) {
+      if (e.action === 'alias') assert.ok(query(e.name).some(hit => hit.id === f.id), e.name);
+    }
   }
 });

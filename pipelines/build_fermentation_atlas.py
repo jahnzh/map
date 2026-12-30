@@ -15,6 +15,7 @@ Haiti project facts and ILO terms checked 30 December 2026 in haiti-sources.csv.
 Flexner, p. 76, https://pacificarchaeology.org/index.php/journal/article/view/347
 checked 2026-12-30, CC BY 4.0. Historical summary in mangareva.csv.
 West African studies checked 30 December 2026. CC BY 4.0 credits and URLs in atlas-regions/west-africa/sources.csv.
+West African Wikipedia inventories checked 30 December 2026. CC BY-SA 4.0 URLs in atlas-regions/west-africa/revisions.csv.
 Maghreb evidence checked 30 December 2026. URLs and CC BY and CC BY-SA 4.0 credits in atlas-regions/maghreb/sources.csv.
 Central Asian evidence checked 30 December 2026. URLs, CC BY and CC BY-SA 4.0 credits in atlas-regions/central-asia/sources.csv.
 Southeast Asian culinary evidence checked 30 December 2026. See atlas-regions/southeast-asia/sources.csv and local-sources.csv for article URLs and separate CC BY and CC BY-SA 4.0 notices.
@@ -370,6 +371,17 @@ def normalized(s):
     return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if c.isalnum())
 
 
+# Compare family names without replacing a scoped local title.
+WEST_TITLES = {
+    'wf-gh-brukina': ('GH', 'degue', 'Brukina', 'Degue'),
+    'wf-bj-gari': ('BJ', 'garri', 'Gari', 'Garri'),
+    'wf-ci-degue': ('CI', 'degue', 'Dègué', 'Degue'),
+    'wf-tg-kom': ('TG', 'kenkey', 'Kom', 'Kenkey'),
+    'wf-tg-aklui': ('TG', 'aklui', 'Aklui zogbon', 'Aklui'),
+    'wf-ci-tchapalo': ('CI', 'dolo', 'Tchapalo', 'Dolo'),
+}
+
+
 def validate(features):
     ids, foods, associations, labels = set(), {}, set(), {}
     for f in features:
@@ -385,11 +397,9 @@ def validate(features):
             if (food, title, p['country']) != ('mauby-bark', 'Mabí', 'DO'):
                 raise ValueError(record)
             title = 'Maví'
-        if record in ('wf-gh-brukina', 'wf-bj-gari'):
-            expected = {'wf-gh-brukina': ('GH', 'degue', 'Brukina', 'Degue'),
-                        'wf-bj-gari': ('BJ', 'garri', 'Gari', 'Garri')}
-            cc, family, local, title = expected[record]
-            if (p['country'], food, p['foodName'], p['localName']) != (cc, family, local, local):
+        if record in WEST_TITLES:
+            cc, family, local, title = WEST_TITLES[record]
+            if (f['id'], p['country'], food, p['foodName'], p['localName']) != (record, cc, family, local, local):
                 raise ValueError(record)
         if food == 'sfenj':
             # The regional titles are not aliases in the other countries.

@@ -17,7 +17,8 @@ class WestAfrica(unittest.TestCase):
             f['properties'].pop('westAfricaNotes', None)
         self.assertEqual(rows[:len(prior)], prior)
         self.assertTrue(all(f['geometry'] is None for f in added))
-        evidence = {f['id']: f['properties']['westAfrica'] for f in added}
+        studies = {r['id'] for r in atlas.west_africa.read('foods')}
+        evidence = {f['id']: f['properties']['westAfrica'] for f in added if f['id'] in studies}
         self.assertEqual(Counter(r['action'] for r in evidence.values()),
                          dict(association=13, family=1, tradition=5, variety=13))
         self.assertEqual(Counter(r['precision'] for r in evidence.values()), dict(country=28, region=4))
@@ -28,7 +29,7 @@ class WestAfrica(unittest.TestCase):
         africa = [p for p in foods if p['continent'] == 'Africa']
         west = [p for p in africa if p['country'] in 'BJ BF CI CV GH GM GN GW LR ML NE NG SL SN TG'.split()
                 or p['recordId'] == 'iru-west-africa']
-        for group, count, ids in [(foods, 1643, 1408), (africa, 275, 206), (west, 103, 69)]:
+        for group, count, ids in [(foods, 1656, 1413), (africa, 288, 211), (west, 116, 74)]:
             self.assertEqual((len(group), len({p['foodId'] for p in group})), (count, ids))
 
     def test_credits(self):
@@ -42,3 +43,39 @@ class WestAfrica(unittest.TestCase):
             self.assertTrue(c.pop('locator') and c.pop('roles'))
             self.assertEqual(c, works[c['key']])
             self.assertEqual(c['licenseUrl'], 'https://creativecommons.org/licenses/by/4.0/')
+
+    def test_inventory(self):
+        uses = json.loads(atlas.OUT.with_name('fermentation-atlas-africa-west-by-sa.json').read_bytes())
+        rows = atlas.records()
+        records = {f['id']: f['properties'] for f in rows}
+        works = {r['key']: r for r in atlas.west_africa.read('revisions')}
+        self.assertEqual(Counter(r['evidence']['action'] for r in uses),
+                         dict(association=8, tradition=4, variety=1, alias=7, note=3))
+        citations = []
+        for use in uses:
+            p = records[use['recordId']]
+            e = use['evidence']
+            self.assertEqual((p['country'], p['foodId']), (e['country'], e['foodId']))
+            if e['action'] in ('note', 'alias'):
+                self.assertIn(e, p['westAfricaNotes'])
+                self.assertEqual(e['referenceId'], p['recordId'])
+            else:
+                self.assertEqual(e, p['westAfrica'])
+            citations.extend(e['citations'])
+        self.assertEqual((len(citations), len(works)), (24, 9))
+        self.assertEqual({c['key'] for c in citations}, set(works))
+        for c in citations:
+            self.assertTrue(c.pop('locator') and c.pop('roles'))
+            self.assertEqual(c, works[c['key']])
+            self.assertEqual(c['license'], 'CC BY-SA 4.0')
+            self.assertTrue(c['revisionUrl'].endswith('oldid=' + c['revision']))
+
+    def test_scoped_titles(self):
+        rows = atlas.records()
+        atlas.validate(rows[::-1])
+        atlas.validate(sorted(rows, key=lambda f: f['id']))
+        for row in rows:
+            if row['id'] in atlas.WEST_TITLES:
+                for key in ('country', 'foodId', 'foodName', 'localName'):
+                    with self.subTest(record=row['id'], key=key), self.assertRaises(ValueError):
+                        atlas.validate([dict(row, properties={**row['properties'], key: 'wrong'})])

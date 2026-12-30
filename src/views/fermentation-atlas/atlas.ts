@@ -43,7 +43,7 @@ export interface Tradition {
   asia?: RegionalEvidence; west?: RegionalEvidence;
   africa?: RegionalEvidence;
   westAfrica?: RegionalEvidence & { referenceId: string };
-  westAfricaNotes?: (RegionalEvidence & { referenceId: string; basis: string })[];
+  westAfricaNotes?: (RegionalEvidence & { referenceId: string; basis: string; action: 'note' | 'alias' })[];
   oceania?: RegionalEvidence;
   latin?: RegionalEvidence & { referenceId?: string };
   maghreb?: RegionalEvidence & { referenceId: string };
@@ -115,6 +115,7 @@ export function clearFood(outgoing?: string) {
 // and let a regional result reopen itself within that family.
 const regionalTargets = new Set(['leben-ma', 'leben-tn', 'is-do-mabi', 'is-cu-chicha', 'gd20-cacao', 'ht24-cacao']);
 const familyTargets = new Map(Object.entries({
+  aklui: 'wf-bj-aklui', dolo: 'wf-bf-dolo', kenkey: 'kenkey-ghana', tchoukoutou: 'tchoukoutou-bj',
   mawe: 'mawe-bj', fura: 'fura-ng', ogi: 'ogi-nigeria', agbelima: 'agbelima-bj',
   attieke: 'attieke-ivory-coast', garri: 'garri-ghana', degue: 'degue-bf', otika: 'otika-ng',
   leben: 'leben-cy', 'laban-rayeb': 'laban-rayeb-eg', 'dz-smen': 'west-cleared-fermentation-dz-smen',
@@ -125,6 +126,11 @@ const familyTargets = new Map(Object.entries({
   kefir: 'kefir-north-caucasus', maksym: 'asia-east-fermentation-maksym',
   kurut: 'asia-east-fermentation-kurut', yogurt: 'yogurt-istanbul',
 }));
+
+export function familyName(entries: Entry[], food: string) {
+  const anchor = familyTargets.get(food);
+  return entries.find(e => e.properties.foodId === food && (!anchor || e.id === anchor))?.properties.foodName;
+}
 
 export function focusId(p: Tradition) {
   return p.recordId.startsWith('wf-') || p.maghreb || p.central || p.sea || regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
@@ -174,7 +180,7 @@ export function orderedResults(results: Entry[], query: string) {
   const term = fold(query);
   const exact = new Set(term ? results.filter(({ properties: p }) =>
     [p.foodName, p.localName, ...(p.aliases ?? []),
-      ...[...(p.seaNotes ?? []), ...(p.centralNotes ?? []), ...(p.maghrebNotes ?? [])].filter(n => n.action === 'alias' || n.action === 'native').map(n => n.name)]
+      ...[...(p.westAfricaNotes ?? []), ...(p.seaNotes ?? []), ...(p.centralNotes ?? []), ...(p.maghrebNotes ?? [])].filter(n => n.action === 'alias' || n.action === 'native').map(n => n.name)]
       .some(name => name && fold(name) === term)) : []);
   return [...results].sort((a, b) => Number(exact.has(b)) - Number(exact.has(a)) ||
     a.properties.foodName.localeCompare(b.properties.foodName));
@@ -201,7 +207,8 @@ function searchable(p: Tradition) {
 
 export const site = (entry: Entry) => entry.geometry?.coordinates.join(',') ?? '';
 export function matches(entries: Entry[], controls: ControlValues) {
-  const tokens = fold(String(controls.query ?? '')).split(/\s+/).filter(Boolean);
+  const query = String(controls.query ?? '').trim();
+  const tokens = fold(query).split(/\s+/).filter(Boolean);
   // Repeated words in names like Kai-Kai must match twice.
   const terms = tokens.length === 2 && tokens[0] === tokens[1] ? [tokens.join(" ")] : tokens;
   const noteHits = new Set<Entry>();
@@ -222,10 +229,17 @@ export function matches(entries: Entry[], controls: ControlValues) {
       (!controls.process || controls.process === p.process) &&
       (!controls.substrate || controls.substrate === p.substrate) &&
       (!controls.timeGroup || controls.timeGroup === p.timeGroup))) return false;
+    // The lowercase spelling is also a common substring in unrelated descriptions.
+    if (query === 'come') {
+      if (controls.site || p.recordId !== 'wf-tg-kom' ||
+          !p.westAfricaNotes?.some(n => n.id === 'wf-tg-come' && n.action === 'alias' && n.name === query)) return false;
+      noteHits.add(e);
+      return true;
+    }
     if (terms.every(term => searchable(p).includes(term))) return true;
     // A market or study mentioned in one note cannot inherit the parent point.
     if (controls.site || ![...(p.westAfricaNotes ?? []), ...(p.africaNotes ?? []), ...(p.latinNotes ?? []), ...(p.seaNotes ?? []), ...(p.centralNotes ?? []), ...(p.maghrebNotes ?? [])].some(note => {
-      if (isComparison(note)) return false;
+      if (note.id === 'wf-tg-come' || isComparison(note)) return false;
       const evidence = p.westAfricaNotes?.some(n => n === note) ? { ...note, uncertainty: "" } : note;
       const text = fold(regionalText(evidence) + (note.precision === 'country' && p.precision === 'country'
         ? ' ' + p.place : ''));

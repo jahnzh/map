@@ -65,6 +65,7 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
     } :
       { sudan: 'Maloha · Creative Commons Attribution (version unspecified)',
         mangareva: 'Mangareva Islands · Historical popoe · CC BY 4.0',
+        'africa-west-by-sa': 'West African inventories and names · CC BY-SA 4.0',
         'africa-west': 'West African studies · CC BY 4.0',
         'maghreb-by': 'Maghreb · Regional studies · CC BY 4.0',
         'maghreb-by-sa': 'Maghreb · Local names and foods · CC BY-SA 4.0',
