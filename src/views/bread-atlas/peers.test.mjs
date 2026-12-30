@@ -18,8 +18,8 @@ for (const peer of peers) {
     const target = foods(peer.slug);
     const live = peer.foods.filter(id => !optional.includes(id) || (target.has(id) && bread.has(id)));
     assert.deepEqual(live, [...bread.keys()].filter(id => target.has(id) &&
-      // The country-level Laterza record cannot verify the local starter practice.
-      !(peer.slug === 'fermentation-atlas' && id === 'pane-di-laterza')).sort());
+      // National coverage cannot establish the specific Laterza or Tashkent association.
+      !(peer.slug === 'fermentation-atlas' && ['pane-di-laterza', 'obi-non'].includes(id))).sort());
     for (const id of live) assert.equal(bread.get(id), target.get(id), id);
   });
 }
