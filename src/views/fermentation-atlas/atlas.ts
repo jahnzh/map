@@ -115,7 +115,8 @@ export function deepLink(entries: Entry[], initialFood: string | null) {
   const id = requestedFood(new URLSearchParams(location.search));
   const focus = id && id === initialFood ? entries.find(e =>
     regionalTargets.has(id) || e.properties.sea?.id === id ? e.properties.recordId === id :
-    id === 'selroti' ? e.properties.recordId === 'selroti-np'
+    id === 'appam' ? e.properties.recordId === 'appam-kerala' && e.properties.foodId === id
+      : id === 'selroti' ? e.properties.recordId === 'selroti-np'
       : e.properties.foodId === id || e.properties.asia?.foodId === id) : undefined;
   if (!focus) clearFood();
   return focus;

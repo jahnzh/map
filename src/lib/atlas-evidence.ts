@@ -80,6 +80,11 @@ const scopes: Record<string, string[]> = {
 export function sameAssociation(bread: PeerFood, ferment: PeerFood) {
   const id = bread.foodId;
   if (id !== ferment.foodId || id === 'puto' || id === 'palappam' || id === 'pane-di-laterza') return false;
+  // The reviewed Appam family link covers these two records only. A new
+  // regional use of the same name needs its own peer review.
+  if (id === 'appam') return bread.id === 'world-appam' && bread.country === 'LKA' &&
+    ((ferment.recordId === 'appam-kerala' && ferment.country === 'IN') ||
+     (ferment.recordId === 'appam-sri-lanka' && ferment.country === 'LK'));
   if (id === 'lahoh') return bread.id === 'lahoh-som' && bread.country === 'SOM' &&
     ferment.recordId === 'lahoh-somalia' && ferment.country === 'SO';
   if (bread.west || ferment.west) {

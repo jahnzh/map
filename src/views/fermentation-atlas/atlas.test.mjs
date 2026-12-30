@@ -441,3 +441,30 @@ test('displayed roles match only their own evidence and never turn sales into pi
   assert.deepEqual(matches(entries, { ...reset, query: 'market sale only Elsewhere' }), []);
   assert.deepEqual(matches(entries, { ...reset, query: 'separate observation Flamboyan' }), []);
 });
+
+test('Appam family membership alone cannot grant a regional peer or photograph', async () => {
+  const { sameAssociation } = await import('../../lib/atlas-evidence.ts');
+  const { catalog } = await import('../../lib/food-photos/catalog.ts');
+  const json = path => JSON.parse(readFileSync(new URL('../../../' + path, import.meta.url)));
+  const photo = catalog(json('pipelines/food-photos/ledger.json'));
+  const bread = json('public/data/bread-atlas.geojson').features.find(f => f.id === 'world-appam');
+  const sg = { foodId: 'appam', foodName: 'Appam', country: 'SG', recordId: 'fixture-sg', sea: { id: 'fixture-sg' } };
+  assert.deepEqual(relatedFoods('bread-atlas', sg, [bread]), []);
+  assert.equal(sameAssociation(bread.properties, sg), false);
+  assert.equal(sameAssociation(bread.properties, { ...sg, country: 'LK' }), false);
+  assert.equal(photo(sg), undefined);
+  assert.ok(photo(bread.properties));
+  const family = features.filter(f => ['appam-kerala', 'appam-sri-lanka'].includes(f.id));
+  assert.deepEqual(family.map(f => f.id), ['appam-kerala', 'appam-sri-lanka']);
+  for (const { properties: p } of family) {
+    assert.ok(photo(p));
+    assert.ok(sameAssociation(bread.properties, p));
+    assert.equal(relatedFoods('bread-atlas', p, [bread])[0].foodId, 'appam');
+    assert.equal(sameAssociation({ ...bread.properties, country: 'SGP' }, p), false);
+    assert.equal(sameAssociation(bread.properties, { ...p, country: 'SG' }), false);
+  }
+  const synthetic = { id: sg.recordId, properties: sg, geometry: null };
+  assert.equal(deepLink([synthetic, ...family], navigate(focusId(sg))), synthetic);
+  assert.equal(deepLink([synthetic, ...family], navigate('appam')), family[0]);
+  assert.equal(deepLink([synthetic], navigate('appam')), undefined);
+});
