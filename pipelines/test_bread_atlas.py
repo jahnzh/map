@@ -65,6 +65,31 @@ class BreadAtlas(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 join(primary, [{**town, field: ""}])
 
+    def test_sicilia_credits_and_scope(self):
+        local = atlas.regional_rows("sicilia-local")
+        self.assertEqual(len(local), 10)
+        for source in local:
+            atlas.sicilia_local(source)
+            for field in ("credit", "termsUrl", "license", "licenseUrl", "articleUrl", "changes"):
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    atlas.sicilia_local({**source, field: ""})
+        sources = atlas.regional_rows("sicilia-sources")
+        for row in atlas.regional_rows("sicilia"):
+            refs = [atlas.sicilia_local(s) for s in local if s["id"] == row["id"]]
+            refs += [atlas.wiki_citation(s) for s in sources if s["id"] == row["id"]]
+            for i, source in enumerate(refs):
+                with self.subTest(food=row["foodId"], missing=i), self.assertRaises(ValueError):
+                    atlas.validate_sicilia(row, refs[:i] + refs[i+1:])
+                if source["language"] == "scn":
+                    with self.assertRaises(ValueError):
+                        atlas.validate_sicilia(row, refs[:i] + [dict(source, language="sc")] + refs[i+1:])
+            if row["foodId"] == "it-pane-di-lentini":
+                attrs = json.loads(row["attributes"])
+                attrs["scopedAliases"][0]["scope"] = "Carlentini"
+                with self.assertRaises(ValueError):
+                    atlas.validate_sicilia(dict(row, attributes=json.dumps(attrs)), refs)
+            atlas.validate_sicilia(row, refs)
+
     def test_ozieri_and_sardinian_supplements(self):
         sources = atlas.regional_rows("western-sources")
         for key in (atlas.OZIERI, atlas.DORGALI):
@@ -148,7 +173,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 208)
+        self.assertEqual(len(records), 227)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]

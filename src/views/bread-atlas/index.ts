@@ -80,15 +80,23 @@ function searchEntries(row: Bread) {
   const cached = searchText.get(row);
   if (cached) return cached;
   const e = row.regional;
-  // A national bread can have local names that apply in different towns.
-  // Keep each name and its usage area together when matching a query.
-  const local = e?.precision === 'country' && e.scopedAliases?.length ? e.scopedAliases : undefined;
+  // A name can cover just one town in a multi-town account.
+  const narrower = e?.precision === 'region' && e.scopedAliases?.some(a =>
+    a.scope !== e.scope && e.scope?.includes(a.scope));
+  const local = (narrower || e?.precision === 'country') && e?.scopedAliases?.length ? e.scopedAliases : undefined;
   const common = fold([row.foodName, local ? undefined : row.localName, row.city, row.country,
     row.nameNote?.description, row.nameNote?.scope, row.countryName, row.documentedPlace, row.continent, row.grain, row.bakery, row.category, row.note, row.shape, row.heat,
     regionalText(row.asia), regionalText(row.west), regionalText(row.breadWiki), regionalText(row.north), regionalText(row.italy),
     regionalText(e && local ? { ...e, aliases: [] } : e),
     e?.registration && registrationLabel(e.registration), row.leaven, row.alternateId, row.foodId].join(' '));
-  const entries = local?.map(a => common + ' ' + fold(a.alias + ' ' + a.scope)) ?? [common];
+  const entries = [common];
+  for (const a of local ?? []) {
+    // Keep the wider place and description searchable without pairing them with a narrower alias.
+    const context = narrower && a.scope !== e?.scope
+      ? fold([row.foodName, row.country, row.countryName, row.continent, row.category].join(' '))
+      : common;
+    entries.push(context + ' ' + fold(a.alias + ' ' + a.scope));
+  }
   searchText.set(row, entries);
   return entries;
 }

@@ -20,16 +20,18 @@ test('European bread evidence stays local to each unpinned association', () => {
   const region = load('-emilia-by.json');
   const campania = load('-campania-by.json');
   assert.equal(campania.length, 2);
-  const records = [...wiki, ...region, ...campania];
+  const sicilia = load('-sicilia.json');
+  assert.equal(sicilia.length, 19);
+  const records = [...wiki, ...region, ...campania, ...sicilia];
   assert.equal(wiki.length, 124);
   assert.equal(region.length, 12);
   const photo = catalog(ledger);
-  assert.equal(added.length, 138);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 118);
+  assert.equal(added.length, 157);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 137);
   assert.equal(records.length, added.length);
   assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 104);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 54);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 57);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 63);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 60);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 30);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
@@ -61,6 +63,22 @@ test('European bread evidence stays local to each unpinned association', () => {
         assert.ok(!c.history && !c.revisionUrl && !c.revision);
         assert.ok(links.some(l => l.url === c.articleUrl && [c.credit, c.title, c.locator, c.updated].every(t => l.label.includes(t))));
         assert.ok(links.some(l => l.url === c.termsUrl));
+        assert.ok(links.some(l => l.url === c.licenseUrl && l.label.includes(c.changes)));
+        continue;
+      }
+      if (c.credit.startsWith('Buccheri Antica')) {
+        assert.equal(p.city, 'Buccheri');
+        assert.equal(c.licenseUrl, 'https://www.buccheriantica.it/notelegali.htm');
+        assert.match(c.license, /declares public domain/);
+        assert.ok(links.some(l => l.url === c.articleUrl && l.label.includes(c.credit)));
+        assert.ok(links.some(l => l.url === c.licenseUrl && l.label.includes(c.changes)));
+        continue;
+      }
+      if (c.credit === 'Comune di Trapani') {
+        assert.equal(p.city, 'Trapani');
+        assert.equal(c.license, 'CC BY 4.0');
+        assert.ok(!c.updated && c.articleUrl.endsWith('#page=2'));
+        assert.ok(links.some(l => l.url === c.articleUrl && l.label.includes(c.locator)));
         assert.ok(links.some(l => l.url === c.licenseUrl && l.label.includes(c.changes)));
         continue;
       }
@@ -630,4 +648,46 @@ test('Sardinian place links and local names keep the original Pane carasau photo
     assert.equal(p.entry, 'variety');
     assert.deepEqual(search(displayName(p) + ' ' + p.city), [p.id]);
   }
+});
+
+test('Sicilian accounts retain their own evidence and landings in any order', () => {
+  const rows = load('-sicilia.json');
+  assert.equal(new Set(rows.map(r => r.foodId)).size, 19);
+  assert.equal(rows.flatMap(r => r.evidence.citations).length, 37);
+  assert.equal(rows.flatMap(r => r.evidence.aliases).length, 9);
+  assert.equal(rows.filter(r => r.evidence.precision === 'region').length, 3);
+  assert.equal(search('Buccheri').length, 5);
+  const shuffled = [...all.filter((_, i) => i % 2), ...all.filter((_, i) => !(i % 2))];
+  for (const group of [all, [...all].reverse(), shuffled]) {
+    for (const {recordId, foodId, evidence} of rows) {
+      assert.equal(evidence.kind, 'variety');
+      assert.equal(evidence.associationOnly, false);
+      assert.equal(foodLanding(group, foodId).id, recordId);
+      assert.equal(foodLanding(group, recordId).id, recordId);
+      assert.ok(search(evidence.name + ' ' + evidence.scope).includes(recordId));
+    }
+    assert.equal(foodLanding(group, 'pane-carasau').id, 'world-pane-carasau');
+    assert.equal(foodLanding(group, 'focaccia').id, 'focaccia-ita');
+    assert.equal(foodLanding(group, 'it-focaccia-messinese').properties.parentId, 'focaccia');
+    assert.equal(foodLanding(group, 'focaccia').id, 'focaccia-ita');
+  }
+  const old = props('it-canigghiottu-buccheri').regional;
+  assert.equal(old.historical, true);
+  assert.equal(old.currentMakerEligible, false);
+  assert.equal(old.citations[2].language, 'scn');
+  assert.ok(old.citations[2].roles.includes('town only'));
+  assert.deepEqual(props('it-rianata-trapani').regional.citations.map(c => c.license),
+    ['CC BY 4.0', 'CC BY-SA 4.0', 'CC BY-SA 4.0']);
+});
+
+test('the Lentini name stays local within a two-town bread account', () => {
+  const p = props('it-pane-di-lentini');
+  assert.deepEqual(search('u pani ri Lintini'), [p.id]);
+  assert.deepEqual(search('u pani ri Lintini Lentini'), [p.id]);
+  assert.deepEqual(search('u pani ri Lintini Carlentini'), []);
+  assert.deepEqual(search('Lintini Carlentini'), []);
+  assert.ok(search('Pane di Lentini Carlentini').includes(p.id));
+  const [article] = p.regional.citations.filter(c => c.roles.includes('local names'));
+  assert.equal(article.revision, '153899370');
+  assert.deepEqual(p.regional.scopedAliases, [{alias:'u pani ri Lintini', language:'scn', scope:'Lentini'}]);
 });

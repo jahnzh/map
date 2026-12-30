@@ -55,6 +55,7 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
       'eu-gi-facts': 'EU protected bread · registration facts and source notices',
       'emilia-by': 'Emilia-Romagna · regional accounts · CC BY 4.0',
       'campania-by': 'Campania · public authorities · CC BY 4.0',
+      sicilia: 'Sicilia · CC BY-SA 4.0, municipal CC BY 4.0 and Buccheri source notices',
       western: 'European regional breads · CC BY-SA 4.0 with a CC BY 4.0 municipal source',
       practices: 'Local breads and practices · CC BY-SA 4.0',
       'tiger-name': 'Dutch Crunch usage · CC BY-SA 4.0 with a CC BY-SA 3.0 notice',

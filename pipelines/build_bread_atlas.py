@@ -1,5 +1,8 @@
 """Offline Bread Atlas. For 2026-12-29 additions see bread-atlas/README.md,
 world.csv (per-entry URLs and CC BY-SA 4.0), places.py (public domain).
+Sicilia checked 2026-12-30. See regional/sicilia-sources.csv (CC BY-SA 4.0)
+and sicilia-local.csv for the Trapani documents (CC BY 4.0) and Buccheri
+Antica site declaration (https://www.buccheriantica.it/notelegali.htm).
 Pellezzano and Alta Irpinia public pages checked 2026-12-30, CC BY 4.0.
 See regional/campania-by-sources.csv for page URLs, updates and legal notices.
 Emilia-Romagna regional pages checked 2026-12-30, regional/emilia-by-sources.csv,
@@ -515,10 +518,10 @@ def add_italy(items, places, lookup):
 
 
 REGIONAL_TERMS = {"regional-wiki": WIKI, "basotho-by": "https://creativecommons.org/licenses/by/4.0/",
-                  "practices": WIKI, "western": WIKI, "campania-by": ITALY_TERMS["by"],
+                  "practices": WIKI, "sicilia": WIKI, "western": WIKI, "campania-by": ITALY_TERMS["by"],
                   "emilia-by": "https://creativecommons.org/licenses/by/4.0/"}
 REGIONAL_PREFIX = {"regional-wiki": "labels", "basotho-by": "labels", "practices": "queue",
-                   "western": "europe-west-bread", "campania-by": "europe-west-bread",
+                   "sicilia": "europe-west-bread", "western": "europe-west-bread", "campania-by": "europe-west-bread",
                    "emilia-by": "europe-west-bread"}
 NAME_NOTES = {"tiger-name": "world-tiger-bread", "swazi-name": "labels-sz-mieliebrood"}
 
@@ -841,6 +844,103 @@ def regional_rows(name):
         return list(csv.DictReader(stream))
 
 
+BUCCHERI_TERMS = "https://www.buccheriantica.it/notelegali.htm"
+BUCCHERI_PAGES = {
+    "pane.htm": "U pani (commu si facia na vota)",
+    "pane001.htm": "Scacciuni",
+    "pane004.htm": "Scodella di pane - U canigghiottu",
+    "pane005.htm": "Facci vecchia",
+    "pane007.htm": "Scalitta - Mafalda",
+}
+TRAPANI_PAGES = {
+    "it-rianata-trapani": "Rianata Trapanese",
+    "it-pane-trapanese": "Pane Trapanese",
+}
+
+
+def sicilia_local(source):
+    """Check the two issuers without treating a publication path as a date."""
+    key = source["id"]
+    food = key.removeprefix("europe-west-bread-")
+    if food in TRAPANI_PAGES:
+        bread = TRAPANI_PAGES[food]
+        url = ("https://comune.trapani.it/wp-content/uploads/2025/11/Disciplinare-De.C.O.-"
+               + bread.replace(" ", "-") + ".pdf#page=2")
+        if (source["credit"] != "Comune di Trapani" or source["title"] != "Disciplinare De.Co. " + bread
+                or source["role"] != "primary" or source["locator"] != "PDF p2 articles 2–3"
+                or source["termsUrl"] != "https://comune.trapani.it/note-legali/"
+                or source["licenseUrl"] != ITALY_TERMS["by"] or source["license"] != "CC BY 4.0"):
+            raise ValueError(key)
+    else:
+        page = source["sourceUrl"].split("/")[-1]
+        url = "https://www.buccheriantica.it/ricette/" + page
+        credit = "Buccheri Antica, Vittorio Salamone"
+        if page == "pane.htm":
+            credit += " and Larosa Vita (dialect account)"
+        if (source["credit"] != credit or source["title"] != BUCCHERI_PAGES.get(page)
+                or source["termsUrl"] != BUCCHERI_TERMS or source["licenseUrl"] != BUCCHERI_TERMS
+                or source["license"] != "Site declares public domain for its content. "
+                                        "Images and external contributions excluded from reliance."):
+            raise ValueError(key)
+    if (not all(v.strip() for v in source.values()) or source["sourceUrl"] != url or source["articleUrl"] != url
+            or source["retrievedOn"] != source["verifiedOn"] or source["role"] not in {"primary", "supplement"}):
+        raise ValueError(key)
+    return {**{k: v for k, v in source.items() if k not in {"id", "role"}}, "roles": [source["role"]]}
+
+
+# Primary first, followed by the required supporting pages and article revisions.
+SICILIA_REFERENCES = {
+    "it-cucciddati-calatafimi": ("149052485", "153768101", "750822"),
+    "it-scacciuni-buccheri": ("pane.htm", "pane001.htm", "776480"),
+    "it-scalitta-buccheri": ("pane007.htm", "pane.htm", "776480"),
+    "it-facci-vecchia-buccheri": ("pane005.htm", "pane.htm", "776480"),
+    "it-canigghiottu-buccheri": ("pane004.htm", "pane.htm", "776480"),
+    "it-pane-di-lentini": ("150800419", "153899370"),
+    "it-pane-di-san-giuseppe-lentini": ("150800419",),
+    "it-pani-pulitu-camerina": ("153944956",),
+    "it-pane-nero-di-castelvetrano": ("153495947", "153851538"),
+    "it-chichireddu-favara": ("153999803",),
+    "it-pupa-chi-ficu-licata": ("154027521",),
+    "it-pane-di-cena-messina": ("150479630", "150822994"),
+    "it-focaccia-messinese": ("151992731", "150822994"),
+    "it-pidone-messina": ("151243907", "150822994", "153161983"),
+    "it-imbriulata-aragona": ("153867677",),
+    "it-fauzza-licata": ("153161983",),
+    "it-fuata-nisseno": ("153161983",),
+    "it-rianata-trapani": ("Disciplinare-De.C.O.-Rianata-Trapanese.pdf#page=2", "792215", "152033923"),
+    "it-pane-trapanese": ("Disciplinare-De.C.O.-Pane-Trapanese.pdf#page=2",),
+}
+SICILIAN_ARTICLES = {"776480": "Buccheri", "750822": "Cucciddatu", "792215": "Tràpani"}
+
+
+def validate_sicilia(row, refs):
+    food = row["foodId"]
+    keys = tuple(c.get("revision") or c["articleUrl"].split("/")[-1] for c in refs)
+    if (row["id"] != "europe-west-bread-" + food or row["country"] != "IT"
+            or keys != SICILIA_REFERENCES.get(food) or refs[0]["roles"] != ["primary"]
+            or any(c["verifiedOn"] != row["verifiedOn"] for c in refs)):
+        raise ValueError(food)
+    for c in refs:
+        if "revision" not in c:
+            continue
+        title = SICILIAN_ARTICLES.get(c["revision"])
+        if (c["language"] != ("scn" if title else "it")
+                or (title and (c["title"] != title or c["roles"] != ["supplement"]))
+                or unquote(c["articleUrl"].split("/wiki/")[-1]).replace("_", " ") != c["title"]
+                or c["accessUrl"] != c["articleUrl"]
+                or c["termsUrl"] != "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use#7._Licensing_of_Content"):
+            raise ValueError(food)
+        if c["revision"] == "776480":
+            c["roles"].append("town only")
+        if c["revision"] == "750822":
+            c["roles"].append("singular name only")
+    if food == "it-pane-di-lentini":
+        if json.loads(row["attributes"])["scopedAliases"] != [
+                {"alias": "u pani ri Lintini", "scope": "Lentini", "language": "scn"}]:
+            raise ValueError(food)
+        refs[1]["roles"].append("local names")
+
+
 def add_regional_breads(items, places, lookup=None):
     """Keep regional names and every supporting reference on their own association."""
     # Shared labels are independent of the order and presence of sibling batches.
@@ -854,11 +954,18 @@ def add_regional_breads(items, places, lookup=None):
     for unit, licence in REGIONAL_TERMS.items():
         emilia = unit == "emilia-by"
         public_body = emilia or unit == "campania-by"
-        western = unit == "western" or public_body
+        sicilia = unit == "sicilia"
+        western = unit == "western" or public_body or sicilia
         prefix = REGIONAL_PREFIX[unit]
         journal = unit == "basotho-by"
-        rights = unit if public_body else "journal-by-4" if journal else "wiki"
+        rights = unit if public_body or sicilia else "journal-by-4" if journal else "wiki"
         citations = {}
+        if sicilia:
+            for source in regional_rows("sicilia-local"):
+                refs = citations.setdefault(source["id"], {})
+                if source["sourceUrl"] in refs:
+                    raise ValueError(source["id"])
+                refs[source["sourceUrl"]] = sicilia_local(source)
         for source in regional_rows(unit + "-sources"):
             key = source["id"]
             if (not all(source.values()) or source["licenseUrl"] != licence
@@ -884,11 +991,12 @@ def add_regional_breads(items, places, lookup=None):
                 for field in ("accessUrl", "history"):
                     if urlsplit(web(source[field])).hostname != source["language"] + ".wikipedia.org":
                         raise ValueError(key)
-            if unit == "western":
+            if unit == "western" or sicilia:
+                languages = {"it", "scn"} if sicilia else {"it", "pl", "de", "en", "sc"}
                 host = source["language"] + ".wikipedia.org"
                 page = source["articleUrl"].removeprefix(f"https://{host}/wiki/")
                 history = f"https://{host}/w/index.php?title={page}&action=history"
-                if (source["language"] not in {"it", "pl", "de", "en", "sc"} or source["edition"] != host
+                if (source["language"] not in languages or source["edition"] != host
                         or page == source["articleUrl"] or unquote(source["history"]) != unquote(history)
                         or date.fromisoformat(source["retrievedOn"]) > date.fromisoformat(source["checked"])
                         or source["credit"] != source["title"] + " — " + host + " contributors"
@@ -903,6 +1011,9 @@ def add_regional_breads(items, places, lookup=None):
             attach_bisceglie_credit(citations, regional_rows("bisceglie-source"))
             attach_ozieri_credit(citations, regional_rows("ozieri-source"))
         rows = regional_rows(unit)
+        if sicilia and ({r["foodId"] for r in rows} != SICILIA_REFERENCES.keys()
+                        or citations.keys() != {r["id"] for r in rows}):
+            raise ValueError("Missing Sicilian records or sources")
         if public_body:
             pages = EMILIA_PAGES if emilia else CAMPANIA_PAGES
             if citations.keys() != {r["id"] for r in rows}:
@@ -920,14 +1031,16 @@ def add_regional_breads(items, places, lookup=None):
                 aliases = attrs.pop("scopedAliases")
                 association = attrs.pop("associationOnly")
                 attrs.pop("scope")
-                if emilia:
+                if sicilia:
+                    validate_sicilia(row, list(refs.values()))
+                elif emilia:
                     validate_emilia(row, main)
                 elif unit == "campania-by":
                     validate_campania(row, main)
                 else:
                     validate_editions(row, refs.values(), main)
                 historical = key == "europe-west-bread-it-pagnotta-pasquale-monte-colombo" or row["foodId"] in {
-                    "de-kommissbrot", "it-piadotto", "it-piada-nella-cenere", "it-piada-unta", "pl-bajgiel-krakow",
+                    "de-kommissbrot", "it-piadotto", "it-piada-nella-cenere", "it-piada-unta", "pl-bajgiel-krakow", "it-canigghiottu-buccheri",
                 }
                 if historical and (attrs.pop("historical", None) is not True
                                    or attrs.pop("currentMakerEligible", None) is not False):
@@ -942,7 +1055,13 @@ def add_regional_breads(items, places, lookup=None):
                     or attrs != {"locator": main["locator"]}
                     or journal != (row["country"] == "LS")):
                 raise ValueError(key)
-            item = record(dict(row, attributes=json.dumps(attrs)), prefix, {rights: licence}, places[row["country"]])
+            # Adaptations retain share-alike even when Trapani is the primary source.
+            terms = licence
+            if sicilia and row["foodId"].endswith("-buccheri"):
+                terms = BUCCHERI_TERMS
+            elif sicilia and row["foodId"] == "it-pane-trapanese":
+                terms = ITALY_TERMS["by"]
+            item = record(dict(row, attributes=json.dumps(attrs)), prefix, {rights: terms}, places[row["country"]])
             evidence = atlas_regions.asia.evidence(row, refs, lookup if prefix == "labels" else None)
             if western:
                 evidence.update(associationOnly=association, scopedAliases=aliases)
@@ -957,7 +1076,7 @@ def add_regional_breads(items, places, lookup=None):
                 if row["foodId"] in {"it-fazzino-val-bormida", "it-pissalandrea"} or (
                         emilia and row["foodId"] == "it-pagnotta-pasquale"):
                     evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="it")
-                if aliases:
+                if aliases and row["foodId"] != "it-pane-di-lentini":
                     main["roles"].append("local names")
             main["roles"].extend(["sourceUrl", "placeSource"])
             evidence["citations"] = list(refs.values())
@@ -1180,7 +1299,7 @@ def build_bread_atlas():
         members = {row["id"] for row in regional_rows(unit)}
         records = [dict(recordId=f["id"], foodId=f["properties"]["foodId"], evidence=e)
                    for f in items if f["id"] in members and (e := f["properties"].get("regional"))
-                   and e["citations"][0]["licenseUrl"] == licence]
+                   and (unit == "sicilia" or e["citations"][0]["licenseUrl"] == licence)]
         if len(records) != len(members):
             raise ValueError(f"Incomplete regional download: {unit}")
         path = OUTPUT.with_name(f"bread-atlas-{unit}.json")
