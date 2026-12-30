@@ -16,13 +16,13 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 74);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 62);
+  assert.equal(added.length, 85);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 69);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 51);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 22);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 41);
-  assert.equal(records.filter(r => r.evidence.associationOnly).length, 15);
+  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 58);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 25);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 44);
+  assert.equal(records.filter(r => r.evidence.associationOnly).length, 19);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
@@ -234,4 +234,35 @@ test('Italian bread names stay within their documented culinary and geographic s
   assert.deepEqual(search('pastacrisciùte Umbria'), []);
   assert.match(sweet.note, /apple and raisins/);
   assert.match(fried.note, /batter/);
+});
+
+test('Fazzino and Pissalandrea keep separate local presentations under stable keys', () => {
+  for (const [food, name, labels] of [
+    ['it-fazzino-val-bormida', 'Fazzino', ['Fazzino', 'Lisoni', 'Lisotto di Pallare']],
+    ['it-pissalandrea', 'Pissalandrea', ["Pizza all'Andrea", 'Sardenaira', 'Pisciadela']],
+  ]) {
+    const group = all.filter(f => predicate({ food })(f.properties)).map(f => f.properties);
+    assert.deepEqual(group.map(displayName), labels);
+    assert.deepEqual(search(name), group.map(p => p.id));
+    assert.deepEqual(group.map(p => p.regional.associationOnly), [false, true, true]);
+    for (const p of group) {
+      assert.equal(p.foodName, name);
+      assert.equal(p.regional.canonicalName, name);
+      assert.equal(p.regional.canonicalLanguage, 'it');
+      assert.equal(p.parentId, 'focaccia');
+      if (p.regional.name !== name)
+        assert.equal(p.localName, [p.regional.name, ...p.regional.aliases].join(' · '));
+      assert.deepEqual(search(name + ' ' + p.city), [p.id]);
+    }
+  }
+  const oneglia = props('it-pissalandrea-oneglia');
+  assert.deepEqual(search('PISCIALANDREA'), [oneglia.id]);
+  assert.deepEqual(search('piscialandréa Sanremo'), []);
+  assert.deepEqual(search('a fugassa co-e cioule'), [props('it-focaccia-con-le-cipolle-alla-genovese-genova').id]);
+  assert.deepEqual(search('focacciozza'), [props('it-focaccia-dolce-alessandrina-alessandrino').id]);
+  assert.deepEqual(search('TIRÀ Cairo Montenotte'), [props('it-tira-cairo-montenotte-cairo-montenotte').id]);
+  assert.deepEqual(props('it-tira-cairo-montenotte-cairo-montenotte').regional.aliases, []);
+  const sanremo = props('it-pissalandrea-sanremo').regional.citations[0];
+  assert.equal(sanremo.articleUrl, 'https://it.wikipedia.org/wiki/Pissalandrea');
+  assert.equal(sanremo.accessUrl, 'https://it.wikipedia.org/wiki/Sardenaira');
 });

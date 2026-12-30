@@ -690,6 +690,7 @@ def add_regional_breads(items, places, lookup=None):
 
     # Shared labels are independent of the order and presence of sibling batches.
     canonical = {"buchteln": "Buchteln", "kifli": "Kipferl",
+                 "it-fazzino-val-bormida": "Fazzino", "it-pissalandrea": "Pissalandrea",
                  "farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
                  "pita": "Pita", "malawach": "Malawach",
                  "lavash": "Lavash", "tandoori-roti": "Tandoori roti"}
@@ -769,6 +770,8 @@ def add_regional_breads(items, places, lookup=None):
                     evidence.update(historical=True, currentMakerEligible=False)
                 if row["foodId"] in {"buchteln", "kifli"}:
                     evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="de")
+                if row["foodId"] in {"it-fazzino-val-bormida", "it-pissalandrea"}:
+                    evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="it")
                 if aliases:
                     main["roles"].append("local names")
             main["roles"].extend(["sourceUrl", "placeSource"])

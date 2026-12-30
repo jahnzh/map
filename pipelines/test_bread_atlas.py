@@ -63,7 +63,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 144)
+        self.assertEqual(len(records), 155)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -181,6 +181,20 @@ class BreadAtlas(unittest.TestCase):
                           dict(name="Pane casareccio", country="IT", locality="Genzano di Roma"),
                           dict(name=product["name"], country="IT", locality="Genzano di Lucania")):
             self.assertFalse(atlas.protected_match(product, unrelated))
+
+    def test_ligurian_repeats(self):
+        with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:
+            rows = list(csv.DictReader(stream))
+        for food in ("it-fazzino-val-bormida", "it-pissalandrea"):
+            primary, second, third = [r for r in rows if r["foodId"] == food]
+            atlas.validate_western([third, second, primary], set())
+            attrs = json.loads(second["attributes"])
+            for bad in ([second, third], [primary, second, dict(third, locality=second["locality"].upper())],
+                        [primary, dict(second, attributes=json.dumps(dict(attrs, associationOnly=False)))],
+                        [primary, dict(second, parentId="")], [primary, dict(second, category="Bread")],
+                        [primary, second, dict(third, id=second["id"])]):
+                with self.subTest(food=food, rows=bad), self.assertRaises(ValueError):
+                    atlas.validate_western(bad, set())
 
     def test_western_groups(self):
         with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:
