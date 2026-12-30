@@ -18,7 +18,7 @@ export function RegionalNotes({ evidence, id }: { evidence?: RegionalEvidence; i
       {uniqueLinks(regionalLinks(e)).map(link => <p key={link.url}>
         <a href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>
       </p>)}
-      {e.citations.map(c => c.notice && <p key={c.sourceUrl}>{c.notice}</p>)}
+      {e.citations.map(c => c.notice && <p key={c.revisionUrl || c.sourceUrl}>{c.notice}</p>)}
     </details>
   </>;
 }
@@ -64,6 +64,8 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
     } :
       { sudan: 'Maloha · Creative Commons Attribution (version unspecified)',
         mangareva: 'Mangareva Islands · Historical popoe · CC BY 4.0',
+        'central-by': 'Central Asia · Historical and field studies · CC BY 4.0',
+        'central-by-sa': 'Central Asia · Regional names and uses · CC BY-SA 4.0',
         'sea-local-by': 'Timor-Leste · Lautem field account · CC BY 4.0',
         'sea-local-by-sa': 'Cambodia, Laos and Singapore · Regional foods and names · CC BY-SA 4.0',
         'sea-by': 'Southeast Asian food names and places · CC BY 4.0',

@@ -44,6 +44,7 @@ export interface Tradition {
   latin?: RegionalEvidence & { referenceId?: string };
   central?: RegionalEvidence & { referenceId: string; parentId?: string };
   sea?: RegionalEvidence;
+  centralNotes?: (RegionalEvidence & { action: 'note' | 'alias' })[];
   seaNotes?: (RegionalEvidence & { action: "note" | "alias" | "native" })[];
   noteOnly?: boolean;
   latinNotes?: RegionalEvidence[];
@@ -109,6 +110,7 @@ export function clearFood(outgoing?: string) {
 // and let a regional result reopen itself within that family.
 const regionalTargets = new Set(['is-do-mabi', 'is-cu-chicha', 'gd20-cacao', 'ht24-cacao']);
 const familyTargets = new Map(Object.entries({
+  suzma: 'uz-suzma', chalap: 'kg-chalap', katyk: 'kz-katyk',
   kumis: 'kumis-mongolia', boza: 'boza-istanbul', ayran: 'asia-east-fermentation-ayran',
   kefir: 'kefir-north-caucasus', maksym: 'asia-east-fermentation-maksym',
   kurut: 'asia-east-fermentation-kurut', yogurt: 'yogurt-istanbul',
@@ -162,7 +164,7 @@ export function orderedResults(results: Entry[], query: string) {
   const term = fold(query);
   const exact = new Set(term ? results.filter(({ properties: p }) =>
     [p.foodName, p.localName, ...(p.aliases ?? []),
-      ...(p.seaNotes ?? []).filter(n => n.action === 'alias' || n.action === 'native').map(n => n.name)]
+      ...[...(p.seaNotes ?? []), ...(p.centralNotes ?? [])].filter(n => n.action === 'alias' || n.action === 'native').map(n => n.name)]
       .some(name => name && fold(name) === term)) : []);
   return [...results].sort((a, b) => Number(exact.has(b)) - Number(exact.has(a)) ||
     a.properties.foodName.localeCompare(b.properties.foodName));
@@ -173,7 +175,7 @@ function searchable(p: Tradition) {
   let value = index.get(p);
   if (value === undefined) {
     value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), regionalText(p.asia), regionalText(p.west),
-      regionalText(p.nondairy), regionalText(p.africa), regionalText(p.latin), regionalText(p.oceania), regionalText(p.sea),
+      regionalText(p.nondairy), regionalText(p.africa), regionalText(p.latin), regionalText(p.oceania), regionalText(p.sea), regionalText(p.central),
       ...(p.nondairy?.terms.filter(t => t.scope === 'evidence').map(t => t.term) ?? []),
       p.ingredients, p.place, p.legacyPlace, p.country,
       p.continent, p.context, p.producer, p.category, p.process, p.foodId, p.source].join(' '));
@@ -207,7 +209,7 @@ export function matches(entries: Entry[], controls: ControlValues) {
       (!controls.timeGroup || controls.timeGroup === p.timeGroup))) return false;
     if (terms.every(term => searchable(p).includes(term))) return true;
     // A market or study mentioned in one note cannot inherit the parent point.
-    if (controls.site || ![...(p.africaNotes ?? []), ...(p.latinNotes ?? []), ...(p.seaNotes ?? [])].some(note => {
+    if (controls.site || ![...(p.africaNotes ?? []), ...(p.latinNotes ?? []), ...(p.seaNotes ?? []), ...(p.centralNotes ?? [])].some(note => {
       const text = fold(regionalText(note) + (note.precision === 'country' && p.precision === 'country'
         ? ' ' + p.place : ''));
       return terms.every(term => text.includes(term));

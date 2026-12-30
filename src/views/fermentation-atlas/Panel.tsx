@@ -52,7 +52,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   const sites = groupSites(matches(entries, { ...values, site: '' }));
   const ordered = useMemo(() => orderedResults(results, String(values.query)), [results, values.query]);
   const cards = ordered.map(({ properties: row }) => {
-    if (row.sea) return { ...row, foodName: row.localName };
+    if (row.sea || row.central) return { ...row, foodName: row.localName };
     const place = recordPlace(row);
     return place === row.place ? row : { ...row, place };
   });
@@ -73,7 +73,9 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
   const detail = p?.nondairy;
   const parent = p?.latin?.historical && p.latin.parentId
     ? entries.find(e => e.id === p.latin?.referenceId && e.properties.foodId === p.latin?.parentId)
-    : undefined;
+    : p?.central?.parentId
+      ? entries.find(e => e.id === p.central?.referenceId && e.properties.foodId === p.central?.parentId)
+      : undefined;
   const reference = parent ?? (detail?.referenceId && entries.find(e => e.id === detail.referenceId));
   const nearby = selected ? sites.get(site(selected)) ?? [] : [];
   function visit(entry: Entry) {
@@ -130,8 +132,8 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         const destination = camera(reference);
         if (destination) flyTo(destination);
       }}>{parent || detail?.action === 'named form' ? 'Parent food' : detail?.action === 'enrich' ? 'Wider record' : 'Related record'} · {parent?.properties.foodName ?? reference.properties.place}</button>}
-      <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin ?? p.oceania ?? p.sea} id={p.recordId} />
-      {p.seaNotes?.map(note => <section key={note.id}>
+      <RegionalNotes evidence={p.asia ?? p.west ?? detail ?? p.africa ?? p.latin ?? p.oceania ?? p.sea ?? p.central} id={p.recordId} />
+      {[...(p.seaNotes ?? []), ...(p.centralNotes ?? [])].map(note => <section key={note.id}>
         <div><small>{note.action === 'native' ? 'Local spelling' : note.action === 'alias' ? 'Alternate name' : 'Attached observation'} · {note.citations[0].license} · No map point</small></div>
         <RegionalNotes evidence={note} id={p.recordId} />
       </section>)}
@@ -189,7 +191,7 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
       }}>
         <option value="" disabled>{results.length ? 'Visit a record…' : 'No matches'}</option>
         {ordered.map(({ properties: r, geometry }) =>
-          <option key={r.recordId} value={r.recordId}>{r.sea ? r.localName : r.foodName} · {recordPlace(r)}{geometry ? '' : ' · No pin'}</option>)}
+          <option key={r.recordId} value={r.recordId}>{r.sea || r.central ? r.localName : r.foodName} · {recordPlace(r)}{geometry ? '' : ' · No pin'}</option>)}
       </select>
       <button aria-label="Next record" disabled={!results.length} onClick={() => step(1)}>→</button>
     </div>

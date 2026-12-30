@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1564);
+  assert.equal(foods.length, 1588);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1536);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1560);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 168);
+  assert.equal(associations.filter(f => !f.geometry).length, 192);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -236,7 +236,7 @@ test('Colombian namesakes have independent searches, links and photo membership'
   ]) {
     const current = deepLink(features, navigate(food));
     const previous = features.find(f => f.id === other);
-    assert.deepEqual(find(name).map(f => f.id).sort(), [other, current.id].sort());
+    assert.deepEqual(find(name).map(f => f.id).sort(), [other, current.id, ...(name === 'Kumis' ? ['kg-kymyz', 'kz-kumis'] : [])].sort());
     assert.equal(current.properties.foodName, title);
     assert.equal(current.properties.latin.name, name);
     assert.deepEqual(find(title), [current]);
@@ -566,4 +566,43 @@ test('regional additions cannot take over established links or unrelated peers',
   assert.ok(!peers.find(p => p.slug === 'fermentation-atlas').foods.includes('obi-non'));
   const kz = features.find(f => f.id === 'asia-east-fermentation-baursak').properties;
   assert.equal(relatedFoods('bread-atlas', kz, bread).length, 1);
+});
+
+test('Central Asian results keep record links, named forms and note scope', async () => {
+  const { catalog } = await import('../../lib/food-photos/catalog.ts');
+  const json = path => JSON.parse(readFileSync(new URL('../../../' + path, import.meta.url)));
+  const photo = catalog(json('pipelines/food-photos/ledger.json'));
+  const peers = ['bread-atlas', 'microbial-world-of-food'].map(view =>
+    [view, json('public/data/' + view + '.geojson').features]);
+  const rows = features.filter(f => f.properties.central);
+  assert.equal(rows.length, 24);
+  const reversed = [...features].reverse();
+  for (const f of rows) {
+    const p = f.properties;
+    assert.equal(deepLink(reversed, navigate(focusId(p))), f);
+    assert.equal(photo(p), undefined);
+    assert.equal(f.geometry, null);
+    for (const [view, records] of peers) assert.deepEqual(relatedFoods(view, p, records), []);
+  }
+  for (const [food, id] of Object.entries({ chalap: 'kg-chalap', katyk: 'kz-katyk', suzma: 'uz-suzma' })) {
+    assert.equal(deepLink(reversed, navigate(food)).id, id);
+  }
+  const find = query => orderedResults(matches(reversed, { ...reset, query, continent: 'Asia' }), query);
+  for (const [term, id] of Object.entries({
+    'Кымыз': 'kg-kymyz', 'Қымыз': 'kz-kumis', 'Бозо': 'kg-bozo', 'Шалап': 'kz-chalap',
+    'чолоб': 'tj-cholob', 'Сүзбе': 'kz-suzma', 'Сүзбе құрт': 'kz-suzbe', 'мақсым': 'kz-maksym',
+  })) assert.equal(find(term)[0].id, id);
+  assert.equal(orderedResults(matches(features, { ...reset, query: 'obi-non' }), 'obi-non')[0].id, 'uz-obi');
+  assert.deepEqual(find('Сүзбe'), []); // Latin e
+  assert.deepEqual(find('winter Turkestan'), []);
+  for (const [query, ids] of [
+    ['Jarma', ['asia-east-fermentation-maksym']], ['Жарма', ['asia-east-fermentation-maksym']],
+    ['chalob', ['uz-katyk']], ['Сары қымыз', ['kz-kumis']], ['Zarafshan', ['tj-kurut']],
+    ['Turkestan', ['chal-kz', 'kz-kumis']],
+  ]) {
+    const hits = find(query);
+    assert.deepEqual(hits.map(f => f.id).sort(), ids);
+    assert.ok(hits.every(f => !f.geometry && f.properties.noteOnly));
+    assert.deepEqual(matches(features, { ...reset, query, site: site(features.find(f => f.id === 'chal-kz')) }), []);
+  }
 });
