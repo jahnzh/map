@@ -16,11 +16,11 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 49);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 37);
+  assert.equal(added.length, 62);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 50);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 30);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 18);
+  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 39);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 20);
   assert.equal(records.filter(r => r.evidence.precision === 'region').length, 33);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 14);
   for (const { id, properties: p, geometry } of added) {
@@ -41,7 +41,7 @@ test('European bread evidence stays local to each unpinned association', () => {
     const links = regionalLinks(e);
     for (const c of e.citations) {
       assert.equal(c.license, 'CC BY-SA 4.0');
-      assert.equal(c.retrievedOn, ['153906868', '138357235', '153284593'].includes(c.revision) ? '2026-12-29' : '2026-12-30');
+      assert.equal(c.retrievedOn, ['153906868', '138357235', '153284593', '148970442', '153224774', '153828961'].includes(c.revision) ? '2026-12-29' : '2026-12-30');
       assert.ok(c.credit && c.changes && c.locator);
       for (const url of [c.articleUrl, c.accessUrl, c.history, c.revisionUrl, c.termsUrl, c.licenseUrl])
         assert.ok(links.some(l => l.url === url));
@@ -115,4 +115,28 @@ test('Buchteln and regional Italian forms keep local names and distinct associat
     assert.equal(e.currentMakerEligible, false);
     assert.match(e.description, /historical/);
   }
+});
+
+test('Italian local names retain their place, spelling and source scope', () => {
+  const lucca = props('it-buccellato-di-lucca-lucca');
+  assert.deepEqual(search('Lucca').sort(), [lucca.id, props('it-pane-lucchese-lucca').id].sort());
+  assert.deepEqual(lucca.regional.citations.map(c => [c.title, c.roles[0]]),
+    [['Lucca', 'primary'], ['Buccellato di Lucca', 'supplement']]);
+  const ring = props('it-bossola-chioggia-chioggia');
+  assert.equal(ring.category, 'Ring');
+  assert.equal(displayName(ring), 'Bossolà');
+  assert.deepEqual(search('Bossola'), [ring.id]);
+  for (const [alias, place, language] of [['costedda', 'Villasimius', 'sc'], ['picciddèt', 'Castelluccio Inferiore', 'und']]) {
+    const [id] = search(alias);
+    const p = added.find(f => f.id === id).properties;
+    assert.equal(p.language, language);
+    assert.deepEqual(p.regional.scopedAliases, [{ alias, scope: place }]);
+    assert.equal(p.regional.citations[0].language, 'it');
+  }
+  assert.equal(displayName(props('it-nfasciateddu-buccheri-buccheri')), '’nfasciateddu');
+  assert.equal(props('it-colomba-pasquale-italia').regional.precision, 'country');
+  assert.match(props('it-pizzolo-sortino-sortino').uncertainty, /Solarino/);
+  for (const key of ['criscioletta-cascio-cascio', 'sa-costedda-villasimius',
+    'pitticella-frittuwi-sant-agata-di-esaro', 'pizzolo-sortino-sortino'])
+    assert.equal(props('it-' + key).parentId, 'focaccia');
 });
