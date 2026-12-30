@@ -16,9 +16,9 @@ class CulinaryEvidence(unittest.TestCase):
             feature['properties'].pop('africaNotes', None)
         self.assertEqual(existing, prior)
         added = features[len(prior):]
-        self.assertEqual(len(added), 5)
+        self.assertEqual(len(added), 6)
         self.assertTrue(all(f['geometry'] is None for f in added))
-        self.assertEqual({f['properties']['foodId'] for f in added}, {'adjuevan', 'siljo', 'soumbala'})
+        self.assertEqual({f['properties']['foodId'] for f in added}, {'adjuevan', 'siljo', 'soumbala', 'maloha'})
 
     def test_credits(self):
         rows = atlas.africa.read('africa')
@@ -38,3 +38,14 @@ class CulinaryEvidence(unittest.TestCase):
             for c in ev['citations']:
                 self.assertEqual(c['licenseUrl'], atlas.africa.BY)
                 self.assertTrue(c['credit'] and c['changes'] and c['notice'])
+
+    def test_separate_attribution(self):
+        directory = atlas.OUT.parent
+        export, = json.loads((directory / 'fermentation-atlas-sudan.json').read_text())
+        self.assertEqual(export['foodId'], 'maloha')
+        citation, = export['evidence']['citations']
+        self.assertEqual(citation['licenseUrl'], '')
+        self.assertIn('version unspecified', citation['license'])
+        self.assertIn('properly cited', citation['notice'])
+        self.assertNotIn('4.0', json.dumps(export))
+        self.assertNotIn('maloha', (directory / 'fermentation-atlas-africa.json').read_text())

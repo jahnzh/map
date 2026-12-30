@@ -6,7 +6,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 BY = 'https://creativecommons.org/licenses/by/4.0/'
-EDITIONS = {'africa': (BY, {'new': 2, 'association': 3, 'support': 18})}
+EDITIONS = {
+    'africa': (BY, {'new': 2, 'association': 3, 'support': 18}),
+    'sudan': ('', {'new': 1}),
+}
 
 
 def read(name):
@@ -76,7 +79,8 @@ def apply(features, countries):
                      verified=first['verifiedOn'], sourceUrl=first['sourceUrl'],
                      citation=' · '.join(f"{c['credit']}, {c['title']}, {c['locator']} {c['sourceUrl']}"
                                          for c in ev['citations']))
-            p['licence'] = license_url
+            if license_url:
+                p['licence'] = license_url
             records[key] = p
             features.append(dict(type='Feature', id=key, geometry=None, properties=p))
 

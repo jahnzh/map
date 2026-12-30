@@ -46,7 +46,7 @@ export interface Tradition {
   coordinateCredit?: string;
   legacyUrl?: string;
   legacyPlace?: string;
-  licence: string;
+  licence?: string;
   designation?: boolean;
   evidence?: {label: string; url: string; licence: string; place: string; placeUrl: string; verified: string}[];
   precision: string;

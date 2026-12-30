@@ -155,7 +155,7 @@ export default defineView({
           ...(p.africaNotes ?? []).flatMap(regionalLinks),
           ...practiceLinks(p.nondairy),
           ...(p.coordinateUrl && !p.displayPrecision ? [{ label: 'Coordinates · ' + p.coordinateCredit + ' · ' + p.place, url: p.coordinateUrl }] : []),
-          { label: 'Data licence · ' + p.licence.split('/licenses/').pop(), url: p.licence },
+          ...(p.licence ? [{ label: 'Data licence · ' + p.licence.split('/licenses/').pop(), url: p.licence }] : []),
         ]),
       } : null);
       return draw();

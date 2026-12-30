@@ -1,6 +1,6 @@
 # Fermentation Atlas · inventory and source ledger
 
-The current build includes 1,445 food associations including 77 text-only records, 28 separately counted [supporting records and their credits](../atlas-regions/nondairy), plus six unpinned cider designations. The 18 [African observations](../atlas-regions/africa-foods) attached to these records have no points of their own and do not increase the totals. Replay with `python3 pipelines/build_fermentation_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
+The current build includes 1,446 food associations including 78 text-only records, 28 separately counted [supporting records and their credits](../atlas-regions/nondairy), plus six unpinned cider designations. The 18 [African observations](../atlas-regions/africa-foods) attached to these records have no points of their own and do not increase the totals. The [Maloha source](../atlas-regions/africa-foods/sudan-sources.csv) has a separate Creative Commons Attribution notice with no specified version. Replay with `python3 pipelines/build_fermentation_atlas.py` from the root. Keep [Asian credits](../atlas-regions/asia-cleared), [western credits](../atlas-regions/west-cleared) and [place credits](../atlas-regions/place-matches) with the regional evidence. The following counts describe the original input collection.
 
 ## Original collection
 
