@@ -804,7 +804,7 @@ def regional_rows(name):
 def add_regional_breads(items, places, lookup=None):
     """Keep regional names and every supporting reference on their own association."""
     # Shared labels are independent of the order and presence of sibling batches.
-    canonical = {"it-pagnotta-pasquale": "Pagnotta pasquale",
+    canonical = {"focaccia": "Focaccia", "it-pagnotta-pasquale": "Pagnotta pasquale",
                  "buchteln": "Buchteln", "kifli": "Kipferl",
                  "it-fazzino-val-bormida": "Fazzino", "it-pissalandrea": "Pissalandrea",
                  "farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
@@ -907,8 +907,8 @@ def add_regional_breads(items, places, lookup=None):
                 evidence.update(associationOnly=association, scopedAliases=aliases)
                 if historical:
                     evidence.update(historical=True, currentMakerEligible=False)
-                if key == "europe-west-bread-focaccia-fasano":
-                    evidence.update(canonicalName="Focaccia", canonicalLanguage="und")
+                if key in {"europe-west-bread-focaccia-fasano", "europe-west-bread-focaccia-potenza"}:
+                    evidence.update(canonicalName=canonical["focaccia"], canonicalLanguage="und")
                 if row["foodId"] in {"buchteln", "kifli"}:
                     evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="de")
                 if row["foodId"] in {"it-fazzino-val-bormida", "it-pissalandrea"} or (

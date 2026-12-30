@@ -21,16 +21,16 @@ test('European bread evidence stays local to each unpinned association', () => {
   const campania = load('-campania-by.json');
   assert.equal(campania.length, 2);
   const records = [...wiki, ...region, ...campania];
-  assert.equal(wiki.length, 115);
+  assert.equal(wiki.length, 119);
   assert.equal(region.length, 12);
   const photo = catalog(ledger);
-  assert.equal(added.length, 129);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 112);
+  assert.equal(added.length, 133);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 115);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 92);
+  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 96);
   assert.equal(records.flatMap(r => r.evidence.aliases).length, 51);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 56);
-  assert.equal(records.filter(r => r.evidence.associationOnly).length, 26);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 57);
+  assert.equal(records.filter(r => r.evidence.associationOnly).length, 27);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
@@ -462,15 +462,16 @@ test('Val Tidone and Tuscan names open only their documented place and edition',
   assert.equal(search('Lucchese').length, 2);
 });
 
-test('Puglia regional links and photo ownership stay distinct from the food defaults', () => {
+test('Puglia and Basilicata regional links and photo ownership stay distinct from the food defaults', () => {
   const photo = catalog(ledger);
   for (const [food, original, place] of [
     ['it-puccia', 'west-wiki-bread-it-puccia', 'it-puccia-brindisi'],
     ['focaccia', 'focaccia-ita', 'focaccia-fasano'],
+    ['focaccia', 'focaccia-ita', 'focaccia-potenza'],
   ]) {
     const local = props(place);
     const rows = all.filter(f => f.properties.foodId === food);
-    assert.equal(rows.length, 2);
+    assert.equal(rows.length, food === 'focaccia' ? 3 : 2);
     for (const group of [rows, [...rows].reverse()]) {
       const base = foodLanding(group, food);
       assert.equal(base.id, original);
@@ -534,4 +535,35 @@ test('Campania and Ceglie records retain the local evidence, credits and direct 
   assert.equal(props('it-focaccia-cegliese-ceglie-messapica').parentId, 'focaccia');
   assert.match(props('it-pane-di-panicocoli-villaricca').note, /formerly called Panicocoli/);
   assert.equal(props('it-pane-di-calitri-calitri').note, 'Pane di Calitri is a round loaf with a lengthwise cut.');
+});
+
+test('Basilicata keeps the Potenza name local and the potato bread regional', () => {
+  const potenza = props('focaccia-potenza');
+  assert.equal(potenza.foodName, 'Focaccia');
+  assert.equal(potenza.localName, 'u’ rucc’l’');
+  assert.equal(potenza.regional.language, 'und');
+  assert.equal(potenza.category, 'Flatbread');
+  assert.deepEqual(search('u’ rucc’l’'), [potenza.id]);
+  const potato = props('it-pane-di-patata-di-san-severino-lucano-cucina-lucana');
+  assert.equal(potato.precision, 'region');
+  assert.equal(potato.city, 'Basilicata');
+  assert.equal(potato.regional.locality, '');
+  assert.equal(potato.parentId, 'potato-bread');
+  const maize = props('it-carchiola-avigliano');
+  assert.equal(maize.parentId, 'focaccia');
+  assert.deepEqual(search('Carchiola'), [maize.id]);
+  for (const [p, revision] of [
+    [maize, '153390551'], [potenza, '153609209'],
+    [props('it-pane-di-trecchina-trecchina'), '153539742'], [potato, '153072510'],
+  ]) {
+    assert.equal(p.regional.region, 'Basilicata');
+    assert.deepEqual(p.regional.aliases, []);
+    assert.equal(p.regional.citations.length, 1);
+    const [c] = p.regional.citations;
+    assert.equal(c.revision, revision);
+    assert.equal(c.credit, c.title + ' — it.wikipedia.org contributors');
+    assert.equal(c.articleUrl, p.sourceUrl);
+    assert.equal(foodLanding(all, p.id).id, p.id);
+    if (p !== potenza) assert.equal(foodLanding(all, p.foodId).id, p.id);
+  }
 });
