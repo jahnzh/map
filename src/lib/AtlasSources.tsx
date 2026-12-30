@@ -62,6 +62,7 @@ export function AtlasDownloads({ atlas }: { atlas: 'bread' | 'fermentation' }) {
       glossary: 'Glossary · CC BY-SA 4.0',
     } :
       { sudan: 'Maloha · Creative Commons Attribution (version unspecified)',
+        mangareva: 'Mangareva Islands · Historical popoe · CC BY 4.0',
         haiti: 'Haiti · Project cacao · Factual summary with ILO credits',
         grenada: 'Grenada · Estate cacao · US public domain source',
         'cuba-history': 'Cuba · Historical accounts · Source terms by edition',

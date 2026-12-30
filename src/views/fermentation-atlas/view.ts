@@ -130,7 +130,7 @@ export default defineView({
       groups = groupSites(visible);
       onStatus(visible.length ? `${visible.length} record${visible.length === 1 ? '' : 's'} · ${groups.size} point${groups.size === 1 ? '' : 's'}` : 'No matches · clear a filter');
       const p = selected?.properties;
-      const evidence = p?.asia ?? p?.west ?? p?.nondairy ?? p?.africa ?? p?.latin;
+      const evidence = p?.asia ?? p?.west ?? p?.nondairy ?? p?.africa ?? p?.latin ?? p?.oceania;
       onSelect(p ? {
         title: p.foodName, subtitle: [p.localName, p.place].filter(Boolean).join(' · '),
         properties: {

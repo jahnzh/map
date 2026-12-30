@@ -12,6 +12,8 @@ for eastern Cuba and El Seibo use cuba-history and island-accounts there.
 Pichardo (1836) and Knapp (1920) summaries checked 30 December 2026.
 See cuba-history and grenada source ledgers for public domain scope.
 Haiti project facts and ILO terms checked 30 December 2026 in haiti-sources.csv.
+Flexner, p. 76, https://pacificarchaeology.org/index.php/journal/article/view/347
+checked 2026-12-30, CC BY 4.0. Historical summary in mangareva.csv.
 See fermentation-atlas/README.md for URLs, pinned editions and transformations.
 
 Retrieved 2026-12-27. English Wikipedia contributors, https://en.wikipedia.org/wiki/
@@ -415,6 +417,35 @@ africa = import_module(atlas_regions.prefix + "atlas-regions.africa-foods.releas
 latin = import_module(atlas_regions.prefix + "atlas-regions.latin-america.release")
 
 
+def mangareva(anchors):
+    row, = rows('mangareva')
+    country = anchors[row['country']]
+    key, food, name = row['id'], row['foodId'], row['name']
+    if (not all(row.values()) or row['country'] != 'PF' or row['region'] != 'Mangareva Islands'
+            or row['licenseUrl'] != 'https://creativecommons.org/licenses/by/4.0/'
+            or row['license'] != 'CC BY 4.0' or row['ingredients'] != 'Usually breadfruit'):
+        raise ValueError(key)
+    credit = f"{row['author']}, {row['publication']}"
+    citation = {k: row[k] for k in ('author', 'title', 'publication', 'recordDate', 'firstOnline',
+                                    'locator', 'doi', 'sourceUrl', 'articleUrl', 'license',
+                                    'licenseUrl', 'changes', 'verifiedOn')}
+    citation.update(credit=credit, roles=['Historical food use'], revision='', revisionUrl='',
+                    accessUrl='https://doi.org/' + row['doi'])
+    place = f"{row['region']}, {country['place']}"
+    evidence = {k: row[k] for k in ('id', 'foodId', 'name', 'country', 'region', 'scope',
+                                   'description', 'ingredients', 'uncertainty', 'locator')}
+    evidence.update(place=place, historical=True, language='und', aliases=[], locality='',
+                    precision='region', citations=[citation])
+    props = dict(recordId=key, foodId=food, foodName=name, localName=name, language='und',
+                 place=place, country=row['country'], continent=country['continent'], precision='region',
+                 kind='tradition', category='Vegetables & plants', substrate='Plants',
+                 ingredients=row['ingredients'], process='Unspecified', timeGroup='Unknown',
+                 context=row['description'], oceania=evidence, verified=row['verifiedOn'],
+                 source=credit, sourceUrl=row['sourceUrl'], licence=row['licenseUrl'],
+                 citation=f"{credit}, {row['title']}, {row['locator']} {row['sourceUrl']}")
+    return dict(type='Feature', id=key, geometry=None, properties=props)
+
+
 def records():
     anchors = {a['anchor']:a for a in rows('anchors')}
     approved = {r['id']:r for r in rows('approved')}
@@ -425,6 +456,7 @@ def records():
     features.extend(nondairy.records(features, anchors))
     africa.apply(features, anchors)
     latin.apply(features, anchors)
+    features.append(mangareva(anchors))
     validate(features)
     return features
 
@@ -451,6 +483,10 @@ def build_fermentation_atlas():
     nondairy.download(items, OUT.parent)
     africa.downloads(items, OUT.parent)
     latin.downloads(items, OUT.parent)
+    evidence, = (f['properties']['oceania'] for f in items if 'oceania' in f['properties'])
+    download = [dict(recordId=evidence['id'], foodId=evidence['foodId'], evidence=evidence)]
+    OUT.with_name('fermentation-atlas-mangareva.json').write_text(
+        json.dumps(download, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
     first, *remaining = chunks(items)
     parts = []
     for index, part in enumerate(remaining, start=2):

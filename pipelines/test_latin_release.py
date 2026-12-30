@@ -11,17 +11,19 @@ class LatinRelease(unittest.TestCase):
         with patch.object(atlas.latin, 'apply'):
             prior = atlas.records()
         after = atlas.records()
-        added = after[len(prior):]
+        prior_ids = {f['id'] for f in prior}
+        added = [f for f in after if f['id'] not in prior_ids]
         self.assertEqual(len(added), 34)
         self.assertTrue(all(f['geometry'] is None for f in added))
-        for f in after[:len(prior)]:
+        existing = [f for f in after if f['id'] in prior_ids]
+        for f in existing:
             f['properties'].pop('latinNotes', None)
-        self.assertEqual(after[:len(prior)], prior)
+        self.assertEqual(existing, prior)
         associations = [f['properties'] for f in after if not f['properties'].get('designation')
                         and f['properties'].get('nondairy', {}).get('action') != 'enrich']
-        self.assertEqual(len(associations), 1480)
-        self.assertEqual(len({p['foodId'] for p in associations}), 1311)
-        self.assertEqual(sum(f['geometry'] is None for f in after), 140)
+        self.assertEqual(len(associations), 1481)
+        self.assertEqual(len({p['foodId'] for p in associations}), 1312)
+        self.assertEqual(sum(f['geometry'] is None for f in after), 141)
 
     def test_exports(self):
         records = {f['id']: f['properties'] for f in atlas.records()}

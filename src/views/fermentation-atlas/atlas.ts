@@ -40,6 +40,7 @@ export interface Tradition {
   source: string;
   asia?: RegionalEvidence; west?: RegionalEvidence;
   africa?: RegionalEvidence;
+  oceania?: RegionalEvidence;
   latin?: RegionalEvidence & { referenceId?: string };
   latinNotes?: RegionalEvidence[];
   africaNotes?: (RegionalEvidence & { basis: string })[];
@@ -146,7 +147,7 @@ function searchable(p: Tradition) {
   let value = index.get(p);
   if (value === undefined) {
     value = fold([p.foodName, p.localName, ...(p.aliases ?? []), ...(p.evidence ?? []).map(e => e.place), regionalText(p.asia), regionalText(p.west),
-      regionalText(p.nondairy), regionalText(p.africa), regionalText(p.latin),
+      regionalText(p.nondairy), regionalText(p.africa), regionalText(p.latin), regionalText(p.oceania),
       ...(p.nondairy?.terms.filter(t => t.scope === 'evidence').map(t => t.term) ?? []),
       p.ingredients, p.place, p.legacyPlace, p.country,
       p.continent, p.context, p.producer, p.category, p.process, p.foodId, p.source].join(' '));

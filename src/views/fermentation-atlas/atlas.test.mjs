@@ -115,7 +115,7 @@ test('designation scope stays independent of nationwide food and method filters'
   const labels = matches(features, {...reset,scope:'designations'});
   const foods = matches(features, {...reset,scope:'foods'});
   assert.equal(labels.length, 6);
-  assert.equal(foods.length, 1508);
+  assert.equal(foods.length, 1509);
   assert.ok(labels.every(f => !f.geometry && f.properties.parentId === 'cider' && f.properties.designation));
   assert.deepEqual(foods, features.filter(f => !f.properties.designation));
   assert.equal(matches(features, {...reset,scope:'designations',substrate:'Grain'}).length, 0);
@@ -157,7 +157,7 @@ test('supporting records keep local terms and place claims scoped', () => {
   const supporting = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supporting.length, 28);
   assert.equal(groupSites(supporting).size, 6);
-  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1480);
+  assert.equal(matches(features, { ...reset, scope: 'associations' }).length, 1481);
   assert.equal(matches(features, { ...reset, food: 'garri' }).length, 4);
   assert.equal(deepLink(features, navigate('garri')).id, 'garri-ghana');
   assert.equal(deepLink(features, navigate('iru')).id, 'iru-west-africa');
@@ -185,7 +185,7 @@ test('combined inventory preserves Asian reporting and observation roles alongsi
   const associations = matches(features, { ...reset, scope: 'associations' });
   assert.equal(groupSites(features).size, 356);
   assert.equal(groupSites(associations).size, 350);
-  assert.equal(associations.filter(f => !f.geometry).length, 112);
+  assert.equal(associations.filter(f => !f.geometry).length, 113);
   const supports = matches(features, { ...reset, scope: 'enrichments' });
   assert.equal(supports.filter(f => !f.geometry).length, 22);
   assert.equal(associations.filter(f => f.properties.nondairy && !f.geometry).length, 24);
@@ -339,4 +339,26 @@ test('cacao links reopen their country without implying Colombian sample coverag
   assert.equal(chicha.id, 'is-cu-chicha');
   assert.equal(chicha.properties.ingredients, 'Maize');
   assert.match(chicha.properties.latinNotes[0].scope, /Different historical meaning/);
+});
+
+test('popoe retains its historical scope without a pin, photo or peer', async () => {
+  const { catalog } = await import('../../lib/food-photos/catalog.ts');
+  const read = path => JSON.parse(readFileSync(new URL('../../../' + path, import.meta.url)));
+  const item = deepLink(features, navigate('popoe'));
+  assert.equal(item.id, 'pf-mangareva-popoe');
+  assert.equal(item.geometry, null);
+  const p = item.properties;
+  assert.equal(p.foodName, 'popoe');
+  assert.equal(p.place, 'Mangareva Islands, French Polynesia');
+  assert.equal(p.process, 'Unspecified');
+  assert.equal(catalog(read('pipelines/food-photos/ledger.json'))(p), undefined);
+  for (const view of ['bread-atlas', 'microbial-world-of-food']) {
+    assert.deepEqual(relatedFoods(view, p, read('public/data/' + view + '.geojson').features), []);
+  }
+  for (const query of ['popoe', 'Mangareva Islands', 'Flexner historical breadfruit']) {
+    const hits = matches(features, { ...reset, scope: 'associations', continent: 'Oceania',
+      category: 'Vegetables & plants', query });
+    assert.deepEqual(hits, [item]);
+    assert.equal(groupSites(hits).size, 0);
+  }
 });

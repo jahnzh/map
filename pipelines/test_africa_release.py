@@ -12,11 +12,12 @@ class CulinaryEvidence(unittest.TestCase):
         with patch.object(atlas.africa, 'apply'):
             prior = atlas.records()
         features = atlas.records()
-        existing = features[:len(prior)]
+        prior_ids = {f['id'] for f in prior}
+        existing = [f for f in features if f['id'] in prior_ids]
         for feature in existing:
             feature['properties'].pop('africaNotes', None)
         self.assertEqual(existing, prior)
-        added = features[len(prior):]
+        added = [f for f in features if f['id'] not in prior_ids]
         self.assertEqual(len(added), 6)
         self.assertTrue(all(f['geometry'] is None for f in added))
         self.assertEqual({f['properties']['foodId'] for f in added}, {'adjuevan', 'siljo', 'soumbala', 'maloha'})

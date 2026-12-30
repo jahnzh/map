@@ -18,7 +18,7 @@ class FermentationAtlas(unittest.TestCase):
         cls.all_features = cls.snapshot['features']
         # Keep the original inventory regression checks separate from regional additions.
         cls.features = [f for f in cls.all_features if 'latin' not in f['properties'] and
-                        not f['id'].startswith(('asia-east-fermentation-', 'west-', 'nondairy-', 'af88-'))]
+                        not f['id'].startswith(('asia-east-fermentation-', 'west-', 'nondairy-', 'af88-', 'pf-mangareva-'))]
         cls.rows = [f['properties'] for f in cls.features]
         cls.by_record = {p['recordId']:p for p in cls.rows}
 
@@ -28,6 +28,28 @@ class FermentationAtlas(unittest.TestCase):
         self.assertLess(atlas.OUT.stat().st_size, 3_000_000)
         self.assertEqual(len(self.rows), 1221)
         self.assertEqual(len(set(p['place'] for p in self.rows)), 235)
+
+    def test_mangareva_evidence(self):
+        entry, = [f for f in self.all_features if 'oceania' in f['properties']]
+        p = entry['properties']
+        self.assertIsNone(entry['geometry'])
+        self.assertEqual((p['place'], p['continent'], p['precision'], p['language']),
+                         ('Mangareva Islands, French Polynesia', 'Oceania', 'region', 'und'))
+        export, = json.loads(atlas.OUT.with_name('fermentation-atlas-mangareva.json').read_bytes())
+        self.assertEqual(export, dict(recordId=entry['id'], foodId='popoe', evidence=p['oceania']))
+        evidence = export['evidence']
+        self.assertTrue(evidence['historical'])
+        self.assertEqual(evidence['description'], p['context'])
+        self.assertIn('usually made from breadfruit', p['context'])
+        self.assertNotIn('display', evidence)
+        citation, = evidence['citations']
+        self.assertEqual(citation['author'], 'James L. Flexner')
+        self.assertEqual(citation['licenseUrl'], 'https://creativecommons.org/licenses/by/4.0/')
+        self.assertEqual(citation['doi'], '10.70460/jpa.v13i2.347')
+        self.assertIn('p. 76', citation['locator'])
+        self.assertTrue(citation['articleUrl'].endswith('/347/485#page=8'))
+        self.assertIn('Adapted', citation['changes'])
+        self.assertEqual((citation['recordDate'], citation['firstOnline']), ('2023-02-12', '2023-02-13'))
 
     def test_identifiers_and_variants(self):
         self.assertEqual(len({f['id'] for f in self.features}), len(self.features))
