@@ -1,6 +1,8 @@
+import { maghrebFoods } from '../../lib/atlas-evidence.ts';
+
 // Release these links only when both snapshots actually contain their shared IDs.
 export const paired = ['amboli', 'baursak', 'bhatooru', 'chakuli-pitha', 'khambir', 'sake-manju', 'selroti', 'siddu'];
-export const maghreb = ['baghrir', 'matloue', 'khobz-eddar', 'batbout'];
+export const maghreb = maghrebFoods;
 export const optional = [...maghreb, 'ftira', 'mantou', 'naan'];
 
 // index.test.mjs checks every installed sibling snapshot for additions and removals.

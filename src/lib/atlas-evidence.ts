@@ -63,7 +63,7 @@ export function uniqueLinks(links: { label: string; url: string }[]) {
 
 export interface PeerFood {
   foodId: string; foodName: string; id?: string; recordId?: string;
-  maghreb?: RegionalEvidence; precision?: string; city?: string;
+  breadWiki?: RegionalEvidence; maghreb?: RegionalEvidence; precision?: string; city?: string;
   country?: string; place?: string; asia?: RegionalEvidence; west?: RegionalEvidence;
 }
 
@@ -87,6 +87,18 @@ const maghrebPairs = new Map([
   ['batbout', ['south-ma-batbout', 'ma-batbout', 'MAR', 'Morocco', 'country']],
 ]);
 
+export const maghrebFoods = [...maghrebPairs.keys()];
+
+export function reviewedBread(row: PeerFood) {
+  const pair = maghrebPairs.get(row.foodId);
+  if (!pair) return undefined;
+  const [breadId, , iso, place, precision] = pair;
+  const e = row.breadWiki;
+  return row.id === breadId && row.country === iso && row.city === place && row.precision === precision &&
+    (breadId === 'world-baghrir' ? !e : e?.id === breadId && e.foodId === row.foodId &&
+      e.country === iso.slice(0, 2) && e.precision === 'country' && !e.region && !e.locality);
+}
+
 export function breadPeer(bread: PeerFood, target: PeerFood) {
   return (bread.foodName === target.foodName || maghrebPairs.has(bread.foodId)) && sameAssociation(bread, target);
 }
@@ -100,8 +112,8 @@ export function sameAssociation(bread: PeerFood, ferment: PeerFood) {
   if (pair || ferment.maghreb) {
     const e = ferment.maghreb;
     if (!pair || !e) return false;
-    const [breadId, recordId, iso, place, precision] = pair;
-    return bread.id === breadId && bread.country === iso && bread.city === place && bread.precision === precision &&
+    const [, recordId, iso, place] = pair;
+    return reviewedBread(bread) === true && e.placeRole === 'culinary listing' &&
       ferment.recordId === recordId && e.id === recordId && e.foodId === id &&
       e.country === iso.slice(0, 2) && ferment.country === e.country && ferment.place === place &&
       e.precision === 'country' && ferment.precision === e.precision && !e.region && !e.locality;

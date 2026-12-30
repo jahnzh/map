@@ -1,4 +1,4 @@
-import { regionalText, type RegionalEvidence } from '../../lib/atlas-evidence.ts';
+import { maghrebFoods, reviewedBread, regionalText, type RegionalEvidence } from '../../lib/atlas-evidence.ts';
 import type { FeatureCollection, Point } from 'geojson';
 import type { ControlValues } from '../../lib/view-types';
 
@@ -34,6 +34,9 @@ export function foodLanding(features: Atlas['features'], food: string | false | 
   if (!food) return;
   if (food === 'at-kaisersemmel') {
     return features.find(({ properties: p }) => p.foodId === food && p.id === 'west-wiki-bread-at-kaisersemmel');
+  }
+  if (maghrebFoods.includes(food)) {
+    return features.find(({ properties: p }) => p.foodId === food && reviewedBread(p));
   }
   return features.find(({ properties: p }) => p.foodId === food || p.alternateId === food || p.asia?.foodId === food);
 }

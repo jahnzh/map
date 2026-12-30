@@ -25,18 +25,24 @@ for (const peer of peers) {
 }
 
 test('only reviewed national Maghreb pairs permit bilingual links in both directions', async () => {
+  const { foodLanding } = await import('./index.ts');
   const { breadPeer, sameAssociation } = await import('../../lib/atlas-evidence.ts');
   const rows = JSON.parse(readFileSync(new URL('../../../public/data/bread-atlas.geojson', import.meta.url))).features;
   for (const [foodId, recordId, country] of [['baghrir','dz-baghrir','DZ'], ['matloue','dz-matloue','DZ'],
     ['khobz-eddar','dz-eddar','DZ'], ['batbout','ma-batbout','MA'], ['kesra','dz-kesra','DZ'], ['baghrir','ma-baghrir','MA']]) {
     const b = rows.find(f => f.properties.foodId === foodId).properties;
-    const e = { id:recordId, foodId, country, precision:'country', region:'', locality:'' };
+    const e = { id:recordId, foodId, country, placeRole:'culinary listing', precision:'country', region:'', locality:'' };
     const f = { recordId, foodId, country, place:b.city, precision:'country', maghreb:e, foodName:'alternate' };
+    if (maghreb.includes(foodId)) {
+      const other = { properties: { ...b, id: 'other' } };
+      assert.equal(foodLanding([other, ...rows],foodId).properties,b);
+      assert.equal(foodLanding([other],foodId),undefined);
+    }
     for (const match of [breadPeer, sameAssociation]) {
       assert.equal(match(b, f), !['dz-kesra','ma-baghrir'].includes(recordId), recordId);
       for (const change of [{country:'XX'}, {recordId:'other'}, {maghreb:undefined},
-        {maghreb:{...e, id:'other'}}, {maghreb:{...e, region:'other'}}]) assert.ok(!match(b, {...f,...change}));
-      for (const change of [{id:'other'}, {country:'XXX'}, {precision:'region'}]) assert.ok(!match({...b,...change}, f));
+        {maghreb:{...e, id:'other'}}, {maghreb:{...e, region:'other'}}, {maghreb:{...e, placeRole:'sales'}}]) assert.ok(!match(b, {...f,...change}));
+      for (const change of [{id:'other'}, {country:'XXX'}, {precision:'region'}, {breadWiki:{...b.breadWiki, id:'other'}}]) assert.ok(!match({...b,...change}, f));
     }
   }
 });
