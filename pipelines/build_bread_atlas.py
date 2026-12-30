@@ -944,7 +944,8 @@ def validate_sicilia(row, refs):
 def add_regional_breads(items, places, lookup=None):
     """Keep regional names and every supporting reference on their own association."""
     # Shared labels are independent of the order and presence of sibling batches.
-    canonical = {"focaccia": "Focaccia", "it-pagnotta-pasquale": "Pagnotta pasquale",
+    canonical = {"it-cuzzupa-calabria": "Cuzzupa", "it-pitta-calabria": "Pitta",
+                 "focaccia": "Focaccia", "it-pagnotta-pasquale": "Pagnotta pasquale",
                  "buchteln": "Buchteln", "kifli": "Kipferl",
                  "it-fazzino-val-bormida": "Fazzino", "it-pissalandrea": "Pissalandrea",
                  "farinata": "Farinata", "chapati": "Chapati", "at-kaisersemmel": "Kaisersemmel",
@@ -1073,7 +1074,8 @@ def add_regional_breads(items, places, lookup=None):
                     evidence.update(canonicalName="Pane carasau", canonicalLanguage="it")
                 if row["foodId"] in {"buchteln", "kifli"}:
                     evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="de")
-                if row["foodId"] in {"it-fazzino-val-bormida", "it-pissalandrea"} or (
+                if row["foodId"] in {"it-fazzino-val-bormida", "it-pissalandrea",
+                                    "it-cuzzupa-calabria", "it-pitta-calabria"} or (
                         emilia and row["foodId"] == "it-pagnotta-pasquale"):
                     evidence.update(canonicalName=canonical[row["foodId"]], canonicalLanguage="it")
                 if aliases and row["foodId"] != "it-pane-di-lentini":
@@ -1168,6 +1170,44 @@ def add_protected_bread(items, places):
     items.append(dict(type="Feature", id=key, geometry=None, properties=props))
 
 
+# Shared headwords designate different breads. Require the complete set of
+# reviewed associations before distinguishing their names by identity.
+HOMONYMS = {
+    "Pitta": {
+        "it-pitta-calabria-catanzaro": ("it-pitta-calabria", "Catanzaro", "Flatbread"),
+        "it-pitta-calabria-san-giovanni-in-fiore": ("it-pitta-calabria", "San Giovanni in Fiore", "Flatbread"),
+        "it-pitta-calabria-albidona": ("it-pitta-calabria", "Albidona", "Flatbread"),
+        "it-pitta-vibo-valentia": ("it-pitta-vibo-valentia", "provincia di Vibo Valentia", "Bread"),
+    },
+    "Pane casereccio": {
+        "it-pane-casereccio-alta-val-stirone-alta-val-stirone-parma": (
+            "it-pane-casereccio-alta-val-stirone", "Alta Val Stirone, Parma", "Loaf"),
+        "it-pane-casereccio-san-giovanni-in-fiore": (
+            "it-pane-casereccio-san-giovanni-in-fiore", "San Giovanni in Fiore", "Bread"),
+    },
+}
+
+
+def validate_homonyms(items):
+    scoped = {}
+    for name, group in HOMONYMS.items():
+        expected = {"europe-west-bread-" + suffix: value for suffix, value in group.items()}
+        for item in items:
+            p = item["properties"]
+            if p["foodName"] != name:
+                if any(folded(label) == folded(name) for label in
+                       [p["foodName"], *p.get("localName", "").split(" · ")]):
+                    raise ValueError(f"Unreviewed use of {name}: {item['id']}")
+                continue
+            key = item["id"]
+            if (p["country"] != "ITA" or expected.pop(key, None) != (p["foodId"], p["city"], p["category"])):
+                raise ValueError(f"Unexpected {name} association: {key}")
+            scoped[key] = name
+        if expected:
+            raise ValueError(f"Missing {name} associations: {sorted(expected)}")
+    return scoped
+
+
 def features(releases=None, identities=None):
     places = read_table("places")
     countries = {p["iso3"]: p for p in places.values()}
@@ -1197,6 +1237,7 @@ def features(releases=None, identities=None):
     add_regional_breads(items, places, geo.Lookup("bread38"))
     add_name_notes(items)
     add_protected_bread(items, places)
+    homonyms = validate_homonyms(items)
     ids, names, locations, canonical = set(), {}, set(), {}
     families = {f["properties"]["foodId"] for f in items if f["properties"]["entry"] == "family"}
     families.update(p["foodId"] for p in (r["properties"] for r in items) if p["entry"] in {"regional example", "venue"})
@@ -1244,6 +1285,8 @@ def features(releases=None, identities=None):
             # Spianata is also a local name in Romagna. Only scope the Ozieri headword.
             if key == OZIERI and name == "Spianata":
                 scope = (p["country"], p["language"], p["city"])
+            if homonyms.get(key) == name:
+                scope = (p["country"], food)
             if norm and names.setdefault((norm, scope), food) != food:
                 raise ValueError(f"Resolve alias collision: {key}, {names[norm, scope]}")
         yield f

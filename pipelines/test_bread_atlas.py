@@ -173,7 +173,7 @@ class BreadAtlas(unittest.TestCase):
             "labels-us-portuguese-sweet-bread": ("US", "Hawaii", "", "region", "geonames:5855797", -156.38612, 20.78785),
         }
         records = [f for f in atlas.features() if "regional" in f["properties"]]
-        self.assertEqual(len(records), 227)
+        self.assertEqual(len(records), 243)
         self.assertEqual({f["id"] for f in records if f["geometry"]}, set(expected))
         for f in records:
             p = f["properties"]
@@ -319,6 +319,22 @@ class BreadAtlas(unittest.TestCase):
                                    (dict(loaf, precision="region"), [pl, de], de)]:
             with self.assertRaises(ValueError):
                 atlas.validate_editions(row, refs, primary)
+
+    def test_reviewed_homonyms(self):
+        rows = [f for f in atlas.features() if f["properties"]["foodName"] in atlas.HOMONYMS]
+        self.assertEqual(len(atlas.validate_homonyms(rows[::-1])), 6)
+        for name in atlas.HOMONYMS:
+            extra = {"id": "extra", "properties": {"foodName": "Other", "localName": name.lower()}}
+            with self.assertRaises(ValueError):
+                atlas.validate_homonyms(rows + [extra])
+        for row in rows:
+            others = [f for f in rows if f is not row]
+            for bad in (others, rows + [row], rows + [dict(row, id="unrelated")]):
+                with self.assertRaises(ValueError):
+                    atlas.validate_homonyms(bad)
+            for change in ({"country": "FRA"}, {"city": "Elsewhere"}, {"category": "Ring"}, {"foodId": "other"}):
+                with self.assertRaises(ValueError):
+                    atlas.validate_homonyms(others + [dict(row, properties={**row["properties"], **change})])
 
     def test_western_groups(self):
         with (atlas.INPUT / "regional/western.csv").open(encoding="utf8") as stream:

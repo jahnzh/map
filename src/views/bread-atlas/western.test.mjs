@@ -23,16 +23,16 @@ test('European bread evidence stays local to each unpinned association', () => {
   const sicilia = load('-sicilia.json');
   assert.equal(sicilia.length, 19);
   const records = [...wiki, ...region, ...campania, ...sicilia];
-  assert.equal(wiki.length, 124);
+  assert.equal(wiki.length, 140);
   assert.equal(region.length, 12);
   const photo = catalog(ledger);
-  assert.equal(added.length, 157);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 137);
+  assert.equal(added.length, 173);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 150);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 104);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 63);
-  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 60);
-  assert.equal(records.filter(r => r.evidence.associationOnly).length, 30);
+  assert.equal(new Set(wiki.flatMap(r => r.evidence.citations.map(c => c.revision).filter(Boolean))).size, 117);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 67);
+  assert.equal(records.filter(r => r.evidence.precision === 'region').length, 62);
+  assert.equal(records.filter(r => r.evidence.associationOnly).length, 33);
   for (const { id, properties: p, geometry } of added) {
     const e = p.regional;
     assert.equal(geometry, null);
@@ -96,7 +96,8 @@ test('European bread evidence stays local to each unpinned association', () => {
         continue;
       }
       assert.equal(c.license, 'CC BY-SA 4.0');
-      assert.equal(c.retrievedOn, ['153906868', '138357235', '153284593', '148970442', '153224774', '153828961'].includes(c.revision) ? '2026-12-29' : '2026-12-30');
+      const freshCuddura = c.revision === '153906868' && e.region === 'Calabria';
+      assert.equal(c.retrievedOn, !freshCuddura && ['153906868', '138357235', '153284593', '148970442', '153224774', '153828961'].includes(c.revision) ? '2026-12-29' : '2026-12-30');
       assert.ok(c.credit && c.changes && c.locator);
       for (const url of [c.articleUrl, c.accessUrl, c.history, c.revisionUrl, c.termsUrl, c.licenseUrl])
         assert.ok(links.some(l => l.url === url));
@@ -690,4 +691,43 @@ test('the Lentini name stays local within a two-town bread account', () => {
   const [article] = p.regional.citations.filter(c => c.roles.includes('local names'));
   assert.equal(article.revision, '153899370');
   assert.deepEqual(p.regional.scopedAliases, [{alias:'u pani ri Lintini', language:'scn', scope:'Lentini'}]);
+});
+
+test('Calabrian names retain distinct bread senses and Catanzaro defaults in any order', () => {
+  const places = ['Calabria', 'provincia di Vibo Valentia', 'Badolato, Caulonia e Roccella Jonica'];
+  const rows = load('-western.json').filter(r => places.includes(r.evidence.region));
+  assert.equal(rows.length, 16);
+  assert.equal(new Set(rows.map(r => r.foodId)).size, 13);
+  const sources = rows.flatMap(r => r.evidence.citations);
+  assert.equal(sources.length, 31);
+  assert.equal(new Set(sources.map(c => c.revision)).size, 15);
+  assert.ok(sources.every(c => c.credit === c.title + ' — it.wikipedia.org contributors' && c.license === 'CC BY-SA 4.0'));
+  const shuffled = [...all.filter((_, i) => i % 2), ...all.filter((_, i) => !(i % 2))];
+  for (const [food, towns, category, name] of [
+    ['it-cuzzupa-calabria', ['catanzaro', 'mammola'], 'Ceremonial', 'Cuzzupa'],
+    ['it-pitta-calabria', ['catanzaro', 'san-giovanni-in-fiore', 'albidona'], 'Flatbread', 'Pitta'],
+  ]) {
+    const records = towns.map(t => props(food + '-' + t));
+    for (const group of [all, [...all].reverse(), shuffled]) {
+      assert.equal(foodLanding(group.filter(f => f.id !== records[0].id), food), undefined);
+      for (const p of records) {
+        assert.deepEqual([p.foodId, p.category, p.foodName, p.regional.canonicalLanguage], [food, category, name, 'it']);
+        assert.equal(foodLanding(group, p.id).properties, p);
+        assert.equal(foodLanding(group, food).properties, records[0]);
+      }
+    }
+  }
+  assert.deepEqual(search('Cuzzupe'), [props('it-cuzzupa-calabria-catanzaro').id]);
+  assert.deepEqual(search('Sguta'), [props('it-cuzzupa-calabria-mammola').id]);
+  assert.deepEqual(search('Nguta'), []);
+  assert.deepEqual(search('Pitta provafuòrnë'), [props('it-pitta-calabria-albidona').id]);
+  assert.equal(search('Pitta').length, 6);
+  const vibo = props('it-pitta-vibo-valentia');
+  assert.deepEqual(search('jettata'), [vibo.id]);
+  assert.deepEqual([vibo.foodId, vibo.category, vibo.precision], ['it-pitta-vibo-valentia', 'Bread', 'region']);
+  assert.equal(search('Pane casereccio').length, 2);
+  assert.deepEqual(search('pan casalen'), [props('it-pane-casereccio-alta-val-stirone-alta-val-stirone-parma').id]);
+  assert.deepEqual(search('Pane casereccio San Giovanni'), [props('it-pane-casereccio-san-giovanni-in-fiore').id]);
+  assert.match(props('it-nghiuse-albidona').note, /Easter/);
+  assert.doesNotMatch(props('it-cullura-san-giovanni-in-fiore').note, /Easter/);
 });
