@@ -10,7 +10,8 @@ EDITIONS = {
     'shuar': ('CC BY 3.0', 1),
     'barbados': ('Public domain historical text', 4),
     'puerto-rico': ('CC BY-SA 4.0', 1),
-    'cuba-history': ('Public domain historical text', 5),
+    'cuba-history': ('Public domain historical text', 9),
+    'grenada': ('Public domain historical text (US)', 1),
     'island-accounts': ('CC BY-SA 4.0', 2),
 }
 LABELS = {
@@ -39,7 +40,7 @@ def accounts(edition):
     check({item.split(':')[0] for row in rows for item in row['citations'].split('|')} == sources.keys(), edition)
     for s in credits:
         expected = rights
-        if edition == 'cuba-history' and s['id'] != 'hazard':
+        if edition == 'cuba-history' and s['id'] in ('suarez', 'spelling', 'form', 'cowley'):
             expected += ' (US)'
         check(s['license'] == expected and s['sourceUrl'].startswith('https://') and
               all(s[k] for k in ('authors', 'sourceTitle', 'changes', 'verifiedOn')), s['id'])
@@ -47,7 +48,7 @@ def accounts(edition):
             check(s['licenseUrl'] == 'https://creativecommons.org/licenses/by-sa/4.0/' and
                   s['history'].endswith('action=history') and s['revision'].isdigit() and
                   s['sourceUrl'] == s['revisionUrl'] and s['revisionUrl'].endswith('oldid=' + s['revision']), s['id'])
-        elif rights == 'Public domain historical text':
+        elif rights.startswith('Public domain historical text'):
             check(not s['licenseUrl'] and s['termsUrl'].startswith('https://') and s['publication'], s['id'])
         else:
             check(s['licenseUrl'] == f'https://creativecommons.org/licenses/by/{rights.split()[-1]}/' and
@@ -77,7 +78,7 @@ def accounts(edition):
             historical = edition == 'cuba-history'
             location = (ev['country'], ev['region'], ev['locality'])
             if historical:
-                check(location == ('CU', '', '') and ev['period'] in ('1876', '1921', '1928'), ev['id'])
+                check(location == ('CU', '', '') and ev['period'] in ('1836', '1876', '1921', '1928'), ev['id'])
                 if ev['aliases']:
                     ev['scopedAliases'] = [{'alias': a, 'scope': 'Historical Spanish spelling'} for a in ev['aliases']]
             else:
@@ -85,6 +86,9 @@ def accounts(edition):
                 check(not ev['period'] and places.get(ev['id']) == location, ev['id'])
             check(ev['category'] == 'Beverages' and ev['language'] == 'es', ev['id'])
             ev['historical'] = historical
+        if edition == 'grenada':
+            check((ev['id'], ev['country'], ev['period']) == ('gd20-cacao', 'GD', '1920'), ev['id'])
+            ev['historical'] = True
         if ev['id'] == 'lac-br-marajo':
             ev['scopedAliases'] = [{'alias': 'Marajó cheese', 'scope': 'English name'}]
         yield ev
@@ -96,13 +100,13 @@ def apply(features, countries):
     taken = set(records)
     rows = [e for edition in EDITIONS for e in accounts(edition)]
     check(Counter(e['action'] for e in rows) ==
-          dict(tradition=14, family=3, variety=7, association=8, note=31), 'actions')
+          dict(tradition=14, family=4, variety=7, association=8, note=35), 'actions')
     # Resolve the Colombian starch association before attaching the Cauca account.
     for e in sorted(rows, key=lambda x: x['action'] == 'note'):
         key, food, action = e['id'], e['foodId'], e['action']
         country = countries[e['country']]
         precision = 'locality' if e['locality'] else 'region' if e['region'] else 'country'
-        check(key.startswith(('lac-', 'cb-', 'is-')) and key not in taken and e['precision'] == precision and
+        check(key.startswith(('lac-', 'cb-', 'is-', 'cu36-', 'gd20-')) and key not in taken and e['precision'] == precision and
               not {'lat', 'lon'} & e.keys(), key)
         taken.add(key)
         if action in ('note', 'association', 'variety'):

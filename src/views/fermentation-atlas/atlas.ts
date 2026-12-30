@@ -102,7 +102,7 @@ export function clearFood(outgoing?: string) {
 
 // A family may span places and local titles. Keep existing family URLs stable
 // and let a regional result reopen itself within that family.
-const regionalTargets = new Set(['is-do-mabi', 'is-cu-chicha']);
+const regionalTargets = new Set(['is-do-mabi', 'is-cu-chicha', 'gd20-cacao']);
 export function focusId(p: Tradition) {
   return regionalTargets.has(p.recordId) ? p.recordId : p.foodId;
 }
@@ -118,6 +118,8 @@ export function deepLink(entries: Entry[], initialFood: string | null) {
 }
 
 export function relatedFoods(view: string, entry: Tradition, records: { properties: PeerFood }[]) {
+  // Microbial's cacao record describes Colombian samples only.
+  if (view === 'microbial-world-of-food' && entry.foodId === 'cacao' && entry.country !== 'CO') return [];
   // Bread catalogues these two variants individually as well as the wider family.
   const variants: Record<string, string> = {
     'rye-sourdough-westphalia': 'pumpernickel',

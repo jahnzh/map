@@ -9,6 +9,8 @@ Barbados historical summaries and the separate Puerto Rico CC BY-SA 4.0
 adaptation use the same directory's source ledgers (30 December 2026).
 Cuban historical editions and separately credited Spanish Wikipedia records
 for eastern Cuba and El Seibo use cuba-history and island-accounts there.
+Pichardo (1836) and Knapp (1920) summaries checked 30 December 2026.
+See cuba-history and grenada source ledgers for public domain scope.
 See fermentation-atlas/README.md for URLs, pinned editions and transformations.
 
 Retrieved 2026-12-27. English Wikipedia contributors, https://en.wikipedia.org/wiki/

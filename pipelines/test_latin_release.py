@@ -12,16 +12,16 @@ class LatinRelease(unittest.TestCase):
             prior = atlas.records()
         after = atlas.records()
         added = after[len(prior):]
-        self.assertEqual(len(added), 32)
+        self.assertEqual(len(added), 33)
         self.assertTrue(all(f['geometry'] is None for f in added))
         for f in after[:len(prior)]:
             f['properties'].pop('latinNotes', None)
         self.assertEqual(after[:len(prior)], prior)
         associations = [f['properties'] for f in after if not f['properties'].get('designation')
                         and f['properties'].get('nondairy', {}).get('action') != 'enrich']
-        self.assertEqual(len(associations), 1478)
-        self.assertEqual(len({p['foodId'] for p in associations}), 1310)
-        self.assertEqual(sum(f['geometry'] is None for f in after), 138)
+        self.assertEqual(len(associations), 1479)
+        self.assertEqual(len({p['foodId'] for p in associations}), 1311)
+        self.assertEqual(sum(f['geometry'] is None for f in after), 139)
 
     def test_exports(self):
         records = {f['id']: f['properties'] for f in atlas.records()}
@@ -84,7 +84,7 @@ class LatinRelease(unittest.TestCase):
         self.assertEqual(len(props), 6)
         parent = props['is-cu-sambumbia']
         self.assertEqual(parent['aliases'], ['Zambumbia'])
-        self.assertEqual([n['id'] for n in parent['latinNotes']], ['is-cu-zambumbia'])
+        self.assertEqual([n['id'] for n in parent['latinNotes']], ['is-cu-zambumbia', 'cu36-sambumbia'])
         variety = props['is-cu-frucanga']
         self.assertEqual((variety['kind'], variety['parentId']), ('variety', parent['foodId']))
         self.assertIn('inferred', variety['context'])
@@ -96,7 +96,7 @@ class LatinRelease(unittest.TestCase):
         m = props['is-do-mabi']
         self.assertEqual((m['foodId'], m['foodName'], m['localName']), ('mauby-bark', 'Mabí', 'Mabí'))
         self.assertEqual((m['place'], m['precision']), ('El Seibo municipality, Dominican Republic', 'locality'))
-        for edition, size in [('cuba-history', 5), ('island-accounts', 2)]:
+        for edition, size in [('cuba-history', 9), ('island-accounts', 2)]:
             rows = json.loads((atlas.OUT.parent / f'fermentation-atlas-{edition}.json').read_text())
             self.assertEqual(len({r['evidence']['id'] for r in rows}), size)
             for row in rows:
@@ -110,8 +110,28 @@ class LatinRelease(unittest.TestCase):
                     if e['historical']:
                         self.assertIn('commons.wikimedia.org/wiki/File:', c['termsUrl'])
                         self.assertFalse(c['licenseUrl'])
-                        self.assertEqual(c['license'].endswith('(US)'), c['id'] != 'hazard')
+                        self.assertEqual(c['license'].endswith('(US)'), c['id'] in ('suarez', 'form', 'spelling', 'cowley'))
                     else:
                         self.assertIn('action=history', c['history'])
                         self.assertIn('oldid=' + c['revision'], c['revisionUrl'])
                         self.assertEqual(c['licenseUrl'], 'https://creativecommons.org/licenses/by-sa/4.0/')
+
+    def test_pichardo_and_cacao(self):
+        records = {f['id']: f for f in atlas.records()}
+        for key, pages in [('chicha', [93, 185]), ('sambumbia', [238]),
+                           ('frucanga', [113, 238]), ('garapina', [118])]:
+            p = records['is-cu-' + key]['properties']
+            note = p['latinNotes'][-1]
+            self.assertEqual((note['id'], note['period'], note['aliases']), ('cu36-' + key, '1836', []))
+            self.assertEqual([int(c['sourceUrl'].split('#page=')[1]) for c in note['citations']], pages)
+        for group, key, country in [('grenada', 'gd20-cacao', 'GD')]:
+            feature = records[key]
+            self.assertIsNone(feature['geometry'])
+            p = feature['properties']
+            self.assertEqual((p['country'], p['precision'], p['foodId'], p['substrate'], p['process'], p['timeGroup']),
+                             (country, 'country', 'cacao', 'Plants', 'Unspecified', 'Unknown'))
+            export = atlas.OUT.parent / f'fermentation-atlas-{group}.json'
+            self.assertEqual(json.loads(export.read_text()), [
+                dict(recordId=key, foodId='cacao', evidence=p['latin'])])
+            for c in p['latin']['citations']:
+                self.assertTrue(c['termsUrl'] and c['locator'] and c['changes'] and not c['licenseUrl'])

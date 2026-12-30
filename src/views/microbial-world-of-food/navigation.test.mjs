@@ -38,12 +38,12 @@ const shared = {
   ],
 };
 
-test('destinations cover every shared food', () => {
+test('destinations cover every geographically compatible shared food', () => {
   for (const [view, ids] of Object.entries(shared)) {
     // Also check the actual sibling snapshots when all views are installed.
     if (existsSync(path(view))) {
       const sibling = new Map(rows(view).map(({properties: p}) => [p.foodId, p.foodName]));
-      assert.deepEqual(new Set([...foods.keys()].filter(id => sibling.has(id))), new Set(ids));
+      assert.deepEqual(new Set([...foods.keys()].filter(id => sibling.has(id))), new Set(view === 'fermentation-atlas' ? [...ids, 'cacao'] : ids));
       for (const id of ids) assert.equal(sibling.get(id), foods.get(id));
     }
   }
@@ -76,4 +76,11 @@ test('each new return link preserves the canonical name and includes the evidenc
     assert.ok(hits.some(({properties: p}) => p.place === source.country),
       `Missing Fermentation destination for ${id} in ${source.country}`);
   }
+});
+
+test('Colombian cacao samples have no island destination', () => {
+  const initial = '?view=' + slug + '&food=cacao';
+  const source = entryFood(initial)(entries, initial);
+  assert.deepEqual([source.id, source.properties.country], ['beans', 'Colombia']);
+  assert.deepEqual(related('cacao', new URL('https://example.org/map/')), []);
 });
