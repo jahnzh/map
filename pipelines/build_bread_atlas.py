@@ -756,7 +756,9 @@ def add_regional_breads(items, places, lookup=None):
                 association = attrs.pop("associationOnly")
                 attrs.pop("scope")
                 validate_editions(row, refs.values(), main)
-                historical = row["foodId"] in {"de-kommissbrot", "it-piadotto", "it-piada-nella-cenere", "it-piada-unta"}
+                historical = row["foodId"] in {
+                    "de-kommissbrot", "it-piadotto", "it-piada-nella-cenere", "it-piada-unta", "pl-bajgiel-krakow",
+                }
                 if historical and (attrs.pop("historical", None) is not True
                                    or attrs.pop("currentMakerEligible", None) is not False):
                     raise ValueError(key)

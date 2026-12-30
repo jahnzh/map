@@ -18,11 +18,11 @@ const props = id => added.find(f => f.id === 'europe-west-bread-' + id).properti
 test('European bread evidence stays local to each unpinned association', () => {
   const records = load('-western.json');
   const photo = catalog(ledger);
-  assert.equal(added.length, 97);
-  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 81);
+  assert.equal(added.length, 101);
+  assert.equal(new Set(added.map(f => f.properties.foodId)).size, 85);
   assert.equal(records.length, added.length);
-  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 71);
-  assert.equal(records.flatMap(r => r.evidence.aliases).length, 32);
+  assert.equal(new Set(records.flatMap(r => r.evidence.citations.map(c => c.revision))).size, 80);
+  assert.equal(records.flatMap(r => r.evidence.aliases).length, 33);
   assert.equal(records.filter(r => r.evidence.precision === 'region').length, 48);
   assert.equal(records.filter(r => r.evidence.associationOnly).length, 22);
   for (const { id, properties: p, geometry } of added) {
@@ -339,4 +339,31 @@ test('only Vienna connects to the Kaiser roll in either direction, regardless of
     assert.deepEqual(relatedFoods('bread-atlas', target, rows).map(r => r.foodId), present ? [id] : []);
     assert.equal(foodLanding(rows, id)?.id, present ? vienna : undefined);
   }
+});
+
+test('local loaves, the historical Kraków ring and the linked Biłgoraj roll retain their own evidence', () => {
+  for (const [id, query, place, category, revisions] of [
+    ['it-pane-di-montecalvo-irpino-montecalvo-irpino', 'Pane di Montecalvo', 'Montecalvo Irpino', 'Loaf', ['153495900', '153609776']],
+    ['it-pane-dei-camaldoli-napoli-napoli', 'Pane cafone napoletano', 'Napoli', 'Loaf', ['129967169']],
+    ['pl-bajgiel-krakow-krakow', 'Bajgiel', 'Kraków', 'Ring', ['78577974', '81138103']],
+    ['pl-kaszak-bilgoraj-bilgoraj', 'Kaszak', 'Biłgoraj', 'Roll', ['81261043', '52443967', '52755736', '80916817']],
+  ]) {
+    const row = props(id);
+    assert.deepEqual([row.city, row.precision, row.category], [place, 'locality', category]);
+    assert.deepEqual(search(query + ' ' + place), [row.id]);
+    assert.equal(row.regional.associationOnly, false);
+    assert.deepEqual(row.regional.citations.map(c => c.revision), revisions);
+  }
+  const ring = props('pl-bajgiel-krakow-krakow').regional;
+  assert.equal(ring.historical, true);
+  assert.equal(ring.currentMakerEligible, false);
+  assert.match(ring.description, /1610 mention/);
+  assert.match(ring.citations[1].accessUrl, /Obwarzanek_krakowski$/);
+  const [town, roll] = props('pl-kaszak-bilgoraj-bilgoraj').regional.citations;
+  assert.match(town.locator, /kaszaki.*Kaszak \(pieczywo\).*52443967/);
+  assert.equal(roll.articleUrl, 'https://pl.wikipedia.org/wiki/Kaszak_(pieczywo)');
+  assert.equal(roll.roles[0], 'supplement');
+  const napoli = props('it-pane-dei-camaldoli-napoli-napoli').regional;
+  assert.deepEqual(napoli.scopedAliases, [{alias: 'Pane cafone napoletano', language: 'it', scope: 'Napoli'}]);
+  assert.match(napoli.citations[0].accessUrl, /Pane_cafone$/);
 });
