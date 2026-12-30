@@ -49,6 +49,7 @@ test('each photo has explicit reachable associations and reuse terms', () => {
     if (p.foodId === 'adobe-bread') {
       assert.deepEqual(p.records, ['bread/next-adobe-bread']);
       assert.equal(p.author, 'Milton E. Porter');
+      assert.equal(p.alt, 'Pueblo bread loaves in a metal basin');
       assert.equal(p.license, 'Public domain (US)');
       assert.equal(p.licenseUrl, 'https://www.copyright.gov/circs/circ15a.pdf');
       assert.equal(p.source, 'https://blogs.loc.gov/families/2025/09/great-baking-bread-cakes-and-more-from-the-library-of-congress/');

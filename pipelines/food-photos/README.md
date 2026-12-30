@@ -26,6 +26,6 @@ A repeat run reuses verified cached sources. Supply food IDs after the command t
 
 ## Historical Pueblo bread photograph
 
-The Adobe bread record also names Pueblo bread. The [Library of Congress baking collection](https://blogs.loc.gov/families/2025/09/great-baking-bread-cakes-and-more-from-the-library-of-congress/) identifies [item 2010647165](https://www.loc.gov/item/2010647165/) as Milton E. Porter’s photograph of Pueblo women baking bread in New Mexico around 1907. The ledger crop shows their basin of loaves beside the oven. The caption preserves the period and place. It does not identify a recipe or a specific community.
+The Adobe bread record also names Pueblo bread. The [Library of Congress baking collection](https://blogs.loc.gov/families/2025/09/great-baking-bread-cakes-and-more-from-the-library-of-congress/) identifies [item 2010647165](https://www.loc.gov/item/2010647165/) as Milton E. Porter’s photograph of Pueblo women baking bread in New Mexico around 1907. The crop shows Pueblo bread loaves in a metal basin. The caption preserves the period and place. It does not identify a recipe or a specific community.
 
 The source print carries a 1907 US copyright notice. Even the maximum 95-year term for that vintage has expired under the [US Copyright Office duration guidance](https://www.copyright.gov/circs/circ15a.pdf). The public domain label is specific to the US. The source URL and digest identify the exact Library of Congress scan used for the crop.
