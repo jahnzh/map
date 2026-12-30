@@ -1,5 +1,7 @@
+import { expandCredits, type Snapshot } from '../../lib/fermentation-credits.ts';
+export { expandCredits };
 import { regionalText, sameAssociation, type RegionalEvidence, type PeerFood } from '../../lib/atlas-evidence.ts';
-import type { Feature, FeatureCollection, Point } from 'geojson';
+import type { Feature, Point } from 'geojson';
 import { dataUrl, fetchCachedJson, type ControlValues } from '../../lib/view-types.ts';
 
 export const slug = 'fermentation-atlas';
@@ -76,32 +78,6 @@ export interface Tradition {
 }
 
 export type Entry = Feature<Point | null, Tradition>;
-type Citation = RegionalEvidence['citations'][number];
-type Snapshot = FeatureCollection<Point | null, Tradition> & {
-  parts?: string[];
-  maghrebCredits?: Record<string, Omit<Citation, 'locator' | 'roles'>>;
-};
-
-// The snapshot stores one copy per work. Keep each use's own role and locator.
-// Clone the affected records so repeated loads never modify the fetch cache.
-export function expandCredits(root: Snapshot, entries: Entry[]) {
-  const credits = root.maghrebCredits;
-  if (!credits) return entries;
-  function expand<T extends RegionalEvidence>(e: T): T {
-    return { ...e, citations: e.citations.map((c: Citation & {key?: string}) => {
-      const source = c.key && credits?.[c.key];
-      if (!source) throw new Error('Missing citation for ' + e.id);
-      return { ...source, ...c };
-    }) };
-  }
-  return entries.map(f => {
-    const p = f.properties;
-    if (!p.maghreb && !p.maghrebNotes) return f;
-    return { ...f, properties: { ...p, maghreb: p.maghreb && expand(p.maghreb),
-      maghrebNotes: p.maghrebNotes?.map(expand) } };
-  });
-}
-
 export async function load() {
   const root = await fetchCachedJson<Snapshot>(dataUrl(slug + '.geojson'));
   const others = await Promise.all((root.parts ?? []).map(part => fetchCachedJson<Snapshot>(dataUrl(part))));

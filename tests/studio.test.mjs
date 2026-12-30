@@ -56,7 +56,16 @@ test('current public snapshots retain every row, attribute, point and null geome
     assert.equal(options.redirect, 'error');
     const file = new URL(url).pathname.split('/').pop();
     const body = JSON.parse(await readFile(new URL('../public/data/' + file, import.meta.url)));
-    data.set(file, body.features);
+    const expected = structuredClone(body.features);
+    if (file === 'fermentation-atlas.geojson') {
+      for (const { properties: p } of expected) {
+        if (p.source === 'FermDB' || p.source === 'Dairy inventory') p.citation += ' · ' + p.sourceUrl;
+        for (const e of [p.maghreb, ...(p.maghrebNotes ?? [])].filter(Boolean)) {
+          for (const c of e.citations) Object.assign(c, body.maghrebCredits[c.key]);
+        }
+      }
+    }
+    data.set(file, expected);
     return { ok: true, json: async () => body };
   });
   const map = JSON.parse(await project(ids, signal, 1280)).maps[0];
@@ -79,7 +88,8 @@ test('current public snapshots retain every row, attribute, point and null geome
       for (const [key, v] of Object.entries(row.properties)) {
         const value = attrs[keys.indexOf(key)];
         if (v == null) assert.equal(value, 'Null');
-        else assert.equal(value.Float ?? value.Text, ['string', 'number'].includes(typeof v) ? v : JSON.stringify(v));
+        else if (!['string', 'number'].includes(typeof v)) assert.deepEqual(JSON.parse(value.Text), v);
+        else assert.equal(value.Float ?? value.Text, v);
       }
     }
   }
@@ -88,6 +98,8 @@ test('current public snapshots retain every row, attribute, point and null geome
 test('invalid snapshots fail closed', async t => {
   let body;
   t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => body }));
+  body = { type: 'FeatureCollection', parts: ['second.geojson'], features: [{ type: 'Feature', geometry: null, properties: {} }] };
+  await assert.rejects(project(['fermentation-atlas'], signal, 500), /complete Fermentation/);
   for (const geometry of [{ type: 'LineString' }, { type: 'Point', coordinates: [0, 91] },
     { type: 'Point', coordinates: ['1', 2] }, { type: 'Point', coordinates: [Infinity, -1] }]) {
     body = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry, properties: {} }] };

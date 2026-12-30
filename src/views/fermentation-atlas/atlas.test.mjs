@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { camera, clusters, groupSites, orderedResults, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
+import { expandCredits, camera, clusters, groupSites, orderedResults, site, clearFood, deepLink, focusId, matches, relatedFoods, requestedFood, reset } from './atlas.ts';
 
 const { features } = JSON.parse(readFileSync(new URL('../../../public/data/fermentation-atlas.geojson', import.meta.url)));
 function navigate(food, view = 'fermentation-atlas') {
@@ -739,4 +739,19 @@ test('Maghreb names, specific links, photo membership and licence layers', async
   assert.ok(hoggar.properties.noteOnly);
   assert.equal(hoggar.geometry,null);
   assert.equal(photo(hoggar.properties),undefined);
+});
+
+test('inventory links survive both label formats and repeated cached reads', () => {
+  const root = JSON.parse(readFileSync(new URL('../../../public/data/fermentation-atlas.geojson', import.meta.url)));
+  const original = structuredClone(root);
+  const expanded = expandCredits(root, root.features);
+  const inventory = expanded.filter(f => ['FermDB', 'Dairy inventory'].includes(f.properties.source));
+  assert.equal(inventory.length, 1059);
+  for (const { properties: p } of inventory) {
+    assert.ok(p.citation.endsWith(' · ' + p.sourceUrl));
+    assert.equal(p.citation.split(p.sourceUrl).length, 2);
+  }
+  assert.deepEqual(expandCredits(root, expanded), expanded);
+  assert.deepEqual(root, original);
+  assert.throws(() => expandCredits({ ...root, maghrebCredits: {} }, root.features), /Missing citation/);
 });

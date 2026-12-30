@@ -25,8 +25,7 @@ class FermentationAtlas(unittest.TestCase):
     def test_snapshot_replays(self):
         self.assertEqual(self.snapshot['type'], 'FeatureCollection')
         features = atlas.records()
-        self.assertEqual(atlas.maghreb.compact(features), self.snapshot['maghrebCredits'])
-        self.assertEqual(features, self.all_features)
+        self.assertEqual(atlas.snapshot(features), self.snapshot)
         self.assertLess(atlas.OUT.stat().st_size, 3_000_000)
         self.assertEqual(len(self.rows), 1221)
         self.assertEqual(len(set(p['place'] for p in self.rows)), 235)
@@ -84,7 +83,14 @@ class FermentationAtlas(unittest.TestCase):
         self.assertEqual(Counter(p['timeGroup'] for p in self.rows)['Unknown'], 1174)
         self.assertEqual(sum('producer' in p for p in self.rows), 5)
         for p in self.rows:
-            self.assertIn(p['sourceUrl'], p['citation'])
+            if p['source'] in ('FermDB', 'Dairy inventory'):
+                ferm = p['source'] == 'FermDB'
+                self.assertEqual(p['sourceUrl'], atlas.FERM if ferm else atlas.FDF)
+                self.assertRegex(p['citation'], r'Hernández-Velázquez et al. · FermDB · record \d+' if ferm
+                                 else r'Zinno et al. .* · FDF-DB · Table S1, sheet \d+, row \d+')
+                self.assertNotIn(p['sourceUrl'], p['citation'])
+            else:
+                self.assertIn(p['sourceUrl'], p['citation'])
             self.assertTrue(p['coordinateUrl'].startswith(('https://en.wikipedia.org/wiki/', atlas.NE, 'https://www.wikidata.org/wiki/Q1020794')))
             self.assertEqual('duration' not in p, p['timeGroup'] == 'Unknown')
             self.assertEqual('extraLabel' in p, 'extraUrl' in p)
@@ -196,15 +202,35 @@ class FermentationAtlas(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(atlas.regional(root, anchors, {'test-one':{**approval,'sha256':'stale'}}))
 
-    def test_snapshot_shards_and_geography(self):
-        parts = list(atlas.chunks(self.all_features, 40000))
-        self.assertGreater(len(parts), 1)
-        self.assertEqual([f for part in parts for f in part], self.all_features)
-        for part in parts:
-            data = json.dumps(part, ensure_ascii=False, separators=(',', ':'))
-            self.assertLessEqual(len(data.encode()), 40001)
+    def test_geography(self):
         for name, xy in [('chicha-de-yamor',[-78.2667,0.2333]),('faaqassaeq',[-160.3783,59.0704]),
                          ('shaoxing-jiu',[120.5681,30.0023])]:
             f = next(f for f in self.features if f['properties']['foodId']==name)
             self.assertEqual(f['geometry']['coordinates'], xy)
             self.assertEqual(f['properties']['precision'],'locality')
+
+
+class ReleaseSize(unittest.TestCase):
+    def test_byte_limit_before_replacement(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / atlas.OUT.name
+            other = root / 'evidence.json'
+
+            def stage(_, directory):
+                (directory / target.name).write_bytes('éé'.encode())
+                (directory / other.name).write_bytes(b'123')
+
+            with patch.object(atlas, 'OUT', target), patch.object(atlas, 'records', return_value=[]), \
+                    patch.object(atlas, 'write_release', stage):
+                target.write_bytes(b'old')
+                other.write_bytes(b'old')
+                with patch.object(atlas, 'MAX_BYTES', 3), self.assertRaisesRegex(ValueError, '4 bytes'):
+                    atlas.build_fermentation_atlas()
+                self.assertEqual(target.read_bytes(), b'old')
+                self.assertEqual(other.read_bytes(), b'old')
+                with patch.object(atlas, 'MAX_BYTES', 4):
+                    atlas.build_fermentation_atlas()
+                self.assertEqual(target.read_bytes(), 'éé'.encode())
+                self.assertEqual(other.read_bytes(), b'123')

@@ -1,3 +1,5 @@
+import { expandCredits } from '../lib/fermentation-credits.ts';
+
 // This list is deliberately independent of view discovery, cached data and location.
 export const origin = 'https://web.rustgis.app';
 const dataRoot = 'https://jahnzh.github.io/map/data/';
@@ -97,7 +99,13 @@ export async function project(ids: string[], signal: AbortSignal, width: number)
   const content = await Promise.all(choices.map(async (layer, i) => {
     const res = await fetch(address(layer), { signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' });
     if (!res.ok) throw Error('Public snapshot unavailable');
-    return projectLayer(layer, await res.json(), i + 1);
+    const data = await res.json();
+    if (layer.id === 'fermentation-atlas') {
+      if (data.parts?.length) throw Error('Studio needs the complete Fermentation collection');
+      // The project carries attributes, not GeoJSON collection metadata.
+      return projectLayer(layer, { ...data, features: expandCredits(data, data.features) }, i + 1);
+    }
+    return projectLayer(layer, data, i + 1);
   }));
   // Long URLs on RustGIS's canvas can cover a phone map. Store the full
   // credits in a native project table there and keep the linked host credits.

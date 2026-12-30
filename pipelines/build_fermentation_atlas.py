@@ -42,7 +42,7 @@ import re
 import unicodedata
 from datetime import date
 from pathlib import Path
-from typing import Any
+from tempfile import TemporaryDirectory
 from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,18 +56,13 @@ PAPERS = {
 }
 
 
-def write_geojson(path: Path, features: list[dict[str, Any]], parts=(), credits=None) -> None:
-    fc = {"type": "FeatureCollection", "features": features}
-    if credits:
-        fc["maghrebCredits"] = credits
-    if parts:
-        fc["parts"] = list(parts)
-    text = json.dumps(fc, separators=(",", ":"), ensure_ascii=False)
-    if len(text.encode()) > 3_000_000:
-        raise ValueError("Snapshot exceeds public file budget")
-    path.write_text(text, encoding="utf-8")
-    kb = path.stat().st_size / 1024
-    print(f"  ✓ {path.relative_to(ROOT)} ({len(features):,} features, {kb:.1f} KB)")
+MAX_BYTES = 3_000_000
+
+
+def snapshot(items):
+    # Studio, direct downloads and sibling atlases read a single URL.
+    # Never put a partial collection at that address.
+    return dict(type='FeatureCollection', features=items, maghrebCredits=maghreb.compact(items))
 
 
 def rows(name):
@@ -254,7 +249,7 @@ def inventory(anchors):
         if local and local not in aliases:
             raise ValueError(f'{ref}: local name missing from source labels')
         row.update(recordId=f"{row['foodId']}-{a['anchor'].lower()}", verified='2026-12-29',
-                   source=source, sourceUrl=url, citation=label+' · '+url, licence=BY,
+                   source=source, sourceUrl=url, citation=label, licence=BY,
                    localName=local or row['foodName'], aliases=aliases, timeGroup='Unknown')
         if not row['context']:
             row['context'] = ('The dairy inventory lists this product here. Its specific method is unverified.'
@@ -472,44 +467,36 @@ def records():
     return features
 
 
-def chunks(features, budget=2_900_000):
-    # Reserve space for collection metadata and part filenames in the first file.
-    part, size = [], 0
-    for f in features:
-        length = len(json.dumps(f, ensure_ascii=False, separators=(',',':')).encode()) + 1
-        if length > budget:
-            raise ValueError(f['id'])
-        if size + length > budget:
-            yield part
-            part, size = [], 0
-        part.append(f)
-        size += length
-    if part:
-        yield part
+def write_release(items, directory):
+    atlas_regions.downloads("fermentation", items, directory)
+    nondairy.download(items, directory)
+    africa.downloads(items, directory)
+    latin.downloads(items, directory)
+    evidence, = (f['properties']['oceania'] for f in items if 'oceania' in f['properties'])
+    download = [dict(recordId=evidence['id'], foodId=evidence['foodId'], evidence=evidence)]
+    (directory / 'fermentation-atlas-mangareva.json').write_text(
+        json.dumps(download, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+    sea.downloads(items, directory)
+    central.downloads(items, directory)
+    maghreb.downloads(items, directory)
+    text = json.dumps(snapshot(items), ensure_ascii=False, separators=(',', ':'))
+    (directory / OUT.name).write_bytes(text.encode('utf-8'))
 
 
 def build_fermentation_atlas():
     items = records()
-    atlas_regions.downloads("fermentation", items, OUT.parent)
-    nondairy.download(items, OUT.parent)
-    africa.downloads(items, OUT.parent)
-    latin.downloads(items, OUT.parent)
-    evidence, = (f['properties']['oceania'] for f in items if 'oceania' in f['properties'])
-    download = [dict(recordId=evidence['id'], foodId=evidence['foodId'], evidence=evidence)]
-    OUT.with_name('fermentation-atlas-mangareva.json').write_text(
-        json.dumps(download, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
-    sea.downloads(items, OUT.parent)
-    central.downloads(items, OUT.parent)
-    maghreb.downloads(items, OUT.parent)
-    credits = maghreb.compact(items)
-    overhead = len(json.dumps(credits, ensure_ascii=False, separators=(',', ':')).encode())
-    first, *remaining = chunks(items, budget=2_998_000 - overhead)
-    parts = []
-    for index, part in enumerate(remaining, start=2):
-        path = OUT.with_name(f'{OUT.stem}-{index}.geojson')
-        write_geojson(path, part)
-        parts.append(path.name)
-    write_geojson(OUT, first, parts, credits)
+    # Check the final UTF-8 bytes of every file before replacing any output.
+    with TemporaryDirectory(dir=OUT.parent) as staging:
+        directory = Path(staging)
+        write_release(items, directory)
+        files = sorted(directory.iterdir(), key=lambda path: (path.name == OUT.name, path.name))
+        for path in files:
+            size = path.stat().st_size
+            if size > MAX_BYTES:
+                raise ValueError(f'{path.name} is {size:,} bytes, exceeds {MAX_BYTES:,} byte limit')
+        for path in files:
+            path.replace(OUT.parent / path.name)
+    print(f'  ✓ {OUT.name} ({len(items):,} features, {OUT.stat().st_size:,} bytes)')
 
 
 if __name__ == '__main__':

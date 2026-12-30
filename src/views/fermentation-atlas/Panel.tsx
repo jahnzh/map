@@ -210,6 +210,8 @@ export const Panel = memo(function Panel({ values, setControls, flyTo }: Control
         {[...new Set(entries.map(e => e.properties[key]))].sort().map(v => <option key={v}>{v}</option>)}
       </select>
     </label>)}</div>
+    <a download href={dataUrl(slug + '.geojson')}>Download all records and credits (GeoJSON)</a>
+    <small>Keep maghrebCredits with the GeoJSON to resolve Maghreb citations. Source links are in sourceUrl.</small>
     <AtlasDownloads atlas="fermentation" />
     <small>Time follows the cited stage and unit. Unknown means no clear time was recorded here. Pale rims zoom in. Use Visit a record for all records, including those without pins.</small>
   </div>;
